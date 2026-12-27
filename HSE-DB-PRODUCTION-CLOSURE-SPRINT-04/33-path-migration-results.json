@@ -1,0 +1,337 @@
+{
+  "schema": "hse.sprint04.path-results.v1",
+  "total": 33,
+  "migrated": 33,
+  "rows": [
+    {
+      "legacy_path": "/api/mobile/inbox",
+      "old_call_lines": 4,
+      "v1_method": "GET",
+      "v1_path": "/api/mobile/v1/inbox",
+      "v1_service": "mobileV1OpsService.listInbox",
+      "pg_tables": "mobile_dispatch_tasks,grid_inspection_records",
+      "status": "MIGRATED",
+      "page_files": "miniprogram/miniprogram/pages/home/home.ts;miniprogram/miniprogram/pages/me/me.ts;miniprogram/miniprogram/pages/records/records.ts;miniprogram/miniprogram/pages/stat/stat.ts"
+    },
+    {
+      "legacy_path": "/api/mobile/org/subordinates",
+      "old_call_lines": 4,
+      "v1_method": "GET",
+      "v1_path": "/api/mobile/v1/org/subordinates",
+      "v1_service": "mobileV1OpsService.listSubordinates",
+      "pg_tables": "employee,users",
+      "status": "MIGRATED",
+      "page_files": "miniprogram/miniprogram/pages/person/person.ts;miniprogram/miniprogram/pages/rectify/rectify.ts"
+    },
+    {
+      "legacy_path": "/api/mobile/hazard/detail",
+      "old_call_lines": 3,
+      "v1_method": "GET",
+      "v1_path": "/api/mobile/v1/hazard/detail",
+      "v1_service": "mobileV1OpsService.getHazardDetail",
+      "pg_tables": "hazards,employee",
+      "status": "MIGRATED",
+      "page_files": "miniprogram/miniprogram/pages/hazard/assign/assign.ts;miniprogram/miniprogram/pages/hazard/detail/detail.ts;miniprogram/miniprogram/pages/hazard/rectify/rectify.ts"
+    },
+    {
+      "legacy_path": "/api/mobile/patrol/records",
+      "old_call_lines": 3,
+      "v1_method": "GET",
+      "v1_path": "/api/mobile/v1/patrol/records",
+      "v1_service": "mobileV1OpsService.listPatrolRecords|getPatrolRecord",
+      "pg_tables": "grid_inspection_records,mobile_dispatch_tasks",
+      "status": "MIGRATED",
+      "page_files": "miniprogram/miniprogram/pages/detail/detail.ts;miniprogram/miniprogram/pages/records/records.ts;miniprogram/miniprogram/pages/stat/stat.ts"
+    },
+    {
+      "legacy_path": "/api/mobile/training/detail",
+      "old_call_lines": 3,
+      "v1_method": "POST",
+      "v1_path": "/api/mobile/v1/training/detail",
+      "v1_service": "mobileV1OpsService.trainingDetail",
+      "pg_tables": "training_activity_records",
+      "status": "MIGRATED",
+      "page_files": "miniprogram/miniprogram/pages/training/detail/detail.ts;miniprogram/miniprogram/pages/training/form/form.ts;miniprogram/miniprogram/pages/training/onboard/onboard.ts"
+    },
+    {
+      "legacy_path": "/api/mobile/dispatched",
+      "old_call_lines": 2,
+      "v1_method": "GET",
+      "v1_path": "/api/mobile/v1/dispatched",
+      "v1_service": "mobileV1OpsService.listDispatched",
+      "pg_tables": "mobile_dispatch_tasks,grid_inspection_records",
+      "status": "MIGRATED",
+      "page_files": "miniprogram/miniprogram/pages/records/records.ts;miniprogram/miniprogram/pages/stat/stat.ts"
+    },
+    {
+      "legacy_path": "/api/mobile/hazard/list",
+      "old_call_lines": 2,
+      "v1_method": "GET",
+      "v1_path": "/api/mobile/v1/hazard/list",
+      "v1_service": "mobileV1OpsService.listHazards",
+      "pg_tables": "hazards,employee",
+      "status": "MIGRATED",
+      "page_files": "miniprogram/miniprogram/pages/hazard/list/list.ts;miniprogram/miniprogram/pages/hazard/review/review.ts"
+    },
+    {
+      "legacy_path": "/api/mobile/patrol/attach",
+      "old_call_lines": 2,
+      "v1_method": "POST",
+      "v1_path": "/api/mobile/v1/patrol/attach",
+      "v1_service": "mobileV1OpsService.attachPatrol",
+      "pg_tables": "grid_inspection_records",
+      "status": "MIGRATED",
+      "page_files": "miniprogram/miniprogram/pages/detail/detail.ts;miniprogram/miniprogram/pages/rectify/rectify.ts"
+    },
+    {
+      "legacy_path": "/api/mobile/patrol/meta",
+      "old_call_lines": 2,
+      "v1_method": "GET",
+      "v1_path": "/api/mobile/v1/patrol/meta",
+      "v1_service": "mobileV1OpsService.getPatrolMeta",
+      "pg_tables": "employee,users",
+      "status": "MIGRATED",
+      "page_files": "miniprogram/miniprogram/pages/check/check.ts;miniprogram/miniprogram/pages/vio/vio.ts"
+    },
+    {
+      "legacy_path": "/api/mobile/patrol/submit",
+      "old_call_lines": 2,
+      "v1_method": "POST",
+      "v1_path": "/api/mobile/v1/patrol/submit",
+      "v1_service": "mobileV1OpsService.submitPatrol",
+      "pg_tables": "grid_inspection_records",
+      "status": "MIGRATED",
+      "page_files": "miniprogram/miniprogram/pages/check/check.ts;miniprogram/miniprogram/pages/confirm/confirm.ts"
+    },
+    {
+      "legacy_path": "/api/mobile/summary",
+      "old_call_lines": 2,
+      "v1_method": "GET",
+      "v1_path": "/api/mobile/v1/summary",
+      "v1_service": "mobileV1OpsService.getSummary",
+      "pg_tables": "grid_inspection_records,hazards,mobile_dispatch_tasks",
+      "status": "MIGRATED",
+      "page_files": "miniprogram/miniprogram/pages/check/check.ts;miniprogram/miniprogram/pages/home/home.ts"
+    },
+    {
+      "legacy_path": "/api/mobile/training/list",
+      "old_call_lines": 2,
+      "v1_method": "POST",
+      "v1_path": "/api/mobile/v1/training/list",
+      "v1_service": "mobileV1OpsService.listTraining",
+      "pg_tables": "training_activity_records",
+      "status": "MIGRATED",
+      "page_files": "miniprogram/miniprogram/pages/training/admins/admins.ts;miniprogram/miniprogram/pages/training/list/list.ts"
+    },
+    {
+      "legacy_path": "/api/mobile/training/submit",
+      "old_call_lines": 2,
+      "v1_method": "POST",
+      "v1_path": "/api/mobile/v1/training/submit",
+      "v1_service": "mobileV1OpsService.submitTraining",
+      "pg_tables": "training_activity_records",
+      "status": "MIGRATED",
+      "page_files": "miniprogram/miniprogram/pages/training/form/form.ts;miniprogram/miniprogram/pages/training/inspect/inspect.ts"
+    },
+    {
+      "legacy_path": "/api/mobile/training/summary",
+      "old_call_lines": 2,
+      "v1_method": "POST",
+      "v1_path": "/api/mobile/v1/training/summary",
+      "v1_service": "mobileV1OpsService.trainingSummary",
+      "pg_tables": "training_activity_records",
+      "status": "MIGRATED",
+      "page_files": "miniprogram/miniprogram/pages/training/home/home.ts;miniprogram/miniprogram/pages/training/towns/towns.ts"
+    },
+    {
+      "legacy_path": "/api/mobile/training/todos",
+      "old_call_lines": 2,
+      "v1_method": "POST",
+      "v1_path": "/api/mobile/v1/training/todos",
+      "v1_service": "mobileV1OpsService.trainingTodos",
+      "pg_tables": "training_activity_records",
+      "status": "MIGRATED",
+      "page_files": "miniprogram/miniprogram/pages/training/home/home.ts;miniprogram/miniprogram/pages/training/todos/todos.ts"
+    },
+    {
+      "legacy_path": "/api/mobile/assign",
+      "old_call_lines": 1,
+      "v1_method": "POST",
+      "v1_path": "/api/mobile/v1/assign",
+      "v1_service": "mobileV1OpsService.createTask",
+      "pg_tables": "mobile_dispatch_tasks,grid_inspection_records,employee",
+      "status": "MIGRATED",
+      "page_files": "miniprogram/miniprogram/pages/rectify/rectify.ts"
+    },
+    {
+      "legacy_path": "/api/mobile/assign/complete",
+      "old_call_lines": 1,
+      "v1_method": "POST",
+      "v1_path": "/api/mobile/v1/assign/complete",
+      "v1_service": "mobileV1OpsService.completeTask",
+      "pg_tables": "mobile_dispatch_tasks,grid_inspection_records",
+      "status": "MIGRATED",
+      "page_files": "miniprogram/miniprogram/pages/rectify/rectify.ts"
+    },
+    {
+      "legacy_path": "/api/mobile/auth/password",
+      "old_call_lines": 1,
+      "v1_method": "POST",
+      "v1_path": "/api/mobile/v1/account/password",
+      "v1_service": "mobileV1OpsService.changePassword",
+      "pg_tables": "users",
+      "status": "MIGRATED",
+      "page_files": "miniprogram/miniprogram/pages/password/password.ts"
+    },
+    {
+      "legacy_path": "/api/mobile/hazard/ai-fill",
+      "old_call_lines": 1,
+      "v1_method": "POST",
+      "v1_path": "/api/mobile/v1/hazard/ai-fill",
+      "v1_service": "mobileV1OpsService.hazardAiFill",
+      "pg_tables": "(none; returns 503 AI_PROVIDER_NOT_CONFIGURED)",
+      "status": "MIGRATED_WITH_EXTERNAL_GAP_AI_PROVIDER_NOT_CONFIGURED",
+      "page_files": "miniprogram/miniprogram/pages/hazard/form/form.ts"
+    },
+    {
+      "legacy_path": "/api/mobile/hazard/assign",
+      "old_call_lines": 1,
+      "v1_method": "POST",
+      "v1_path": "/api/mobile/v1/hazard/assign",
+      "v1_service": "mobileV1OpsService.assignHazard",
+      "pg_tables": "hazards,employee",
+      "status": "MIGRATED",
+      "page_files": "miniprogram/miniprogram/pages/hazard/assign/assign.ts"
+    },
+    {
+      "legacy_path": "/api/mobile/hazard/assignable",
+      "old_call_lines": 1,
+      "v1_method": "GET",
+      "v1_path": "/api/mobile/v1/hazard/assignable",
+      "v1_service": "mobileV1OpsService.listHazardAssignable",
+      "pg_tables": "employee",
+      "status": "MIGRATED",
+      "page_files": "miniprogram/miniprogram/pages/hazard/assign/assign.ts"
+    },
+    {
+      "legacy_path": "/api/mobile/hazard/rectify",
+      "old_call_lines": 1,
+      "v1_method": "POST",
+      "v1_path": "/api/mobile/v1/hazard/rectify",
+      "v1_service": "mobileV1OpsService.rectifyHazard",
+      "pg_tables": "hazards",
+      "status": "MIGRATED",
+      "page_files": "miniprogram/miniprogram/pages/hazard/rectify/rectify.ts"
+    },
+    {
+      "legacy_path": "/api/mobile/hazard/review",
+      "old_call_lines": 1,
+      "v1_method": "POST",
+      "v1_path": "/api/mobile/v1/hazard/review",
+      "v1_service": "mobileV1OpsService.reviewHazard",
+      "pg_tables": "hazards",
+      "status": "MIGRATED",
+      "page_files": "miniprogram/miniprogram/pages/hazard/detail/detail.ts"
+    },
+    {
+      "legacy_path": "/api/mobile/hazard/submit",
+      "old_call_lines": 1,
+      "v1_method": "POST",
+      "v1_path": "/api/mobile/v1/hazard/submit",
+      "v1_service": "mobileV1OpsService.submitHazard",
+      "pg_tables": "hazards",
+      "status": "MIGRATED",
+      "page_files": "miniprogram/miniprogram/pages/hazard/form/form.ts"
+    },
+    {
+      "legacy_path": "/api/mobile/hazard/todos",
+      "old_call_lines": 1,
+      "v1_method": "GET",
+      "v1_path": "/api/mobile/v1/hazard/todos",
+      "v1_service": "mobileV1OpsService.hazardTodos",
+      "pg_tables": "hazards",
+      "status": "MIGRATED",
+      "page_files": "miniprogram/miniprogram/pages/hazard/todos/todos.ts"
+    },
+    {
+      "legacy_path": "/api/mobile/me",
+      "old_call_lines": 1,
+      "v1_method": "GET",
+      "v1_path": "/api/mobile/v1/me",
+      "v1_service": "mobileV1Profile (existing)",
+      "pg_tables": "users,employee,wechat_user_bindings",
+      "status": "MIGRATED",
+      "page_files": "miniprogram/miniprogram/pages/me/me.ts"
+    },
+    {
+      "legacy_path": "/api/mobile/photo",
+      "old_call_lines": 1,
+      "v1_method": "GET",
+      "v1_path": "/api/mobile/v1/attachments/:id/url",
+      "v1_service": "attachmentService.getAttachmentDownloadUrl",
+      "pg_tables": "biz_attachments",
+      "status": "MIGRATED",
+      "page_files": "miniprogram/miniprogram/utils/request.ts"
+    },
+    {
+      "legacy_path": "/api/mobile/roster",
+      "old_call_lines": 1,
+      "v1_method": "GET",
+      "v1_path": "/api/mobile/v1/roster",
+      "v1_service": "mobileV1OpsService.listRoster",
+      "pg_tables": "employee,users",
+      "status": "MIGRATED",
+      "page_files": "miniprogram/miniprogram/pages/person/person.ts"
+    },
+    {
+      "legacy_path": "/api/mobile/training/inspect/candidates",
+      "old_call_lines": 1,
+      "v1_method": "POST",
+      "v1_path": "/api/mobile/v1/training/inspect/candidates",
+      "v1_service": "mobileV1OpsService.inspectCandidates",
+      "pg_tables": "employee,training_activity_records",
+      "status": "MIGRATED",
+      "page_files": "miniprogram/miniprogram/pages/training/inspect/inspect.ts"
+    },
+    {
+      "legacy_path": "/api/mobile/training/onboard/candidates",
+      "old_call_lines": 1,
+      "v1_method": "POST",
+      "v1_path": "/api/mobile/v1/training/onboard/candidates",
+      "v1_service": "mobileV1OpsService.onboardCandidates",
+      "pg_tables": "employee,training_activity_records",
+      "status": "MIGRATED",
+      "page_files": "miniprogram/miniprogram/pages/training/onboard/onboard.ts"
+    },
+    {
+      "legacy_path": "/api/mobile/training/onboard/submit",
+      "old_call_lines": 1,
+      "v1_method": "POST",
+      "v1_path": "/api/mobile/v1/training/onboard/submit",
+      "v1_service": "mobileV1OpsService.submitOnboard",
+      "pg_tables": "training_activity_records,employee",
+      "status": "MIGRATED",
+      "page_files": "miniprogram/miniprogram/pages/training/onboard/onboard.ts"
+    },
+    {
+      "legacy_path": "/api/mobile/training/review",
+      "old_call_lines": 1,
+      "v1_method": "POST",
+      "v1_path": "/api/mobile/v1/training/review",
+      "v1_service": "mobileV1OpsService.reviewTraining",
+      "pg_tables": "training_activity_records",
+      "status": "MIGRATED",
+      "page_files": "miniprogram/miniprogram/pages/training/detail/detail.ts"
+    },
+    {
+      "legacy_path": "/api/mobile/upload",
+      "old_call_lines": 1,
+      "v1_method": "POST",
+      "v1_path": "/api/mobile/v1/attachments",
+      "v1_service": "attachmentService.uploadAttachment",
+      "pg_tables": "biz_attachments",
+      "status": "MIGRATED",
+      "page_files": "miniprogram/miniprogram/utils/request.ts"
+    }
+  ]
+}

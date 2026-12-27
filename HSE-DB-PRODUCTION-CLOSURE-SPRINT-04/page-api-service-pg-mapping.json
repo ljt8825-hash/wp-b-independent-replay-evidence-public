@@ -1,0 +1,391 @@
+{
+  "schema": "hse.sprint04.page-map.v1",
+  "total": 55,
+  "rows": [
+    {
+      "page_or_file": "miniprogram/miniprogram/pages/check/check.ts",
+      "line": 50,
+      "api": "GET /api/mobile/v1/patrol/meta",
+      "service": "mobileV1OpsService.getPatrolMeta",
+      "pg_tables": "employee,users"
+    },
+    {
+      "page_or_file": "miniprogram/miniprogram/pages/check/check.ts",
+      "line": 70,
+      "api": "GET /api/mobile/v1/summary",
+      "service": "mobileV1OpsService.getSummary",
+      "pg_tables": "grid_inspection_records,hazards,mobile_dispatch_tasks"
+    },
+    {
+      "page_or_file": "miniprogram/miniprogram/pages/check/check.ts",
+      "line": 141,
+      "api": "POST /api/mobile/v1/patrol/submit",
+      "service": "mobileV1OpsService.submitPatrol",
+      "pg_tables": "grid_inspection_records"
+    },
+    {
+      "page_or_file": "miniprogram/miniprogram/pages/confirm/confirm.ts",
+      "line": 70,
+      "api": "POST /api/mobile/v1/patrol/submit",
+      "service": "mobileV1OpsService.submitPatrol",
+      "pg_tables": "grid_inspection_records"
+    },
+    {
+      "page_or_file": "miniprogram/miniprogram/pages/detail/detail.ts",
+      "line": 63,
+      "api": "GET /api/mobile/v1/patrol/records",
+      "service": "mobileV1OpsService.listPatrolRecords|getPatrolRecord",
+      "pg_tables": "grid_inspection_records,mobile_dispatch_tasks"
+    },
+    {
+      "page_or_file": "miniprogram/miniprogram/pages/detail/detail.ts",
+      "line": 134,
+      "api": "POST /api/mobile/v1/patrol/attach",
+      "service": "mobileV1OpsService.attachPatrol",
+      "pg_tables": "grid_inspection_records"
+    },
+    {
+      "page_or_file": "miniprogram/miniprogram/pages/hazard/assign/assign.ts",
+      "line": 55,
+      "api": "GET /api/mobile/v1/hazard/detail",
+      "service": "mobileV1OpsService.getHazardDetail",
+      "pg_tables": "hazards,employee"
+    },
+    {
+      "page_or_file": "miniprogram/miniprogram/pages/hazard/assign/assign.ts",
+      "line": 81,
+      "api": "GET /api/mobile/v1/hazard/assignable",
+      "service": "mobileV1OpsService.listHazardAssignable",
+      "pg_tables": "employee"
+    },
+    {
+      "page_or_file": "miniprogram/miniprogram/pages/hazard/assign/assign.ts",
+      "line": 130,
+      "api": "POST /api/mobile/v1/hazard/assign",
+      "service": "mobileV1OpsService.assignHazard",
+      "pg_tables": "hazards,employee"
+    },
+    {
+      "page_or_file": "miniprogram/miniprogram/pages/hazard/detail/detail.ts",
+      "line": 79,
+      "api": "GET /api/mobile/v1/hazard/detail",
+      "service": "mobileV1OpsService.getHazardDetail",
+      "pg_tables": "hazards,employee"
+    },
+    {
+      "page_or_file": "miniprogram/miniprogram/pages/hazard/detail/detail.ts",
+      "line": 154,
+      "api": "POST /api/mobile/v1/hazard/review",
+      "service": "mobileV1OpsService.reviewHazard",
+      "pg_tables": "hazards"
+    },
+    {
+      "page_or_file": "miniprogram/miniprogram/pages/hazard/form/form.ts",
+      "line": 97,
+      "api": "POST /api/mobile/v1/hazard/ai-fill",
+      "service": "mobileV1OpsService.hazardAiFill",
+      "pg_tables": "(none; returns 503 AI_PROVIDER_NOT_CONFIGURED)"
+    },
+    {
+      "page_or_file": "miniprogram/miniprogram/pages/hazard/form/form.ts",
+      "line": 192,
+      "api": "POST /api/mobile/v1/hazard/submit",
+      "service": "mobileV1OpsService.submitHazard",
+      "pg_tables": "hazards"
+    },
+    {
+      "page_or_file": "miniprogram/miniprogram/pages/hazard/list/list.ts",
+      "line": 72,
+      "api": "GET /api/mobile/v1/hazard/list",
+      "service": "mobileV1OpsService.listHazards",
+      "pg_tables": "hazards,employee"
+    },
+    {
+      "page_or_file": "miniprogram/miniprogram/pages/hazard/rectify/rectify.ts",
+      "line": 40,
+      "api": "GET /api/mobile/v1/hazard/detail",
+      "service": "mobileV1OpsService.getHazardDetail",
+      "pg_tables": "hazards,employee"
+    },
+    {
+      "page_or_file": "miniprogram/miniprogram/pages/hazard/rectify/rectify.ts",
+      "line": 75,
+      "api": "POST /api/mobile/v1/hazard/rectify",
+      "service": "mobileV1OpsService.rectifyHazard",
+      "pg_tables": "hazards"
+    },
+    {
+      "page_or_file": "miniprogram/miniprogram/pages/hazard/review/review.ts",
+      "line": 65,
+      "api": "GET /api/mobile/v1/hazard/list",
+      "service": "mobileV1OpsService.listHazards",
+      "pg_tables": "hazards,employee"
+    },
+    {
+      "page_or_file": "miniprogram/miniprogram/pages/hazard/todos/todos.ts",
+      "line": 63,
+      "api": "GET /api/mobile/v1/hazard/todos",
+      "service": "mobileV1OpsService.hazardTodos",
+      "pg_tables": "hazards"
+    },
+    {
+      "page_or_file": "miniprogram/miniprogram/pages/home/home.ts",
+      "line": 135,
+      "api": "GET /api/mobile/v1/summary",
+      "service": "mobileV1OpsService.getSummary",
+      "pg_tables": "grid_inspection_records,hazards,mobile_dispatch_tasks"
+    },
+    {
+      "page_or_file": "miniprogram/miniprogram/pages/home/home.ts",
+      "line": 135,
+      "api": "GET /api/mobile/v1/inbox",
+      "service": "mobileV1OpsService.listInbox",
+      "pg_tables": "mobile_dispatch_tasks,grid_inspection_records"
+    },
+    {
+      "page_or_file": "miniprogram/miniprogram/pages/me/me.ts",
+      "line": 47,
+      "api": "GET /api/mobile/v1/inbox",
+      "service": "mobileV1OpsService.listInbox",
+      "pg_tables": "mobile_dispatch_tasks,grid_inspection_records"
+    },
+    {
+      "page_or_file": "miniprogram/miniprogram/pages/me/me.ts",
+      "line": 71,
+      "api": "GET /api/mobile/v1/me",
+      "service": "mobileV1Profile (existing)",
+      "pg_tables": "users,employee,wechat_user_bindings"
+    },
+    {
+      "page_or_file": "miniprogram/miniprogram/pages/password/password.ts",
+      "line": 58,
+      "api": "POST /api/mobile/v1/account/password",
+      "service": "mobileV1OpsService.changePassword",
+      "pg_tables": "users"
+    },
+    {
+      "page_or_file": "miniprogram/miniprogram/pages/person/person.ts",
+      "line": 74,
+      "api": "GET /api/mobile/v1/org/subordinates",
+      "service": "mobileV1OpsService.listSubordinates",
+      "pg_tables": "employee,users"
+    },
+    {
+      "page_or_file": "miniprogram/miniprogram/pages/person/person.ts",
+      "line": 110,
+      "api": "GET /api/mobile/v1/org/subordinates",
+      "service": "mobileV1OpsService.listSubordinates",
+      "pg_tables": "employee,users"
+    },
+    {
+      "page_or_file": "miniprogram/miniprogram/pages/person/person.ts",
+      "line": 130,
+      "api": "GET /api/mobile/v1/org/subordinates",
+      "service": "mobileV1OpsService.listSubordinates",
+      "pg_tables": "employee,users"
+    },
+    {
+      "page_or_file": "miniprogram/miniprogram/pages/person/person.ts",
+      "line": 165,
+      "api": "GET /api/mobile/v1/roster",
+      "service": "mobileV1OpsService.listRoster",
+      "pg_tables": "employee,users"
+    },
+    {
+      "page_or_file": "miniprogram/miniprogram/pages/records/records.ts",
+      "line": 106,
+      "api": "GET /api/mobile/v1/patrol/records",
+      "service": "mobileV1OpsService.listPatrolRecords|getPatrolRecord",
+      "pg_tables": "grid_inspection_records,mobile_dispatch_tasks"
+    },
+    {
+      "page_or_file": "miniprogram/miniprogram/pages/records/records.ts",
+      "line": 134,
+      "api": "GET /api/mobile/v1/dispatched",
+      "service": "mobileV1OpsService.listDispatched",
+      "pg_tables": "mobile_dispatch_tasks,grid_inspection_records"
+    },
+    {
+      "page_or_file": "miniprogram/miniprogram/pages/records/records.ts",
+      "line": 157,
+      "api": "GET /api/mobile/v1/inbox",
+      "service": "mobileV1OpsService.listInbox",
+      "pg_tables": "mobile_dispatch_tasks,grid_inspection_records"
+    },
+    {
+      "page_or_file": "miniprogram/miniprogram/pages/rectify/rectify.ts",
+      "line": 69,
+      "api": "POST /api/mobile/v1/assign/complete",
+      "service": "mobileV1OpsService.completeTask",
+      "pg_tables": "mobile_dispatch_tasks,grid_inspection_records"
+    },
+    {
+      "page_or_file": "miniprogram/miniprogram/pages/rectify/rectify.ts",
+      "line": 69,
+      "api": "POST /api/mobile/v1/patrol/attach",
+      "service": "mobileV1OpsService.attachPatrol",
+      "pg_tables": "grid_inspection_records"
+    },
+    {
+      "page_or_file": "miniprogram/miniprogram/pages/rectify/rectify.ts",
+      "line": 100,
+      "api": "GET /api/mobile/v1/org/subordinates",
+      "service": "mobileV1OpsService.listSubordinates",
+      "pg_tables": "employee,users"
+    },
+    {
+      "page_or_file": "miniprogram/miniprogram/pages/rectify/rectify.ts",
+      "line": 129,
+      "api": "POST /api/mobile/v1/assign",
+      "service": "mobileV1OpsService.createTask",
+      "pg_tables": "mobile_dispatch_tasks,grid_inspection_records,employee"
+    },
+    {
+      "page_or_file": "miniprogram/miniprogram/pages/stat/stat.ts",
+      "line": 88,
+      "api": "GET /api/mobile/v1/patrol/records",
+      "service": "mobileV1OpsService.listPatrolRecords|getPatrolRecord",
+      "pg_tables": "grid_inspection_records,mobile_dispatch_tasks"
+    },
+    {
+      "page_or_file": "miniprogram/miniprogram/pages/stat/stat.ts",
+      "line": 102,
+      "api": "GET /api/mobile/v1/dispatched",
+      "service": "mobileV1OpsService.listDispatched",
+      "pg_tables": "mobile_dispatch_tasks,grid_inspection_records"
+    },
+    {
+      "page_or_file": "miniprogram/miniprogram/pages/stat/stat.ts",
+      "line": 117,
+      "api": "GET /api/mobile/v1/inbox",
+      "service": "mobileV1OpsService.listInbox",
+      "pg_tables": "mobile_dispatch_tasks,grid_inspection_records"
+    },
+    {
+      "page_or_file": "miniprogram/miniprogram/pages/training/admins/admins.ts",
+      "line": 73,
+      "api": "POST /api/mobile/v1/training/list",
+      "service": "mobileV1OpsService.listTraining",
+      "pg_tables": "training_activity_records"
+    },
+    {
+      "page_or_file": "miniprogram/miniprogram/pages/training/detail/detail.ts",
+      "line": 76,
+      "api": "POST /api/mobile/v1/training/detail",
+      "service": "mobileV1OpsService.trainingDetail",
+      "pg_tables": "training_activity_records"
+    },
+    {
+      "page_or_file": "miniprogram/miniprogram/pages/training/detail/detail.ts",
+      "line": 217,
+      "api": "POST /api/mobile/v1/training/review",
+      "service": "mobileV1OpsService.reviewTraining",
+      "pg_tables": "training_activity_records"
+    },
+    {
+      "page_or_file": "miniprogram/miniprogram/pages/training/form/form.ts",
+      "line": 141,
+      "api": "POST /api/mobile/v1/training/detail",
+      "service": "mobileV1OpsService.trainingDetail",
+      "pg_tables": "training_activity_records"
+    },
+    {
+      "page_or_file": "miniprogram/miniprogram/pages/training/form/form.ts",
+      "line": 388,
+      "api": "POST /api/mobile/v1/training/submit",
+      "service": "mobileV1OpsService.submitTraining",
+      "pg_tables": "training_activity_records"
+    },
+    {
+      "page_or_file": "miniprogram/miniprogram/pages/training/home/home.ts",
+      "line": 106,
+      "api": "POST /api/mobile/v1/training/summary",
+      "service": "mobileV1OpsService.trainingSummary",
+      "pg_tables": "training_activity_records"
+    },
+    {
+      "page_or_file": "miniprogram/miniprogram/pages/training/home/home.ts",
+      "line": 106,
+      "api": "POST /api/mobile/v1/training/todos",
+      "service": "mobileV1OpsService.trainingTodos",
+      "pg_tables": "training_activity_records"
+    },
+    {
+      "page_or_file": "miniprogram/miniprogram/pages/training/inspect/inspect.ts",
+      "line": 82,
+      "api": "POST /api/mobile/v1/training/inspect/candidates",
+      "service": "mobileV1OpsService.inspectCandidates",
+      "pg_tables": "employee,training_activity_records"
+    },
+    {
+      "page_or_file": "miniprogram/miniprogram/pages/training/inspect/inspect.ts",
+      "line": 196,
+      "api": "POST /api/mobile/v1/training/submit",
+      "service": "mobileV1OpsService.submitTraining",
+      "pg_tables": "training_activity_records"
+    },
+    {
+      "page_or_file": "miniprogram/miniprogram/pages/training/list/list.ts",
+      "line": 94,
+      "api": "POST /api/mobile/v1/training/list",
+      "service": "mobileV1OpsService.listTraining",
+      "pg_tables": "training_activity_records"
+    },
+    {
+      "page_or_file": "miniprogram/miniprogram/pages/training/onboard/onboard.ts",
+      "line": 86,
+      "api": "POST /api/mobile/v1/training/onboard/candidates",
+      "service": "mobileV1OpsService.onboardCandidates",
+      "pg_tables": "employee,training_activity_records"
+    },
+    {
+      "page_or_file": "miniprogram/miniprogram/pages/training/onboard/onboard.ts",
+      "line": 103,
+      "api": "POST /api/mobile/v1/training/detail",
+      "service": "mobileV1OpsService.trainingDetail",
+      "pg_tables": "training_activity_records"
+    },
+    {
+      "page_or_file": "miniprogram/miniprogram/pages/training/onboard/onboard.ts",
+      "line": 216,
+      "api": "POST /api/mobile/v1/training/onboard/submit",
+      "service": "mobileV1OpsService.submitOnboard",
+      "pg_tables": "training_activity_records,employee"
+    },
+    {
+      "page_or_file": "miniprogram/miniprogram/pages/training/todos/todos.ts",
+      "line": 43,
+      "api": "POST /api/mobile/v1/training/todos",
+      "service": "mobileV1OpsService.trainingTodos",
+      "pg_tables": "training_activity_records"
+    },
+    {
+      "page_or_file": "miniprogram/miniprogram/pages/training/towns/towns.ts",
+      "line": 56,
+      "api": "POST /api/mobile/v1/training/summary",
+      "service": "mobileV1OpsService.trainingSummary",
+      "pg_tables": "training_activity_records"
+    },
+    {
+      "page_or_file": "miniprogram/miniprogram/pages/vio/vio.ts",
+      "line": 20,
+      "api": "GET /api/mobile/v1/patrol/meta",
+      "service": "mobileV1OpsService.getPatrolMeta",
+      "pg_tables": "employee,users"
+    },
+    {
+      "page_or_file": "miniprogram/miniprogram/utils/request.ts",
+      "line": 341,
+      "api": "POST /api/mobile/v1/attachments",
+      "service": "attachmentService.uploadAttachment",
+      "pg_tables": "biz_attachments"
+    },
+    {
+      "page_or_file": "miniprogram/miniprogram/utils/request.ts",
+      "line": 413,
+      "api": "GET /api/mobile/v1/attachments/:id/url",
+      "service": "attachmentService.getAttachmentDownloadUrl",
+      "pg_tables": "biz_attachments"
+    }
+  ]
+}

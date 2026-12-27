@@ -1,0 +1,17 @@
+{
+  "schema": "hse.miniprogram-mobile-calls.v1",
+  "existing_express_v1_routes": [
+    "GET /api/mobile/v1/me",
+    "GET /api/mobile/v1/menus",
+    "POST /api/mobile/v1/attachments",
+    "GET /api/mobile/v1/attachments/:id/url",
+    "POST /api/mobile/v1/activities"
+  ],
+  "non_v1_call_lines": 0,
+  "distinct_non_v1_paths": 0,
+  "migrated_lines": 0,
+  "blocked_lines": 0,
+  "calls": [],
+  "endpoints": [],
+  "cutover_ready": true
+}

@@ -1,0 +1,183 @@
+{
+  "schema": "hse.mobile-v1-routes.v1",
+  "totalRoutes": 35,
+  "duplicateCount": 0,
+  "duplicates": [],
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/api/mobile/v1/me",
+      "routerFile": "server/routes/mobileV1Profile.js"
+    },
+    {
+      "method": "GET",
+      "path": "/api/mobile/v1/menus",
+      "routerFile": "server/routes/mobileV1Profile.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/account/password",
+      "routerFile": "server/routes/mobileV1Legacy.js"
+    },
+    {
+      "method": "GET",
+      "path": "/api/mobile/v1/roster",
+      "routerFile": "server/routes/mobileV1Legacy.js"
+    },
+    {
+      "method": "GET",
+      "path": "/api/mobile/v1/org/subordinates",
+      "routerFile": "server/routes/mobileV1Legacy.js"
+    },
+    {
+      "method": "GET",
+      "path": "/api/mobile/v1/hazard/detail",
+      "routerFile": "server/routes/mobileV1Legacy.js"
+    },
+    {
+      "method": "GET",
+      "path": "/api/mobile/v1/hazard/list",
+      "routerFile": "server/routes/mobileV1Legacy.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/hazard/ai-fill",
+      "routerFile": "server/routes/mobileV1Legacy.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/hazard/assign",
+      "routerFile": "server/routes/mobileV1Legacy.js"
+    },
+    {
+      "method": "GET",
+      "path": "/api/mobile/v1/hazard/assignable",
+      "routerFile": "server/routes/mobileV1Legacy.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/hazard/rectify",
+      "routerFile": "server/routes/mobileV1Legacy.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/hazard/review",
+      "routerFile": "server/routes/mobileV1Legacy.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/hazard/submit",
+      "routerFile": "server/routes/mobileV1Legacy.js"
+    },
+    {
+      "method": "GET",
+      "path": "/api/mobile/v1/hazard/todos",
+      "routerFile": "server/routes/mobileV1Legacy.js"
+    },
+    {
+      "method": "GET",
+      "path": "/api/mobile/v1/patrol/meta",
+      "routerFile": "server/routes/mobileV1Legacy.js"
+    },
+    {
+      "method": "GET",
+      "path": "/api/mobile/v1/patrol/records",
+      "routerFile": "server/routes/mobileV1Legacy.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/patrol/attach",
+      "routerFile": "server/routes/mobileV1Legacy.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/patrol/submit",
+      "routerFile": "server/routes/mobileV1Legacy.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/assign",
+      "routerFile": "server/routes/mobileV1Legacy.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/assign/complete",
+      "routerFile": "server/routes/mobileV1Legacy.js"
+    },
+    {
+      "method": "GET",
+      "path": "/api/mobile/v1/dispatched",
+      "routerFile": "server/routes/mobileV1Legacy.js"
+    },
+    {
+      "method": "GET",
+      "path": "/api/mobile/v1/summary",
+      "routerFile": "server/routes/mobileV1Legacy.js"
+    },
+    {
+      "method": "GET",
+      "path": "/api/mobile/v1/inbox",
+      "routerFile": "server/routes/mobileV1Legacy.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/training/detail",
+      "routerFile": "server/routes/mobileV1Legacy.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/training/list",
+      "routerFile": "server/routes/mobileV1Legacy.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/training/submit",
+      "routerFile": "server/routes/mobileV1Legacy.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/training/summary",
+      "routerFile": "server/routes/mobileV1Legacy.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/training/todos",
+      "routerFile": "server/routes/mobileV1Legacy.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/training/inspect/candidates",
+      "routerFile": "server/routes/mobileV1Legacy.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/training/onboard/candidates",
+      "routerFile": "server/routes/mobileV1Legacy.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/training/onboard/submit",
+      "routerFile": "server/routes/mobileV1Legacy.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/training/review",
+      "routerFile": "server/routes/mobileV1Legacy.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/attachments",
+      "routerFile": "server/routes/mobileV1Attachments.js"
+    },
+    {
+      "method": "GET",
+      "path": "/api/mobile/v1/attachments/:id/url",
+      "routerFile": "server/routes/mobileV1Attachments.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/activities",
+      "routerFile": "server/routes/mobileV1Activities.js"
+    }
+  ]
+}

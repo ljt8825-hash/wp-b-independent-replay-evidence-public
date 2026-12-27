@@ -1,0 +1,68 @@
+{
+  "task": "HSE-DB-PRODUCTION-CLOSURE-SPRINT-04",
+  "status": "PASS_WITH_GAPS",
+  "final_candidate": {
+    "branch": "local/prod-closure-sprint04",
+    "head": "58a8aed087236fc92229b7de63a34e8a17a14cd9",
+    "tree": "4e8b71b3ad2ddc98d34c8efd9258a8baa6bc5f2e",
+    "parent": "c28057a2bb6de718d358439c6f52f974e23a64e6",
+    "base_sprint03_head": "c28057a2bb6de718d358439c6f52f974e23a64e6",
+    "pushed": false,
+    "production_deployed": false,
+    "main_or_pr7_modified": false
+  },
+  "worklines": {
+    "mode": "single_branch_integrated",
+    "five_parallel_worktrees_created": false,
+    "process_deviation": "A1-A5 implemented in one worktree/branch; no five branch/merge records"
+  },
+  "migration": {
+    "legacy_call_lines_total": 55,
+    "legacy_call_lines_migrated": 55,
+    "legacy_call_lines_remaining": 0,
+    "legacy_paths_total": 33,
+    "legacy_paths_with_v1_route": 33,
+    "legacy_paths_real_service_pg": 32,
+    "legacy_paths_explicit_external_gap": 1,
+    "external_gap_endpoint": "/api/mobile/v1/hazard/ai-fill",
+    "external_gap_behavior": "HTTP 503 AI_PROVIDER_NOT_CONFIGURED",
+    "old_path_scan_non_v1_lines": 0,
+    "old_path_scan_cutover_ready": true,
+    "v1_routes_total": 35,
+    "v1_routes_duplicate": 0
+  },
+  "verification": {
+    "clean_checkout_path": "D:\\hse-temp-cache\\wave2-closure-sprint-04\\clean-checkout",
+    "pg_database": "test_sprint04_mobile_01",
+    "pg_integration": { "suites": 1, "tests": 13, "passed": 13, "failed": 0, "exit_code": 0, "head": "58a8aed087236fc92229b7de63a34e8a17a14cd9" },
+    "full_jest": { "suites": 153, "tests": 2653, "passed": 2649, "failed": 4, "exit_code": 1, "head": "58a8aed087236fc92229b7de63a34e8a17a14cd9", "historical_baseline_failures_only": true },
+    "historical_failures": [
+      "server/services/ai/aiCapabilityLayer.unit.test.js :: Prompt Registry（aiPromptRegistry） aiService 9 个模板引用应已注册",
+      "server/services/ai/aiCapabilityLayer.unit.test.js :: Provider 注册表（aiProviderRegistry） GrokProvider 统一接口契约：name/type/capabilities/getMetadata/chat 委托 aiService",
+      "server/services/ruleEngine/__tests__/violationAdapter.unit.test.js :: violationAdapter · scan 计分口径 公司查处 5 分 / 乡镇查处 1 分 / 未标注 1 分；非考核对象与无日期跳过；口径 scanned=2 assessed=1",
+      "server/__tests__/hazard-edit-delete-boundary.unit.test.js :: WP-04 状态流转与删除边界 9. review / close 仍为 fail-closed（零写入）"
+    ],
+    "miniprogram_tsc_skiplib": { "exit_code": 0 },
+    "miniprogram_tsc_default": { "exit_code": 2, "error": "miniprogram/typings/types/wx/lib.wx.app.d.ts(265,57) TS2344", "same_as_sprint03_baseline": true },
+    "express_startup": { "health_status": 200, "unauth_roster_status": 401, "unauth_patrol_meta_status": 401 },
+    "attachment_storage_driver": "mock",
+    "real_cos_tested": false,
+    "wechat_devtools_build_tested": false
+  },
+  "gaps_and_external_blockers": [
+    "五条并行工作线独立 worktree/分支与合并记录未产生（单分支集成流程偏差）",
+    "hazard/ai-fill 未配置 AI Provider，明确返回 503",
+    "真实私有 COS 上传/签名访问未联调（仅 mock 存储）",
+    "未单独重跑 PG→Outbox→Worker→飞书 Mock 集成脚本（全量 Jest 覆盖既有 Outbox 单测）",
+    "未执行微信开发者工具真机构建（仅 tsc、静态扫描与 Express/PG 接口联调）",
+    "D 线容器运行时仍缺失（沿用 EXTERNAL_BLOCKED）",
+    "未做生产迁移、部署、Cloudflare/Nginx/飞书权限变更或业务代码推送",
+    "隔离模板原缺 token_blacklist/login_attempts，测试前已应用既有 sql/auth_schema.sql；生产应用 010 前需复核 schema 差异"
+  ],
+  "evidence_upload": {
+    "repository": "ljt8825-hash/wp-b-independent-replay-evidence-public",
+    "directory": "HSE-DB-PRODUCTION-CLOSURE-SPRINT-04",
+    "is_code_push": false,
+    "is_production_approval": false
+  }
+}

@@ -1,0 +1,37 @@
+         dbname          |  dbuser  |                                 version                                  
+-------------------------+----------+--------------------------------------------------------------------------
+ test_sprint04_mobile_01 | postgres | PostgreSQL 17.10 on x86_64-windows, compiled by msvc-19.44.35227, 64-bit
+(1 row)
+
+        table_name         | column_count 
+---------------------------+--------------
+ biz_attachments           |           23
+ grid_inspection_records   |           33
+ hazards                   |           41
+ mobile_dispatch_tasks     |           18
+ training_activity_records |           37
+(5 rows)
+
+              indexname               |        tablename        
+--------------------------------------+-------------------------
+ grid_inspection_records_pkey         | grid_inspection_records
+ idx_gir_submitter                    | grid_inspection_records
+ idx_gir_town                         | grid_inspection_records
+ ux_gir_client_request_id             | grid_inspection_records
+ hazards_pkey                         | hazards
+ idx_hazards_assignee                 | hazards
+ idx_hazards_submitter                | hazards
+ idx_hazards_township                 | hazards
+ ux_hazards_client_request_id         | hazards
+ idx_mobile_dispatch_assignee         | mobile_dispatch_tasks
+ idx_mobile_dispatch_assigner         | mobile_dispatch_tasks
+ idx_mobile_dispatch_record           | mobile_dispatch_tasks
+ mobile_dispatch_tasks_pkey           | mobile_dispatch_tasks
+ ux_mobile_dispatch_client_request_id | mobile_dispatch_tasks
+(14 rows)
+
+ hazards_rows | patrol_rows | task_rows | attachment_rows 
+--------------+-------------+-----------+-----------------
+            0 |           0 |         0 |               0
+(1 row)
+

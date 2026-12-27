@@ -1,0 +1,43 @@
+{
+  "tag": "sprint04-pg-clean",
+  "wt": "D:\\hse-temp-cache\\wave2-closure-sprint-04\\clean-checkout",
+  "serverDir": "D:\\hse-temp-cache\\wave2-closure-sprint-04\\clean-checkout\\server",
+  "head": "58a8aed087236fc92229b7de63a34e8a17a14cd9",
+  "command": "C:\\Users\\honey\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\443d029cf52a32ab98529bf54f395ce1\\node\\node.exe D:\\hse-temp-cache\\wave2-closure-sprint-04\\clean-checkout\\server\\node_modules\\jest\\bin\\jest.js --runInBand --ci --no-cache --cacheDirectory C:\\Users\\honey\\AppData\\Local\\Temp\\jest-cache-wave2-closure-sprint-04-sprint04-pg-clean --json --outputFile D:\\hse-temp-cache\\wave2-closure-sprint-04\\final-evidence\\pg\\sprint04-pg-clean.jest.json --config jest.integration.config.js --runTestsByPath D:\\hse-temp-cache\\wave2-closure-sprint-04\\clean-checkout\\server\\__tests__\\sprint04-mobile-v1.pg.integration.test.js",
+  "cwd": "D:\\hse-temp-cache\\wave2-closure-sprint-04\\clean-checkout\\server",
+  "envSummary": {
+    "NODE_ENV": "test",
+    "DB_NAME": "test_sprint04_mobile_01",
+    "R03_TEST_PG_DBNAME": "test_sprint04_mobile_01",
+    "ALLOW_INTEGRATION_TESTS": "true",
+    "FEISHU_SYNC_ENABLED": "false",
+    "ATTACHMENT_STORAGE_DRIVER": "mock"
+  },
+  "exitCode": 0,
+  "signal": null,
+  "timedOut": false,
+  "durationMs": 16836,
+  "logPaths": {
+    "jestJson": "D:\\hse-temp-cache\\wave2-closure-sprint-04\\final-evidence\\pg\\sprint04-pg-clean.jest.json",
+    "stdout": "D:\\hse-temp-cache\\wave2-closure-sprint-04\\final-evidence\\pg\\sprint04-pg-clean.stdout.log",
+    "stderr": "D:\\hse-temp-cache\\wave2-closure-sprint-04\\final-evidence\\pg\\sprint04-pg-clean.stderr.log"
+  },
+  "gitStatusBefore": "",
+  "gitStatusAfter": "",
+  "dirtyAfterNotInBefore": [],
+  "suites": {
+    "total": 1,
+    "passed": 1,
+    "failed": 0
+  },
+  "tests": {
+    "total": 13,
+    "passed": 13,
+    "failed": 0,
+    "pending": 0,
+    "todo": 0,
+    "skipped": 0
+  },
+  "failedTests": [],
+  "failedTestKeys": []
+}

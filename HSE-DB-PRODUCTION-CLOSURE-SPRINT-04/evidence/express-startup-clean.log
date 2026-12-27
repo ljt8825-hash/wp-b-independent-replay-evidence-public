@@ -1,0 +1,9 @@
+[CONFIG] 以下推荐变量未设置，将使用默认值: CORS_ORIGINS
+[WARNING] JWT_SECRET 长度 (30) 小于建议的最小长度 (32)
+[FATAL] import.js: PYTHON_PATH 环境变量未设置，智能导入功能不可用
+2026-12-28 06:34:36.251 [32minfo[39m: [frontend] 未托管 dist，根路径回退重定向至 http://localhost:5173 {"service":"safety-dashboard-server","version":"4.1","env":"test"}
+2026-12-28 06:34:36.358 [32mhttp[39m [08871cac9b824b76]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/api/health","ip":"127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":7,"contentLength":"131"}
+2026-12-28 06:34:36.362 [33mwarn[39m [150358339c054d12]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/api/mobile/v1/roster","ip":"127.0.0.1","userAgent":"-","statusCode":401,"responseTimeMs":1,"contentLength":"62"}
+2026-12-28 06:34:36.365 [33mwarn[39m [7e9633db4bd045e5]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/api/mobile/v1/patrol/meta","ip":"127.0.0.1","userAgent":"-","statusCode":401,"responseTimeMs":1,"contentLength":"62"}
+{"started":true,"port":2234,"healthStatus":200,"unauthRoster":401,"unauthPatrolMeta":401}
+[MaterialPrice] 数据库表初始化失败: Cannot use a pool after calling end on the pool
