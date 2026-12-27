@@ -1,0 +1,90 @@
+[
+  {
+    "path": "01-总览与最终状态.md",
+    "size_bytes": 4161
+  },
+  {
+    "path": "02-小程序统一Express入口迁移盘点.md",
+    "size_bytes": 3114
+  },
+  {
+    "path": "03-历史数据正式迁移与对账.md",
+    "size_bytes": 3869
+  },
+  {
+    "path": "04-飞书写入口治理与外部阻断.md",
+    "size_bytes": 2906
+  },
+  {
+    "path": "05-Docker审计与基础组件回归.md",
+    "size_bytes": 2382
+  },
+  {
+    "path": "06-生产切换前置条件与回滚清单.md",
+    "size_bytes": 3503
+  },
+  {
+    "path": "07-公开敏感信息扫描记录.md",
+    "size_bytes": 1193
+  },
+  {
+    "path": "acceptance-summary.json",
+    "size_bytes": 5367
+  },
+  {
+    "path": "evidence/dockerfiles-inventory.json",
+    "size_bytes": 1936
+  },
+  {
+    "path": "evidence/feishu-guard-unit.log",
+    "size_bytes": 998
+  },
+  {
+    "path": "evidence/feishu-write-inventory.json",
+    "size_bytes": 22605
+  },
+  {
+    "path": "evidence/full-jest.log",
+    "size_bytes": 679088
+  },
+  {
+    "path": "evidence/migration-dryrun.json",
+    "size_bytes": 479
+  },
+  {
+    "path": "evidence/migration-formal.json",
+    "size_bytes": 1691
+  },
+  {
+    "path": "evidence/migration-idempotent.json",
+    "size_bytes": 1623
+  },
+  {
+    "path": "evidence/migration-reconcile.log",
+    "size_bytes": 1672
+  },
+  {
+    "path": "evidence/migration-resumed.json",
+    "size_bytes": 1695
+  },
+  {
+    "path": "evidence/mobile-call-inventory.json",
+    "size_bytes": 28673
+  },
+  {
+    "path": "evidence/sample-formal-v3.jsonl",
+    "size_bytes": 1652
+  },
+  {
+    "path": "evidence/sprint03-e2e.summary.json",
+    "size_bytes": 2489
+  },
+  {
+    "path": "evidence/sprint03-outbox-runtime.summary.json",
+    "size_bytes": 2507
+  },
+  {
+    "path": "evidence/t3-unit.log",
+    "size_bytes": 3178
+  }
+]

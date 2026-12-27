@@ -1,0 +1,117 @@
+{
+  "task": "HSE-DB-PRODUCTION-CLOSURE-SPRINT-03",
+  "generated_local_date": "2026-12-28",
+  "overall_status": "BLOCKED",
+  "evidence_upload_status": "UPLOAD_VERIFIED — WAITING FOR CHATGPT INDEPENDENT ACCEPTANCE",
+  "production_review_ready": false,
+  "candidate": {
+    "branch": "local/prod-closure-sprint03",
+    "head": "c28057a2bb6de718d358439c6f52f974e23a64e6",
+    "tree": "ce39cfecdf7396be448318d0b2ea46b077d526e8",
+    "parent": "4a2baf3c0338f321020efe8a9dfb14dabe92f11f",
+    "base_branch": "local/prod-closure-sprint02",
+    "base_head": "4a2baf3c0338f321020efe8a9dfb14dabe92f11f",
+    "base_tree": "69b1213da7420d467d8abfff80f4cb81331d7c81",
+    "worktree": "D:\\hse-temp-cache\\wave2-closure-sprint-03\\worktrees\\wt-closure",
+    "pushed": false,
+    "changed_files": [
+      "grid-mobile-cloudflare/worker/storage/feishuAdapter.js",
+      "server/db/audit/t3-schema-compat-audit.json",
+      "server/scripts/audit-feishu-write-paths.cjs",
+      "server/scripts/r04-legacy-migration.cjs",
+      "server/__tests__/r04-legacy-feishu-write-guard.unit.test.js"
+    ]
+  },
+  "workstreams": {
+    "A_miniprogram_v1": {
+      "status": "BLOCKED_P0_NOT_MIGRATED",
+      "strict_active_non_v1_call_lines": 55,
+      "distinct_non_v1_paths": 33,
+      "migrated_lines": 0,
+      "blocked_lines": 55,
+      "cutover_ready": false,
+      "note": "未做URL批量替换，未删除页面或旧服务端文件"
+    },
+    "B_legacy_formal_migration": {
+      "status": "PARTIAL_TOOL_AND_SYNTHETIC_VERIFIED_REAL_DATA_NOT_VERIFIED",
+      "formal_targets_implemented": ["training_activity_records", "biz_attachments(staging-only)"],
+      "employee_identity_mapping": "exact employee_code; attachment uploaderUsername exact users.username; no name inference",
+      "synthetic_run": {
+        "database": "test_sprint03_migration_01",
+        "resume_database": "test_sprint03_migration_02",
+        "total_lines": 6,
+        "unique_records": 5,
+        "duplicate_lines": 1,
+        "dry_run_batch_rows": 0,
+        "batch_status": "completed_with_errors",
+        "reconciled": true,
+        "formal_mapped_records_total": 3,
+        "formal_by_table": {
+          "training_activity_records": 2,
+          "biz_attachments": 1
+        },
+        "biz_attachments_status": "staging",
+        "biz_attachments_bucket": "legacy-pending-cos",
+        "orphan_attachments": 1,
+        "failed_lines": 1,
+        "failure_codes": ["EMPLOYEE_MAP_NOT_FOUND"],
+        "idempotent_rerun_formal_rows": 3,
+        "interrupt_resume_checkpoint": 6,
+        "interrupt_resume_formal_rows": 3
+      },
+      "real_h5_feishu_samples_verified": false,
+      "cos_migration_verified": false
+    },
+    "C_feishu_one_way_governance": {
+      "status": "EXTERNAL_BLOCKED",
+      "inventory_findings": 33,
+      "unclassified_runtime": 0,
+      "allowed_production_writers": ["server/services/feishuBitableClient.js"],
+      "legacy_runtime_direct_writer": "grid-mobile-cloudflare/worker/storage/feishuAdapter.js",
+      "legacy_write_guard_present": true,
+      "legacy_write_default_state": "DISABLED_FAIL_CLOSED_UNLESS_ENV_EXPLICIT_TRUE",
+      "production_ready": false,
+      "real_feishu_test_app_verified": false,
+      "cutover_blockers": [
+        "旧Cloudflare Worker仍存在，需另行授权完成部署配置/权限收口",
+        "真实测试飞书应用未授权，同步/幂等/重试/租约/死信/对账联调未执行"
+      ]
+    },
+    "D_docker_preprod": {
+      "status": "EXTERNAL_BLOCKED",
+      "dockerfile_count": 7,
+      "all_node_bases_24": true,
+      "container_runtime_available": false,
+      "container_build_executed": false,
+      "container_run_executed": false
+    }
+  },
+  "regression": {
+    "pg_outbox_worker_e2e": {"passed": 7, "total": 7, "db": "test_r04_dualdeploy_preprod_01", "commit_executed_on": "pre-commit worktree (base 4a2baf3 + uncommitted changes)"},
+    "outbox_runtime_real_pg": {"passed": 13, "total": 13, "db": "test_hse_t0b_pkg2_01", "commit_executed_on": "pre-commit worktree (base 4a2baf3 + uncommitted changes)"},
+    "feishu_write_governance_and_guard_unit": {"passed": 5, "total": 5, "suites": 2},
+    "t3_schema_audit_unit": {"passed": 22, "total": 22},
+    "full_jest": {
+      "suites_total": 153,
+      "suites_passed": 150,
+      "suites_failed": 3,
+      "tests_total": 2653,
+      "tests_passed": 2649,
+      "tests_failed": 4,
+      "new_failures": 0,
+      "historical_failures": [
+        "services/ai/aiCapabilityLayer.unit.test.js Prompt Registry",
+        "services/ai/aiCapabilityLayer.unit.test.js GrokProvider contract",
+        "services/ruleEngine/__tests__/violationAdapter.unit.test.js scan scoring",
+        "__tests__/hazard-edit-delete-boundary.unit.test.js review/close fail-closed"
+      ]
+    }
+  },
+  "not_done_or_external_authorization_needed": [
+    "A线33个小程序旧路径的Express v1实现、权限与页面切换",
+    "B线人员/组织/巡查/隐患/三违/事故等正式业务域迁移、真实旧H5/飞书脱敏样本、真实对账、COS附件迁移与生产迁移授权",
+    "C线真实测试飞书授权联调及旧Cloudflare Worker写入口下线/权限收口授权",
+    "D线可用Docker隔离环境及真实Node24镜像构建、容器启停、容器内Worker恢复与版本回滚验证",
+    "生产数据库迁移、生产部署、生产配置变更授权"
+  ]
+}

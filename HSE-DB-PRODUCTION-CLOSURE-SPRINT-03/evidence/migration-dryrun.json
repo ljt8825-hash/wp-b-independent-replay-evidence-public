@@ -1,0 +1,28 @@
+{
+  "dryRun": true,
+  "batchId": "sp3-mig-01",
+  "totalLines": 6,
+  "uniqueRecords": 5,
+  "staged": 4,
+  "orphan": 1,
+  "failed": 0,
+  "duplicateLines": 1,
+  "expected": {
+    "byEntity": {
+      "h5:activity": {
+        "staged": 4,
+        "orphan": 0,
+        "total": 4
+      },
+      "h5:attachment": {
+        "staged": 1,
+        "orphan": 1,
+        "total": 2
+      }
+    },
+    "failedLines": 0,
+    "uniqueRecords": 5,
+    "duplicateLines": 1
+  },
+  "checkpoint": 0
+}

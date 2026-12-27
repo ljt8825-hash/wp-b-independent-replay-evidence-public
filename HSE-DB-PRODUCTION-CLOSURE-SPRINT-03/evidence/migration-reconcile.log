@@ -1,0 +1,77 @@
+{
+  "batch_id": "sp3-mig-01",
+  "status": "completed_with_errors",
+  "last_error": null,
+  "source_sha256": "f012c85afbb121e0610fae13b58c6903ee238deb5859c2ea90554be23adae67c",
+  "total_lines": 6,
+  "processed_lines": 6,
+  "checkpoint_line": 6,
+  "record_status_counts": [
+    {
+      "source": "h5",
+      "entity": "activity",
+      "status": "mapped",
+      "n": 2
+    },
+    {
+      "source": "h5",
+      "entity": "activity",
+      "status": "staged",
+      "n": 1
+    },
+    {
+      "source": "h5",
+      "entity": "attachment",
+      "status": "mapped",
+      "n": 1
+    },
+    {
+      "source": "h5",
+      "entity": "attachment",
+      "status": "orphan",
+      "n": 1
+    }
+  ],
+  "failure_code_counts": [
+    {
+      "error_code": "EMPLOYEE_MAP_NOT_FOUND",
+      "n": 1
+    }
+  ],
+  "failure_details": [
+    {
+      "line_no": 5,
+      "entity": "activity",
+      "legacy_id": "SP3-WRONGEMP",
+      "error_code": "EMPLOYEE_MAP_NOT_FOUND",
+      "error_message": "未找到有效员工 employee_code=NOT_EXIST_999，禁止按姓名推断"
+    }
+  ],
+  "orphans": [
+    {
+      "source": "h5",
+      "entity": "attachment",
+      "legacy_id": "SP3-ATT-ORPHAN",
+      "legacy_parent_id": "NO_SUCH_PARENT"
+    }
+  ],
+  "formal_target": {
+    "mapped_records_total": 3,
+    "by_table": {
+      "biz_attachments": {
+        "mapped_records": 1,
+        "distinct_targets": 1
+      },
+      "training_activity_records": {
+        "mapped_records": 2,
+        "distinct_targets": 2
+      }
+    }
+  },
+  "totals": {
+    "staged": 4,
+    "orphan": 1,
+    "failed": 1
+  },
+  "reconciled": true
+}

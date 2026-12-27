@@ -1,0 +1,585 @@
+{
+  "schema": "hse.feishu-write-governance.v2",
+  "direction": "PG -> Outbox -> Worker -> Feishu display replica (one-way)",
+  "allowed_production_writers": [
+    "server/services/feishuBitableClient.js"
+  ],
+  "legacy_runtime_entry": "grid-mobile-cloudflare/worker/storage/feishuAdapter.js",
+  "legacy_write_guard_present": true,
+  "legacy_write_default_state": "DISABLED_FAIL_CLOSED_UNLESS_ENV_EXPLICIT_TRUE",
+  "counts": {
+    "legacy_worker_other": 3,
+    "development_tool_only": 13,
+    "legacy_runtime_direct_writer": 1,
+    "test_only": 15,
+    "allowed_production_outbox_writer": 1
+  },
+  "finding_count": 33,
+  "unclassified_runtime_count": 0,
+  "production_ready": false,
+  "cutover_blockers": [
+    "旧 Cloudflare Worker 未授权下线/隔离前，其 grid-mobile-cloudflare/worker/storage/feishuAdapter.js 仍具备直接写飞书能力",
+    "真实飞书测试应用未授权，限流/超时/权限失效联调未执行"
+  ],
+  "findings": [
+    {
+      "path": "grid-mobile-cloudflare/_feishu_probe/functions/fsprobe.js",
+      "category": "legacy_worker_other",
+      "hit_count": 2,
+      "hits": [
+        {
+          "line": 24,
+          "text": "const fr = await fetch(`${FS_BASE}/bitable/v1/apps/${encodeURIComponent(appToken)}/tables/${encodeURIComponent(tableId)}/fields?page_size=200`, {"
+        },
+        {
+          "line": 59,
+          "text": "const cr = await fetch(`${FS_BASE}/bitable/v1/apps/${encodeURIComponent(appToken)}/tables/${encodeURIComponent(tableId)}/fields`, {"
+        }
+      ]
+    },
+    {
+      "path": "grid-mobile-cloudflare/worker/_probe-accts.mjs",
+      "category": "legacy_worker_other",
+      "hit_count": 1,
+      "hits": [
+        {
+          "line": 17,
+          "text": "const j = await (await fetch(`${BASE}/bitable/v1/apps/${dev.FS_APP_TOKEN}/tables/${dev.FS_LEDGER_TABLE_ID}/records?page_size=100${pt ? '&page_token=' + pt : ''}`, { headers: H })).json();"
+        }
+      ]
+    },
+    {
+      "path": "grid-mobile-cloudflare/worker/_probe-ledger.mjs",
+      "category": "legacy_worker_other",
+      "hit_count": 4,
+      "hits": [
+        {
+          "line": 15,
+          "text": "const tables = (await (await fetch(`${BASE}/bitable/v1/apps/${dev.FS_APP_TOKEN}/tables?page_size=100`, { headers: H })).json()).data?.items || [];"
+        },
+        {
+          "line": 18,
+          "text": "const led = await (await fetch(`${BASE}/bitable/v1/apps/${dev.FS_APP_TOKEN}/tables/${dev.FS_LEDGER_TABLE_ID || ''}/records?page_size=1`, { headers: H })).json();"
+        },
+        {
+          "line": 20,
+          "text": "const ros = await (await fetch(`${BASE}/bitable/v1/apps/${dev.FS_APP_TOKEN}/tables/${dev.FS_ROSTER_TABLE_ID || ''}/records?page_size=1`, { headers: H })).json();"
+        },
+        {
+          "line": 22,
+          "text": "const hz = await (await fetch(`${BASE}/bitable/v1/apps/${dev.FS_APP_TOKEN}/tables/${dev.FS_HAZARD_TABLE_ID}/records?page_size=5`, { headers: H })).json();"
+        }
+      ]
+    },
+    {
+      "path": "grid-mobile-cloudflare/worker/_scratch/fs-clean-t93.mjs",
+      "category": "development_tool_only",
+      "hit_count": 2,
+      "hits": [
+        {
+          "line": 43,
+          "text": "const j = await (await fetch(`${FS}/bitable/v1/apps/${APP}/tables/${TBL}/records?${qs}`, { headers: H })).json();"
+        },
+        {
+          "line": 82,
+          "text": "const res = await fetch(`${FS}/bitable/v1/apps/${APP}/tables/${TBL}/records/batch_delete`, {"
+        }
+      ]
+    },
+    {
+      "path": "grid-mobile-cloudflare/worker/_scratch/fs-find-sw.mjs",
+      "category": "development_tool_only",
+      "hit_count": 2,
+      "hits": [
+        {
+          "line": 21,
+          "text": "const lst = await (await fetch('https://open.feishu.cn/open-apis/bitable/v1/apps/' + APP + '/tables/' + TBL + '/records?page_size=500', { headers: H })).json();"
+        },
+        {
+          "line": 34,
+          "text": "fetch('https://open.feishu.cn/open-apis/bitable/v1/apps/' + APP + '/tables/' + TBL + '/records/' + id, { headers: H })"
+        }
+      ]
+    },
+    {
+      "path": "grid-mobile-cloudflare/worker/_scratch/fs-probe-fields.mjs",
+      "category": "development_tool_only",
+      "hit_count": 2,
+      "hits": [
+        {
+          "line": 14,
+          "text": "const r = await (await fetch('https://open.feishu.cn/open-apis/bitable/v1/apps/' + env.FS_APP_TOKEN + '/tables/' + env.FS_LEDGER_TABLE_ID + '/records/rec28cvMk6mgRy', { headers: H })).json();"
+        },
+        {
+          "line": 18,
+          "text": "const fs2 = await (await fetch('https://open.feishu.cn/open-apis/bitable/v1/apps/' + env.FS_APP_TOKEN + '/tables/' + env.FS_LEDGER_TABLE_ID + '/fields', { headers: H })).json();"
+        }
+      ]
+    },
+    {
+      "path": "grid-mobile-cloudflare/worker/_scratch/fs-probe-ids.mjs",
+      "category": "development_tool_only",
+      "hit_count": 2,
+      "hits": [
+        {
+          "line": 18,
+          "text": "const lst = await (await fetch('https://open.feishu.cn/open-apis/bitable/v1/apps/' + APP + '/tables/' + TBL + '/records?page_size=500', { headers: H })).json();"
+        },
+        {
+          "line": 22,
+          "text": "const r = await (await fetch('https://open.feishu.cn/open-apis/bitable/v1/apps/' + APP + '/tables/' + TBL + '/records/' + ids[i], { headers: H })).json();"
+        }
+      ]
+    },
+    {
+      "path": "grid-mobile-cloudflare/worker/_scratch/hazard-ai-fields.mjs",
+      "category": "development_tool_only",
+      "hit_count": 3,
+      "hits": [
+        {
+          "line": 41,
+          "text": "const list = (await (await fetch(`${BASE}/bitable/v1/apps/${APP}/tables/${TABLE}/fields?page_size=100`, { headers: H })).json()).data?.items || [];"
+        },
+        {
+          "line": 48,
+          "text": "const r = await (await fetch(`${BASE}/bitable/v1/apps/${APP}/tables/${TABLE}/fields`, {"
+        },
+        {
+          "line": 56,
+          "text": "const after = ((await (await fetch(`${BASE}/bitable/v1/apps/${APP}/tables/${TABLE}/fields?page_size=100`, { headers: H })).json()).data?.items || []);"
+        }
+      ]
+    },
+    {
+      "path": "grid-mobile-cloudflare/worker/_scratch/hazard-attach-test.mjs",
+      "category": "development_tool_only",
+      "hit_count": 2,
+      "hits": [
+        {
+          "line": 32,
+          "text": "const r = await (await fetch(`${BASE}/bitable/v1/apps/${APP}/tables/${tid}/records`, { method: 'POST', headers: H, body: JSON.stringify({ fields }) })).json();"
+        },
+        {
+          "line": 42,
+          "text": "if (rid) await fetch(`${BASE}/bitable/v1/apps/${APP}/tables/${MAIN}/records/${rid}`, { method: 'DELETE', headers: H });"
+        }
+      ]
+    },
+    {
+      "path": "grid-mobile-cloudflare/worker/_scratch/hazard-cleanup.mjs",
+      "category": "development_tool_only",
+      "hit_count": 4,
+      "hits": [
+        {
+          "line": 21,
+          "text": "const r = await (await fetch(`${BASE}/bitable/v1/apps/${app}/tables/${tid}/records?${qs}`, { headers: H })).json();"
+        },
+        {
+          "line": 27,
+          "text": "const d = await (await fetch(`${BASE}/bitable/v1/apps/${app}/tables/${tid}/records/batch_delete`, {"
+        },
+        {
+          "line": 38,
+          "text": "const r = await (await fetch(`${BASE}/bitable/v1/apps/${app}/tables/${tid}/records/search`, {"
+        },
+        {
+          "line": 44,
+          "text": "const d = await (await fetch(`${BASE}/bitable/v1/apps/${app}/tables/${tid}/records/batch_delete`, {"
+        }
+      ]
+    },
+    {
+      "path": "grid-mobile-cloudflare/worker/_scratch/hazard-fields-extend.mjs",
+      "category": "development_tool_only",
+      "hit_count": 4,
+      "hits": [
+        {
+          "line": 49,
+          "text": "const list = (await (await fetch(`${BASE}/bitable/v1/apps/${APP}/tables/${TABLE}/fields?page_size=100`, { headers: H })).json()).data?.items || [];"
+        },
+        {
+          "line": 55,
+          "text": "const r = await (await fetch(`${BASE}/bitable/v1/apps/${APP}/tables/${TABLE}/fields`, {"
+        },
+        {
+          "line": 68,
+          "text": "const up = await (await fetch(`${BASE}/bitable/v1/apps/${APP}/tables/${TABLE}/fields/${st.field_id}`, {"
+        },
+        {
+          "line": 75,
+          "text": "const after = ((await (await fetch(`${BASE}/bitable/v1/apps/${APP}/tables/${TABLE}/fields?page_size=100`, { headers: H })).json()).data?.items || []);"
+        }
+      ]
+    },
+    {
+      "path": "grid-mobile-cloudflare/worker/_scratch/hazard-find-accounts.mjs",
+      "category": "development_tool_only",
+      "hit_count": 2,
+      "hits": [
+        {
+          "line": 15,
+          "text": "const r = await (await fetch(`https://open.feishu.cn/open-apis/bitable/v1/apps/${APP}/tables/${TID}/records/search`, {"
+        },
+        {
+          "line": 28,
+          "text": "const r2 = await (await fetch(`https://open.feishu.cn/open-apis/bitable/v1/apps/${APP}/tables/${TID}/records/search`, {"
+        }
+      ]
+    },
+    {
+      "path": "grid-mobile-cloudflare/worker/_scratch/hazard-fs-repro.mjs",
+      "category": "development_tool_only",
+      "hit_count": 5,
+      "hits": [
+        {
+          "line": 18,
+          "text": "let r = await (await fetch(`${BASE}/bitable/v1/apps/${APP}/tables/${TID}/records/batch_create`, {"
+        },
+        {
+          "line": 25,
+          "text": "r = await (await fetch(`${BASE}/bitable/v1/apps/${APP}/tables/${TID}/records/batch_create`, {"
+        },
+        {
+          "line": 32,
+          "text": "r = await (await fetch(`${BASE}/bitable/v1/apps/${APP}/tables/${TID}/records`, {"
+        },
+        {
+          "line": 39,
+          "text": "r = await (await fetch(`${BASE}/bitable/v1/apps/${APP}/tables/${TID}/records/search`, {"
+        },
+        {
+          "line": 49,
+          "text": "r = await (await fetch(`${BASE}/bitable/v1/apps/${APP}/tables/${TID}/records?page_size=100`, { headers: H })).json();"
+        }
+      ]
+    },
+    {
+      "path": "grid-mobile-cloudflare/worker/_scratch/hazard-table-create.mjs",
+      "category": "development_tool_only",
+      "hit_count": 7,
+      "hits": [
+        {
+          "line": 38,
+          "text": "const r = await (await fetch(`${BASE}/bitable/v1/apps/${APP}/tables?${qs}`, { headers: H })).json();"
+        },
+        {
+          "line": 48,
+          "text": "const r = await (await fetch(`${BASE}/bitable/v1/apps/${APP}/tables/${tableId}/fields`, {"
+        },
+        {
+          "line": 96,
+          "text": "const r = await (await fetch(`${BASE}/bitable/v1/apps/${APP}/tables`, {"
+        },
+        {
+          "line": 105,
+          "text": "const cols = ((await (await fetch(`${BASE}/bitable/v1/apps/${APP}/tables/${tableId}/fields?page_size=100`, { headers: H })).json()).data?.items || []).map((f) => f.field_name);"
+        },
+        {
+          "line": 135,
+          "text": "const c = await (await fetch(`${BASE}/bitable/v1/apps/${APP}/tables/${tableId}/records`, {"
+        },
+        {
+          "line": 143,
+          "text": "const g = await (await fetch(`${BASE}/bitable/v1/apps/${APP}/tables/${tableId}/records/${rid}`, { headers: H })).json();"
+        },
+        {
+          "line": 145,
+          "text": "const d = await (await fetch(`${BASE}/bitable/v1/apps/${APP}/tables/${tableId}/records/${rid}`, {"
+        }
+      ]
+    },
+    {
+      "path": "grid-mobile-cloudflare/worker/storage/feishuAdapter.js",
+      "category": "legacy_runtime_direct_writer",
+      "hit_count": 9,
+      "hits": [
+        {
+          "line": 77,
+          "text": "`${FS_BASE}/bitable/v1/apps/${encodeURIComponent(appToken)}/tables/${encodeURIComponent(tableId)}/records?${qs.toString()}`,"
+        },
+        {
+          "line": 106,
+          "text": "const url = `${FS_BASE}/bitable/v1/apps/${encodeURIComponent(appToken)}/tables/${encodeURIComponent(tableId)}/records/${encodeURIComponent(recordId)}?text_field_as_array=true`;"
+        },
+        {
+          "line": 137,
+          "text": "const url = `${FS_BASE}/bitable/v1/apps/${encodeURIComponent(appToken)}/tables/${encodeURIComponent(tableId)}/records/search`;"
+        },
+        {
+          "line": 172,
+          "text": "`${FS_BASE}/bitable/v1/apps/${encodeURIComponent(appToken)}/tables/${encodeURIComponent(tableId)}/records/batch_create`,"
+        },
+        {
+          "line": 205,
+          "text": "`${FS_BASE}/bitable/v1/apps/${encodeURIComponent(appToken)}/tables/${encodeURIComponent(tableId)}/records/${encodeURIComponent(recordId)}`,"
+        },
+        {
+          "line": 234,
+          "text": "`${FS_BASE}/bitable/v1/apps/${encodeURIComponent(appToken)}/tables/${encodeURIComponent(tableId)}/records/batch_delete`,"
+        },
+        {
+          "line": 263,
+          "text": "`${FS_BASE}/bitable/v1/apps/${encodeURIComponent(appToken)}/tables/${encodeURIComponent(tableId)}/fields?${qs.toString()}`,"
+        },
+        {
+          "line": 285,
+          "text": "`${FS_BASE}/bitable/v1/apps/${encodeURIComponent(appToken)}/tables/${encodeURIComponent(tableId)}/fields`,"
+        },
+        {
+          "line": 314,
+          "text": "`${FS_BASE}/bitable/v1/apps/${encodeURIComponent(appToken)}/tables?${qs.toString()}`,"
+        }
+      ]
+    },
+    {
+      "path": "grid-mobile-cloudflare/worker/test/cfwps10-realtest.mjs",
+      "category": "test_only",
+      "hit_count": 1,
+      "hits": [
+        {
+          "line": 94,
+          "text": "const res = await fetch(`${BASE}/v7/coop/dbsheet/${FILE_ID}/sheets/${sheetId}/records/batch_delete`, {"
+        }
+      ]
+    },
+    {
+      "path": "grid-mobile-cloudflare/worker/test/cfwps11.test.mjs",
+      "category": "test_only",
+      "hit_count": 1,
+      "hits": [
+        {
+          "line": 57,
+          "text": "if (u.includes(`/bitable/v1/apps/${FS_APP_TOKEN}/tables/${LEDGER_TABLE_ID}/records`)) {"
+        }
+      ]
+    },
+    {
+      "path": "grid-mobile-cloudflare/worker/test/cfwps12-realtest.mjs",
+      "category": "test_only",
+      "hit_count": 1,
+      "hits": [
+        {
+          "line": 51,
+          "text": "const res = await fetch(`${BASE}/v7/coop/dbsheet/${FILE_ID}/sheets/${sheetId}/records/batch_delete`, {"
+        }
+      ]
+    },
+    {
+      "path": "grid-mobile-cloudflare/worker/test/cfwps13-realtest.mjs",
+      "category": "test_only",
+      "hit_count": 2,
+      "hits": [
+        {
+          "line": 236,
+          "text": "const dr = await wps(`/v7/coop/dbsheet/${FILE_ID}/sheets/13/records/batch_delete`, { records: delIds.map(String) });"
+        },
+        {
+          "line": 242,
+          "text": "const dr = await wps(`/v7/coop/dbsheet/${FILE_ID}/sheets/14/records/batch_delete`, { records: [String(seedId)] });"
+        }
+      ]
+    },
+    {
+      "path": "grid-mobile-cloudflare/worker/test/cfwps14-e2e.mjs",
+      "category": "test_only",
+      "hit_count": 2,
+      "hits": [
+        {
+          "line": 275,
+          "text": "if (del13.length) { const dr = await wps(`/v7/coop/dbsheet/${FILE_ID}/sheets/13/records/batch_delete`, { records: [...new Set(del13)].map(String) }); assert(dr.status === 200 && dr.json.code === 0, `Sheet13 测试记录清理 ${new Set(del13).size} 条`,"
+        },
+        {
+          "line": 277,
+          "text": "if (seedId) { const dr = await wps(`/v7/coop/dbsheet/${FILE_ID}/sheets/14/records/batch_delete`, { records: [String(seedId)] }); assert(dr.status === 200 && dr.json.code === 0, 'Sheet14 播种身份行清理'); }"
+        }
+      ]
+    },
+    {
+      "path": "grid-mobile-cloudflare/worker/test/cfwps18-verify.mjs",
+      "category": "test_only",
+      "hit_count": 1,
+      "hits": [
+        {
+          "line": 51,
+          "text": "const res = await fetch(`${BASE}/v7/coop/dbsheet/${FILE_ID}/sheets/${sheetId}/records/batch_delete`, {"
+        }
+      ]
+    },
+    {
+      "path": "grid-mobile-cloudflare/worker/test/cfwps20-cleanup-s14.mjs",
+      "category": "test_only",
+      "hit_count": 1,
+      "hits": [
+        {
+          "line": 44,
+          "text": "const dr = await wps(`/v7/coop/dbsheet/${FILE_ID}/sheets/14/records/batch_delete`, { records: ids.map(String) });"
+        }
+      ]
+    },
+    {
+      "path": "grid-mobile-cloudflare/worker/test/cfwps20-preflight.mjs",
+      "category": "test_only",
+      "hit_count": 1,
+      "hits": [
+        {
+          "line": 59,
+          "text": "if (seedId) await wps(`/v7/coop/dbsheet/${FILE_ID}/sheets/14/records/batch_delete`, { records: [String(seedId)] });"
+        }
+      ]
+    },
+    {
+      "path": "grid-mobile-cloudflare/worker/test/cfwps20-public-apiproof.mjs",
+      "category": "test_only",
+      "hit_count": 2,
+      "hits": [
+        {
+          "line": 146,
+          "text": "if (del13.size) { const dr = await wps(`/v7/coop/dbsheet/${FILE_ID}/sheets/13/records/batch_delete`, { records: [...del13] }); assert(dr.status === 200 && dr.json.code === 0, `Sheet13 清理 ${del13.size} 条`); }"
+        },
+        {
+          "line": 149,
+          "text": "if (del14.length) { const dr = await wps(`/v7/coop/dbsheet/${FILE_ID}/sheets/14/records/batch_delete`, { records: del14 }); assert(dr.status === 200 && dr.json.code === 0, `Sheet14 清理 ${del14.length} 身份`); }"
+        }
+      ]
+    },
+    {
+      "path": "grid-mobile-cloudflare/worker/test/cfwps20-public-e2e.mjs",
+      "category": "test_only",
+      "hit_count": 2,
+      "hits": [
+        {
+          "line": 276,
+          "text": "if (del13.size) { const dr = await wps(`/v7/coop/dbsheet/${FILE_ID}/sheets/13/records/batch_delete`, { records: [...del13] }); assert(dr.status === 200 && dr.json.code === 0, `Sheet13 清理 ${del13.size} 条`); }"
+        },
+        {
+          "line": 279,
+          "text": "if (del14.length) { const dr = await wps(`/v7/coop/dbsheet/${FILE_ID}/sheets/14/records/batch_delete`, { records: del14 }); assert(dr.status === 200 && dr.json.code === 0, `Sheet14 清理 ${del14.length} 身份`); }"
+        }
+      ]
+    },
+    {
+      "path": "grid-mobile-cloudflare/worker/test/cfwpsB-feishu-adapter-smoke.mjs",
+      "category": "test_only",
+      "hit_count": 2,
+      "hits": [
+        {
+          "line": 27,
+          "text": "const res = await fetch(`${FS_BASE}/bitable/v1/apps/${encodeURIComponent(appToken)}/tables/${encodeURIComponent(tableId)}/fields?page_size=200`, {"
+        },
+        {
+          "line": 34,
+          "text": "const r = await fetch(`${FS_BASE}/bitable/v1/apps/${encodeURIComponent(appToken)}/tables/${encodeURIComponent(tableId)}/fields`, {"
+        }
+      ]
+    },
+    {
+      "path": "grid-mobile-cloudflare/worker/test/setup-feishu-tables.mjs",
+      "category": "test_only",
+      "hit_count": 6,
+      "hits": [
+        {
+          "line": 51,
+          "text": "const { json } = await apiFetch(token, 'GET', `${FS_BASE}/bitable/v1/apps/${encodeURIComponent(appToken)}/tables?page_size=200`);"
+        },
+        {
+          "line": 63,
+          "text": "const { ok, json } = await apiFetch(token, 'POST', `${FS_BASE}/bitable/v1/apps/${encodeURIComponent(appToken)}/tables`, body);"
+        },
+        {
+          "line": 75,
+          "text": "const { ok, json } = await apiFetch(token, 'DELETE', `${FS_BASE}/bitable/v1/apps/${encodeURIComponent(appToken)}/tables/${encodeURIComponent(tableId)}/fields/${encodeURIComponent(fieldId)}`);"
+        },
+        {
+          "line": 92,
+          "text": "const { json } = await apiFetch(token, 'GET', `${FS_BASE}/bitable/v1/apps/${encodeURIComponent(appToken)}/tables/${encodeURIComponent(tableId)}/fields?page_size=200`);"
+        },
+        {
+          "line": 97,
+          "text": "const { ok, json } = await apiFetch(token, 'POST', `${FS_BASE}/bitable/v1/apps/${encodeURIComponent(appToken)}/tables/${encodeURIComponent(tableId)}/fields`, { field_name: name, type: 1 });"
+        },
+        {
+          "line": 103,
+          "text": "const { ok, json } = await apiFetch(token, 'PATCH', `${FS_BASE}/bitable/v1/apps/${encodeURIComponent(appToken)}/tables/${encodeURIComponent(tableId)}/fields/${encodeURIComponent(fieldId)}`, { field_name: name });"
+        }
+      ]
+    },
+    {
+      "path": "grid-mobile-cloudflare/worker/test/verify-feishu-tables.mjs",
+      "category": "test_only",
+      "hit_count": 1,
+      "hits": [
+        {
+          "line": 64,
+          "text": "`${FS_BASE}/bitable/v1/apps/${encodeURIComponent(appToken)}/tables/${encodeURIComponent(ids[key])}/fields?page_size=200`,"
+        }
+      ]
+    },
+    {
+      "path": "grid-mobile-cloudflare/worker/tools/backfill-person-bio.mjs",
+      "category": "development_tool_only",
+      "hit_count": 2,
+      "hits": [
+        {
+          "line": 64,
+          "text": "const j = await (await fetch(`${BASE}/bitable/v1/apps/${APPT}/tables/${table}/records?${qs}`, {"
+        },
+        {
+          "line": 127,
+          "text": "const j = await (await fetch(`${BASE}/bitable/v1/apps/${APPT}/tables/${TBL}/records/${p.id}`, {"
+        }
+      ]
+    },
+    {
+      "path": "grid-mobile-cloudflare/worker/tools/dedupe-patrol-ledger.mjs",
+      "category": "development_tool_only",
+      "hit_count": 2,
+      "hits": [
+        {
+          "line": 49,
+          "text": "const j = await (await fetch(`${BASE}/bitable/v1/apps/${APPT}/tables/${TBL}/records?${qs}`, {"
+        },
+        {
+          "line": 112,
+          "text": "const res = await fetch(`${BASE}/bitable/v1/apps/${APPT}/tables/${TBL}/records/batch_delete`, {"
+        }
+      ]
+    },
+    {
+      "path": "server/__tests__/r04-t0b-pkg1-wps-guard.unit.test.js",
+      "category": "test_only",
+      "hit_count": 1,
+      "hits": [
+        {
+          "line": 161,
+          "text": "await expect(wpsClient.request('POST', '/v7/coop/dbsheet/file_test_unit/sheets/12345/records/batch_delete', { records: ['r1'] })).rejects.toMatchObject({ code: 'REVERSE_WRITE_DISABLED' });"
+        }
+      ]
+    },
+    {
+      "path": "server/__tests__/r04-t0b-pkg3-feishu-client.unit.test.js",
+      "category": "test_only",
+      "hit_count": 1,
+      "hits": [
+        {
+          "line": 464,
+          "text": "if (url.endsWith('/records/batch_create')) {"
+        }
+      ]
+    },
+    {
+      "path": "server/services/feishuBitableClient.js",
+      "category": "allowed_production_outbox_writer",
+      "hit_count": 2,
+      "hits": [
+        {
+          "line": 699,
+          "text": "return `/open-apis/bitable/v1/apps/${encodeURIComponent(String(appToken))}/tables/${encodeURIComponent(String(tableId))}`;"
+        },
+        {
+          "line": 813,
+          "text": "path: `${tableBasePath(appToken, tableId)}/records/batch_create`,"
+        }
+      ]
+    }
+  ]
+}

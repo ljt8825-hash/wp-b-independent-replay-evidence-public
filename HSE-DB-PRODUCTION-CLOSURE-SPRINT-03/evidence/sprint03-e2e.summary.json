@@ -1,0 +1,43 @@
+{
+  "tag": "e2e",
+  "wt": "D:\\hse-temp-cache\\wave2-closure-sprint-03\\worktrees\\wt-closure",
+  "serverDir": "D:\\hse-temp-cache\\wave2-closure-sprint-03\\worktrees\\wt-closure\\server",
+  "head": "4a2baf3c0338f321020efe8a9dfb14dabe92f11f",
+  "command": "C:\\Users\\honey\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\443d029cf52a32ab98529bf54f395ce1\\node\\node.exe D:\\hse-temp-cache\\wave2-closure-sprint-03\\worktrees\\wt-closure\\server\\node_modules\\jest\\bin\\jest.js --runInBand --ci --no-cache --cacheDirectory C:\\Users\\honey\\AppData\\Local\\Temp\\jest-cache-worktrees-e2e --json --outputFile D:\\hse-temp-cache\\wave2-closure-sprint-03\\evidence\\regression\\e2e\\e2e.jest.json --config jest.r03-pg.config.js --runTestsByPath D:\\hse-temp-cache\\wave2-closure-sprint-03\\worktrees\\wt-closure\\server\\__tests__\\r03-pg\\r04-t0b-int-fix01-e2e.test.js",
+  "cwd": "D:\\hse-temp-cache\\wave2-closure-sprint-03\\worktrees\\wt-closure\\server",
+  "envSummary": {
+    "NODE_ENV": "test",
+    "DB_NAME": "test_r04_dualdeploy_preprod_01",
+    "R03_TEST_PG_DBNAME": "test_r04_dualdeploy_preprod_01",
+    "ALLOW_INTEGRATION_TESTS": "true",
+    "FEISHU_SYNC_ENABLED": "false",
+    "ATTACHMENT_STORAGE_DRIVER": "mock"
+  },
+  "exitCode": 0,
+  "signal": null,
+  "timedOut": false,
+  "durationMs": 5467,
+  "logPaths": {
+    "jestJson": "D:\\hse-temp-cache\\wave2-closure-sprint-03\\evidence\\regression\\e2e\\e2e.jest.json",
+    "stdout": "D:\\hse-temp-cache\\wave2-closure-sprint-03\\evidence\\regression\\e2e\\e2e.stdout.log",
+    "stderr": "D:\\hse-temp-cache\\wave2-closure-sprint-03\\evidence\\regression\\e2e\\e2e.stderr.log"
+  },
+  "gitStatusBefore": " M grid-mobile-cloudflare/worker/storage/feishuAdapter.js\n M server/db/audit/t3-schema-compat-audit.json\n M server/scripts/audit-feishu-write-paths.cjs\n M server/scripts/r04-legacy-migration.cjs\n?? server/__tests__/r04-legacy-feishu-write-guard.unit.test.js\n",
+  "gitStatusAfter": " M grid-mobile-cloudflare/worker/storage/feishuAdapter.js\n M server/db/audit/t3-schema-compat-audit.json\n M server/scripts/audit-feishu-write-paths.cjs\n M server/scripts/r04-legacy-migration.cjs\n?? server/__tests__/r04-legacy-feishu-write-guard.unit.test.js\n",
+  "dirtyAfterNotInBefore": [],
+  "suites": {
+    "total": 1,
+    "passed": 1,
+    "failed": 0
+  },
+  "tests": {
+    "total": 7,
+    "passed": 7,
+    "failed": 0,
+    "pending": 0,
+    "todo": 0,
+    "skipped": 0
+  },
+  "failedTests": [],
+  "failedTestKeys": []
+}

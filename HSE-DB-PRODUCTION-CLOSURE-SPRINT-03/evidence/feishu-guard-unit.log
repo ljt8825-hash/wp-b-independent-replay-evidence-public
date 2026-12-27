@@ -1,0 +1,16 @@
+PASS __tests__/r04-legacy-feishu-write-guard.unit.test.js
+  旧 Cloudflare Worker 飞书写入口默认停用保护
+    √ 未显式开启 LEGACY_FEISHU_WRITE_ENABLED 时 createRecords/updateRecord/batchDelete 均拒绝执行 (101 ms)
+    √ assertLegacyFeishuWriteEnabled 默认抛错，仅在明确 true 时放行且不发起网络请求 (79 ms)
+
+PASS __tests__/r04-feishu-write-governance.unit.test.js
+  飞书写入入口治理静态审计
+    √ 所有命中入口均已分类，无未分类运行时代码 (1 ms)
+    √ 服务端唯一允许的业务写入者为 Outbox Worker 适配器 feishuBitableClient (2 ms)
+    √ 旧 Cloudflare Worker 直接写飞书入口被显式标记为切换前阻断项 (1 ms)
+
+Test Suites: 2 passed, 2 total
+Tests:       5 passed, 5 total
+Snapshots:   0 total
+Time:        2.346 s, estimated 4 s
+Ran all test suites within paths "__tests__/r04-feishu-write-governance.unit.test.js", "__tests__/r04-legacy-feishu-write-guard.unit.test.js".
