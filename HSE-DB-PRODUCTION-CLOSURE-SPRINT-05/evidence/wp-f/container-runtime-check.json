@@ -1,0 +1,19 @@
+{
+  "hostWindows": [
+    {
+      "command": "docker",
+      "available": false
+    },
+    {
+      "command": "podman",
+      "available": false
+    },
+    {
+      "command": "nerdctl",
+      "available": false
+    }
+  ],
+  "hostWindowsWsl": "No WSL distro installed (wsl -l -v exit -1)",
+  "hostVm": "Ubuntu 22.04.5 LTS: docker/podman/nerdctl/buildah all MISSING",
+  "conclusion": "EXTERNAL_BLOCKED: no container runtime in any visible environment; no Docker build/run attempted; static inspection only"
+}

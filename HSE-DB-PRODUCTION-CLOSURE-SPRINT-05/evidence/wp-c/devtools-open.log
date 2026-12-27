@@ -1,0 +1,10 @@
+[1228/071846.092:ERROR:third_party\crashpad\crashpad\util\win\registration_protocol_win.cc:136] TransactNamedPipe: 有更多数据可用。 (0xEA)
+- initialize
+
+(node:31584) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `微信开发者工具 --trace-deprecation ...` to show where the warning was created)
+× IDE may already started at port 40410, trying to connect
+
+√ IDE server started successfully, listening on http://127.0.0.1:40410
+- preparing
+√ open

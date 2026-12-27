@@ -1,0 +1,75 @@
+{
+  "tag": "s05full",
+  "wt": "D:\\hse-temp-cache\\wave2-closure-sprint-05\\clean-checkout",
+  "serverDir": "D:\\hse-temp-cache\\wave2-closure-sprint-05\\clean-checkout\\server",
+  "head": "3ba17632539205bb09517b0c79554f28a8521f77",
+  "command": "C:\\Users\\honey\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\443d029cf52a32ab98529bf54f395ce1\\node\\node.exe D:\\hse-temp-cache\\wave2-closure-sprint-05\\clean-checkout\\server\\node_modules\\jest\\bin\\jest.js --runInBand --ci --no-cache --cacheDirectory C:\\Users\\honey\\AppData\\Local\\Temp\\jest-cache-wave2-closure-sprint-05-s05full --json --outputFile D:\\hse-temp-cache\\wave2-closure-sprint-05\\evidence\\final-clean\\jest\\s05full.jest.json --config jest.config.js",
+  "cwd": "D:\\hse-temp-cache\\wave2-closure-sprint-05\\clean-checkout\\server",
+  "envSummary": {
+    "NODE_ENV": "test",
+    "DB_NAME": null,
+    "R03_TEST_PG_DBNAME": null,
+    "ALLOW_INTEGRATION_TESTS": null,
+    "FEISHU_SYNC_ENABLED": "false",
+    "ATTACHMENT_STORAGE_DRIVER": "mock"
+  },
+  "exitCode": 1,
+  "signal": null,
+  "timedOut": false,
+  "durationMs": 169258,
+  "logPaths": {
+    "jestJson": "D:\\hse-temp-cache\\wave2-closure-sprint-05\\evidence\\final-clean\\jest\\s05full.jest.json",
+    "stdout": "D:\\hse-temp-cache\\wave2-closure-sprint-05\\evidence\\final-clean\\jest\\s05full.stdout.log",
+    "stderr": "D:\\hse-temp-cache\\wave2-closure-sprint-05\\evidence\\final-clean\\jest\\s05full.stderr.log"
+  },
+  "gitStatusBefore": "",
+  "gitStatusAfter": " M \"docs/AI\\346\\231\\272\\350\\203\\275\\345\\210\\206\\346\\236\\220/HSE-LEGACY-HAZARD-SAFE-CLOSURE-FIX-09/evidence/fix09-unit-evidence.json\"\n",
+  "dirtyAfterNotInBefore": [
+    " M \"docs/AI\\346\\231\\272\\350\\203\\275\\345\\210\\206\\346\\236\\220/HSE-LEGACY-HAZARD-SAFE-CLOSURE-FIX-09/evidence/fix09-unit-evidence.json\""
+  ],
+  "suites": {
+    "total": 153,
+    "passed": 150,
+    "failed": 3
+  },
+  "tests": {
+    "total": 2653,
+    "passed": 2649,
+    "failed": 4,
+    "pending": 0,
+    "todo": 0,
+    "skipped": 0
+  },
+  "failedTests": [
+    {
+      "testPath": "server/services/ai/aiCapabilityLayer.unit.test.js",
+      "fullName": "Prompt Registry（aiPromptRegistry） aiService 9 个模板引用应已注册",
+      "firstFailureLine": "Error: expect(received).toBe(expected) // Object.is equality",
+      "failureMessage": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 10\nReceived: 18\n    at Object.toBe (D:\\hse-temp-cache\\wave2-closure-sprint-05\\clean-checkout\\server\\services\\ai\\aiCapabilityLayer.unit.test.js:319:27)\n    at Promise.finally.completed (D:\\hse-temp-cache\\p1-wave1-parallel-01\\server-node_modules\\jest-circus\\build\\jestAdapterInit.js:1561:28)\n    at new Promise (<anonymous>)\n    at callAsyncCircusFn (D:\\hse-temp-cache\\p1-wave1-parallel-01\\server-node_modules\\jest-circus\\build\\jestAdapterInit.js:1501:10)\n    at _callCircusTest (D:\\hse-temp-cache\\p1-wave1-parallel-01\\server-node_modules\\jest-circus\\build\\jestAdapterInit.js:1011:40)\n    at _runTest (D:\\hse-temp-cache\\p1-wave1-parallel-01\\server-node_modules\\jest-circus\\build\\jestAdapterInit.js:951:3)\n    at D:\\hse-temp-cache\\p1-wave1-parallel-01\\server-node_modules\\jest-circus\\build\\jestAdapterInit.js:853:7\n    at _runTestsForDescribeBlock (D:\\hse-temp-cache\\p1-wave1-parallel-01\\server-node_modules\\jest-circus\\build\\jestAdapterInit.js:866:11)\n    at _runTestsForDescribeBlock (D:\\hse-temp-cache\\p1-wave1-parallel-01\\server-node_modules\\jest-circus\\build\\jestAdapterInit.js:861:11)\n    at run (D:\\hse-temp-cache\\p1-wave1-parallel-01\\server-node_modules\\jest-circus\\build\\jestAdapterInit.js:765:3)\n    at runAndTransformResultsToJestFormat (D:\\hse-temp-cache\\p1-wave1-parallel-01\\server-node_modules\\jest-circus\\build\\jestAdapterInit.js:1993:21)\n    at jestAdapter (D:\\hse-temp-cache\\p1-wave1-parallel-01\\server-node_modules\\jest-circus\\build\\runner.js:110:25)\n    at runTestInternal (D:\\hse-temp-cache\\p1-wave1-parallel-01\\server-node_modules\\jest-runner\\build\\index.js:298:22)\n    at runTest (D:\\hse-temp-cache\\p1-wave1-parallel-01\\server-node_modules\\jest-runner\\build\\index.js:366:13)"
+    },
+    {
+      "testPath": "server/services/ai/aiCapabilityLayer.unit.test.js",
+      "fullName": "Provider 注册表（aiProviderRegistry） GrokProvider 统一接口契约：name/type/capabilities/getMetadata/chat 委托 aiService",
+      "firstFailureLine": "Error: expect(jest.fn()).toHaveBeenCalledWith(...expected)",
+      "failureMessage": "Error: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: \"hi\", undefined\nReceived: \"hi\", {\"provider\": \"grok\"}\n\nNumber of calls: 1\n    at Object.toHaveBeenCalledWith (D:\\hse-temp-cache\\wave2-closure-sprint-05\\clean-checkout\\server\\services\\ai\\aiCapabilityLayer.unit.test.js:531:28)"
+    },
+    {
+      "testPath": "server/services/ruleEngine/__tests__/violationAdapter.unit.test.js",
+      "fullName": "violationAdapter · scan 计分口径 公司查处 5 分 / 乡镇查处 1 分 / 未标注 1 分；非考核对象与无日期跳过；口径 scanned=2 assessed=1",
+      "firstFailureLine": "Error: expect(received).toBe(expected) // Object.is equality",
+      "failureMessage": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 5\nReceived: 1\n    at Object.toBe (D:\\hse-temp-cache\\wave2-closure-sprint-05\\clean-checkout\\server\\services\\ruleEngine\\__tests__\\violationAdapter.unit.test.js:143:30)"
+    },
+    {
+      "testPath": "server/__tests__/hazard-edit-delete-boundary.unit.test.js",
+      "fullName": "WP-04 状态流转与删除边界 9. review / close 仍为 fail-closed（零写入）",
+      "firstFailureLine": "TypeError: Cannot read properties of undefined (reading 'release')",
+      "failureMessage": "TypeError: Cannot read properties of undefined (reading 'release')\n    at Object.release [as review] (D:\\hse-temp-cache\\wave2-closure-sprint-05\\clean-checkout\\server\\services\\hazardService.js:1431:12)\n    at Object.<anonymous> (D:\\hse-temp-cache\\wave2-closure-sprint-05\\clean-checkout\\server\\__tests__\\hazard-edit-delete-boundary.unit.test.js:202:15)"
+    }
+  ],
+  "failedTestKeys": [
+    "server/services/ai/aiCapabilityLayer.unit.test.js :: Prompt Registry（aiPromptRegistry） aiService 9 个模板引用应已注册",
+    "server/services/ai/aiCapabilityLayer.unit.test.js :: Provider 注册表（aiProviderRegistry） GrokProvider 统一接口契约：name/type/capabilities/getMetadata/chat 委托 aiService",
+    "server/services/ruleEngine/__tests__/violationAdapter.unit.test.js :: violationAdapter · scan 计分口径 公司查处 5 分 / 乡镇查处 1 分 / 未标注 1 分；非考核对象与无日期跳过；口径 scanned=2 assessed=1",
+    "server/__tests__/hazard-edit-delete-boundary.unit.test.js :: WP-04 状态流转与删除边界 9. review / close 仍为 fail-closed（零写入）"
+  ]
+}

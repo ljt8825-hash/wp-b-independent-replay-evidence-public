@@ -1,0 +1,43 @@
+{
+  "tag": "wpa",
+  "wt": "D:\\hse-temp-cache\\wave2-closure-sprint-05\\clean-checkout",
+  "serverDir": "D:\\hse-temp-cache\\wave2-closure-sprint-05\\clean-checkout\\server",
+  "head": "0cb97ec8b87171f533c358831bba5f262cf430f6",
+  "command": "C:\\Users\\honey\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\443d029cf52a32ab98529bf54f395ce1\\node\\node.exe D:\\hse-temp-cache\\wave2-closure-sprint-05\\clean-checkout\\server\\node_modules\\jest\\bin\\jest.js --runInBand --ci --no-cache --cacheDirectory C:\\Users\\honey\\AppData\\Local\\Temp\\jest-cache-wave2-closure-sprint-05-wpa --json --outputFile D:\\hse-temp-cache\\wave2-closure-sprint-05\\evidence\\final-clean\\wp-a-attachments\\wpa.jest.json --config jest.config.js --runTestsByPath D:\\hse-temp-cache\\wave2-closure-sprint-05\\clean-checkout\\server\\__tests__\\r03-attachments.unit.test.js D:\\hse-temp-cache\\wave2-closure-sprint-05\\clean-checkout\\server\\__tests__\\fix01-attachment-authz.unit.test.js D:\\hse-temp-cache\\wave2-closure-sprint-05\\clean-checkout\\server\\__tests__\\fix01-upload-resource.unit.test.js D:\\hse-temp-cache\\wave2-closure-sprint-05\\clean-checkout\\server\\__tests__\\r03-closure-upload-static.unit.test.js",
+  "cwd": "D:\\hse-temp-cache\\wave2-closure-sprint-05\\clean-checkout\\server",
+  "envSummary": {
+    "NODE_ENV": "test",
+    "DB_NAME": null,
+    "R03_TEST_PG_DBNAME": null,
+    "ALLOW_INTEGRATION_TESTS": null,
+    "FEISHU_SYNC_ENABLED": "false",
+    "ATTACHMENT_STORAGE_DRIVER": "mock"
+  },
+  "exitCode": 0,
+  "signal": null,
+  "timedOut": false,
+  "durationMs": 10340,
+  "logPaths": {
+    "jestJson": "D:\\hse-temp-cache\\wave2-closure-sprint-05\\evidence\\final-clean\\wp-a-attachments\\wpa.jest.json",
+    "stdout": "D:\\hse-temp-cache\\wave2-closure-sprint-05\\evidence\\final-clean\\wp-a-attachments\\wpa.stdout.log",
+    "stderr": "D:\\hse-temp-cache\\wave2-closure-sprint-05\\evidence\\final-clean\\wp-a-attachments\\wpa.stderr.log"
+  },
+  "gitStatusBefore": "",
+  "gitStatusAfter": "",
+  "dirtyAfterNotInBefore": [],
+  "suites": {
+    "total": 4,
+    "passed": 4,
+    "failed": 0
+  },
+  "tests": {
+    "total": 66,
+    "passed": 66,
+    "failed": 0,
+    "pending": 0,
+    "todo": 0,
+    "skipped": 0
+  },
+  "failedTests": [],
+  "failedTestKeys": []
+}

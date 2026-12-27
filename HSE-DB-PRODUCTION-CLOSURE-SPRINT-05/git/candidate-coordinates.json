@@ -1,0 +1,12 @@
+{
+  "repository": "ljt8825-hash/HSE",
+  "branch": "local/prod-closure-sprint05",
+  "baselineBranch": "local/prod-closure-sprint04",
+  "baselineHead": "58a8aed087236fc92229b7de63a34e8a17a14cd9",
+  "baselineTree": "4e8b71b3ad2ddc98d34c8efd9258a8baa6bc5f2e",
+  "candidateHead": "3ba17632539205bb09517b0c79554f28a8521f77",
+  "candidateTree": "5530082cc071c3e29f92ac9c5f4984a023e5b1ff",
+  "candidateParent": "58a8aed087236fc92229b7de63a34e8a17a14cd9",
+  "worktreeStatus": "",
+  "note": "Local candidate only; not pushed to GitHub HSE repository."
+}

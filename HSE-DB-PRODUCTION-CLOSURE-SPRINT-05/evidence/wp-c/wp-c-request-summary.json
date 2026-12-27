@@ -1,0 +1,18 @@
+{
+  "totalRequests": 61.0,
+  "distinctUrls": 9,
+  "v1BusinessUrls": [
+    "/api/mobile/v1/me",
+    "/api/mobile/v1/inbox",
+    "/api/mobile/v1/summary",
+    "/api/mobile/v1/hazard/list",
+    "/api/mobile/v1/org/subordinates",
+    "/api/mobile/v1/patrol/meta",
+    "/api/mobile/v1/patrol/records"
+  ],
+  "nonV1Urls": [
+    "/api/wechat-auth/login",
+    "/api/health"
+  ],
+  "oldLegacyUrls": []
+}

@@ -1,0 +1,43 @@
+{
+  "tag": "outboxrt",
+  "wt": "D:\\hse-temp-cache\\wave2-closure-sprint-05\\clean-checkout",
+  "serverDir": "D:\\hse-temp-cache\\wave2-closure-sprint-05\\clean-checkout\\server",
+  "head": "3ba17632539205bb09517b0c79554f28a8521f77",
+  "command": "C:\\Users\\honey\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\443d029cf52a32ab98529bf54f395ce1\\node\\node.exe D:\\hse-temp-cache\\wave2-closure-sprint-05\\clean-checkout\\server\\node_modules\\jest\\bin\\jest.js --runInBand --ci --no-cache --cacheDirectory C:\\Users\\honey\\AppData\\Local\\Temp\\jest-cache-wave2-closure-sprint-05-outboxrt --json --outputFile D:\\hse-temp-cache\\wave2-closure-sprint-05\\evidence\\final-clean\\outbox-runtime\\outboxrt.jest.json --config jest.r03-pg.config.js --runTestsByPath D:\\hse-temp-cache\\wave2-closure-sprint-05\\clean-checkout\\server\\__tests__\\r03-pg\\r04-t0b-pkg2-outbox-runtime.test.js",
+  "cwd": "D:\\hse-temp-cache\\wave2-closure-sprint-05\\clean-checkout\\server",
+  "envSummary": {
+    "NODE_ENV": "test",
+    "DB_NAME": "test_hse_t0b_pkg2_01",
+    "R03_TEST_PG_DBNAME": "test_hse_t0b_pkg2_01",
+    "ALLOW_INTEGRATION_TESTS": "true",
+    "FEISHU_SYNC_ENABLED": "false",
+    "ATTACHMENT_STORAGE_DRIVER": "mock"
+  },
+  "exitCode": 0,
+  "signal": null,
+  "timedOut": false,
+  "durationMs": 9078,
+  "logPaths": {
+    "jestJson": "D:\\hse-temp-cache\\wave2-closure-sprint-05\\evidence\\final-clean\\outbox-runtime\\outboxrt.jest.json",
+    "stdout": "D:\\hse-temp-cache\\wave2-closure-sprint-05\\evidence\\final-clean\\outbox-runtime\\outboxrt.stdout.log",
+    "stderr": "D:\\hse-temp-cache\\wave2-closure-sprint-05\\evidence\\final-clean\\outbox-runtime\\outboxrt.stderr.log"
+  },
+  "gitStatusBefore": "",
+  "gitStatusAfter": "",
+  "dirtyAfterNotInBefore": [],
+  "suites": {
+    "total": 1,
+    "passed": 1,
+    "failed": 0
+  },
+  "tests": {
+    "total": 13,
+    "passed": 13,
+    "failed": 0,
+    "pending": 0,
+    "todo": 0,
+    "skipped": 0
+  },
+  "failedTests": [],
+  "failedTestKeys": []
+}

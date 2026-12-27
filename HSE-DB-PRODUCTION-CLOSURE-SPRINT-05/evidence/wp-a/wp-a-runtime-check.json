@@ -1,0 +1,10 @@
+{
+  "envCosKeys": [],
+  "driverDefault": "cos",
+  "failClosed": true,
+  "error": "COS 存储凭证未配置",
+  "cosFailClosed": true,
+  "cosError": "COS 存储凭证未配置",
+  "mockProdBlocked": true,
+  "mockProdError": "生产环境默认禁止启用 mock 附件存储驱动"
+}

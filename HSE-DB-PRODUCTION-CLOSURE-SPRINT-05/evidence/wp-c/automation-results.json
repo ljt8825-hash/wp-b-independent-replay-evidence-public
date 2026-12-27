@@ -1,0 +1,235 @@
+{
+  "ok": true,
+  "connected": true,
+  "systemInfo": {
+    "model": "iPhone 12/13 (Pro)",
+    "platform": "devtools",
+    "SDKVersion": "2.32.3",
+    "system": "iOS 10.0.1"
+  },
+  "pages": [
+    {
+      "name": "home",
+      "path": "pages/home/home",
+      "dataKeys": [
+        "employee",
+        "roleText",
+        "avatarText",
+        "phoneText",
+        "gpsText",
+        "gpsState",
+        "lat",
+        "lng",
+        "stats",
+        "showRectified",
+        "todoCount",
+        "todos",
+        "canPatrol",
+        "isHazard",
+        "trainingEnabled",
+        "trainingTitle",
+        "isTest",
+        "loaded",
+        "error",
+        "menuCards"
+      ],
+      "summary": {
+        "error": "",
+        "todos": {
+          "length": 1,
+          "sample": [
+            "text",
+            "tab",
+            "arrow"
+          ]
+        },
+        "employee": [
+          "name",
+          "employee_code",
+          "department",
+          "position",
+          "grid_level",
+          "employeeId",
+          "role",
+          "systemRole"
+        ]
+      },
+      "screenshot": "shot-home.png",
+      "requestedRoute": "/pages/home/home"
+    },
+    {
+      "name": "me",
+      "path": "pages/me/me",
+      "dataKeys": [
+        "employee",
+        "phoneMasked",
+        "avatarText",
+        "version",
+        "pending",
+        "done",
+        "isManager",
+        "isHazard"
+      ],
+      "summary": {
+        "employee": [
+          "employeeId",
+          "employeeCode",
+          "employeeName",
+          "department",
+          "name",
+          "employee_code",
+          "phone",
+          "role"
+        ]
+      },
+      "screenshot": "shot-me.png",
+      "requestedRoute": "/pages/me/me"
+    },
+    {
+      "name": "hazard-list",
+      "path": "pages/hazard/list/list",
+      "dataKeys": [
+        "scope",
+        "canAll",
+        "rows",
+        "loading",
+        "error",
+        "emptyText"
+      ],
+      "summary": {
+        "loading": false,
+        "error": ""
+      },
+      "screenshot": "shot-hazard-list.png",
+      "requestedRoute": "/pages/hazard/list/list"
+    },
+    {
+      "name": "training-home",
+      "path": "pages/training/home/home",
+      "dataKeys": [
+        "loading",
+        "error",
+        "forbidden",
+        "month",
+        "monthText",
+        "monthValues",
+        "monthRange",
+        "monthIndex",
+        "mode",
+        "auditor",
+        "manager",
+        "roleText",
+        "town",
+        "isTest",
+        "totals",
+        "stats",
+        "progress",
+        "reminderMissing",
+        "onboardUntrained",
+        "todoCount"
+      ],
+      "summary": {
+        "loading": false,
+        "error": "",
+        "totals": [
+          "pending",
+          "approved",
+          "rejected"
+        ]
+      },
+      "screenshot": "shot-training-home.png",
+      "requestedRoute": "/pages/training/home/home"
+    },
+    {
+      "name": "records",
+      "path": "pages/records/records",
+      "dataKeys": [
+        "tabs",
+        "tab",
+        "items",
+        "monthMode",
+        "month",
+        "hasMore",
+        "loading",
+        "error"
+      ],
+      "summary": {
+        "loading": false,
+        "error": "本月暂无记录",
+        "items": {
+          "length": 0,
+          "sample": []
+        }
+      },
+      "screenshot": "shot-records.png",
+      "requestedRoute": "/pages/records/records"
+    },
+    {
+      "name": "check",
+      "path": "pages/check/check",
+      "dataKeys": [
+        "step",
+        "photos",
+        "problemTypes",
+        "problemIndex",
+        "description",
+        "showPatrolForm",
+        "metaReady",
+        "metaMessage",
+        "grid",
+        "submitting",
+        "myPending",
+        "dispatchPending",
+        "isDispatchRole",
+        "role"
+      ],
+      "summary": {},
+      "screenshot": "shot-check.png",
+      "requestedRoute": "/pages/check/check"
+    },
+    {
+      "name": "person",
+      "path": "pages/person/person",
+      "dataKeys": [
+        "mode",
+        "view",
+        "people",
+        "towns",
+        "townPeople",
+        "townName",
+        "currentUnder",
+        "title",
+        "keyword",
+        "searching",
+        "results",
+        "loading",
+        "error"
+      ],
+      "summary": {
+        "loading": false,
+        "error": ""
+      },
+      "screenshot": "shot-person.png",
+      "requestedRoute": "/pages/person/person"
+    },
+    {
+      "name": "invalid-token",
+      "path": "pages/me/me",
+      "dataKeys": [
+        "employee",
+        "phoneMasked",
+        "avatarText",
+        "version",
+        "pending",
+        "done",
+        "isManager",
+        "isHazard"
+      ],
+      "screenshot": "shot-invalid-token.png",
+      "sessionCleared": true,
+      "storedType": "string"
+    }
+  ],
+  "exceptions": [],
+  "consoleWarnings": []
+}
