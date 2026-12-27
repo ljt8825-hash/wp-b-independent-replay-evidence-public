@@ -1,0 +1,64 @@
+{
+  "task": "HSE-DB-DUAL-DEPLOYMENT-SPRINT-01",
+  "generated_at_local": "2026-12-27T21:00:00+08:00",
+  "overall_status": "PASS_WITH_GAPS",
+  "status_breakdown": {
+    "A_pg_migration": "VERIFIED_IN_ISOLATED_PG",
+    "B_outbox_worker": "VERIFIED_WITH_MOCK_FEISHU",
+    "C_feishu_one_way": "EXTERNAL_BLOCKED",
+    "D_miniprogram_unified_entry": "BLOCKED_P0_NOT_MIGRATED",
+    "E_legacy_migration": "PARTIAL_TOOL_VERIFIED_REAL_DATA_NOT_VERIFIED",
+    "F_preprod_deploy_rollback": "PARTIAL_PROCESS_AND_PG_VERIFIED_DOCKER_EXTERNAL_BLOCKED"
+  },
+  "candidate": {
+    "branch": "local/prod-readiness-candidate",
+    "parent": "62f8b75b33a7c9f7358bc44ec4335298486dca7f",
+    "head": "7dcbc9a1990544b4ed60813fe774a54fa28cc5ee",
+    "tree": "fbb9279ce573d93f14ec89157d274c76df58110d",
+    "pushed": false,
+    "working_tree_clean_after_commit": true
+  },
+  "new_files_committed": [
+    "server/db/migrations/006_r04_dual_deploy_audit_table.sql",
+    "server/db/migrations/rollback/006_r04_dual_deploy_audit_table_down.sql",
+    "server/db/migrations/007_r04_legacy_migration_ledger.sql",
+    "server/db/migrations/rollback/007_r04_legacy_migration_ledger_down.sql",
+    "server/scripts/pg-schema-inventory.cjs",
+    "server/scripts/r04-legacy-migration.cjs",
+    "server/db/audit/t3-schema-compat-audit.json"
+  ],
+  "test_evidence": {
+    "fresh_pg_migrations_001_005_006_007": "applied_and_idempotent_up_verified",
+    "e2e_pg_outbox_worker_mock_feishu": {"passed": 7, "total": 7, "db": "test_r04_dualdeploy_preprod_01"},
+    "outbox_runtime_real_pg": {"passed": 13, "total": 13, "db": "test_hse_t0b_pkg2_01"},
+    "outbox_runtime_fresh_minimal_schema": {"passed": 12, "total": 13, "note": "viewer auth 503 due to minimal base auth tables, not migration SQL defect"},
+    "t3_schema_compat_audit_unit": {"passed": 22, "total": 22},
+    "legacy_migration_synthetic": {
+      "dry_run": {"exit": 0, "totalLines": 8, "uniqueRecords": 6, "staged": 5, "orphan": 1, "failed": 1, "duplicateLines": 1},
+      "interrupt_after_3": {"exit": 1, "status": "failed", "checkpoint": 3},
+      "resume": {"exit": 0, "status": "completed", "reconciled": true, "checkpoint": 8, "staged": 5, "orphan": 1, "failed": 1},
+      "rerun_same_batch": {"exit": 0, "alreadyCompleted": true, "reconciled": true},
+      "ledger_rows": {"records": 6, "failures": 2}
+    },
+    "express_production_mode_process": {
+      "runs": 2,
+      "health_ok": 2,
+      "port": 3987,
+      "note": "fail-fast on missing JWT_SECRET/JWT_REFRESH_SECRET/DB_PASSWORD; passes after env set"
+    },
+    "pg_backup_restore_rollback": {
+      "pg_dump_format": "custom",
+      "pg_restore_list_lines": 162,
+      "restore_exit": 0,
+      "migration_007_down_up_core_counts_unchanged": "pg_sync_outbox=36, training_activity_records=36, external_record_map=16",
+      "restore_counts": "tables=14, ledger_records=6, ledger_failures=2, outbox=36, activities=36, maps=16"
+    }
+  },
+  "remaining_p0_gaps": [
+    "D线58行非v1 /api/mobile/* 未迁移到Express /api/mobile/v1/*，Express v1仅5个路由",
+    "C线无真实测试飞书应用授权，真实飞书限流/超时/权限失效联调未执行；旧Cloudflare Worker仍存在直接写飞书入口",
+    "E线真实旧H5/飞书数据源未提供，尚未写入正式业务表，COS附件迁移与全量对账未验证",
+    "F线本机无Docker/Podman，Node24镜像构建与容器预生产运行未实测"
+  ],
+  "evidence_root": "D:\\hse-temp-cache\\wave2-level1-impl-01\\evidence\\dual-sprint"
+}
