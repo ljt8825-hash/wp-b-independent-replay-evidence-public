@@ -6,7 +6,6 @@ bytes	file
 3974	ACCEPTANCE_SUMMARY.json
 1819	evidence/db-verification-clean.log
 1416	evidence/express-startup-clean.log
-10871	evidence/jest-precommit2
 1352883	evidence/jest/sprint04-full-clean.jest.json
 673594	evidence/jest/sprint04-full-clean.stderr.log
 0	evidence/jest/sprint04-full-clean.stdout.log
@@ -23,7 +22,7 @@ bytes	file
 1141	evidence/start-check.cjs
 4930	evidence/v1-route-registration.json
 14290	page-api-service-pg-mapping.json
-8987	REPORT.md
+9065	REPORT.md
 987	SENSITIVE_SCAN.md
 4930	v1-route-registration.json
-1065	FILE_SIZES.txt
+1034	FILE_SIZES.txt

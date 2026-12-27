@@ -66,7 +66,7 @@ Sprint-04 实际在**单个独立 worktree、单个分支**内完成 A1–A5 全
   3. `violationAdapter.unit.test.js` 计分口径
   4. `hazard-edit-delete-boundary.unit.test.js` review/close fail-closed
 - 全量测试回写的 `fix09-unit-evidence.json` 已 `git checkout --` 恢复。
-- 原始日志：`evidence/jest/sprint04-full-clean.*`；提交前复跑：`evidence/jest-precommit2/*`
+- 原始日志：`evidence/jest/sprint04-full-clean.*`；提交前复跑留档于本地 `D:\hse-temp-cache\wave2-closure-sprint-04\evidence\jest-precommit2\`（不随包上传）。
 
 ### 小程序类型检查
 - `tsc --noEmit --skipLibCheck -p miniprogram/tsconfig.json`：exit=0，无错误。
