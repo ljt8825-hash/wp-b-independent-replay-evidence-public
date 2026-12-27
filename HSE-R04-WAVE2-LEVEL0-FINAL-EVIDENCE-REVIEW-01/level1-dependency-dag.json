@@ -1,0 +1,52 @@
+{
+  "generatedAt": "2026-12-27",
+  "baseline": {
+    "branch": "local/w2-integration-20",
+    "head": "20294a56b2b27d855f2d9ee31a81bcdba83b5561",
+    "tree": "401a111c572e9472fecf6ddd5066e9884630664d",
+    "parent": "b840c935cfeb5d8178b4bba3a80c62e12160888d"
+  },
+  "predecessorPackagesAlreadyIntegrated": {
+    "W2-B01": "e898b51b53745337f612b9238ea3aac7d7c7b66f",
+    "W2-C01": "5b8080de2032babcbcac9ad2a0247290baab1c9f"
+  },
+  "nodes": [
+    { "id": "W2-B02", "dependsOn": ["W2-B01"], "pgDb": "test_w2prep_b_w2b02", "plannedBranch": "local/w2-w2-b02", "plannedWorktree": "D:\\hse-temp-cache\\wave2-impl-wt-w2-b02" },
+    { "id": "W2-B03", "dependsOn": ["W2-B01"], "pgDb": "test_w2prep_b_w2b03", "plannedBranch": "local/w2-w2-b03", "plannedWorktree": "D:\\hse-temp-cache\\wave2-impl-wt-w2-b03" },
+    { "id": "W2-B08", "dependsOn": ["W2-B01"], "pgDb": "test_w2prep_b_w2b08", "plannedBranch": "local/w2-w2-b08", "plannedWorktree": "D:\\hse-temp-cache\\wave2-impl-wt-w2-b08" },
+    { "id": "W2-B09", "dependsOn": ["W2-B01"], "pgDb": "test_w2prep_b_w2b09", "plannedBranch": "local/w2-w2-b09", "plannedWorktree": "D:\\hse-temp-cache\\wave2-impl-wt-w2-b09" },
+    { "id": "W2-B10", "dependsOn": ["W2-B01"], "pgDb": "test_w2prep_b_w2b10", "plannedBranch": "local/w2-w2-b10", "plannedWorktree": "D:\\hse-temp-cache\\wave2-impl-wt-w2-b10" },
+    { "id": "W2-B11", "dependsOn": ["W2-B01"], "pgDb": "test_w2prep_b_w2b11", "plannedBranch": "local/w2-w2-b11", "plannedWorktree": "D:\\hse-temp-cache\\wave2-impl-wt-w2-b11" },
+    { "id": "W2-C02", "dependsOn": ["W2-C01"], "pgDb": null, "plannedBranch": "local/w2-c02", "plannedWorktree": "D:\\hse-temp-cache\\wave2-impl-wt-w2-c02" }
+  ],
+  "effectiveEdgesAfterBaseline": [],
+  "edgesFromIntegratedDependencies": [
+    { "from": "W2-B01@20294a56", "to": "W2-B02" },
+    { "from": "W2-B01@20294a56", "to": "W2-B03" },
+    { "from": "W2-B01@20294a56", "to": "W2-B08" },
+    { "from": "W2-B01@20294a56", "to": "W2-B09" },
+    { "from": "W2-B01@20294a56", "to": "W2-B10" },
+    { "from": "W2-B01@20294a56", "to": "W2-B11" },
+    { "from": "W2-C01@20294a56", "to": "W2-C02" }
+  ],
+  "parallelGroups": [
+    { "group": "G0", "packages": ["W2-B02", "W2-B03", "W2-B08", "W2-B09", "W2-B10", "W2-B11"], "maxConcurrent": 6, "pgConcurrencyCap": 2 },
+    { "group": "G1", "packages": ["W2-C02"], "maxConcurrent": 1, "note": "纯离线；可在任一已释放 worktree 执行，不占 PG 配额" }
+  ],
+  "recommendedIntegrationOrder": ["W2-B02", "W2-B03", "W2-B08", "W2-B09", "W2-B10", "W2-B11", "W2-C02"],
+  "worktreePlan": [
+    { "slot": "WT-1", "package": "W2-B02", "pg": true },
+    { "slot": "WT-2", "package": "W2-B03", "pg": true },
+    { "slot": "WT-3", "package": "W2-B08", "pg": true },
+    { "slot": "WT-4", "package": "W2-B09", "pg": true },
+    { "slot": "WT-5", "package": "W2-B10", "pg": true, "reuseAfter": "W2-C02" },
+    { "slot": "WT-6", "package": "W2-B11", "pg": true }
+  ],
+  "pgPolicy": {
+    "host": "127.0.0.1",
+    "port": 5432,
+    "databasesVerifiedEmpty": ["test_w2prep_b_w2b02", "test_w2prep_b_w2b03", "test_w2prep_b_w2b08", "test_w2prep_b_w2b09", "test_w2prep_b_w2b10", "test_w2prep_b_w2b11"],
+    "concurrencyCap": 2,
+    "runInBand": true
+  }
+}

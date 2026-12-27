@@ -1,0 +1,145 @@
+{
+  "generatedAt": "2026-12-27T11:32:20.8732673+08:00",
+  "integrationBranch": "local/w2-integration-20",
+  "integrationHead": "20294a56b2b27d855f2d9ee31a81bcdba83b5561",
+  "integrationTree": "401a111c572e9472fecf6ddd5066e9884630664d",
+  "integrationParent": "b840c935cfeb5d8178b4bba3a80c62e12160888d",
+  "preIntegrationBase": "47afdbba988b71ff1d225f0e0b01d195f5d2d3fe",
+  "packages": [
+    {
+      "wpId": "W2-A01",
+      "commit": "d732d779387fe212496baf3ee960cc84916684cb",
+      "tree": "1181a3de2b0eb2a6fe8817b4b40ca6cc0c935802",
+      "parent": "47afdbba988b71ff1d225f0e0b01d195f5d2d3fe",
+      "subject": "W2-A01: align auth codes assertions with role permissions and add fail-closed coverage",
+      "source": "实测（本地Git对象库）",
+      "status": "PASS"
+    },
+    {
+      "wpId": "W2-A02",
+      "commit": "debcd6bbc7b700eaeb70e448b856f819d42f3c39",
+      "tree": "0498dfe801d8e6f3b6c51d7f3ed9ff966a12f7e7",
+      "parent": "d732d779387fe212496baf3ee960cc84916684cb",
+      "subject": "W2-A02: gate production view glob, harden mw exclusion plugin and manifest path checks",
+      "source": "实测（本地Git对象库）",
+      "status": "PASS"
+    },
+    {
+      "wpId": "W2-A03",
+      "commit": "39de0101da4e674439a7899a7f11f6a746cab6cf",
+      "tree": "2bb25a7e7b97609d91ba9a62b0282ba159a597a5",
+      "parent": "debcd6bbc7b700eaeb70e448b856f819d42f3c39",
+      "subject": "W2-A03: target production web-naive build and enforce real dist gate",
+      "source": "实测（本地Git对象库）",
+      "status": "PASS"
+    },
+    {
+      "wpId": "W2-B01",
+      "commit": "e898b51b53745337f612b9238ea3aac7d7c7b66f",
+      "tree": "d530a46668bc15c52b835a32bea4895156919010",
+      "parent": "39de0101da4e674439a7899a7f11f6a746cab6cf",
+      "subject": "W2-B01: add client-aware explicit employee verification and remove name-based resolver",
+      "source": "实测（本地Git对象库）",
+      "status": "PASS"
+    },
+    {
+      "wpId": "W2-B12",
+      "commit": "f990721b60f66be56ea0fe1a13d618de97cda8ba",
+      "tree": "f84149a663de8a75d3251ee482e068f78f03856f",
+      "parent": "e898b51b53745337f612b9238ea3aac7d7c7b66f",
+      "subject": "W2-B12: bind driver accident statistics strictly to personnel_id without name fallback",
+      "source": "实测（本地Git对象库）",
+      "status": "PASS"
+    },
+    {
+      "wpId": "W2-B14",
+      "commit": "1b07585a7f311ad17f4e89a7e059ced2ec27418d",
+      "tree": "6318d5d20b3f1e084fc043d02e51e20256d162ab",
+      "parent": "f990721b60f66be56ea0fe1a13d618de97cda8ba",
+      "subject": "W2-B14: remove name fallback in leader dashboards and fix cockpit stale name joins",
+      "source": "实测（本地Git对象库）",
+      "status": "PASS"
+    },
+    {
+      "wpId": "W2-B17",
+      "commit": "da439cff996b6a261ca7169f505e2853f2a3ea81",
+      "tree": "188ede902d75d9e5e4eb285f73a35a796e5bb414",
+      "parent": "1b07585a7f311ad17f4e89a7e059ced2ec27418d",
+      "subject": "W2-B17: restrict driver status filter to current employee row",
+      "source": "实测（本地Git对象库）",
+      "status": "PASS"
+    },
+    {
+      "wpId": "W2-B21",
+      "commit": "6eaab73dbdef87b6af15dd14c78002601b42a08d",
+      "tree": "c008a7ab6c7d8bb91d51aaec607e471e7884f896",
+      "parent": "da439cff996b6a261ca7169f505e2853f2a3ea81",
+      "subject": "W2-B21: disable name-based FK backfills in migration SQL, keep read-only candidate counts",
+      "source": "实测（本地Git对象库）",
+      "status": "PASS"
+    },
+    {
+      "wpId": "W2-B22",
+      "commit": "b79cdef1df6fe67c11c99913661d90149c963c1a",
+      "tree": "0e1e8ffdbbdc60783603ccc4f1b408fbeaca0d3d",
+      "parent": "6eaab73dbdef87b6af15dd14c78002601b42a08d",
+      "subject": "W2-B22: force manual backfill scripts read-only diagnostics",
+      "source": "实测（本地Git对象库）",
+      "status": "PASS"
+    },
+    {
+      "wpId": "W2-C01",
+      "commit": "5b8080de2032babcbcac9ad2a0247290baab1c9f",
+      "tree": "8b935b9554c62bf5d63f1cc3a929c663cb990373",
+      "parent": "b79cdef1df6fe67c11c99913661d90149c963c1a",
+      "subject": "W2-C01: harden CF Worker auth security",
+      "source": "实测（本地Git对象库）",
+      "status": "PASS"
+    },
+    {
+      "wpId": "W2-D01",
+      "commit": "abc4a480885fa292300945f6a38200c0c0a8847d",
+      "tree": "cd38a68221d48f354034798cba185b244185317b",
+      "parent": "5b8080de2032babcbcac9ad2a0247290baab1c9f",
+      "subject": "W2-D01: XWP-13 advisory lock upsert and 23505 constraint classification",
+      "source": "实测（本地Git对象库）",
+      "status": "PASS"
+    },
+    {
+      "wpId": "W2-D02",
+      "commit": "5474a01c9a115e2faaa96dc67e038732c98c399e",
+      "tree": "32f9406bb0518950271f9854d1e666de78b5af55",
+      "parent": "abc4a480885fa292300945f6a38200c0c0a8847d",
+      "subject": "W2-D02: deterministic r03Core outbox fixture allocation and cleanup",
+      "source": "实测（本地Git对象库）",
+      "status": "PASS"
+    },
+    {
+      "wpId": "W2-D03",
+      "commit": "b840c935cfeb5d8178b4bba3a80c62e12160888d",
+      "tree": "4d33a329447dedfbd77eae1370f96ba7c0ec25b0",
+      "parent": "5474a01c9a115e2faaa96dc67e038732c98c399e",
+      "subject": "W2-D03: integration jest non-overriding env defaults and governance assertions",
+      "source": "实测（本地Git对象库）",
+      "status": "PASS"
+    },
+    {
+      "wpId": "W2-INT",
+      "commit": "20294a56b2b27d855f2d9ee31a81bcdba83b5561",
+      "tree": "401a111c572e9472fecf6ddd5066e9884630664d",
+      "parent": "b840c935cfeb5d8178b4bba3a80c62e12160888d",
+      "subject": "W2-INT: refresh T3 schema-compat audit snapshot after level0 integration",
+      "source": "实测（本地Git对象库）",
+      "status": "PASS"
+    }
+  ],
+  "wpbGate": {
+    "wpId": "WP-B-INDEPENDENT-REPLAY",
+    "commit": "9db82362e261584b9dcbc2bfe792b6dc323c22ff",
+    "tree": "4e6abdc69e8f0f0d312aa4aa881afb78e03562f7",
+    "parent": "20294a56b2b27d855f2d9ee31a81bcdba83b5561",
+    "subject": "WP-B independent replay evidence verification",
+    "source": "实测（公开Release匿名下载、独立克隆、独立复跑）",
+    "status": "PASS"
+  }
+}
