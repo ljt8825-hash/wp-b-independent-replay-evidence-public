@@ -1,0 +1,43 @@
+{
+  "tag": "b11-unit",
+  "wt": "D:\\hse-temp-cache\\wave2-level1-impl-01\\worktrees\\wt-w2-b11",
+  "serverDir": "D:\\hse-temp-cache\\wave2-level1-impl-01\\worktrees\\wt-w2-b11\\server",
+  "head": "20294a56b2b27d855f2d9ee31a81bcdba83b5561",
+  "command": "C:\\Users\\honey\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\443d029cf52a32ab98529bf54f395ce1\\node\\node.exe D:\\hse-temp-cache\\wave2-level1-impl-01\\worktrees\\wt-w2-b11\\server\\node_modules\\jest\\bin\\jest.js --runInBand --ci --no-cache --cacheDirectory D:\\hse-temp-cache\\temp\\jest-cache-worktrees-b11-unit --json --outputFile D:\\hse-temp-cache\\wave2-level1-impl-01\\evidence\\b11-unit\\b11-unit.jest.json --runTestsByPath D:\\hse-temp-cache\\wave2-level1-impl-01\\worktrees\\wt-w2-b11\\server\\__tests__\\w2-b-risk-profile-identity.unit.test.js",
+  "cwd": "D:\\hse-temp-cache\\wave2-level1-impl-01\\worktrees\\wt-w2-b11\\server",
+  "envSummary": {
+    "NODE_ENV": "test",
+    "DB_NAME": null,
+    "R03_TEST_PG_DBNAME": null,
+    "ALLOW_INTEGRATION_TESTS": null,
+    "FEISHU_SYNC_ENABLED": "false",
+    "ATTACHMENT_STORAGE_DRIVER": "mock"
+  },
+  "exitCode": 0,
+  "signal": null,
+  "timedOut": false,
+  "durationMs": 2212,
+  "logPaths": {
+    "jestJson": "D:\\hse-temp-cache\\wave2-level1-impl-01\\evidence\\b11-unit\\b11-unit.jest.json",
+    "stdout": "D:\\hse-temp-cache\\wave2-level1-impl-01\\evidence\\b11-unit\\b11-unit.stdout.log",
+    "stderr": "D:\\hse-temp-cache\\wave2-level1-impl-01\\evidence\\b11-unit\\b11-unit.stderr.log"
+  },
+  "gitStatusBefore": " M hse-employee-master-data-design-v1.1-final.md\n M server/routes/hse-risk-profile-base.js\n M server/routes/hse-risk-profile-detail.js\n M server/services/hseRiskProfileService.js\n M server/services/riskScoreService.js\n M \"server/sql/Sprint6.1\\345\\221\\230\\345\\267\\245\\351\\243\\216\\351\\231\\251\\347\\224\\273\\345\\203\\217\\345\\274\\200\\345\\217\\221\\350\\256\\276\\350\\256\\241\\350\\257\\264\\346\\230\\216.md\"\n M server/sql/sprint61_risk_profile_migration.sql\n?? server/__tests__/w2-b-risk-profile-identity.unit.test.js\n",
+  "gitStatusAfter": " M hse-employee-master-data-design-v1.1-final.md\n M server/routes/hse-risk-profile-base.js\n M server/routes/hse-risk-profile-detail.js\n M server/services/hseRiskProfileService.js\n M server/services/riskScoreService.js\n M \"server/sql/Sprint6.1\\345\\221\\230\\345\\267\\245\\351\\243\\216\\351\\231\\251\\347\\224\\273\\345\\203\\217\\345\\274\\200\\345\\217\\221\\350\\256\\276\\350\\256\\241\\350\\257\\264\\346\\230\\216.md\"\n M server/sql/sprint61_risk_profile_migration.sql\n?? server/__tests__/w2-b-risk-profile-identity.unit.test.js\n",
+  "dirtyAfterNotInBefore": [],
+  "suites": {
+    "total": 1,
+    "passed": 1,
+    "failed": 0
+  },
+  "tests": {
+    "total": 4,
+    "passed": 4,
+    "failed": 0,
+    "pending": 0,
+    "todo": 0,
+    "skipped": 0
+  },
+  "failedTests": [],
+  "failedTestKeys": []
+}

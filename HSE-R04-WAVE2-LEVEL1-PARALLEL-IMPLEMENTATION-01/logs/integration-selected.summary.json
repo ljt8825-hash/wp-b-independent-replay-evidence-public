@@ -1,0 +1,43 @@
+{
+  "tag": "selected",
+  "wt": "D:\\hse-temp-cache\\wave2-level1-impl-01\\worktrees\\wt-w2-b02",
+  "serverDir": "D:\\hse-temp-cache\\wave2-level1-impl-01\\worktrees\\wt-w2-b02\\server",
+  "head": "dd672bbc8a49e5e1535c67da76e07339793b8ee1",
+  "command": "C:\\Users\\honey\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\443d029cf52a32ab98529bf54f395ce1\\node\\node.exe D:\\hse-temp-cache\\wave2-level1-impl-01\\worktrees\\wt-w2-b02\\server\\node_modules\\jest\\bin\\jest.js --runInBand --ci --no-cache --cacheDirectory C:\\Users\\honey\\AppData\\Local\\Temp\\jest-cache-worktrees-selected --json --outputFile D:\\hse-temp-cache\\wave2-level1-impl-01\\evidence\\integration-selected\\selected.jest.json --runTestsByPath D:\\hse-temp-cache\\wave2-level1-impl-01\\worktrees\\wt-w2-b02\\server\\__tests__\\w2-b-violation-identity.unit.test.js D:\\hse-temp-cache\\wave2-level1-impl-01\\worktrees\\wt-w2-b02\\server\\__tests__\\w2-b-grid-candidate-identity.unit.test.js D:\\hse-temp-cache\\wave2-level1-impl-01\\worktrees\\wt-w2-b02\\server\\__tests__\\w2-b-grid-import-identity.unit.test.js D:\\hse-temp-cache\\wave2-level1-impl-01\\worktrees\\wt-w2-b02\\server\\__tests__\\w2-b-safety-culture-identity.unit.test.js D:\\hse-temp-cache\\wave2-level1-impl-01\\worktrees\\wt-w2-b02\\server\\__tests__\\w2-b-objective-signee-identity.unit.test.js D:\\hse-temp-cache\\wave2-level1-impl-01\\worktrees\\wt-w2-b02\\server\\__tests__\\w2-b-risk-profile-identity.unit.test.js",
+  "cwd": "D:\\hse-temp-cache\\wave2-level1-impl-01\\worktrees\\wt-w2-b02\\server",
+  "envSummary": {
+    "NODE_ENV": "test",
+    "DB_NAME": null,
+    "R03_TEST_PG_DBNAME": null,
+    "ALLOW_INTEGRATION_TESTS": null,
+    "FEISHU_SYNC_ENABLED": "false",
+    "ATTACHMENT_STORAGE_DRIVER": "mock"
+  },
+  "exitCode": 0,
+  "signal": null,
+  "timedOut": false,
+  "durationMs": 4882,
+  "logPaths": {
+    "jestJson": "D:\\hse-temp-cache\\wave2-level1-impl-01\\evidence\\integration-selected\\selected.jest.json",
+    "stdout": "D:\\hse-temp-cache\\wave2-level1-impl-01\\evidence\\integration-selected\\selected.stdout.log",
+    "stderr": "D:\\hse-temp-cache\\wave2-level1-impl-01\\evidence\\integration-selected\\selected.stderr.log"
+  },
+  "gitStatusBefore": "",
+  "gitStatusAfter": "",
+  "dirtyAfterNotInBefore": [],
+  "suites": {
+    "total": 6,
+    "passed": 6,
+    "failed": 0
+  },
+  "tests": {
+    "total": 26,
+    "passed": 26,
+    "failed": 0,
+    "pending": 0,
+    "todo": 0,
+    "skipped": 0
+  },
+  "failedTests": [],
+  "failedTestKeys": []
+}

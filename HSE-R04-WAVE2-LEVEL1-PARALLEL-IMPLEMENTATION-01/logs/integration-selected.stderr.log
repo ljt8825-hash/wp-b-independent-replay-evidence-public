@@ -1,0 +1,77 @@
+PASS __tests__/w2-b-risk-profile-identity.unit.test.js
+  √ W2-B11 静态契约：全仓目标文件无假表 violations、无姓名/乡镇关联，真实表/列已切换 (16 ms)
+  √ W2-B11 fetchBaseProfile：直接查真实表并返回 25 列契约 (2 ms)
+  √ W2-B11 detail：三违/事故/培训明细使用真实表与显式外键参数 (1 ms)
+  √ W2-B11 detail：员工不存在返回 notFound (1 ms)
+
+PASS __tests__/w2-b-grid-import-identity.unit.test.js
+  √ W2-B08 静态契约：删除姓名模糊匹配网格与自动新建，仅显式 grid_id (3 ms)
+  √ W2-B08 roster：行内无显式 grid_id 不更新、不新建，记 unmatchedGrids (2 ms)
+  √ W2-B08 roster：显式合法 grid_id 才 UPDATE，负责人仅按 employee_code 解析 (1 ms)
+  √ W2-B08 roster：负责人解析失败记录 unmatchedLeaders，不阻断显式 grid_id 更新且不写脏 personnel_id (1 ms)
+  √ W2-B08 roster：非法 grid_id 格式不查库、不更新，记 invalid_grid_id (1 ms)
+
+  console.log
+    [Violations] 数据库表已就绪
+
+      at log (services/violationService.js:180:13)
+
+  console.warn
+    [Violation] hseEventSync.syncViolation 未实现，跳过事件同步（不影响三违记录本身）
+
+    [0m [90m 1007 |[39m     })[33m;[39m
+     [90m 1008 |[39m   } [36melse[39m {
+    [31m[1m>[22m[39m[90m 1009 |[39m     console[33m.[39mwarn([32m'[Violation] hseEventSync.syncViolation 未实现，跳过事件同步（不影响三违记录本身）'[39m)[33m;[39m
+     [90m      |[39m             [31m[1m^[22m[39m
+     [90m 1010 |[39m   }
+     [90m 1011 |[39m
+     [90m 1012 |[39m   [90m// 月度自动考核：触发三违扣分（个人 + 直属上级传导）[39m[0m
+
+      at Object.warn [as create] (services/violationService.js:1009:13)
+      at Object.<anonymous> (__tests__/w2-b-violation-identity.unit.test.js:63:13)
+
+  console.warn
+    [Violation] hseEventSync.syncViolation 未实现，跳过事件同步（不影响三违记录本身）
+
+    [0m [90m 1007 |[39m     })[33m;[39m
+     [90m 1008 |[39m   } [36melse[39m {
+    [31m[1m>[22m[39m[90m 1009 |[39m     console[33m.[39mwarn([32m'[Violation] hseEventSync.syncViolation 未实现，跳过事件同步（不影响三违记录本身）'[39m)[33m;[39m
+     [90m      |[39m             [31m[1m^[22m[39m
+     [90m 1010 |[39m   }
+     [90m 1011 |[39m
+     [90m 1012 |[39m   [90m// 月度自动考核：触发三违扣分（个人 + 直属上级传导）[39m[0m
+
+      at Object.warn [as create] (services/violationService.js:1009:13)
+      at Object.<anonymous> (__tests__/w2-b-violation-identity.unit.test.js:79:13)
+
+PASS __tests__/w2-b-violation-identity.unit.test.js
+  √ W2-B02 静态 SQL：不再按姓名关联违规人/主管/岗位 (3 ms)
+  √ W2-B02 创建：显式外键无效返回校验错误且不 INSERT (44 ms)
+  √ W2-B02 创建：checkerScope 不可解析时 inspector 强制 null，纯姓名不反查 violator_id (23 ms)
+  √ W2-B02 创建：显式 violatorId 核验通过才落键并按 id_card 解析 (15 ms)
+
+PASS __tests__/w2-b-objective-signee-identity.unit.test.js
+  √ W2-B10 静态契约：employeeLookup 不查询 id_card 明文/ILIKE；责任书创建不传 name (3 ms)
+  √ W2-B10 employeeLookup：完整身份证号只做 HMAC 精确子查询，不做 ILIKE (1 ms)
+  √ W2-B10 employeeLookup：普通关键词不触发身份证哈希分支
+  √ W2-B10 rosterCreate：仅传姓名不落库，resolveEmployee 入参不含 name/id_card 直查 (2 ms)
+  √ W2-B10 rosterCreate：显式 employeeId 经 resolver + v_employee_current 在职确认后落库 (1 ms)
+
+PASS __tests__/w2-b-safety-culture-identity.unit.test.js
+  √ W2-B09 静态契约：无姓名匹配 SQL，台账响应含 identityStatus (3 ms)
+  √ W2-B09 matchEmployeeId：纯姓名/岗位/部门不发 SQL，直接返回 null (1 ms)
+  √ W2-B09 matchEmployeeId：显式 employeeId 需核验，employeeCode 走统一解析器 (1 ms)
+  √ W2-B09 adapter：无 employee_id 与无考核对象分别跳过且 reason 明确 (2 ms)
+
+PASS __tests__/w2-b-grid-candidate-identity.unit.test.js
+  √ W2-B03 静态契约：删除姓名反查，路由白名单含 violator_id (3 ms)
+  √ W2-B03 显式 violator_id 核验失败：400、回滚、不插正式三违 (2 ms)
+  √ W2-B03 未传 violator_id：写 NULL，返回 identity_pending_verification=true (1 ms)
+  √ W2-B03 显式 violator_id 核验通过：事务 client 核验并写正式键 (5 ms)
+
+Test Suites: 6 passed, 6 total
+Tests:       26 passed, 26 total
+Snapshots:   0 total
+Time:        3.726 s
+Ran all test suites within paths "D:\hse-temp-cache\wave2-level1-impl-01\worktrees\wt-w2-b02\server\__tests__\w2-b-violation-identity.unit.test.js", "D:\hse-temp-cache\wave2-level1-impl-01\worktrees\wt-w2-b02\server\__tests__\w2-b-grid-candidate-identity.unit.test.js", "D:\hse-temp-cache\wave2-level1-impl-01\worktrees\wt-w2-b02\server\__tests__\w2-b-grid-import-identity.unit.test.js", "D:\hse-temp-cache\wave2-level1-impl-01\worktrees\wt-w2-b02\server\__tests__\w2-b-safety-culture-identity.unit.test.js", "D:\hse-temp-cache\wave2-level1-impl-01\worktrees\wt-w2-b02\server\__tests__\w2-b-objective-signee-identity.unit.test.js", "D:\hse-temp-cache\wave2-level1-impl-01\worktrees\wt-w2-b02\server\__tests__\w2-b-risk-profile-identity.unit.test.js".
+Test results written to: ..\..\..\evidence\integration-selected\selected.jest.json

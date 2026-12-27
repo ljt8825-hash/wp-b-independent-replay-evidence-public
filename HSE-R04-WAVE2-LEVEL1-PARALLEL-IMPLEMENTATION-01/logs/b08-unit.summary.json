@@ -1,0 +1,43 @@
+{
+  "tag": "b08-unit",
+  "wt": "D:\\hse-temp-cache\\wave2-level1-impl-01\\worktrees\\wt-w2-b08",
+  "serverDir": "D:\\hse-temp-cache\\wave2-level1-impl-01\\worktrees\\wt-w2-b08\\server",
+  "head": "20294a56b2b27d855f2d9ee31a81bcdba83b5561",
+  "command": "C:\\Users\\honey\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\443d029cf52a32ab98529bf54f395ce1\\node\\node.exe D:\\hse-temp-cache\\wave2-level1-impl-01\\worktrees\\wt-w2-b08\\server\\node_modules\\jest\\bin\\jest.js --runInBand --ci --no-cache --cacheDirectory D:\\hse-temp-cache\\temp\\jest-cache-worktrees-b08-unit --json --outputFile D:\\hse-temp-cache\\wave2-level1-impl-01\\evidence\\b08-unit\\b08-unit.jest.json --runTestsByPath D:\\hse-temp-cache\\wave2-level1-impl-01\\worktrees\\wt-w2-b08\\server\\__tests__\\w2-b-grid-import-identity.unit.test.js",
+  "cwd": "D:\\hse-temp-cache\\wave2-level1-impl-01\\worktrees\\wt-w2-b08\\server",
+  "envSummary": {
+    "NODE_ENV": "test",
+    "DB_NAME": null,
+    "R03_TEST_PG_DBNAME": null,
+    "ALLOW_INTEGRATION_TESTS": null,
+    "FEISHU_SYNC_ENABLED": "false",
+    "ATTACHMENT_STORAGE_DRIVER": "mock"
+  },
+  "exitCode": 0,
+  "signal": null,
+  "timedOut": false,
+  "durationMs": 3843,
+  "logPaths": {
+    "jestJson": "D:\\hse-temp-cache\\wave2-level1-impl-01\\evidence\\b08-unit\\b08-unit.jest.json",
+    "stdout": "D:\\hse-temp-cache\\wave2-level1-impl-01\\evidence\\b08-unit\\b08-unit.stdout.log",
+    "stderr": "D:\\hse-temp-cache\\wave2-level1-impl-01\\evidence\\b08-unit\\b08-unit.stderr.log"
+  },
+  "gitStatusBefore": " M server/services/importExcelService.js\n M server/services/rosterImportService.js\n?? server/__tests__/w2-b-grid-import-identity.unit.test.js\n",
+  "gitStatusAfter": " M server/services/importExcelService.js\n M server/services/rosterImportService.js\n?? server/__tests__/w2-b-grid-import-identity.unit.test.js\n",
+  "dirtyAfterNotInBefore": [],
+  "suites": {
+    "total": 1,
+    "passed": 1,
+    "failed": 0
+  },
+  "tests": {
+    "total": 5,
+    "passed": 5,
+    "failed": 0,
+    "pending": 0,
+    "todo": 0,
+    "skipped": 0
+  },
+  "failedTests": [],
+  "failedTestKeys": []
+}

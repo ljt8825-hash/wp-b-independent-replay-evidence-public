@@ -1,0 +1,43 @@
+{
+  "tag": "b09-unit",
+  "wt": "D:\\hse-temp-cache\\wave2-level1-impl-01\\worktrees\\wt-w2-b09",
+  "serverDir": "D:\\hse-temp-cache\\wave2-level1-impl-01\\worktrees\\wt-w2-b09\\server",
+  "head": "20294a56b2b27d855f2d9ee31a81bcdba83b5561",
+  "command": "C:\\Users\\honey\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\443d029cf52a32ab98529bf54f395ce1\\node\\node.exe D:\\hse-temp-cache\\wave2-level1-impl-01\\worktrees\\wt-w2-b09\\server\\node_modules\\jest\\bin\\jest.js --runInBand --ci --no-cache --cacheDirectory D:\\hse-temp-cache\\temp\\jest-cache-worktrees-b09-unit --json --outputFile D:\\hse-temp-cache\\wave2-level1-impl-01\\evidence\\b09-unit\\b09-unit.jest.json --runTestsByPath D:\\hse-temp-cache\\wave2-level1-impl-01\\worktrees\\wt-w2-b09\\server\\__tests__\\w2-b-safety-culture-identity.unit.test.js",
+  "cwd": "D:\\hse-temp-cache\\wave2-level1-impl-01\\worktrees\\wt-w2-b09\\server",
+  "envSummary": {
+    "NODE_ENV": "test",
+    "DB_NAME": null,
+    "R03_TEST_PG_DBNAME": null,
+    "ALLOW_INTEGRATION_TESTS": null,
+    "FEISHU_SYNC_ENABLED": "false",
+    "ATTACHMENT_STORAGE_DRIVER": "mock"
+  },
+  "exitCode": 0,
+  "signal": null,
+  "timedOut": false,
+  "durationMs": 32840,
+  "logPaths": {
+    "jestJson": "D:\\hse-temp-cache\\wave2-level1-impl-01\\evidence\\b09-unit\\b09-unit.jest.json",
+    "stdout": "D:\\hse-temp-cache\\wave2-level1-impl-01\\evidence\\b09-unit\\b09-unit.stdout.log",
+    "stderr": "D:\\hse-temp-cache\\wave2-level1-impl-01\\evidence\\b09-unit\\b09-unit.stderr.log"
+  },
+  "gitStatusBefore": " M server/routes/hse-safety-culture.js\n M server/services/ruleEngine/adapters/safetyCultureAdapter.js\n M server/services/safetyCultureImport.js\n?? server/__tests__/w2-b-safety-culture-identity.unit.test.js\n",
+  "gitStatusAfter": " M server/routes/hse-safety-culture.js\n M server/services/ruleEngine/adapters/safetyCultureAdapter.js\n M server/services/safetyCultureImport.js\n?? server/__tests__/w2-b-safety-culture-identity.unit.test.js\n",
+  "dirtyAfterNotInBefore": [],
+  "suites": {
+    "total": 1,
+    "passed": 1,
+    "failed": 0
+  },
+  "tests": {
+    "total": 4,
+    "passed": 4,
+    "failed": 0,
+    "pending": 0,
+    "todo": 0,
+    "skipped": 0
+  },
+  "failedTests": [],
+  "failedTestKeys": []
+}

@@ -1,0 +1,61 @@
+TAP version 13
+# Subtest: reset-password：退役、无派生口令、无写调用、状态摘要脱敏
+ok 1 - reset-password：退役、无派生口令、无写调用、状态摘要脱敏
+  ---
+  duration_ms: 13.2719
+  type: 'test'
+  ...
+# Subtest: setup-feishu-tables：身份表列清单与运行时一致，无旧列
+ok 2 - setup-feishu-tables：身份表列清单与运行时一致，无旧列
+  ---
+  duration_ms: 9.0145
+  type: 'test'
+  ...
+# Subtest: seed-feishu-test-account：PBKDF2 强哈希、无硬编码口令、生产默认拒绝
+ok 3 - seed-feishu-test-account：PBKDF2 强哈希、无硬编码口令、生产默认拒绝
+  ---
+  duration_ms: 25.7344
+  type: 'test'
+  ...
+# Subtest: verify-feishu-tables：离线校验函数识别真实列与旧列
+ok 4 - verify-feishu-tables：离线校验函数识别真实列与旧列
+  ---
+  duration_ms: 10.9456
+  type: 'test'
+  ...
+# Subtest: 源码静态约束：无 WPS 写调用、无 .env 读取
+ok 5 - 源码静态约束：无 WPS 写调用、无 .env 读取
+  ---
+  duration_ms: 1.8976
+  type: 'test'
+  ...
+# [auth-security] roster verify rejected: ROSTER_NOT_ACTIVE
+# Subtest: IDENTITY_ROSTER_CHECK=off：无哈希账号派生口令 401；强口令仍受在职门禁约束
+ok 6 - IDENTITY_ROSTER_CHECK=off：无哈希账号派生口令 401；强口令仍受在职门禁约束
+  ---
+  duration_ms: 97.0477
+  type: 'test'
+  ...
+# [auth-security] roster verify rejected: ROSTER_NOT_ACTIVE
+# Subtest: IDENTITY_ROSTER_CHECK=on：无哈希账号派生口令 401；强口令仍受在职门禁约束
+ok 7 - IDENTITY_ROSTER_CHECK=on：无哈希账号派生口令 401；强口令仍受在职门禁约束
+  ---
+  duration_ms: 66.9578
+  type: 'test'
+  ...
+# [auth-security] roster verify rejected: ROSTER_NOT_ACTIVE
+# Subtest: IDENTITY_ROSTER_CHECK=undefined：无哈希账号派生口令 401；强口令仍受在职门禁约束
+ok 8 - IDENTITY_ROSTER_CHECK=undefined：无哈希账号派生口令 401；强口令仍受在职门禁约束
+  ---
+  duration_ms: 70.3072
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1596.731

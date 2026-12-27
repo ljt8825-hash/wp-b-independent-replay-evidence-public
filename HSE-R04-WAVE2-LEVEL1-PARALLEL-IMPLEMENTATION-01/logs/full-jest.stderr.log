@@ -1,0 +1,1627 @@
+  console.warn
+    [CONFIG] 以下推荐变量未设置，将使用默认值: CORS_ORIGINS
+
+    [0m [90m 72 |[39m   [36mconst[39m missingRecommended [33m=[39m [33mRECOMMENDED_ENV_VARS[39m[33m.[39mfilter(key [33m=>[39m [33m![39mprocess[33m.[39menv[key])[33m;[39m
+     [90m 73 |[39m   [36mif[39m (missingRecommended[33m.[39mlength [33m>[39m [35m0[39m) {
+    [31m[1m>[22m[39m[90m 74 |[39m     console[33m.[39mwarn([32m`[CONFIG] 以下推荐变量未设置，将使用默认值: ${missingRecommended.join(', ')}`[39m)[33m;[39m
+     [90m    |[39m             [31m[1m^[22m[39m
+     [90m 75 |[39m   }
+     [90m 76 |[39m
+     [90m 77 |[39m   [90m// 4. 校验密钥强度[39m[0m
+
+      at warn (utils/validateEnv.js:74:13)
+      at Object.validateEnv (routes/auth.js:19:1)
+      at Object.require (app.js:40:20)
+      at Object.require (__tests__/personnel-insurance.unit.test.js:25:13)
+
+  console.warn
+    [WARNING] JWT_SECRET 长度 (30) 小于建议的最小长度 (32)
+
+    [0m [90m  97 |[39m
+     [90m  98 |[39m   [36mif[39m (value[33m.[39mlength [33m<[39m minLength) {
+    [31m[1m>[22m[39m[90m  99 |[39m     console[33m.[39mwarn([32m`[WARNING] ${envName} 长度 (${value.length}) 小于建议的最小长度 (${minLength})`[39m)[33m;[39m
+     [90m     |[39m             [31m[1m^[22m[39m
+     [90m 100 |[39m   }
+     [90m 101 |[39m }
+     [90m 102 |[39m[0m
+
+      at warn (utils/validateEnv.js:99:13)
+      at validateSecretStrength (utils/validateEnv.js:78:3)
+      at Object.validateEnv (routes/auth.js:19:1)
+      at Object.require (app.js:40:20)
+      at Object.require (__tests__/personnel-insurance.unit.test.js:25:13)
+
+  console.error
+    [FATAL] import.js: PYTHON_PATH 环境变量未设置，智能导入功能不可用
+
+    [0m [90m 17 |[39m [36mconst[39m [33mPYTHON_PATH[39m [33m=[39m process[33m.[39menv[33m.[39m[33mPYTHON_PATH[39m[33m;[39m
+     [90m 18 |[39m [36mif[39m ([33m![39m[33mPYTHON_PATH[39m) {
+    [31m[1m>[22m[39m[90m 19 |[39m   console[33m.[39merror([32m'[FATAL] import.js: PYTHON_PATH 环境变量未设置，智能导入功能不可用'[39m)[33m;[39m
+     [90m    |[39m           [31m[1m^[22m[39m
+     [90m 20 |[39m }
+     [90m 21 |[39m [90m// 解析脚本路径[39m
+     [90m 22 |[39m [36mconst[39m [33mPARSER_SCRIPT[39m [33m=[39m path[33m.[39mjoin(__dirname[33m,[39m [32m'..'[39m[33m,[39m [32m'..'[39m[33m,[39m [32m'scripts'[39m[33m,[39m [32m'import_parser.py'[39m)[33m;[39m[0m
+
+      at Object.error (services/importShared.js:19:11)
+      at Object.require (services/importExcelService.js:18:16)
+      at Object.require (controllers/import.js:11:28)
+      at Object.require (routes/import/main.js:22:5)
+      at Object.require (routes/import.js:31:17)
+      at Object.require (app.js:46:22)
+      at Object.require (__tests__/personnel-insurance.unit.test.js:25:13)
+
+2026-12-27 14:04:40.079 [32minfo[39m: [frontend] 未托管 dist，根路径回退重定向至 http://localhost:5173 {"service":"safety-dashboard-server","version":"4.1","env":"test"}
+  console.log
+    [MaterialPrice] 数据库表 hse_material_price 已就绪
+
+      at log (routes/hse-material-price.js:47:13)
+
+  console.log
+    [DynamicCapability] 数据库表已就绪（Sprint11-3-B 修订基线）
+
+      at log (routes/hse-dynamic-capability.js:149:13)
+
+2026-12-27 14:04:45.023 [32mhttp[39m [6dbe85fd759b4445]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/api/insurance/personnel","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":29,"contentLength":"715"}
+2026-12-27 14:04:45.036 [32mhttp[39m [450e35306c09429e]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/api/insurance/personnel","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":3,"contentLength":"729"}
+2026-12-27 14:04:45.043 [32mhttp[39m [adbf4a24c3704490]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/api/insurance/personnel","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":2,"contentLength":"724"}
+2026-12-27 14:04:45.049 [32mhttp[39m [6828aab67a4b45b2]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/api/insurance/personnel","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":1,"contentLength":"742"}
+2026-12-27 14:04:45.057 [32mhttp[39m [429331a68af44fe6]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/api/insurance/personnel","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":2,"contentLength":"725"}
+2026-12-27 14:04:45.063 [32mhttp[39m [88822a5aaca84b87]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/api/insurance/personnel","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":2,"contentLength":"726"}
+2026-12-27 14:04:45.074 [32mhttp[39m [01f8fb79133f4d80]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/api/insurance/personnel","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":6,"contentLength":"-"}
+2026-12-27 14:04:45.081 [32mhttp[39m [7727b2c4b55e4d18]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/api/insurance/personnel","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":1,"contentLength":"727"}
+2026-12-27 14:04:45.089 [32mhttp[39m [74cf6825c3d049a4]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/api/insurance/personnel","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":2,"contentLength":"102"}
+2026-12-27 14:04:45.097 [32mhttp[39m [3a95403021ee419c]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/api/insurance/personnel/pending-list","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":2,"contentLength":"179"}
+2026-12-27 14:04:45.767 [32mhttp[39m [a8a49e1cfe4942e9]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/insurance/personnel/sync-from-roster","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":663,"contentLength":"111"}
+2026-12-27 14:04:45.778 [32mhttp[39m [cc3cfcc6479d43ff]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/insurance/personnel/sync-from-roster","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":2,"contentLength":"79"}
+2026-12-27 14:04:45.786 [32mhttp[39m [a12e06076df4478e]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/insurance/personnel","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":3,"contentLength":"421"}
+2026-12-27 14:04:45.794 [33mwarn[39m [7dfce146208b4fb9]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/insurance/personnel","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":400,"responseTimeMs":3,"contentLength":"268"}
+2026-12-27 14:04:45.800 [32mhttp[39m [23bf29fde0214f3a]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/insurance/personnel/generate-from-pending","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":2,"contentLength":"369"}
+2026-12-27 14:04:45.806 [32mhttp[39m [7bf3aee5698f4abd]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/insurance/personnel/generate-from-pending","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":2,"contentLength":"133"}
+2026-12-27 14:04:45.819 [32mhttp[39m [d4672c61ccdb4523]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/insurance/personnel","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":2,"contentLength":"421"}
+2026-12-27 14:04:45.826 [33mwarn[39m [03602c9d685d4c80]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/insurance/personnel","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":400,"responseTimeMs":2,"contentLength":"450"}
+2026-12-27 14:04:45.831 [33mwarn[39m [90364f6408b84a6d]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/insurance/personnel","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":400,"responseTimeMs":2,"contentLength":"183"}
+2026-12-27 14:04:45.836 [32mhttp[39m [a07c11b494e543dd]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/insurance/personnel","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":1,"contentLength":"421"}
+2026-12-27 14:04:45.841 [32mhttp[39m [d53769250c1b4a10]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"PUT","url":"/api/insurance/personnel/10","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":2,"contentLength":"421"}
+2026-12-27 14:04:45.846 [32mhttp[39m [59eca07598f546a8]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"PUT","url":"/api/insurance/personnel/10","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":1,"contentLength":"421"}
+2026-12-27 14:04:45.853 [32mhttp[39m [be533244b6114314]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/insurance/personnel/import","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":4,"contentLength":"119"}
+2026-12-27 14:04:45.858 [32mhttp[39m [4c1ba76241b241c8]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/insurance/personnel/import","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":1,"contentLength":"276"}
+2026-12-27 14:04:45.864 [32mhttp[39m [bd6f57e9a2434852]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/insurance/personnel/import","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":2,"contentLength":"286"}
+2026-12-27 14:04:45.870 [32mhttp[39m [d979cdfeeaff4830]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/insurance/personnel/import","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":2,"contentLength":"327"}
+2026-12-27 14:04:45.875 [32mhttp[39m [1ee0352906374247]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/api/insurance/personnel/unmatched","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":2,"contentLength":"410"}
+2026-12-27 14:04:45.881 [32mhttp[39m [2961ed26a3ec40d9]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/api/insurance/personnel/unmatched","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":1,"contentLength":"162"}
+2026-12-27 14:04:45.887 [32mhttp[39m [4e347b91d05348e3]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/api/insurance/personnel","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":2,"contentLength":"715"}
+2026-12-27 14:04:45.892 [32mhttp[39m [a2af22c3c3584dc1]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/api/insurance/personnel","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":1,"contentLength":"721"}
+2026-12-27 14:04:45.896 [32mhttp[39m [7f173b3de40c4a18]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/api/insurance/personnel","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":1,"contentLength":"721"}
+2026-12-27 14:04:45.901 [32mhttp[39m [247b2dba660f41b9]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/api/insurance/personnel","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":1,"contentLength":"722"}
+2026-12-27 14:04:45.906 [32mhttp[39m [bb7dfe53ffe949ef]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/api/insurance/personnel/unmatched","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":1,"contentLength":"430"}
+2026-12-27 14:04:45.920 [32mhttp[39m [e349f823bc674a5f]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/api/insurance/personnel?insuranceStatus=insured","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":1,"contentLength":"102"}
+2026-12-27 14:04:45.926 [32mhttp[39m [b44edc57fea24cc3]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/api/insurance/personnel?insuranceStatus=expiring","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":1,"contentLength":"102"}
+2026-12-27 14:04:45.932 [32mhttp[39m [ff9b49aac90f4cec]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/api/insurance/personnel?insuranceStatus=uninsured","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":1,"contentLength":"102"}
+2026-12-27 14:04:45.936 [32mhttp[39m [0b08cee694724098]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/api/insurance/personnel?insuranceStatus=expired","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":1,"contentLength":"102"}
+2026-12-27 14:04:45.942 [32mhttp[39m [b3f3d4f8ad804bab]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/api/insurance/personnel?syncStatus=missing","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":1,"contentLength":"102"}
+2026-12-27 14:04:45.947 [32mhttp[39m [0925ee6fac6145b3]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/api/insurance/personnel?syncStatus=synced","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":2,"contentLength":"102"}
+2026-12-27 14:04:45.951 [32mhttp[39m [ca3de2e1bfb444b7]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/api/insurance/personnel?syncStatus=unsynced","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":1,"contentLength":"102"}
+2026-12-27 14:04:45.955 [32mhttp[39m [1b03517c2c784360]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/api/insurance/personnel?complianceStatus=compliant","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":1,"contentLength":"102"}
+2026-12-27 14:04:45.962 [32mhttp[39m [fa66493ebb8d4747]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/api/insurance/personnel","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":3,"contentLength":"735"}
+2026-12-27 14:04:45.967 [32mhttp[39m [947f75112c154e25]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/api/insurance/personnel","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":1,"contentLength":"734"}
+2026-12-27 14:04:45.972 [32mhttp[39m [46c3b4c3e17940b6]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/api/insurance/personnel","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":1,"contentLength":"721"}
+2026-12-27 14:04:45.977 [32mhttp[39m [eebc16568a824ff2]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/api/insurance/personnel","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":2,"contentLength":"709"}
+2026-12-27 14:04:45.982 [32mhttp[39m [dfbd1756cb3f47d5]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/api/insurance/personnel","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":1,"contentLength":"726"}
+2026-12-27 14:04:45.986 [32mhttp[39m [94b362adb5114e07]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/api/insurance/personnel","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":1,"contentLength":"721"}
+2026-12-27 14:04:45.991 [32mhttp[39m [a20944f31064487e]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/api/insurance/personnel","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":2,"contentLength":"735"}
+2026-12-27 14:04:45.998 [32mhttp[39m [f33d895928a14e97]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/api/insurance/personnel","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":2,"contentLength":"734"}
+2026-12-27 14:04:46.002 [32mhttp[39m [0b1a23a7cd7a43f2]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/api/insurance/personnel","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":1,"contentLength":"728"}
+2026-12-27 14:04:46.006 [32mhttp[39m [dfcd72cfd87e4d85]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/api/insurance/personnel","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":1,"contentLength":"725"}
+2026-12-27 14:04:46.011 [32mhttp[39m [f0ef999977a64326]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/api/insurance/personnel","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":1,"contentLength":"720"}
+2026-12-27 14:04:46.016 [32mhttp[39m [b27e61893e004146]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/api/insurance/personnel","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":1,"contentLength":"715"}
+2026-12-27 14:04:46.024 [32mhttp[39m [52a5a988346b418c]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/api/insurance/personnel/stats","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":2,"contentLength":"240"}
+2026-12-27 14:04:46.030 [32mhttp[39m [6d5e484b04fb46c6]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/api/insurance/personnel/stats","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":2,"contentLength":"212"}
+2026-12-27 14:04:46.036 [32mhttp[39m [8b0713e8737e4b4f]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/api/insurance/personnel/expiring-soon?days=45","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":1,"contentLength":"60"}
+2026-12-27 14:04:46.042 [32mhttp[39m [7424f3d82db54250]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/insurance/personnel","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":2,"contentLength":"474"}
+2026-12-27 14:04:46.047 [32mhttp[39m [5354b32af7284bc5]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/insurance/personnel/import","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":2,"contentLength":"336"}
+2026-12-27 14:04:46.052 [32mhttp[39m [045b8bf16fab445a]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/insurance/personnel/import","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":1,"contentLength":"265"}
+2026-12-27 14:04:46.056 [32mhttp[39m [56c8e69924e54d29]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/insurance/personnel/import","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":1,"contentLength":"317"}
+2026-12-27 14:04:46.061 [32mhttp[39m [f7acf732b25b4875]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/insurance/personnel/import","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":2,"contentLength":"346"}
+2026-12-27 14:04:46.067 [32mhttp[39m [eba51bb18d0041d9]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/insurance/personnel/import","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":1,"contentLength":"119"}
+  console.error
+    [employeeResolver] 人员查询失败: connection refused
+
+    [0m [90m 77 |[39m     [90m// fail-closed：查询异常不得放行该行写库；异常详情仅服务端日志[39m
+     [90m 78 |[39m     [36mif[39m (logger [33m&&[39m [36mtypeof[39m logger[33m.[39merror [33m===[39m [32m'function'[39m) {
+    [31m[1m>[22m[39m[90m 79 |[39m       logger[33m.[39merror([32m'[employeeResolver] 人员查询失败:'[39m[33m,[39m e [33m&&[39m e[33m.[39mmessage)[33m;[39m
+     [90m    |[39m              [31m[1m^[22m[39m
+     [90m 80 |[39m     } [36melse[39m {
+     [90m 81 |[39m       console[33m.[39merror([32m'[employeeResolver] 人员查询失败:'[39m[33m,[39m e [33m&&[39m e[33m.[39mmessage)[33m;[39m
+     [90m 82 |[39m     }[0m
+
+      at error (services/employeeResolver.js:79:14)
+      at Object.<anonymous> (__tests__/personnel-insurance.unit.test.js:1303:15)
+
+2026-12-27 14:04:46.222 [32mhttp[39m [13016a58f3d7452e]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/insurance/personnel/import","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":2,"contentLength":"505"}
+2026-12-27 14:04:46.229 [31merror[39m: [Insurance] 直接导入 INSERT 失败（内部错误不向前端泄漏）: column "secret_col" does not exist at connection 127.0.0.1:5432 {"service":"safety-dashboard-server","version":"4.1","env":"test","stack":"Error: column \"secret_col\" does not exist at connection 127.0.0.1:5432\n    at Object.<anonymous> (D:\\hse-temp-cache\\wave2-level1-impl-01\\worktrees\\wt-w2-b02\\server\\__tests__\\personnel-insurance.unit.test.js:1463:38)\n    at Promise.finally.completed (D:\\hse-temp-cache\\p1-wave1-parallel-01\\server-node_modules\\jest-circus\\build\\jestAdapterInit.js:1561:28)\n    at new Promise (<anonymous>)\n    at callAsyncCircusFn (D:\\hse-temp-cache\\p1-wave1-parallel-01\\server-node_modules\\jest-circus\\build\\jestAdapterInit.js:1501:10)\n    at _callCircusTest (D:\\hse-temp-cache\\p1-wave1-parallel-01\\server-node_modules\\jest-circus\\build\\jestAdapterInit.js:1011:40)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at _runTest (D:\\hse-temp-cache\\p1-wave1-parallel-01\\server-node_modules\\jest-circus\\build\\jestAdapterInit.js:951:3)\n    at D:\\hse-temp-cache\\p1-wave1-parallel-01\\server-node_modules\\jest-circus\\build\\jestAdapterInit.js:853:7\n    at _runTestsForDescribeBlock (D:\\hse-temp-cache\\p1-wave1-parallel-01\\server-node_modules\\jest-circus\\build\\jestAdapterInit.js:866:11)\n    at _runTestsForDescribeBlock (D:\\hse-temp-cache\\p1-wave1-parallel-01\\server-node_modules\\jest-circus\\build\\jestAdapterInit.js:861:11)\n    at run (D:\\hse-temp-cache\\p1-wave1-parallel-01\\server-node_modules\\jest-circus\\build\\jestAdapterInit.js:765:3)\n    at runAndTransformResultsToJestFormat (D:\\hse-temp-cache\\p1-wave1-parallel-01\\server-node_modules\\jest-circus\\build\\jestAdapterInit.js:1993:21)\n    at jestAdapter (D:\\hse-temp-cache\\p1-wave1-parallel-01\\server-node_modules\\jest-circus\\build\\runner.js:110:25)\n    at runTestInternal (D:\\hse-temp-cache\\p1-wave1-parallel-01\\server-node_modules\\jest-runner\\build\\index.js:298:22)\n    at runTest (D:\\hse-temp-cache\\p1-wave1-parallel-01\\server-node_modules\\jest-runner\\build\\index.js:366:13)"}
+2026-12-27 14:04:46.230 [32mhttp[39m [8be0271403a044c3]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/insurance/personnel/import","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":3,"contentLength":"273"}
+  console.error
+    [personnelInsurancePolicyService] 当前有效冲突查询失败（fail-closed）: connection reset
+
+    [0m [90m 94 |[39m   } [36mcatch[39m (e) {
+     [90m 95 |[39m     [90m// fail-closed：查询异常不得放行写库；详细异常仅服务端日志[39m
+    [31m[1m>[22m[39m[90m 96 |[39m     console[33m.[39merror([32m'[personnelInsurancePolicyService] 当前有效冲突查询失败（fail-closed）:'[39m[33m,[39m e [33m&&[39m e[33m.[39mmessage)[33m;[39m
+     [90m    |[39m             [31m[1m^[22m[39m
+     [90m 97 |[39m     [36mreturn[39m { error[33m:[39m [32m'duplicate_check_failed'[39m }[33m;[39m
+     [90m 98 |[39m   }
+     [90m 99 |[39m }[0m
+
+      at error (services/personnelInsurancePolicyService.js:96:13)
+      at Object.<anonymous> (__tests__/personnel-insurance.unit.test.js:1637:15)
+
+2026-12-27 14:04:46.255 [33mwarn[39m [1de8b8da36f14e21]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/insurance/personnel/generate-from-pending","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":401,"responseTimeMs":1,"contentLength":"62"}
+2026-12-27 14:04:46.262 [33mwarn[39m [1b2f293ed3024f74]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/insurance/personnel/generate-from-pending","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":403,"responseTimeMs":1,"contentLength":"77"}
+2026-12-27 14:04:46.268 [31merror[39m: [Insurance] generate-from-pending 写入失败（内部错误不泄漏）: column "secret_col" does not exist at 127.0.0.1:5432 {"service":"safety-dashboard-server","version":"4.1","env":"test","stack":"Error: column \"secret_col\" does not exist at 127.0.0.1:5432\n    at Object.<anonymous> (D:\\hse-temp-cache\\wave2-level1-impl-01\\worktrees\\wt-w2-b02\\server\\__tests__\\personnel-insurance.unit.test.js:1686:38)\n    at Promise.finally.completed (D:\\hse-temp-cache\\p1-wave1-parallel-01\\server-node_modules\\jest-circus\\build\\jestAdapterInit.js:1561:28)\n    at new Promise (<anonymous>)\n    at callAsyncCircusFn (D:\\hse-temp-cache\\p1-wave1-parallel-01\\server-node_modules\\jest-circus\\build\\jestAdapterInit.js:1501:10)\n    at _callCircusTest (D:\\hse-temp-cache\\p1-wave1-parallel-01\\server-node_modules\\jest-circus\\build\\jestAdapterInit.js:1011:40)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at _runTest (D:\\hse-temp-cache\\p1-wave1-parallel-01\\server-node_modules\\jest-circus\\build\\jestAdapterInit.js:951:3)\n    at D:\\hse-temp-cache\\p1-wave1-parallel-01\\server-node_modules\\jest-circus\\build\\jestAdapterInit.js:853:7\n    at _runTestsForDescribeBlock (D:\\hse-temp-cache\\p1-wave1-parallel-01\\server-node_modules\\jest-circus\\build\\jestAdapterInit.js:866:11)\n    at _runTestsForDescribeBlock (D:\\hse-temp-cache\\p1-wave1-parallel-01\\server-node_modules\\jest-circus\\build\\jestAdapterInit.js:861:11)\n    at run (D:\\hse-temp-cache\\p1-wave1-parallel-01\\server-node_modules\\jest-circus\\build\\jestAdapterInit.js:765:3)\n    at runAndTransformResultsToJestFormat (D:\\hse-temp-cache\\p1-wave1-parallel-01\\server-node_modules\\jest-circus\\build\\jestAdapterInit.js:1993:21)\n    at jestAdapter (D:\\hse-temp-cache\\p1-wave1-parallel-01\\server-node_modules\\jest-circus\\build\\runner.js:110:25)\n    at runTestInternal (D:\\hse-temp-cache\\p1-wave1-parallel-01\\server-node_modules\\jest-runner\\build\\index.js:298:22)\n    at runTest (D:\\hse-temp-cache\\p1-wave1-parallel-01\\server-node_modules\\jest-runner\\build\\index.js:366:13)"}
+2026-12-27 14:04:46.268 [32mhttp[39m [c7563f33e5a14f02]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/insurance/personnel/generate-from-pending","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":2,"contentLength":"311"}
+2026-12-27 14:04:46.275 [32mhttp[39m [48ce602b3ef344d9]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/insurance/personnel","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":2,"contentLength":"391"}
+2026-12-27 14:04:46.280 [32mhttp[39m [8bf95131b12b4a7a]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/api/insurance/personnel","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":2,"contentLength":"714"}
+2026-12-27 14:04:46.285 [32mhttp[39m [924e483c16b8446d]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/insurance/personnel","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":1,"contentLength":"143"}
+2026-12-27 14:04:46.290 [32mhttp[39m [88f77217a05a4801]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/api/insurance/stats/overview","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":2,"contentLength":"307"}
+2026-12-27 14:04:46.298 [32mhttp[39m [e75754d840344774]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/api/insurance/stats/overview","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":3,"contentLength":"298"}
+2026-12-27 14:04:46.304 [32mhttp[39m [607d7e65cb58460f]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/insurance/personnel","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":2,"contentLength":"421"}
+2026-12-27 14:04:46.310 [32mhttp[39m [2cda631dab574e03]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/insurance/personnel","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":2,"contentLength":"394"}
+2026-12-27 14:04:46.315 [32mhttp[39m [98e03354207e4424]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"PUT","url":"/api/insurance/personnel/10","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":2,"contentLength":"488"}
+2026-12-27 14:04:46.320 [32mhttp[39m [0b6746f00fa74800]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"PUT","url":"/api/insurance/personnel/2","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":2,"contentLength":"362"}
+2026-12-27 14:04:46.325 [32mhttp[39m [e8489a7588414b5b]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/insurance/personnel/import","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":2,"contentLength":"344"}
+2026-12-27 14:04:46.332 [33mwarn[39m [21d7d0960d554935]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"PUT","url":"/api/insurance/personnel/batch-renewal","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":400,"responseTimeMs":2,"contentLength":"186"}
+2026-12-27 14:04:46.337 [33mwarn[39m [93c5afb2e5a14972]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"PUT","url":"/api/insurance/personnel/batch-renewal","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":400,"responseTimeMs":1,"contentLength":"162"}
+2026-12-27 14:04:46.341 [33mwarn[39m [1df8b15b06634f40]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"PUT","url":"/api/insurance/personnel/batch-renewal","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":400,"responseTimeMs":1,"contentLength":"148"}
+2026-12-27 14:04:46.349 [32mhttp[39m [ca69acc761704f42]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"PUT","url":"/api/insurance/personnel/batch-renewal","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":3,"contentLength":"121"}
+2026-12-27 14:04:46.356 [32mhttp[39m [a6d1c4a79f18497f]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"PUT","url":"/api/insurance/personnel/batch-renewal","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":2,"contentLength":"214"}
+2026-12-27 14:04:46.362 [32mhttp[39m [c0f6f4da772f4154]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"PUT","url":"/api/insurance/personnel/batch-renewal","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":2,"contentLength":"280"}
+2026-12-27 14:04:46.369 [32mhttp[39m [a2ea66bc487f4a4c]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"PUT","url":"/api/insurance/personnel/batch-renewal","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":3,"contentLength":"294"}
+2026-12-27 14:04:46.374 [31merror[39m: [Insurance] 批量续保失败（内部错误不向前端泄漏）: connection lost at 127.0.0.1:5432 secret_db {"service":"safety-dashboard-server","version":"4.1","env":"test","stack":"Error: connection lost at 127.0.0.1:5432 secret_db\n    at Object.<anonymous> (D:\\hse-temp-cache\\wave2-level1-impl-01\\worktrees\\wt-w2-b02\\server\\__tests__\\personnel-insurance.unit.test.js:2071:40)\n    at Promise.finally.completed (D:\\hse-temp-cache\\p1-wave1-parallel-01\\server-node_modules\\jest-circus\\build\\jestAdapterInit.js:1561:28)\n    at new Promise (<anonymous>)\n    at callAsyncCircusFn (D:\\hse-temp-cache\\p1-wave1-parallel-01\\server-node_modules\\jest-circus\\build\\jestAdapterInit.js:1501:10)\n    at _callCircusTest (D:\\hse-temp-cache\\p1-wave1-parallel-01\\server-node_modules\\jest-circus\\build\\jestAdapterInit.js:1011:40)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at _runTest (D:\\hse-temp-cache\\p1-wave1-parallel-01\\server-node_modules\\jest-circus\\build\\jestAdapterInit.js:951:3)\n    at D:\\hse-temp-cache\\p1-wave1-parallel-01\\server-node_modules\\jest-circus\\build\\jestAdapterInit.js:853:7\n    at _runTestsForDescribeBlock (D:\\hse-temp-cache\\p1-wave1-parallel-01\\server-node_modules\\jest-circus\\build\\jestAdapterInit.js:866:11)\n    at _runTestsForDescribeBlock (D:\\hse-temp-cache\\p1-wave1-parallel-01\\server-node_modules\\jest-circus\\build\\jestAdapterInit.js:861:11)\n    at run (D:\\hse-temp-cache\\p1-wave1-parallel-01\\server-node_modules\\jest-circus\\build\\jestAdapterInit.js:765:3)\n    at runAndTransformResultsToJestFormat (D:\\hse-temp-cache\\p1-wave1-parallel-01\\server-node_modules\\jest-circus\\build\\jestAdapterInit.js:1993:21)\n    at jestAdapter (D:\\hse-temp-cache\\p1-wave1-parallel-01\\server-node_modules\\jest-circus\\build\\runner.js:110:25)\n    at runTestInternal (D:\\hse-temp-cache\\p1-wave1-parallel-01\\server-node_modules\\jest-runner\\build\\index.js:298:22)\n    at runTest (D:\\hse-temp-cache\\p1-wave1-parallel-01\\server-node_modules\\jest-runner\\build\\index.js:366:13)"}
+2026-12-27 14:04:46.375 [32mhttp[39m [06bfef23b62b49e5]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"PUT","url":"/api/insurance/personnel/batch-renewal","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":2,"contentLength":"82"}
+2026-12-27 14:04:46.381 [32mhttp[39m [4bc4018edd38496b]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"PUT","url":"/api/insurance/personnel/batch-renewal","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":2,"contentLength":"295"}
+2026-12-27 14:04:46.386 [33mwarn[39m [b1ab7d2e740e4b09]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"PUT","url":"/api/insurance/personnel/batch-renewal","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":403,"responseTimeMs":1,"contentLength":"77"}
+2026-12-27 14:04:46.397 [32mhttp[39m [8a2ac25514c2475b]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/demo-data/generate","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":3,"contentLength":"208"}
+2026-12-27 14:04:46.404 [32mhttp[39m [cdb4250a0c254f12]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"PUT","url":"/api/insurance/personnel/batch-renewal","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":2,"contentLength":"121"}
+2026-12-27 14:04:46.413 [32mhttp[39m [47d165274e974435]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"PUT","url":"/api/insurance/personnel/batch-renewal","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":2,"contentLength":"121"}
+2026-12-27 14:04:46.442 [31merror[39m: [Insurance] 批量续保失败（内部错误不向前端泄漏）: 批量续保目标 11 更新 0 行（记录可能已被删除或变更），事务回滚 {"service":"safety-dashboard-server","version":"4.1","env":"test","stack":"Error: 批量续保目标 11 更新 0 行（记录可能已被删除或变更），事务回滚\n    at Object.batchRenewal (D:\\hse-temp-cache\\wave2-level1-impl-01\\worktrees\\wt-w2-b02\\server\\services\\insurancePersonnelService.js:579:23)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at run (D:\\hse-temp-cache\\wave2-level1-impl-01\\worktrees\\wt-w2-b02\\server\\controllers\\hse-insurance.js:81:15)"}
+2026-12-27 14:04:46.444 [32mhttp[39m [51b23de467b44def]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"PUT","url":"/api/insurance/personnel/batch-renewal","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":26,"contentLength":"82"}
+2026-12-27 14:04:46.450 [32mhttp[39m [a5fe79f9dd3040cd]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/api/insurance/personnel?page=1&pageSize=10","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":1,"contentLength":"-"}
+2026-12-27 14:04:46.457 [31merror[39m: [Insurance] 人员列表查询失败: relation "v_employee_current" does not exist {"service":"safety-dashboard-server","version":"4.1","env":"test","stack":"Error: relation \"v_employee_current\" does not exist\n    at Object.<anonymous> (D:\\hse-temp-cache\\wave2-level1-impl-01\\worktrees\\wt-w2-b02\\server\\__tests__\\personnel-insurance.unit.test.js:2384:38)\n    at Promise.finally.completed (D:\\hse-temp-cache\\p1-wave1-parallel-01\\server-node_modules\\jest-circus\\build\\jestAdapterInit.js:1561:28)\n    at new Promise (<anonymous>)\n    at callAsyncCircusFn (D:\\hse-temp-cache\\p1-wave1-parallel-01\\server-node_modules\\jest-circus\\build\\jestAdapterInit.js:1501:10)\n    at _callCircusTest (D:\\hse-temp-cache\\p1-wave1-parallel-01\\server-node_modules\\jest-circus\\build\\jestAdapterInit.js:1011:40)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at _runTest (D:\\hse-temp-cache\\p1-wave1-parallel-01\\server-node_modules\\jest-circus\\build\\jestAdapterInit.js:951:3)\n    at D:\\hse-temp-cache\\p1-wave1-parallel-01\\server-node_modules\\jest-circus\\build\\jestAdapterInit.js:853:7\n    at _runTestsForDescribeBlock (D:\\hse-temp-cache\\p1-wave1-parallel-01\\server-node_modules\\jest-circus\\build\\jestAdapterInit.js:866:11)\n    at _runTestsForDescribeBlock (D:\\hse-temp-cache\\p1-wave1-parallel-01\\server-node_modules\\jest-circus\\build\\jestAdapterInit.js:861:11)\n    at run (D:\\hse-temp-cache\\p1-wave1-parallel-01\\server-node_modules\\jest-circus\\build\\jestAdapterInit.js:765:3)\n    at runAndTransformResultsToJestFormat (D:\\hse-temp-cache\\p1-wave1-parallel-01\\server-node_modules\\jest-circus\\build\\jestAdapterInit.js:1993:21)\n    at jestAdapter (D:\\hse-temp-cache\\p1-wave1-parallel-01\\server-node_modules\\jest-circus\\build\\runner.js:110:25)\n    at runTestInternal (D:\\hse-temp-cache\\p1-wave1-parallel-01\\server-node_modules\\jest-runner\\build\\index.js:298:22)\n    at runTest (D:\\hse-temp-cache\\p1-wave1-parallel-01\\server-node_modules\\jest-runner\\build\\index.js:366:13)"}
+2026-12-27 14:04:46.458 [32mhttp[39m [aabc2bb6476948c4]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/api/insurance/personnel?page=1&pageSize=10","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":1,"contentLength":"82"}
+2026-12-27 14:04:46.464 [32mhttp[39m [5533793bec8c41b1]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/api/insurance/personnel?page=1&pageSize=10","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":1,"contentLength":"122"}
+PASS __tests__/personnel-insurance.unit.test.js (105.992 s)
+  人员保险稳定 ID 联动
+    √ 无保险事实时两险均为 uninsured，不插入虚假记录 (57 ms)
+    √ 仅雇主险时工伤险为 uninsured (8 ms)
+    √ 仅工伤险时雇主险为 uninsured (6 ms)
+    √ 两险都有时均 insured (7 ms)
+    √ 到期日已过 → expired；30 天内 → expiring (13 ms)
+    √ 两个同名人员（不同 employeeId/保单）rowKey 不同、保单不串 (13 ms)
+    √ 保险快照旧名、花名册新名：仍按 employeeId 关联并显示当前姓名 (5 ms)
+    √ 主列表 SQL 使用 employee_id 关联与 ROW_NUMBER 确定性排序 (9 ms)
+    √ pending-list 排除已参保人员按 employee_id（NOT EXISTS），不按姓名 (6 ms)
+    √ sync-from-roster 接收 employeeIds 并按 employee_id 更新快照 (673 ms)
+    √ sync-from-roster 旧字段 ids 不再被接受（视为未选择） (8 ms)
+    √ POST /personnel 接收 employeeId 并从花名册解析快照 (8 ms)
+    √ POST /personnel 缺 employeeId 拒绝 (7 ms)
+    √ generate-from-pending 写入 employee_id 且重复当前险种被拒绝 (6 ms)
+    √ generate-from-pending 无重复时 INSERT 写入 employee_id（generated 按保单数） (5 ms)
+  calcInsuranceStatus 状态边界（任务7，固定时间）
+    √ is_current=false → uninsured
+    √ is_current 缺失 → uninsured（不再默认视为当前保单） (1 ms)
+    √ 起期缺失 → uninsured
+    √ 止期缺失 → uninsured
+    √ 起期晚于止期 → uninsured (1 ms)
+    √ 未来才生效（start_date > today）→ uninsured
+    √ 刚好今天生效（start_date = today）→ insured (1 ms)
+    √ 刚好今天到期（expire_date = today）→ expiring（边界含今天，0 天）
+    √ 刚好 30 天到期 → expiring；31 天 → insured（第30天只属 expiring） (1 ms)
+    √ node-pg 反序列化：日期为 JS Date 对象时仍正确判定（修复 String(Date) 得 "Fri May 01" 损坏 → 误判 uninsured） (1 ms)
+    √ 已过期 → expired
+    √ 无任何事实 → uninsured (1 ms)
+  人员保险写入契约（任务1/3）
+    √ 页面 camelCase payload POST /personnel：每个 DB 字段与值正确 (7 ms)
+    √ 旧 snake_case / 页面旧字段 payload 被明确拒绝（strict schema） (5 ms)
+    √ 缺 employeeId 被拒绝（400，而非静默成功） (5 ms)
+    √ 服务端忽略客户端伪造姓名，快照来自人员主数据 (5 ms)
+    √ 更新不换人：关联键与快照不变，只更新保单字段 (5 ms)
+    √ 显式换人：SQL 参数数组中 ID/姓名/部门/岗位准确（姓名不是员工数字 ID） (4 ms)
+  直接导入 /personnel/import（任务4.1）
+    √ 工号唯一解析成功并写入 employee_id + 服务端快照 (7 ms)
+    √ 工号无候选 → 该行失败 employee_not_found (5 ms)
+    √ 缺少员工标识 → 该行失败 missing_employee_id（不按姓名猜测，不整批 400） (6 ms)
+    √ 姓名与主数据不一致 → 该行失败（姓名仅附加校验） (6 ms)
+  未匹配 API /personnel/unmatched（任务5）
+    √ 返回分页明细与按原因统计，不泄露敏感字段 (5 ms)
+    √ 有效 employee_id 不进入未匹配列表（SQL 排除已关联） (6 ms)
+  syncStatus 与当前有效选单（任务6）
+    √ 无任何保险 → syncStatus missing (5 ms)
+    √ 快照与花名册一致 → synced；改名 → unsynced (8 ms)
+    √ is_current=false 的雇主险 → 状态 uninsured（不视为当前参保） (4 ms)
+  内存模式稳定 ID 规则（任务8）
+    √ 两条同名但无稳定 ID 的旧记录不合并、进入未匹配结果 (5 ms)
+  通用导入 personnel 模块配置（任务4.2）
+    √ 工号/员工编号映射为中间字段 employee_code，不直接映射 employee_id
+    √ 姓名映射为 person_name（实际列）；身份证映射为中间字段 id_card（经 id_card_hash 精确匹配，非按姓名关联，不落库） (1 ms)
+    √ 日期映射为 start_date/expire_date（实际列）
+    √ 冲突键为稳定员工 ID + 险种 + 保单号（不含 name/id_card） (1 ms)
+  确定性选单（任务7：当前有效优先 + 稳定排序）
+    √ 同员工同险种：当前有效 > 未来 > 历史 > 停用（内存比较器） (1 ms)
+    √ 同 rank（当前有效）：止期晚者优先，止期相同起期晚者优先，再按 id (1 ms)
+    √ 内存比较器与 SQL ROW_NUMBER 排序条件一致（policyPivotSql 含当前有效 CASE；rank1/2 要求完整合法日期）
+    √ is_current=false 的未来/过期记录 rank=3（内存比较器，与 SQL CASE 等价） (1 ms)
+    √ 缺起期/止期/起期晚于止期的记录 rank=3（停用/不完整），排在当前有效之后
+    √ 比较器严格全序（无环、自反）——随机记录排序稳定
+  主列表四态筛选 SQL（任务8）
+    √ insured：NOT expiring 且任一当前有效（人员级互斥；不再用险种 OR 直接判定） (6 ms)
+    √ expiring：任一当前有效且止期 <= 第30天（含第30天，与 insured 无重叠） (6 ms)
+    √ uninsured：NOT covered 且 NOT hasExpired（与 expired 互斥；不只查 id IS NULL） (5 ms)
+    √ expired：NOT covered 且 hasExpired（与 uninsured 互斥） (4 ms)
+    √ syncStatus 三态：missing 无关联记录 / synced 有记录且快照全一致 / unsynced 任一不一致（COUNT 与 list 同一 whereSql） (14 ms)
+    √ 合规筛选：雇主险按当前有效，工伤险按记录存在（inj.id IS NOT NULL，不要求日期） (4 ms)
+  hasInsurance/合规只认当前有效（任务7）
+    √ is_current=false 的雇主险 → hasInsurance=false、status=uninsured (7 ms)
+    √ 未来才生效（start > today）→ hasInsurance=false、status=uninsured (5 ms)
+    √ 工伤险按月缴纳：有记录即合规（日期 NULL/过期/未来均不影响） (9 ms)
+    √ 有效雇主险80万 → 合规；有效工伤险 → 合规 (9 ms)
+    √ 停用雇主险80万不因保额合规（必须当前有效） (5 ms)
+    √ 合规口径（雇主险10万/80万档 + 工伤险组合）：10万+工伤险/80万单独/纯工伤险合规；10万无工伤险/无险不合规 (25 ms)
+    √ calcComplianceStatus 纯函数：雇主险当前有效 + 工伤险按记录存在（injuryExists，不看日期） (1 ms)
+  stats 人数口径（任务7）
+    √ 内存模式：同一员工多张历史/当前保单只计一人；未匹配记录不污染 (7 ms)
+    √ DB stats SQL 使用当前有效口径与人员级互斥四态（covered/expired/pending/expiring30d） (7 ms)
+  旁路统一状态（任务7）
+    √ expiring-soon：仅当前有效保单，days 参数化（SQL 不插整数，Asia/Shanghai 业务日） (6 ms)
+    √ formatPersonnelIns（详情/创建/更新响应）使用统一状态：停用记录 status=uninsured (5 ms)
+  直接导入严格校验（任务7）
+    √ 未知字段（旧 snake_case）→ 该行失败 invalid_row_schema（不整批 400） (5 ms)
+    √ 起期晚于止期 → 行失败 date_order_invalid，不写库 (4 ms)
+    √ employeeId 与 employeeCode 矛盾 → 行失败 id_code_conflict (4 ms)
+    √ 重复当前保单（同员工同险种已有当前有效）→ 行失败 duplicate_active_policy (5 ms)
+    √ 有效行 INSERT 参数由解析员工生成（快照姓名/部门/岗位，ID 与姓名不混） (7 ms)
+  unified_schema 与迁移 SQL 结构（任务7）
+    √ unified_schema.sql 已定义 personnel_insurance 且含稳定 ID 与快照列 (82 ms)
+    √ 迁移 SQL 五阶段顺序（任务8）：列/索引 → 回填 → 核验 → 外键 → 收紧 (52 ms)
+  共享人员解析器 employeeResolver（任务8）
+    √ employeeId 解析成功
+    √ employeeCode 解析成功
+    √ 两者一致 → 成功（两次查询指向同一员工） (1 ms)
+    √ 两者冲突 → id_code_conflict（不静默优先其一）
+    √ 零候选 → employee_not_found；多候选 → employee_multiple_candidates
+    √ 已离职/删除 → employee_not_found（employee_deleted=false 过滤）
+    √ 查询异常 → lookup_failed（fail-closed，不返回 employee） (5 ms)
+    √ 缺标识 → missing_employee_id (1 ms)
+    √ idCard（明文身份证）解析成功：按 id_card_hash 等值匹配 (1 ms)
+    √ idCard 无匹配 → employee_not_found；与 employeeCode 矛盾 → id_code_conflict
+    √ isNameConsistent：未提供姓名不校验；不一致才拒绝 (1 ms)
+  Asia/Shanghai 业务日（任务8）
+    √ UTC 08:00 → 北京 16:00 同日
+    √ UTC 2026-08-04T16:30:00Z → 北京 2026-08-05 00:30（跨日） (1 ms)
+    √ UTC 2026-08-05T15:59:00Z → 北京 2026-08-05 23:59（同日）
+    √ UTC 2026-08-05T16:00:00Z → 北京 2026-08-06 00:00（跨日）
+    √ 字符串业务日原样返回 (1 ms)
+    √ 纯函数不依赖测试机器时区（固定 UTC 时刻 → 固定北京日期）
+  人员级四态组合矩阵（任务8）
+    √ 一个险种 insured、另一个 expiring → 人员级 expiring（优先级最高）
+    √ 一个 expired、另一个 uninsured → 人员级 expired（第二优先）
+    √ 任一当前有效（非 expiring）→ insured
+    √ 无当前有效且无过期 → uninsured（未来/停用/无记录）
+    √ 四态互斥：任意组合恰好一个结果，且与 DB personLevelSql 语义一致
+  直接导入混合批次与错误收敛（任务8）
+    √ 混合批次：schema 错误行 + 解析失败行 + 合法行 → 合法行成功，其余逐行失败 (5 ms)
+    √ 内部 DB 错误不向响应泄漏 SQL/连接敏感文本（返回稳定 reason 与安全提示） (7 ms)
+  业务日 SQL 安全契约（任务9）
+    √ 常量精确等于带括号表达式（不允许无括号错误形态） (1 ms)
+    √ routes 与 services 使用同一常量（不各自复制文字）
+    √ 所有 personnel 相关 SQL 构造不含裸 CURRENT_DATE 与错误无括号表达式 (1 ms)
+    √ import.js 人员保险查重/冲突 SQL 无裸 CURRENT_DATE（服务端常量导入） (1 ms)
+    √ overview 人员统计复用共享 pivot（buildPersonnelStatsPivotSql）且无旧记录数 SQL (1 ms)
+  单险种真值表矩阵（任务9）
+    √ 当前有效：child=insured rank=0
+    √ 未来：child=uninsured rank=1
+    √ 历史：child=expired rank=2 (2 ms)
+    √ 停用-有效区间：child=uninsured rank=3
+    √ 停用-未来：child=uninsured rank=3 (1 ms)
+    √ 停用-历史：child=uninsured rank=3
+    √ 缺起期：child=uninsured rank=3 (1 ms)
+    √ 缺止期：child=uninsured rank=3 (1 ms)
+    √ 两者都缺：child=uninsured rank=3 (1 ms)
+    √ 起期晚于止期-止期已过：child=uninsured rank=3 (1 ms)
+    √ 起期晚于止期-起期在未来：child=uninsured rank=3
+    √ 当天生效：child=insured rank=0 (1 ms)
+    √ 当天到期：child=expiring rank=0
+    √ 第30天：child=expiring rank=0 (1 ms)
+    √ 第31天：child=insured rank=0
+    √ SQL policyStateSql 各分支含完整有效日期条件（is_current=true + 起止齐全 + start<=expire）
+    √ 缺止期未来/缺起期历史/起期晚于止期在内存选单中 rank=3（不被排为未来/历史） (1 ms)
+    √ hasExpired 用真正 expired 条件：inactive expired 人员 DB 与 JS 都判 uninsured（不判 expired）
+  共享当前有效冲突服务（任务9）
+    √ 无冲突 → { conflict: null } (1 ms)
+    √ 存在冲突 → 返回冲突记录 ID
+    √ excludeId 排除自身 → 查询参数包含 excludeId
+    √ 查询异常 → fail-closed（duplicate_check_failed，不返回 employee/conflict） (3 ms)
+    √ 内存等价检查：同员工同险种当前有效命中；excludeId 排除自身
+  generate-from-pending 权限与计数（任务9）
+    √ 未认证访问 → 401（与其他人员保险写接口一致的角色门槛） (4 ms)
+    √ viewer 访问 → 403 (7 ms)
+    √ 内部错误不泄漏 e.message（返回稳定 reason） (5 ms)
+  内存模式险种规范化（任务9）
+    √ 内存创建提交 工伤险 → 实际保存为 工伤保险（主透视可见） (12 ms)
+    √ 内存创建提交 意外伤害险 → 拒绝（unsupported，不写库） (4 ms)
+  overview 与 stats 同口径（任务9）
+    √ overview 使用共享 pivot（总人数口径），不再按保险记录数 (6 ms)
+    √ overview 内存模式 personnel 复用人数口径（恒等式成立） (7 ms)
+  任务10：统一 active 判定与全写路径语义（提示词10）
+    √ 创建 DB：未来保单在已有 active 时不查冲突、成功写入（不误拦） (6 ms)
+    √ 创建内存：未来保单在已有 active 时不误拦、成功写入 (5 ms)
+    √ 更新 DB：续保/改期为未来区间时不被另一张 active 误拦（excludeId 仅对 active 生效） (5 ms)
+    √ 更新内存：改期为未来区间时不撞已有 active（与 DB 一致） (5 ms)
+    √ 直接导入内存：同批第二张同 employee/type active 被拒（duplicate_active_policy），未来保单不被误拦 (5 ms)
+    √ findActivePolicyConflictInMemory 默认业务日禁止 UTC 截断（源码 guard + 行为） (1 ms)
+    √ 批量续保：严格 schema（缺止期/未知字段/重复 ID → 400） (15 ms)
+    √ 批量续保 DB：合法单条续保走事务（BEGIN→SELECT→冲突→UPDATE→COMMIT） (9 ms)
+    √ 批量续保 DB：目标不存在 → 校验失败无写入（ROLLBACK） (6 ms)
+    √ 批量续保 DB：续保后撞上另一张 active（外部冲突 excludeId 生效）→ 拒绝 (6 ms)
+    √ 批量续保 DB：两个目标续保后形成同 key active → 批内拒绝第二个（原子语义） (7 ms)
+    √ 批量续保 DB：写入异常回滚且响应不含 e.message (6 ms)
+    √ 批量续保内存：原子语义——任一目标校验失败则全部不改动 (6 ms)
+    √ 批量续保：viewer 无权限（403） (5 ms)
+    √ 源码 guard：写入口统一 isPolicyActiveOnBusinessDay，不再手写 wouldBeActive / isCurrent!==false 查冲突 (3 ms)
+    √ 运行时写入口 guard：demo-data 已挂载且 personnel_insurance 演示已禁用；旧 src 未挂载 (1 ms)
+    √ demo-data 显式请求 personnel_insurance → 明确"不支持"结果（不谎报生成成功） (6 ms)
+  任务11：严格布尔事实与空 employee 隔离 + 事务补强（提示词11）
+    √ 严格布尔：只有 isCurrent/is_current===true 才 active；false/null/undefined 均 inactive (1 ms)
+    √ 严格布尔：起止日期完整/不完整组合
+    √ 内存冲突服务：空/非法/其他 employee_id 全部排除，仅目标正整数可冲突
+    √ 批量续保 DB：存量 is_current=null 续保后仍非 active → 不查 active 冲突 (5 ms)
+    √ 默认业务日：fake timer 固定 UTC 跨日边界时默认路径使用上海日期（不传 businessDay） (3 ms)
+    √ 批量续保 DB：SELECT 使用 FOR UPDATE（合并依据在本事务中稳定） (6 ms)
+    √ 批量续保 DB：第二条 UPDATE rowCount=0 → ROLLBACK、不 COMMIT、renewed≠2、不泄漏内部信息 (31 ms)
+  空保险表回退花名册（未导入雇主险/工伤险）
+    √ DB 模式：保险记录为空时列表仍返回全部花名册员工（姓名/部门/岗位取自花名册） (7 ms)
+    √ DB 模式：列表查询异常时返回安全文案，不泄漏内部错误 (8 ms)
+    √ 内存模式：无花名册数据源时返回结构正确的空列表（不报错，降级预期） (5 ms)
+
+PASS __tests__/r04-t2-permission-matrix-contract.unit.test.js
+  T2-1 手机端角色默认权限矩阵快照与关键边界（r03Contracts）
+    √ 完整角色×权限矩阵 toEqual 显式字面量快照（各角色权限排序后比对） (4 ms)
+    √ 角色键集合精确为 8 个角色；system_admin 不在默认矩阵中；权限码均属于 MOBILE_PERMISSION_CODES 且无重复 (8 ms)
+    √ admin 与 hse_manager 持有全部 14 个手机端权限码 (1 ms)
+    √ township_manager 边界：有 patrol:assign/review 与 hazard:report，缺 activity:review、hazard:assign、hazard:review (1 ms)
+    √ manager 边界：有 hazard:report 与 submit-town，缺 patrol:assign/review、activity:review、hazard:assign/review (1 ms)
+    √ production 边界：缺 hazard:report（移动端隐患上报）、activity:submit-town 及各类 review/assign (1 ms)
+    √ grid_inspector 边界：6 个巡查/查看/整改码，缺 hazard:report 与培训提交；group_admin 仅 3 个 view；viewer 为空数组 (1 ms)
+    √ PC 合并现状（auth.js:519-525）：手机端码并入既有角色，system_admin 仍保持 [*] 通配，未扩大既有码 (3 ms)
+  T2-1b 运行时移动端 capabilities（mobilePermissionService.js，/me 与 /menus 实际下发口径）
+    √ resolveMobileCapabilities 对默认矩阵 8 角色下发的 permissions 与 MOBILE_ROLE_DEFAULT_PERMISSIONS 一致 (1 ms)
+    √ system_admin 通过 [*] 展开全部 14 个移动端码；viewer 权限与菜单为空但 personas 回落 EMPLOYEE (1 ms)
+    √ hasMobilePermission 与菜单 hasAnyPermission 现状：group_admin 仅持 view 码也会看到 4 个菜单项 (1 ms)
+  T2-2 mobileAuthGuard 身份链与微信绑定门禁
+    √ 正常有效身份与 active 绑定放行：严格走 req.user.id → users.employee_id → employee.id 且设置正确 employeeId/actor (4 ms)
+    √ 未登录 / req.user 缺失 / req.user.id 缺失：401 且不查库 (2 ms)
+    √ 导出的单例 mobileAuthGuard 同样对未登录返回 401 且不触达 pool
+    √ 账号停用/删除（users.is_active=false 查无记录）→ 401 AUTH_USER_NOT_FOUND (1 ms)
+    √ 账号未绑定员工档案（users.employee_id 为 null）→ 403 EMPLOYEE_NOT_BOUND，拒绝且无姓名回退 (1 ms)
+    √ 员工已软删（employee.is_deleted=true）→ 409 EMPLOYEE_DELETED (1 ms)
+    √ 员工档案不存在（employee 查无记录）→ 409 EMPLOYEE_NOT_FOUND
+    √ 无微信绑定记录 → 401 WECHAT_BINDING_REQUIRED
+    √ 微信绑定非 active（bind_status=revoked）或二次复核 active 绑定不存在 → 401 WECHAT_BINDING_REVOKED (1 ms)
+    √ iat < bound_at 旧 token → 401 WECHAT_TOKEN_BEFORE_BINDING；边界 iat == floor(bound_at/1000) 放行 (1 ms)
+    √ 缺 Bearer 头或无 iat 的 token 按旧 token fail-closed：401 WECHAT_TOKEN_BEFORE_BINDING (1 ms)
+    √ 绑定员工快照与实时 employeeId 不一致 → 409 EMPLOYEE_MISMATCH
+    √ 近 15 分钟失败次数达到上限 → 423 ACCOUNT_LOCKED；查询异常 → 503 不放行 (4 ms)
+  T2-3 requirePermission 权限码门禁
+    √ 有权限角色调用 next() 放行（admin / hse_manager / system_admin 通配） (1 ms)
+    √ 按手机端默认矩阵放行的细分角色权限（production / township_manager 正向用例） (2 ms)
+    √ 无权限角色返回 403 与确切 message（不调用 next） (4 ms)
+    √ 未认证（req.user 为空）返回 401（按源码实际），不调用 next
+  T2-4 乡镇数据范围过滤（已导出函数 + mock db 预置行）
+    √ canViewBoundBusiness(training_activity)：非全局角色同乡镇允许（true），跨乡镇拒绝（false）且以库内 users.department 为准 (1 ms)
+    √ canViewBoundBusiness(training_activity)：参与者本人可查看；全局角色（admin/hse_manager/system_admin）跨乡镇允许；异常 fail-closed (1 ms)
+    √ canViewBoundBusiness(patrol)：非全局上传者跨乡镇同样拒绝（false），同乡镇允许；全局审核角色允许 (1 ms)
+    √ getAttachmentDownloadUrl：跨乡镇访问 bound 附件抛 403 ATTACHMENT_FORBIDDEN 且不签发 COS URL；同乡镇放行 (1 ms)
+    √ reviewActivityInTx 乡镇范围（assertActivityRowScope）：非全局跨镇 403 TOWN_SCOPE_FORBIDDEN、同镇允许；全局角色 allowedTowns 默认不限制 (2 ms)
+    √ 现状契约（不修改业务规则）：非全局审核角色未显式给 allowedTowns/rowScopeFilter 时 fail-closed 抛 400 BUSINESS_DECISION_REQUIRED（GBD-16 未裁决）
+  T2-5 submitter/reviewer 防自审现状契约（不修改业务规则）
+    √ 现状契约（不修改业务规则）：reviewActivityInTx 不拦截 submitter_employee_id === actor.employeeId，自提交自审核可通过
+    √ 现状契约（不修改业务规则）：reviewActivityWithOutbox 独立事务入口同样无防自审拦截，自审通过并 COMMIT/release
+    √ 现状契约（不修改业务规则）：非全局角色若显式被授予 activity:review 权限且同乡镇，自审同样不被拦截（非全局角色豁免导致） (1 ms)
+    √ 现状权限边界：township_manager 默认矩阵无 activity:review 会在审核前 403 FORBIDDEN（零 SQL）；reviewer_employee_id 只取 actor.employeeId (1 ms)
+    √ 现状契约（不修改业务规则）：reviewActivityInTx 源码段（:917-1024）不含 submitter 与 reviewer 的防自审比对 (45 ms)
+  T2-6 安环部门中文硬编码门禁现状
+    √ 行为验证：检查中心执行门禁按 role === hse_manager 拦截（403），提示文案硬编码「安环管理部」但与实际 department 无关 (6 ms)
+    √ 现状硬编码证据记录，不修改规则：server 非测试源码中含「安环」的可执行字符串字面量仅 hse-inspection-center.js:13 一处（且判定用 role 而非中文 dept） (170 ms)
+    √ 现状硬编码证据记录，不修改规则：PC /api/hazards 使用 PC 权限码 requirePermission，无「安环管理部」部门门禁 (1 ms)
+    √ 现状硬编码证据记录，不修改规则：旧 CF Worker index.js hazardGate（:3103-3111）硬编码 department === '安环管理部'，且不校验 role (2 ms)
+    √ 现状硬编码证据记录，不修改规则：历史保全证据夹具 training.js isAuditor（原:159-162）硬编码「安环管理部」+ 角色双校验（与 hazardGate 口径不一致） (53 ms)
+
+PASS __tests__/r03-outbox-worker.unit.test.js
+  syncOutboxService.enqueueOutbox（同事务写入 + 部分唯一索引去重）
+    √ 只在传入 client 内写入；同 active 版本去重，done 后可再次投递同 revision (4 ms)
+    √ 非法参数抛 ContractError(400, INVALID_OUTBOX_EVENT) 且不写库 (1 ms)
+  FeishuSyncClient：目标白名单 fail-closed 与错误脱敏
+    √ test 模式拒绝正式生产表（含周例会跨 base 正式表） (31 ms)
+    √ allowedTargets 为空或非显式包含目标时一律拒绝一切写飞书目标 (2 ms)
+    √ prod 模式拒绝测试黑名单表（如 tblxHeIFr2KJBhZT） (1 ms)
+    √ Worker 层面命中生产表保护时直接 dead 且零远端调用；sanitizeErrorMessage 脱敏截断 (4 ms)
+  Worker：Search-Before-Create fail-closed、幂等与崩溃恢复
+    √ 1. searchRecords 超时/报错时绝不 create，事件进入 retry_wait 且 next_retry_at 在未来 (2 ms)
+    √ 1b. search 返回无 items 数组的异常对象同样 fail-closed 不 create (1 ms)
+    √ 2. 首次 0 命中 create 成功 + map 写入 + outbox done；重复投递命中幂等短路 create 仍为 1 (6 ms)
+    √ 3. 远端 create 成功但本地持久化前崩溃 -> 重试先 Search 命中找回同一 record_id，create 总数仍 1 (3 ms)
+    √ 3b. Mock failNextAfterWrite 模拟响应丢失：重试通过 Search 恢复不重复建 (2 ms)
+    √ 3c. 非创建分支：Search 命中 1 条对齐并回填；命中多条标 manual_review 且 outbox done；已有 map 远端 404 不重建 (3 ms)
+  Worker：租约领取、回收、并发互斥与 locked_by 守卫
+    √ 4a. 超时 processing 租约可被回收且 reclaim_count + 1，attempts 每次领取 +1 (2 ms)
+    √ 4b. 不同 workerId 并发 claim / runOnce 不重复领取同一行（SKIP LOCKED + 状态守卫） (1 ms)
+    √ 4c. A 领取后假死被 B 租约过期接管完成；A 迟到成功/失败均因 locked_by 守卫返回 lease_lost 不覆盖 (2 ms)
+  Worker：指数退避、死信与重放
+    √ 5. 可重试错误按指数退避（固定 random 消除 jitter），达到 maxAttempts 进 dead；不可重试首次即 dead (3 ms)
+    √ 5b. HTTP 状态码默认可重试分类（4xx 非 429 dead、429 与 5xx retry_wait） (3 ms)
+    √ 6. replayOutbox 仅重放 dead 并完整重置；混入非 dead/不存在 id 整体回滚抛错 (3 ms)
+  activityService：同事务绑定附件与 Outbox + 幂等与权限校验
+    √ 正常提交：活动行 + 附件绑定 + Outbox 同事务成功，clientRequestId 重放不重复建行/入队 (6 ms)
+    √ 8. bindAttachments 抛错时整个事务 ROLLBACK，业务行与 Outbox 均为 0 (3 ms)
+    √ 权限矩阵与字段校验：不足权限 403 FORBIDDEN，非法字段 400 且不产生任何写入 (2 ms)
+  outboxAdmin 路由与 getOutboxStats
+    √ 路由强制 admin/system_admin 角色；/stats、/dead（id 字符串化）、/replay（错误码映射） (38 ms)
+
+PASS __tests__/leaderDashboard.unit.test.js
+  乡镇归因纯函数
+    √ townshipShortName 去掉「作业中心」后缀 (2 ms)
+    √ cleanText 去除首尾空白 (1 ms)
+    √ cleanPersonName 去括号备注后 trim（对齐三违统计口径） (1 ms)
+    √ matchTownship 最长前缀匹配乡镇短名/全名 (2 ms)
+    √ getYearRange 解析年度，非法回退当前年 (1 ms)
+    √ identifyRole 岗位分组
+    √ fmtDate 输出纯 YYYY-MM-DD（防 date 列时区回退） (1 ms)
+    √ attributeRecord：人员反推优先于文本匹配 (1 ms)
+  GET /centers
+    √ 返回作业中心树与乡镇/公园清单 (2 ms)
+  GET /centers/:id/towns
+    √ 按乡镇聚合年度 10 维数据（人员反推 + 文本归因；保险/超龄已下线） (7 ms)
+    √ 作业中心不存在返回业务码 1 (1 ms)
+  GET /towns/:id/roles
+    √ 按角色分组返回乡镇人员统计 (1 ms)
+    √ 角色层姓名兜底拒绝：无 ID 记录不计入任何人（不串给同名员工甲/乙） (1 ms)
+    √ 角色层重名员工不参与姓名兜底，避免错配 (1 ms)
+    √ 乡镇不存在返回业务码 1
+  GET /employees/:id
+    √ 返回员工个人各模块明细 (2 ms)
+    √ 详情层三违/巡查仅按显式 ID 精确匹配：无 ID 同名记录被拒绝、异人 FK 同名隔离 (2 ms)
+    √ 员工不存在或未在岗返回业务码 1 (1 ms)
+  GET /centers/:centerId/towns/:townId/trend
+    √ 按年模式：逐月趋势表按有记录月份并集升序输出（风险静态台账不入月度） (6 ms)
+    √ 累计模式：月份截断到当前月，未来脏数据不入趋势（summary 仍按全历史口径） (2 ms)
+    √ 校验：中心不存在 / 乡镇不存在 / 乡镇不属于该中心 (1 ms)
+  GET /towns/:id/managers
+    √ 乡镇返回经理（岗位=乡镇作业中心经理；管理员不含） (1 ms)
+    √ 公园返回管理员 (1 ms)
+    √ 乡镇不存在返回业务码 1 (1 ms)
+  GET /managers/:employeeId/overview
+    √ 经理双口径：辖区=组织全量，个人=仅显式 FK 归因（无姓名兜底） (4 ms)
+    √ 校验：员工不存在 / 非经理岗位 / 辖区不匹配 (1 ms)
+  GET /managers/:employeeId/month-detail
+    √ 单月明细：辖区与个人按 YYYY-MM 收窄（超月记录排除） (1 ms)
+    √ 校验：月份格式 / 超出当前月 / 员工不存在 / 非经理岗位 (1 ms)
+  GET /dim-records（维度明细下钻）
+    √ org 口径：按维度返回乡镇明细记录，带列定义与口径标签 (2 ms)
+    √ org 口径 + month：按 YYYY-MM 收窄且日期格式化 (1 ms)
+    √ personal 口径：经理本人仅显式 FK 归因（同名无 ID 记录拒绝、异人 FK 同名隔离） (1 ms)
+    √ drivers 组合口径：多源合并带类型列与人员列，按日期倒序 (1 ms)
+    √ drivers 违章事由兜底：violation_desc 为空时回退 violation_type（需显式 employee_id） (1 ms)
+    √ 考核维度：月份键与周期/姓名/得分字段
+    √ 日期字段还原：聚合查询仅返回 _d 别名时还原为原字段并格式化
+    √ sub 子指标过滤：serious 只返回严重三违并带 subLabel (1 ms)
+    √ sub 子指标过滤：accidents major 按等级谓词过滤（对齐汇总口径） (1 ms)
+    √ sub 子指标过滤：drivers violationCount 按 sources 限定（违章+三违，不含记分/检查）
+    √ sub 子指标过滤：assessments gradeGood 按等级谓词过滤 (1 ms)
+    √ 校验：非法 scope / 维度 / 缺失参数 / 月份格式 (1 ms)
+    √ dateSpan：累计口径返回明细数据时间跨度（from~to） (1 ms)
+    √ dateSpan：无日期维度（风险台账）返回 null
+    √ 三违/违章弹窗列宽对齐：violations 类型列 w=110 与 drivers 类型列一致 (1 ms)
+
+PASS __tests__/fix01-attachment-authz.unit.test.js
+  FIX01 WP-A 附件授权闭环（A4-1 ~ A4-10）
+    √ A4-1 合法巡查审核权限+本乡镇归属读 patrol bound 附件允许（含同乡镇隐患审核正向对照） (27 ms)
+    √ A4-2 只有巡查审核权限读取隐患附件拒绝（非上传者与上传者本人、真实角色权限与 JWT 声明注入防护） (27 ms)
+    √ A4-3 只有隐患审核权限读取巡查附件拒绝（含 uploader 本人与 admin 受限权限仍类型隔离） (21 ms)
+    √ A4-4 绑定业务记录不存在拒绝（含 uploader/admin、42P01 undefined_table 与无 code 连接异常 fail-closed） (50 ms)
+    √ A4-5 有正确模块权限但不属于授权乡镇或记录范围拒绝（含归属字段缺失、软删与 department 查询异常） (84 ms)
+    √ A4-6 未识别业务类型一律拒绝（含 __proto__/constructor/大小写/空值，uploader 与 admin 均 403） (79 ms)
+    √ A4-7 staging 本人可预览且不构成跨业务旁路（他人 403、不可绑定、bound 后按业务权限判定） (55 ms)
+    √ A4-8 普通有效 JWT 用户直接访问隐患静态图片不得放行（孤儿/有归属未绑业务/viewer 有归属有引用仍 403） (45 ms)
+    √ A4-9 静态图片未绑定业务记录/查不到归属/业务记录不存在或 42P01 表不存在默认 403 (48 ms)
+    √ A4-10 合法归属与权限、同乡镇非上传审核者、st 能力令牌保留，/uploads/insurance 前置 401/403/410 不回归 (94 ms)
+    √ 补充：employee_induction 与 training_activity 参与者/全局角色边界、townOfDept 口径自检 (29 ms)
+
+PASS __tests__/r03-closure-outbox-sync.unit.test.js
+  WP-D 受控目标映射（defaultTargetResolver + Worker 默认解析）
+    √ 五类活动按 PG activity_kind 分别落到 5 个不同受控测试表，字段来自 PG 行 (19 ms)
+    √ 查找优先级：activity:<kind> 优先于通用 activity 回退；缺 kind 映射回退 activity；induction 别名与工号幂等键 (3 ms)
+    √ 支持自定义 searchField 与正式 schema 映射（忽略 targetMap.fieldMapping 与 payload 注入），defaultTargetResolver 不再返回裸 fields (3 ms)
+    √ 默认 targetMap 未传选项时可读取环境变量 FEISHU_OUTBOX_TARGET_MAP（JSON） (2 ms)
+  WP-D 恶意 payload 与目标表黑名单防护
+    √ payload 塞生产表/其它表 target、feishuTableId、searchValue、fields 全部被忽略，绝不写非受控目标 (2 ms)
+    √ 受控 targetMap 自身配置生产表时仍被 assertFeishuTargetAllowed 首次拦截 dead 且零远端调用 (1 ms)
+  WP-D 缺目标映射：非死信退避、告警审计与恢复
+    √ 缺映射进入 retry_wait（非 dead）、远端 create=0、告警与一次审计；超过 maxAttempts 多次重试仍不死；补映射后成功 done (10 ms)
+    √ hazard / patrol / induction_ledger 等其它聚合类型缺映射同样 retry_wait 不丢事件 (3 ms)
+  WP-D 按 PG 行与版本准确同步、DB 异常 fail-closed
+    √ PG 业务行不存在（默认受控解析）：retry_wait 且 last_error 记 AGGREGATE_ROW_NOT_FOUND，零远端调用 (1 ms)
+    √ loadAggregateRow 遇到 DB 运行异常不吞成 null：事件重试且绝不发远端写，恢复后正常同步 (2 ms)
+    √ 版本防倒退：滞后事件（rev=1）消费时 PG 已是 rev=3，以 PG 最新内容同步且 map.last_synced_sync_revision=3；后续旧事件短路不改写 (3 ms)
+  WP-D 可靠投递闭环：业务隔离、崩溃恢复、重复/并发、超时丢失、死信重放
+    √ PG 业务事务已提交成功但飞书 500/超时失败：业务行完全不变，飞书恢复后同步成功 (6 ms)
+    √ Worker 重启恢复：afterRemoteCreateBeforeCommit 崩溃后新建 Worker 实例重跑 Search 找回同 record_id，create 总数 1 (2 ms)
+    √ 同版本重复消费不重复 create/update（幂等短路 skipped_duplicate） (2 ms)
+    √ 并发消费：两个 worker 同时 runOnce（单条与批量）均不重复 create (4 ms)
+    √ 飞书 create 超时响应丢失（写入成功但响应未达）：重试通过 Search 找回，不重复 create (2 ms)
+    √ 死信重放成功与审计：非死信/普通用户拒绝重放，admin 重放后审计记录真实 username（非硬编码 admin），Worker 随后同步成功 (30 ms)
+  WP-D runCli 配置 fail-closed
+    √ runCli 对非法 JSON 的 FEISHU_OUTBOX_TARGET_MAP 与指向生产表的映射均退出码 1（脱敏报错，不连库） (274 ms)
+
+  console.warn
+    [CONFIG] 以下推荐变量未设置，将使用默认值: CORS_ORIGINS
+
+    [0m [90m 72 |[39m   [36mconst[39m missingRecommended [33m=[39m [33mRECOMMENDED_ENV_VARS[39m[33m.[39mfilter(key [33m=>[39m [33m![39mprocess[33m.[39menv[key])[33m;[39m
+     [90m 73 |[39m   [36mif[39m (missingRecommended[33m.[39mlength [33m>[39m [35m0[39m) {
+    [31m[1m>[22m[39m[90m 74 |[39m     console[33m.[39mwarn([32m`[CONFIG] 以下推荐变量未设置，将使用默认值: ${missingRecommended.join(', ')}`[39m)[33m;[39m
+     [90m    |[39m             [31m[1m^[22m[39m
+     [90m 75 |[39m   }
+     [90m 76 |[39m
+     [90m 77 |[39m   [90m// 4. 校验密钥强度[39m[0m
+
+      at warn (utils/validateEnv.js:74:13)
+      at Object.validateEnv (routes/auth.js:19:1)
+      at Object.require (app.js:40:20)
+      at Object.require (__tests__/import-personnel-behavior.unit.test.js:44:13)
+
+  console.warn
+    [WARNING] JWT_SECRET 长度 (30) 小于建议的最小长度 (32)
+
+    [0m [90m  97 |[39m
+     [90m  98 |[39m   [36mif[39m (value[33m.[39mlength [33m<[39m minLength) {
+    [31m[1m>[22m[39m[90m  99 |[39m     console[33m.[39mwarn([32m`[WARNING] ${envName} 长度 (${value.length}) 小于建议的最小长度 (${minLength})`[39m)[33m;[39m
+     [90m     |[39m             [31m[1m^[22m[39m
+     [90m 100 |[39m   }
+     [90m 101 |[39m }
+     [90m 102 |[39m[0m
+
+      at warn (utils/validateEnv.js:99:13)
+      at validateSecretStrength (utils/validateEnv.js:78:3)
+      at Object.validateEnv (routes/auth.js:19:1)
+      at Object.require (app.js:40:20)
+      at Object.require (__tests__/import-personnel-behavior.unit.test.js:44:13)
+
+  console.error
+    [FATAL] import.js: PYTHON_PATH 环境变量未设置，智能导入功能不可用
+
+    [0m [90m 17 |[39m [36mconst[39m [33mPYTHON_PATH[39m [33m=[39m process[33m.[39menv[33m.[39m[33mPYTHON_PATH[39m[33m;[39m
+     [90m 18 |[39m [36mif[39m ([33m![39m[33mPYTHON_PATH[39m) {
+    [31m[1m>[22m[39m[90m 19 |[39m   console[33m.[39merror([32m'[FATAL] import.js: PYTHON_PATH 环境变量未设置，智能导入功能不可用'[39m)[33m;[39m
+     [90m    |[39m           [31m[1m^[22m[39m
+     [90m 20 |[39m }
+     [90m 21 |[39m [90m// 解析脚本路径[39m
+     [90m 22 |[39m [36mconst[39m [33mPARSER_SCRIPT[39m [33m=[39m path[33m.[39mjoin(__dirname[33m,[39m [32m'..'[39m[33m,[39m [32m'..'[39m[33m,[39m [32m'scripts'[39m[33m,[39m [32m'import_parser.py'[39m)[33m;[39m[0m
+
+      at Object.error (services/importShared.js:19:11)
+      at Object.require (services/importExcelService.js:18:16)
+      at Object.require (controllers/import.js:11:28)
+      at Object.require (routes/import/main.js:22:5)
+      at Object.require (routes/import.js:31:17)
+      at Object.require (app.js:46:22)
+      at Object.require (__tests__/import-personnel-behavior.unit.test.js:44:13)
+
+2026-12-27 14:04:50.546 [32minfo[39m: [frontend] 未托管 dist，根路径回退重定向至 http://localhost:5173 {"service":"safety-dashboard-server","version":"4.1","env":"test"}
+  console.log
+    [MaterialPrice] 数据库表 hse_material_price 已就绪
+
+      at log (routes/hse-material-price.js:47:13)
+
+  console.log
+    [DynamicCapability] 数据库表已就绪（Sprint11-3-B 修订基线）
+
+      at log (routes/hse-dynamic-capability.js:149:13)
+
+2026-12-27 14:04:50.634 [32mhttp[39m [3c8c6405cc174525]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/api/import/template/personnel?format=csv","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":7,"contentLength":"197"}
+  console.log
+    [NativeImport] 初始数据量: 1
+
+      at log (services/importExcelService.js:513:11)
+
+  console.log
+    [NativeImport] data length: 1
+
+      at log (services/importExcelService.js:961:11)
+
+  console.log
+    [NativeImport] first row keys: [
+      'person_name',    'employee_code',
+      'insurance_type', 'policy_no',
+      'start_date',     'expire_date',
+      'premium',        'coverage_amount',
+      'is_current',     'remark',
+      '_import_row_no', 'employee_id',
+      'department',     'position'
+    ]
+
+      at log (services/importExcelService.js:963:13)
+
+  console.log
+    [NativeImport] 待插入: 1 待更新: 0 已跳过: 0
+
+      at log (services/importExcelService.js:1180:11)
+
+2026-12-27 14:04:50.662 [32mhttp[39m [73515154f93048b2]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/import/confirm","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":20,"contentLength":"160"}
+  console.log
+    [NativeImport] 初始数据量: 1
+
+      at log (services/importExcelService.js:513:11)
+
+  console.log
+    [NativeImport] data length: 1
+
+      at log (services/importExcelService.js:961:11)
+
+  console.log
+    [NativeImport] first row keys: [
+      'person_name',    'employee_code',
+      'insurance_type', 'policy_no',
+      'start_date',     'expire_date',
+      'premium',        'coverage_amount',
+      'is_current',     '_import_row_no',
+      'employee_id',    'department',
+      'position'
+    ]
+
+      at log (services/importExcelService.js:963:13)
+
+  console.log
+    [NativeImport] 待插入: 1 待更新: 0 已跳过: 0
+
+      at log (services/importExcelService.js:1180:11)
+
+  console.error
+    [NativeImport] 批量插入失败 (batch 0-1): batch failed
+
+    [0m [90m 1209 |[39m         inserted [33m+=[39m batch[33m.[39mlength[33m;[39m
+     [90m 1210 |[39m       } [36mcatch[39m (e) {
+    [31m[1m>[22m[39m[90m 1211 |[39m         console[33m.[39merror([32m`[NativeImport] 批量插入失败 (batch ${i}-${i + batch.length}):`[39m[33m,[39m e[33m.[39mmessage)[33m;[39m
+     [90m      |[39m                 [31m[1m^[22m[39m
+     [90m 1212 |[39m         console[33m.[39merror([32m'[NativeImport] 失败批次第一条数据:'[39m[33m,[39m [33mJSON[39m[33m.[39mstringify(batch[[35m0[39m]))[33m;[39m
+     [90m 1213 |[39m         console[33m.[39merror([32m'[NativeImport] 列名:'[39m[33m,[39m columns[33m.[39mjoin([32m', '[39m))[33m;[39m
+     [90m 1214 |[39m         [36mlet[39m firstRowErrorLogged [33m=[39m [36mfalse[39m[33m;[39m[0m
+
+      at error (services/importExcelService.js:1211:17)
+      at Object.confirm (services/importExcelService.js:105:22)
+      at run (controllers/import.js:35:15)
+
+  console.error
+    [NativeImport] 失败批次第一条数据: {"dbRow":{"employee_id":3,"personnel_id":null,"person_name":"钱七","department":"车队","position":"驾驶员","insurance_type":"雇主责任险","coverage_amount":800000,"premium":500,"start_date":"2026-01-01","expire_date":"2027-01-01","is_current":true,"policy_no":"P1","remark":null},"sourceRowNo":1,"sourceEmployeeCode":"E003"}
+
+    [0m [90m 1210 |[39m       } [36mcatch[39m (e) {
+     [90m 1211 |[39m         console[33m.[39merror([32m`[NativeImport] 批量插入失败 (batch ${i}-${i + batch.length}):`[39m[33m,[39m e[33m.[39mmessage)[33m;[39m
+    [31m[1m>[22m[39m[90m 1212 |[39m         console[33m.[39merror([32m'[NativeImport] 失败批次第一条数据:'[39m[33m,[39m [33mJSON[39m[33m.[39mstringify(batch[[35m0[39m]))[33m;[39m
+     [90m      |[39m                 [31m[1m^[22m[39m
+     [90m 1213 |[39m         console[33m.[39merror([32m'[NativeImport] 列名:'[39m[33m,[39m columns[33m.[39mjoin([32m', '[39m))[33m;[39m
+     [90m 1214 |[39m         [36mlet[39m firstRowErrorLogged [33m=[39m [36mfalse[39m[33m;[39m
+     [90m 1215 |[39m         [36mfor[39m ([36mconst[39m item [36mof[39m batch) {[0m
+
+      at error (services/importExcelService.js:1212:17)
+      at Object.confirm (services/importExcelService.js:105:22)
+      at run (controllers/import.js:35:15)
+
+  console.error
+    [NativeImport] 列名: employee_id, personnel_id, person_name, department, position, insurance_type, coverage_amount, premium, start_date, expire_date, is_current, policy_no, remark
+
+    [0m [90m 1211 |[39m         console[33m.[39merror([32m`[NativeImport] 批量插入失败 (batch ${i}-${i + batch.length}):`[39m[33m,[39m e[33m.[39mmessage)[33m;[39m
+     [90m 1212 |[39m         console[33m.[39merror([32m'[NativeImport] 失败批次第一条数据:'[39m[33m,[39m [33mJSON[39m[33m.[39mstringify(batch[[35m0[39m]))[33m;[39m
+    [31m[1m>[22m[39m[90m 1213 |[39m         console[33m.[39merror([32m'[NativeImport] 列名:'[39m[33m,[39m columns[33m.[39mjoin([32m', '[39m))[33m;[39m
+     [90m      |[39m                 [31m[1m^[22m[39m
+     [90m 1214 |[39m         [36mlet[39m firstRowErrorLogged [33m=[39m [36mfalse[39m[33m;[39m
+     [90m 1215 |[39m         [36mfor[39m ([36mconst[39m item [36mof[39m batch) {
+     [90m 1216 |[39m           [36mconst[39m row [33m=[39m getRow(item)[33m;[39m[0m
+
+      at error (services/importExcelService.js:1213:17)
+      at Object.confirm (services/importExcelService.js:105:22)
+      at run (controllers/import.js:35:15)
+
+2026-12-27 14:04:50.708 [32mhttp[39m [92240eef2e7e4088]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/import/confirm","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":32,"contentLength":"160"}
+  console.log
+    [NativeImport] 初始数据量: 1
+
+      at log (services/importExcelService.js:513:11)
+
+  console.log
+    [NativeImport] data length: 1
+
+      at log (services/importExcelService.js:961:11)
+
+  console.log
+    [NativeImport] first row keys: [
+      'person_name',    'employee_code',
+      'insurance_type', 'policy_no',
+      'start_date',     'expire_date',
+      'premium',        'coverage_amount',
+      'is_current',     '_import_row_no',
+      'employee_id',    'department',
+      'position'
+    ]
+
+      at log (services/importExcelService.js:963:13)
+
+  console.log
+    [NativeImport] 待插入: 1 待更新: 0 已跳过: 0
+
+      at log (services/importExcelService.js:1180:11)
+
+2026-12-27 14:04:50.721 [32mhttp[39m [ae761dff17fa44a6]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/import/confirm","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":4,"contentLength":"160"}
+  console.log
+    [NativeImport] 初始数据量: 2
+
+      at log (services/importExcelService.js:513:11)
+
+  console.log
+    [NativeImport] data length: 2
+
+      at log (services/importExcelService.js:961:11)
+
+  console.log
+    [NativeImport] first row keys: [
+      'person_name',
+      'employee_code',
+      'insurance_type',
+      'policy_no',
+      'start_date',
+      'expire_date',
+      'is_current',
+      '_import_row_no',
+      'employee_id',
+      'department',
+      'position'
+    ]
+
+      at log (services/importExcelService.js:963:13)
+
+  console.log
+    [NativeImport] 待插入: 2 待更新: 0 已跳过: 0
+
+      at log (services/importExcelService.js:1180:11)
+
+2026-12-27 14:04:50.736 [32mhttp[39m [64e81434590d4fd6]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/import/confirm","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":6,"contentLength":"160"}
+  console.log
+    [NativeImport] 初始数据量: 1
+
+      at log (services/importExcelService.js:513:11)
+
+  console.log
+    [NativeImport] data length: 0
+
+      at log (services/importExcelService.js:961:11)
+
+  console.log
+    [NativeImport] 待插入: 0 待更新: 0 已跳过: 0
+
+      at log (services/importExcelService.js:1180:11)
+
+2026-12-27 14:04:50.748 [32mhttp[39m [09edcd04a3ec4524]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/import/confirm","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":5,"contentLength":"255"}
+  console.log
+    [NativeImport] 初始数据量: 1
+
+      at log (services/importExcelService.js:513:11)
+
+  console.log
+    [NativeImport] data length: 0
+
+      at log (services/importExcelService.js:961:11)
+
+  console.log
+    [NativeImport] 待插入: 0 待更新: 0 已跳过: 0
+
+      at log (services/importExcelService.js:1180:11)
+
+2026-12-27 14:04:50.758 [32mhttp[39m [279a0c44441b402b]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/import/confirm","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":5,"contentLength":"265"}
+  console.log
+    [NativeImport] 初始数据量: 1
+
+      at log (services/importExcelService.js:513:11)
+
+  console.log
+    [NativeImport] data length: 0
+
+      at log (services/importExcelService.js:961:11)
+
+  console.log
+    [NativeImport] 待插入: 0 待更新: 0 已跳过: 0
+
+      at log (services/importExcelService.js:1180:11)
+
+2026-12-27 14:04:50.766 [32mhttp[39m [6d2550af951147e9]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/import/confirm","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":3,"contentLength":"265"}
+  console.log
+    [NativeImport] 初始数据量: 1
+
+      at log (services/importExcelService.js:513:11)
+
+  console.log
+    [NativeImport] data length: 0
+
+      at log (services/importExcelService.js:961:11)
+
+  console.log
+    [NativeImport] 待插入: 0 待更新: 0 已跳过: 0
+
+      at log (services/importExcelService.js:1180:11)
+
+2026-12-27 14:04:50.775 [32mhttp[39m [c29b99c4867d473c]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/import/confirm","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":3,"contentLength":"265"}
+  console.log
+    [NativeImport] 初始数据量: 1
+
+      at log (services/importExcelService.js:513:11)
+
+  console.log
+    [NativeImport] data length: 1
+
+      at log (services/importExcelService.js:961:11)
+
+  console.log
+    [NativeImport] first row keys: [
+      'person_name',    'employee_code',
+      'insurance_type', 'policy_no',
+      'start_date',     'expire_date',
+      'premium',        'coverage_amount',
+      'is_current',     '_import_row_no',
+      'employee_id',    'department',
+      'position'
+    ]
+
+      at log (services/importExcelService.js:963:13)
+
+  console.log
+    [NativeImport] 待插入: 1 待更新: 0 已跳过: 0
+
+      at log (services/importExcelService.js:1180:11)
+
+2026-12-27 14:04:50.784 [32mhttp[39m [b5e8dba1225f4c45]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/import/confirm","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":5,"contentLength":"160"}
+  console.log
+    [NativeImport] 初始数据量: 1
+
+      at log (services/importExcelService.js:513:11)
+
+  console.log
+    [NativeImport] data length: 1
+
+      at log (services/importExcelService.js:961:11)
+
+  console.log
+    [NativeImport] first row keys: [
+      'person_name',    'employee_code',
+      'insurance_type', 'policy_no',
+      'start_date',     'expire_date',
+      'premium',        'coverage_amount',
+      'is_current',     '_import_row_no',
+      'employee_id',    'department',
+      'position'
+    ]
+
+      at log (services/importExcelService.js:963:13)
+
+  console.error
+    [personnelInsurancePolicyService] 当前有效冲突查询失败（fail-closed）: connection reset
+
+    [0m [90m 94 |[39m   } [36mcatch[39m (e) {
+     [90m 95 |[39m     [90m// fail-closed：查询异常不得放行写库；详细异常仅服务端日志[39m
+    [31m[1m>[22m[39m[90m 96 |[39m     console[33m.[39merror([32m'[personnelInsurancePolicyService] 当前有效冲突查询失败（fail-closed）:'[39m[33m,[39m e [33m&&[39m e[33m.[39mmessage)[33m;[39m
+     [90m    |[39m             [31m[1m^[22m[39m
+     [90m 97 |[39m     [36mreturn[39m { error[33m:[39m [32m'duplicate_check_failed'[39m }[33m;[39m
+     [90m 98 |[39m   }
+     [90m 99 |[39m }[0m
+
+      at error (services/personnelInsurancePolicyService.js:96:13)
+      at confirmImportNative (services/importExcelService.js:1157:13)
+      at Object.confirm (services/importExcelService.js:105:22)
+      at run (controllers/import.js:35:15)
+
+  console.log
+    [NativeImport] 待插入: 0 待更新: 0 已跳过: 1
+
+      at log (services/importExcelService.js:1180:11)
+
+2026-12-27 14:04:50.799 [32mhttp[39m [7e7d0a29577a44c2]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/import/confirm","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":8,"contentLength":"293"}
+  console.log
+    [NativeImport] 初始数据量: 1
+
+      at log (services/importExcelService.js:513:11)
+
+  console.log
+    [NativeImport] data length: 1
+
+      at log (services/importExcelService.js:961:11)
+
+  console.log
+    [NativeImport] first row keys: [
+      'person_name',    'employee_code',
+      'insurance_type', 'policy_no',
+      'start_date',     'expire_date',
+      'premium',        'coverage_amount',
+      'is_current',     '_import_row_no',
+      'employee_id',    'department',
+      'position'
+    ]
+
+      at log (services/importExcelService.js:963:13)
+
+  console.log
+    [NativeImport] 待插入: 1 待更新: 0 已跳过: 0
+
+      at log (services/importExcelService.js:1180:11)
+
+2026-12-27 14:04:50.810 [32mhttp[39m [06e35952fbfc49c5]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/import/confirm","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":5,"contentLength":"160"}
+  console.log
+    [NativeImport] 初始数据量: 1
+
+      at log (services/importExcelService.js:513:11)
+
+  console.log
+    [NativeImport] data length: 0
+
+      at log (services/importExcelService.js:961:11)
+
+  console.log
+    [NativeImport] 待插入: 0 待更新: 0 已跳过: 0
+
+      at log (services/importExcelService.js:1180:11)
+
+2026-12-27 14:04:50.820 [32mhttp[39m [57b821d1382648ed]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/import/confirm","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":4,"contentLength":"281"}
+  console.log
+    [NativeImport] 初始数据量: 1
+
+      at log (services/importExcelService.js:513:11)
+
+  console.log
+    [NativeImport] data length: 1
+
+      at log (services/importExcelService.js:961:11)
+
+  console.log
+    [NativeImport] first row keys: [
+      'person_name',    'employee_code',
+      'insurance_type', 'policy_no',
+      'start_date',     'expire_date',
+      'premium',        'coverage_amount',
+      'is_current',     '_import_row_no',
+      'employee_id',    'department',
+      'position'
+    ]
+
+      at log (services/importExcelService.js:963:13)
+
+  console.log
+    [NativeImport] 待插入: 1 待更新: 0 已跳过: 0
+
+      at log (services/importExcelService.js:1180:11)
+
+2026-12-27 14:04:50.828 [32mhttp[39m [cdf8083c11ed4541]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/import/confirm","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":3,"contentLength":"160"}
+  console.log
+    [NativeImport] 初始数据量: 1
+
+      at log (services/importExcelService.js:513:11)
+
+  console.log
+    [NativeImport] data length: 1
+
+      at log (services/importExcelService.js:961:11)
+
+  console.log
+    [NativeImport] first row keys: [
+      'person_name',    'employee_code',
+      'insurance_type', 'policy_no',
+      'start_date',     'expire_date',
+      'premium',        'coverage_amount',
+      'is_current',     '_import_row_no',
+      'employee_id',    'department',
+      'position'
+    ]
+
+      at log (services/importExcelService.js:963:13)
+
+  console.log
+    [NativeImport] 待插入: 1 待更新: 0 已跳过: 0
+
+      at log (services/importExcelService.js:1180:11)
+
+2026-12-27 14:04:50.837 [32mhttp[39m [1251c940945d4ad5]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/import/confirm","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":5,"contentLength":"160"}
+  console.log
+    [NativeImport] 初始数据量: 1
+
+      at log (services/importExcelService.js:513:11)
+
+  console.log
+    [NativeImport] data length: 1
+
+      at log (services/importExcelService.js:961:11)
+
+  console.log
+    [NativeImport] first row keys: [
+      'person_name',    'employee_code',
+      'insurance_type', 'policy_no',
+      'start_date',     'expire_date',
+      'premium',        'coverage_amount',
+      'is_current',     '_import_row_no',
+      'employee_id',    'department',
+      'position'
+    ]
+
+      at log (services/importExcelService.js:963:13)
+
+  console.error
+    [NativeImport] 人员保险冲突目标批量查询失败（fail-closed，本次导入中止）: Cannot read properties of undefined (reading 'rows')
+
+    [0m [90m 1025 |[39m       [90m// INSERT（会绕过 UPDATE 目标识别产生重复记录）。其他模块保持原有降级行为。[39m
+     [90m 1026 |[39m       [36mif[39m (moduleType [33m===[39m [32m'personnel'[39m) {
+    [31m[1m>[22m[39m[90m 1027 |[39m         console[33m.[39merror([32m'[NativeImport] 人员保险冲突目标批量查询失败（fail-closed，本次导入中止）:'[39m[33m,[39m e[33m.[39mmessage)[33m;[39m
+     [90m      |[39m                 [31m[1m^[22m[39m
+     [90m 1028 |[39m         [36mreturn[39m {
+     [90m 1029 |[39m           success[33m:[39m [36mfalse[39m[33m,[39m
+     [90m 1030 |[39m           inserted[33m:[39m [35m0[39m[33m,[39m[0m
+
+      at error (services/importExcelService.js:1027:17)
+      at Object.confirm (services/importExcelService.js:105:22)
+      at run (controllers/import.js:35:15)
+
+2026-12-27 14:04:50.856 [32mhttp[39m [e3dc4cc0545e44f2]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/import/confirm","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":14,"contentLength":"260"}
+  console.log
+    [NativeImport] 初始数据量: 2
+
+      at log (services/importExcelService.js:513:11)
+
+  console.log
+    [NativeImport] data length: 2
+
+      at log (services/importExcelService.js:961:11)
+
+  console.log
+    [NativeImport] first row keys: [
+      'person_name',    'employee_code',
+      'insurance_type', 'policy_no',
+      'start_date',     'expire_date',
+      'premium',        'coverage_amount',
+      'is_current',     '_import_row_no',
+      'employee_id',    'department',
+      'position'
+    ]
+
+      at log (services/importExcelService.js:963:13)
+
+  console.log
+    [NativeImport] 待插入: 1 待更新: 0 已跳过: 1
+
+      at log (services/importExcelService.js:1180:11)
+
+2026-12-27 14:04:50.866 [32mhttp[39m [db595f22a3b4496e]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/import/confirm","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":4,"contentLength":"358"}
+  console.log
+    [NativeImport] 初始数据量: 2
+
+      at log (services/importExcelService.js:513:11)
+
+  console.log
+    [NativeImport] data length: 2
+
+      at log (services/importExcelService.js:961:11)
+
+  console.log
+    [NativeImport] first row keys: [
+      'person_name',    'employee_code',
+      'insurance_type', 'policy_no',
+      'start_date',     'expire_date',
+      'premium',        'coverage_amount',
+      'is_current',     '_import_row_no',
+      'employee_id',    'department',
+      'position'
+    ]
+
+      at log (services/importExcelService.js:963:13)
+
+  console.log
+    [NativeImport] 待插入: 2 待更新: 0 已跳过: 0
+
+      at log (services/importExcelService.js:1180:11)
+
+2026-12-27 14:04:50.874 [32mhttp[39m [12fed74b31804d97]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/import/confirm","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":4,"contentLength":"160"}
+  console.log
+    [NativeImport] 初始数据量: 3
+
+      at log (services/importExcelService.js:513:11)
+
+  console.log
+    [NativeImport] data length: 3
+
+      at log (services/importExcelService.js:961:11)
+
+  console.log
+    [NativeImport] first row keys: [
+      'person_name',    'employee_code',
+      'insurance_type', 'policy_no',
+      'start_date',     'expire_date',
+      'premium',        'coverage_amount',
+      'is_current',     '_import_row_no',
+      'employee_id',    'department',
+      'position'
+    ]
+
+      at log (services/importExcelService.js:963:13)
+
+  console.log
+    [NativeImport] 待插入: 3 待更新: 0 已跳过: 0
+
+      at log (services/importExcelService.js:1180:11)
+
+2026-12-27 14:04:50.883 [32mhttp[39m [c30311568dbf44e4]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/import/confirm","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":4,"contentLength":"160"}
+  console.log
+    [NativeImport] 初始数据量: 2
+
+      at log (services/importExcelService.js:513:11)
+
+  console.log
+    [NativeImport] data length: 2
+
+      at log (services/importExcelService.js:961:11)
+
+  console.log
+    [NativeImport] first row keys: [
+      'person_name',    'employee_code',
+      'insurance_type', 'policy_no',
+      'start_date',     'expire_date',
+      'premium',        'coverage_amount',
+      'is_current',     '_import_row_no',
+      'employee_id',    'department',
+      'position'
+    ]
+
+      at log (services/importExcelService.js:963:13)
+
+  console.log
+    [NativeImport] 待插入: 1 待更新: 0 已跳过: 1
+
+      at log (services/importExcelService.js:1180:11)
+
+2026-12-27 14:04:50.892 [32mhttp[39m [c826638257f44227]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/import/confirm","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":4,"contentLength":"358"}
+  console.log
+    [NativeImport] 初始数据量: 2
+
+      at log (services/importExcelService.js:513:11)
+
+  console.log
+    [NativeImport] data length: 2
+
+      at log (services/importExcelService.js:961:11)
+
+  console.log
+    [NativeImport] first row keys: [
+      'person_name',    'employee_code',
+      'insurance_type', 'policy_no',
+      'start_date',     'expire_date',
+      'premium',        'coverage_amount',
+      'is_current',     '_import_row_no',
+      'employee_id',    'department',
+      'position'
+    ]
+
+      at log (services/importExcelService.js:963:13)
+
+  console.log
+    [NativeImport] 待插入: 1 待更新: 0 已跳过: 1
+
+      at log (services/importExcelService.js:1180:11)
+
+2026-12-27 14:04:50.903 [32mhttp[39m [25537da24e884804]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/import/confirm","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":4,"contentLength":"358"}
+  console.log
+    [NativeImport] 初始数据量: 2
+
+      at log (services/importExcelService.js:513:11)
+
+  console.log
+    [NativeImport] data length: 2
+
+      at log (services/importExcelService.js:961:11)
+
+  console.log
+    [NativeImport] first row keys: [
+      'person_name',    'employee_code',
+      'insurance_type', 'policy_no',
+      'start_date',     'expire_date',
+      'premium',        'coverage_amount',
+      'is_current',     '_import_row_no',
+      'employee_id',    'department',
+      'position'
+    ]
+
+      at log (services/importExcelService.js:963:13)
+
+  console.log
+    [NativeImport] 待插入: 1 待更新: 0 已跳过: 1
+
+      at log (services/importExcelService.js:1180:11)
+
+2026-12-27 14:04:50.914 [32mhttp[39m [c5bb975dbacb42a3]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/import/confirm","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":5,"contentLength":"358"}
+  console.log
+    [NativeImport] 初始数据量: 2
+
+      at log (services/importExcelService.js:513:11)
+
+  console.log
+    [NativeImport] data length: 2
+
+      at log (services/importExcelService.js:961:11)
+
+  console.log
+    [NativeImport] first row keys: [
+      'person_name',    'employee_code',
+      'insurance_type', 'policy_no',
+      'start_date',     'expire_date',
+      'premium',        'coverage_amount',
+      'is_current',     '_import_row_no',
+      'employee_id',    'department',
+      'position'
+    ]
+
+      at log (services/importExcelService.js:963:13)
+
+  console.error
+    [personnelInsurancePolicyService] 当前有效冲突查询失败（fail-closed）: connection reset at secret_host:5432
+
+    [0m [90m 94 |[39m   } [36mcatch[39m (e) {
+     [90m 95 |[39m     [90m// fail-closed：查询异常不得放行写库；详细异常仅服务端日志[39m
+    [31m[1m>[22m[39m[90m 96 |[39m     console[33m.[39merror([32m'[personnelInsurancePolicyService] 当前有效冲突查询失败（fail-closed）:'[39m[33m,[39m e [33m&&[39m e[33m.[39mmessage)[33m;[39m
+     [90m    |[39m             [31m[1m^[22m[39m
+     [90m 97 |[39m     [36mreturn[39m { error[33m:[39m [32m'duplicate_check_failed'[39m }[33m;[39m
+     [90m 98 |[39m   }
+     [90m 99 |[39m }[0m
+
+      at error (services/personnelInsurancePolicyService.js:96:13)
+      at confirmImportNative (services/importExcelService.js:1157:13)
+      at Object.confirm (services/importExcelService.js:105:22)
+      at run (controllers/import.js:35:15)
+
+  console.log
+    [NativeImport] 待插入: 1 待更新: 0 已跳过: 1
+
+      at log (services/importExcelService.js:1180:11)
+
+2026-12-27 14:04:50.926 [32mhttp[39m [1861509dff2b4113]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/import/confirm","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":6,"contentLength":"309"}
+  console.log
+    [NativeImport] 初始数据量: 1
+
+      at log (services/importExcelService.js:513:11)
+
+  console.log
+    [NativeImport] data length: 1
+
+      at log (services/importExcelService.js:961:11)
+
+  console.log
+    [NativeImport] first row keys: [
+      'person_name',    'employee_code',
+      'insurance_type', 'policy_no',
+      'start_date',     'expire_date',
+      'premium',        'coverage_amount',
+      'is_current',     '_import_row_no',
+      'employee_id',    'department',
+      'position'
+    ]
+
+      at log (services/importExcelService.js:963:13)
+
+  console.log
+    [NativeImport] 待插入: 1 待更新: 0 已跳过: 0
+
+      at log (services/importExcelService.js:1180:11)
+
+2026-12-27 14:04:50.951 [32mhttp[39m [528aba93cfa14304]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/import/confirm","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":4,"contentLength":"160"}
+  console.log
+    [NativeImport] 初始数据量: 2
+
+      at log (services/importExcelService.js:513:11)
+
+  console.log
+    [NativeImport] data length: 2
+
+      at log (services/importExcelService.js:961:11)
+
+  console.log
+    [NativeImport] first row keys: [
+      'person_name',    'employee_code',
+      'insurance_type', 'policy_no',
+      'start_date',     'expire_date',
+      'premium',        'coverage_amount',
+      'is_current',     '_import_row_no',
+      'employee_id',    'department',
+      'position'
+    ]
+
+      at log (services/importExcelService.js:963:13)
+
+  console.log
+    [NativeImport] 待插入: 1 待更新: 0 已跳过: 1
+
+      at log (services/importExcelService.js:1180:11)
+
+2026-12-27 14:04:50.959 [32mhttp[39m [2fc59f77e6dd4dc9]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/import/confirm","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":4,"contentLength":"358"}
+  console.log
+    [NativeImport] 初始数据量: 1
+
+      at log (services/importExcelService.js:513:11)
+
+  console.log
+    [NativeImport] data length: 0
+
+      at log (services/importExcelService.js:961:11)
+
+  console.log
+    [NativeImport] 待插入: 0 待更新: 0 已跳过: 0
+
+      at log (services/importExcelService.js:1180:11)
+
+2026-12-27 14:04:50.970 [32mhttp[39m [8d9bb1625e9542f4]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/import/confirm","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":4,"contentLength":"265"}
+  console.log
+    [NativeImport] 初始数据量: 1
+
+      at log (services/importExcelService.js:513:11)
+
+  console.log
+    [NativeImport] data length: 1
+
+      at log (services/importExcelService.js:961:11)
+
+  console.log
+    [NativeImport] first row keys: [
+      'person_name',    'employee_code',
+      'insurance_type', 'policy_no',
+      'start_date',     'expire_date',
+      'premium',        'coverage_amount',
+      'is_current',     '_import_row_no',
+      'employee_id',    'department',
+      'position'
+    ]
+
+      at log (services/importExcelService.js:963:13)
+
+  console.log
+    [NativeImport] 待插入: 1 待更新: 0 已跳过: 0
+
+      at log (services/importExcelService.js:1180:11)
+
+  console.error
+    [NativeImport] file_records 状态更新失败（不向前端泄漏）: connection lost at 127.0.0.1:5432 secret_db
+
+    [0m [90m 1304 |[39m   } [36mcatch[39m (e) {
+     [90m 1305 |[39m     [90m// 文件状态更新失败：不得先返回成功；仅服务端日志 + 安全错误（不泄漏 SQL/host/port 文本）[39m
+    [31m[1m>[22m[39m[90m 1306 |[39m     console[33m.[39merror([32m'[NativeImport] file_records 状态更新失败（不向前端泄漏）:'[39m[33m,[39m e[33m.[39mmessage)[33m;[39m
+     [90m      |[39m             [31m[1m^[22m[39m
+     [90m 1307 |[39m     [36mreturn[39m {
+     [90m 1308 |[39m       success[33m:[39m [36mfalse[39m[33m,[39m
+     [90m 1309 |[39m       error[33m:[39m [32m'文件状态更新失败，请稍后重试'[39m[33m,[39m[0m
+
+      at error (services/importExcelService.js:1306:13)
+      at Object.confirm (services/importExcelService.js:105:22)
+      at run (controllers/import.js:35:15)
+
+2026-12-27 14:04:50.991 [32mhttp[39m [faf94f108426452c]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/import/confirm","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":15,"contentLength":"228"}
+2026-12-27 14:04:51.005 [32mhttp[39m [74cd6b4f249f429f]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/import/upload","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":3,"contentLength":"776"}
+2026-12-27 14:04:51.018 [32mhttp[39m [2100abe658d94cad]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/import/upload","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":2,"contentLength":"552"}
+2026-12-27 14:04:51.030 [32mhttp[39m [82d1f662f03840ae]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/import/upload","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":4,"contentLength":"712"}
+2026-12-27 14:04:51.260 [32mhttp[39m [2332d8469e1844e6]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/import/upload","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":48,"contentLength":"244"}
+2026-12-27 14:04:51.270 [32mhttp[39m [15e143ae39b14931]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/import/upload","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":3,"contentLength":"304"}
+2026-12-27 14:04:51.280 [32mhttp[39m [0adf1633f968414f]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/import/upload","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":2,"contentLength":"160"}
+2026-12-27 14:04:51.292 [32mhttp[39m [79a62980659c44bf]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/import/upload","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":3,"contentLength":"464"}
+2026-12-27 14:04:51.297 [32mhttp[39m [80ca492de6bd49a9]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/import/upload","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":1,"contentLength":"350"}
+FAIL __tests__/import-personnel-behavior.unit.test.js
+  通用导入 personnel 真实闭环（任务8：列白名单 + PG 护栏）
+    √ 模板响应（CSV）包含工号及全部可导入表头（与 fieldMapping 对应） (21 ms)
+    √ 成功行 INSERT：精确列白名单与顺序，逐列参数映射（_import_row_no 泄漏会触发 column does not exist） (29 ms)
+    √ 修复前缺陷复现：若 INSERT 列含 _import_row_no，护栏抛 column does not exist（证明内部元数据不可能进入 SQL） (1 ms)
+    √ 批量 INSERT 失败 → 逐条降级 INSERT 使用白名单列，失败行进 rowErrors 不丢失 (44 ms)
+    × 命中 conflict（同 employee_id+险种+保单号）→ 排除自身后无冲突 → UPDATE 使用白名单列 (12 ms)
+    √ 两行可选字段缺失不同：白名单固定列序，缺失以 NULL 占位不错位 (14 ms)
+    √ 姓名与主数据不一致 → 行进入 rowErrors（name_mismatch），不 INSERT (10 ms)
+    √ 工号零候选 → rowErrors（employee_not_found），不 INSERT (9 ms)
+    √ 缺工号 → rowErrors（missing_employee_id），不 INSERT (8 ms)
+    √ 日期起期晚于止期 → rowErrors（date_order_invalid），不 INSERT (8 ms)
+    × 不同保单号（P2）也不能绕过重复当前保单检查 → duplicate_active_policy，不 INSERT (11 ms)
+    √ 查重异常 → fail-closed（duplicate_check_failed），该行不写库 (14 ms)
+    √ 工伤险别名 → 规范化写入工伤保险 (11 ms)
+    √ 意外伤害险/五险 → unsupported_insurance_type 拒绝，不写库 (9 ms)
+  通用导入同目标 UPDATE 可达（任务9）
+    × 同一当前保单：目标行存在（同 employee+type+policy）且排除目标后无其他冲突 → UPDATE 成功 (7 ms)
+    × 目标存在 + 另一张当前有效保单 → duplicate_active_policy 拒绝，不 UPDATE (9 ms)
+    √ 冲突目标批量查询失败 → personnel fail-closed（不 INSERT/UPDATE） (19 ms)
+  通用导入批内冲突（任务10）
+    √ 同批两张不同保单号同 employee/type active → 第二张 duplicate_active_policy_in_batch（含原始行号） (9 ms)
+    √ 同批 active+future 同 employee/type → 两行都通过（未来不占批内 key、不被误拦） (8 ms)
+    √ 同批不同 employee 或不同 type 的 active 记录互不冲突（都通过） (9 ms)
+  批内接受集时序与导入结果状态（任务11）
+    × 第1行 INSERT 因 DB active 冲突被拒 → 第2行 UPDATE 该目标以 excludeId 查无其他冲突允许 UPDATE (9 ms)
+    × 第1行 UPDATE、第2行 INSERT 最终同 key active → 按源行顺序接受 UPDATE、拒绝 INSERT (10 ms)
+    × 同一 UPDATE 目标：第1行外部冲突失败不占位，第2行独立校验成功 (11 ms)
+    √ 冲突查询异常行不占 accepted key：后行独立校验成功，响应用安全 reason (12 ms)
+    √ 全成功：outcome=imported、file status imported、文案含入库成功 (19 ms)
+    √ 一成功一失败：outcome=partial、file status partial、文案含部分入库完成、rowErrors 保留 (9 ms)
+    √ 零成功有失败：outcome=failed、file status failed、文案不含入库成功 (11 ms)
+    √ file_records 状态更新失败：返回安全失败，不泄漏 SQL/host/port 文本 (22 ms)
+  雇主险清单健壮解析（真实清单格式与边界）
+    √ 真实雇主险清单：雇员姓名/证件号码映射 + "80万"→800000 + 日期时间戳截断 (15 ms)
+    √ 缺失必填列（无姓名或证件号码/工号列）→ 整表拒绝并给出明确提示 (11 ms)
+    √ 同身份证+姓名两行解析阶段均有效（不误判重复；重复投保由 confirm 冲突机制拦截） (12 ms)
+    √ 行数超限（> maxRows 5000）→ 拒绝并提示分批导入 (228 ms)
+    √ 空文件（无数据行）→ 明确提示没有有效数据 (11 ms)
+    √ 无工作表文件 → 提示文件为空 (10 ms)
+    √ 编码异常（表头/内容含 U+FFFD 乱码）→ 提示另存为 UTF-8 (11 ms)
+    √ 文件读取失败（损坏/非受支持编码）→ 提示另存为 UTF-8 或重新导出 (5 ms)
+
+  ● 通用导入 personnel 真实闭环（任务8：列白名单 + PG 护栏） › 命中 conflict（同 employee_id+险种+保单号）→ 排除自身后无冲突 → UPDATE 使用白名单列
+
+    expect(received).toBeDefined()
+
+    Received: undefined
+
+    [0m [90m 257 |[39m     expect(res[33m.[39mbody[33m.[39msuccess)[33m.[39mtoBe([36mtrue[39m)[33m;[39m
+     [90m 258 |[39m     [36mconst[39m updateCall [33m=[39m pool[33m.[39mquery[33m.[39mmock[33m.[39mcalls[33m.[39mfind((c) [33m=>[39m [33mString[39m(c[[35m0[39m])[33m.[39mincludes([32m'UPDATE personnel_insurance'[39m))[33m;[39m
+    [31m[1m>[22m[39m[90m 259 |[39m     expect(updateCall)[33m.[39mtoBeDefined()[33m;[39m
+     [90m     |[39m                        [31m[1m^[22m[39m
+     [90m 260 |[39m     [90m// UPDATE 列必须在白名单内（不含 _import_* / employee_code）[39m
+     [90m 261 |[39m     [36mconst[39m cols [33m=[39m extractSqlColumns(updateCall[[35m0[39m])[33m;[39m
+     [90m 262 |[39m     expect(cols[33m.[39mevery((x) [33m=>[39m [33mPERSONNEL_DB_COLUMNS[39m[33m.[39mincludes(x) [33m||[39m [33mALLOWED_MAINTENANCE_COLUMNS[39m[33m.[39mincludes(x)))[33m.[39mtoBe([36mtrue[39m)[33m;[39m[0m
+
+      at Object.toBeDefined (__tests__/import-personnel-behavior.unit.test.js:259:24)
+
+  ● 通用导入 personnel 真实闭环（任务8：列白名单 + PG 护栏） › 不同保单号（P2）也不能绕过重复当前保单检查 → duplicate_active_policy，不 INSERT
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 1
+
+    [0m [90m 369 |[39m     ]))[33m;[39m
+     [90m 370 |[39m     [36mconst[39m res [33m=[39m [36mawait[39m request(app)[33m.[39mpost([32m'/api/import/confirm'[39m)[33m.[39m[36mset[39m(auth)[33m.[39msend({ fileRecordId[33m:[39m [35m1[39m })[33m;[39m
+    [31m[1m>[22m[39m[90m 371 |[39m     expect(res[33m.[39mbody[33m.[39mdata[33m.[39minserted)[33m.[39mtoBe([35m0[39m)[33m;[39m
+     [90m     |[39m                                    [31m[1m^[22m[39m
+     [90m 372 |[39m     [90m// 任务9：rowErrors 为结构化对象[39m
+     [90m 373 |[39m     expect(res[33m.[39mbody[33m.[39mdata[33m.[39mrowErrors[33m.[39msome((e) [33m=>[39m e[33m.[39mreason [33m===[39m [32m'duplicate_active_policy'[39m))[33m.[39mtoBe([36mtrue[39m)[33m;[39m
+     [90m 374 |[39m     expect(pool[33m.[39mquery[33m.[39mmock[33m.[39mcalls[33m.[39mfilter((c) [33m=>[39m [33mString[39m(c[[35m0[39m])[33m.[39mincludes([32m'INSERT INTO personnel_insurance'[39m)))[33m.[39mtoHaveLength([35m0[39m)[33m;[39m[0m
+
+      at Object.toBe (__tests__/import-personnel-behavior.unit.test.js:371:36)
+
+  ● 通用导入同目标 UPDATE 可达（任务9） › 同一当前保单：目标行存在（同 employee+type+policy）且排除目标后无其他冲突 → UPDATE 成功
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+    [0m [90m 473 |[39m       [33m.[39msend({ fileRecordId[33m:[39m [35m1[39m })[33m;[39m
+     [90m 474 |[39m     expect(res[33m.[39mbody[33m.[39msuccess)[33m.[39mtoBe([36mtrue[39m)[33m;[39m
+    [31m[1m>[22m[39m[90m 475 |[39m     expect(res[33m.[39mbody[33m.[39mdata[33m.[39mupdated)[33m.[39mtoBe([35m1[39m)[33m;[39m
+     [90m     |[39m                                   [31m[1m^[22m[39m
+     [90m 476 |[39m     expect(res[33m.[39mbody[33m.[39mdata[33m.[39minserted)[33m.[39mtoBe([35m0[39m)[33m;[39m
+     [90m 477 |[39m     [90m// UPDATE 存在且使用白名单列[39m
+     [90m 478 |[39m     [36mconst[39m updateCall [33m=[39m pool[33m.[39mquery[33m.[39mmock[33m.[39mcalls[33m.[39mfind((c) [33m=>[39m [33mString[39m(c[[35m0[39m])[33m.[39mincludes([32m'UPDATE personnel_insurance'[39m))[33m;[39m[0m
+
+      at Object.toBe (__tests__/import-personnel-behavior.unit.test.js:475:35)
+
+  ● 通用导入同目标 UPDATE 可达（任务9） › 目标存在 + 另一张当前有效保单 → duplicate_active_policy 拒绝，不 UPDATE
+
+    TypeError: Cannot read properties of undefined (reading 'some')
+
+    [0m [90m 496 |[39m       [33m.[39msend({ fileRecordId[33m:[39m [35m1[39m })[33m;[39m
+     [90m 497 |[39m     expect(res[33m.[39mbody[33m.[39mdata[33m.[39mupdated)[33m.[39mtoBe([35m0[39m)[33m;[39m
+    [31m[1m>[22m[39m[90m 498 |[39m     expect(res[33m.[39mbody[33m.[39mdata[33m.[39mrowErrors[33m.[39msome((e) [33m=>[39m e[33m.[39mreason [33m===[39m [32m'duplicate_active_policy'[39m))[33m.[39mtoBe([36mtrue[39m)[33m;[39m
+     [90m     |[39m                                    [31m[1m^[22m[39m
+     [90m 499 |[39m     expect(pool[33m.[39mquery[33m.[39mmock[33m.[39mcalls[33m.[39mfilter((c) [33m=>[39m [33mString[39m(c[[35m0[39m])[33m.[39mincludes([32m'UPDATE personnel_insurance'[39m)))[33m.[39mtoHaveLength([35m0[39m)[33m;[39m
+     [90m 500 |[39m   })[33m;[39m
+     [90m 501 |[39m[0m
+
+      at Object.some (__tests__/import-personnel-behavior.unit.test.js:498:36)
+
+  ● 批内接受集时序与导入结果状态（任务11） › 第1行 INSERT 因 DB active 冲突被拒 → 第2行 UPDATE 该目标以 excludeId 查无其他冲突允许 UPDATE
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 1
+
+    [0m [90m 604 |[39m     ]))[33m;[39m
+     [90m 605 |[39m     [36mconst[39m res [33m=[39m [36mawait[39m request(app)[33m.[39mpost([32m'/api/import/confirm'[39m)[33m.[39m[36mset[39m(auth)[33m.[39msend({ fileRecordId[33m:[39m [35m1[39m })[33m;[39m
+    [31m[1m>[22m[39m[90m 606 |[39m     expect(res[33m.[39mbody[33m.[39mdata[33m.[39minserted)[33m.[39mtoBe([35m0[39m)[33m;[39m
+     [90m     |[39m                                    [31m[1m^[22m[39m
+     [90m 607 |[39m     expect(res[33m.[39mbody[33m.[39mdata[33m.[39mupdated)[33m.[39mtoBe([35m1[39m)[33m;[39m
+     [90m 608 |[39m     [90m// 行1 被 duplicate_active_policy 拒且不残留 key；行2 UPDATE 正常[39m
+     [90m 609 |[39m     [36mconst[39m row1 [33m=[39m res[33m.[39mbody[33m.[39mdata[33m.[39mrowErrors[33m.[39mfind((e) [33m=>[39m e[33m.[39mrow [33m===[39m [35m1[39m)[33m;[39m[0m
+
+      at Object.toBe (__tests__/import-personnel-behavior.unit.test.js:606:36)
+
+  ● 批内接受集时序与导入结果状态（任务11） › 第1行 UPDATE、第2行 INSERT 最终同 key active → 按源行顺序接受 UPDATE、拒绝 INSERT
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+    [0m [90m 634 |[39m     [36mconst[39m res [33m=[39m [36mawait[39m request(app)[33m.[39mpost([32m'/api/import/confirm'[39m)[33m.[39m[36mset[39m(auth)[33m.[39msend({ fileRecordId[33m:[39m [35m1[39m })[33m;[39m
+     [90m 635 |[39m     [90m// 按源行序：UPDATE（行1）先接受 → INSERT（行2）同 key active 批内拒绝[39m
+    [31m[1m>[22m[39m[90m 636 |[39m     expect(res[33m.[39mbody[33m.[39mdata[33m.[39mupdated)[33m.[39mtoBe([35m1[39m)[33m;[39m
+     [90m     |[39m                                   [31m[1m^[22m[39m
+     [90m 637 |[39m     expect(res[33m.[39mbody[33m.[39mdata[33m.[39minserted)[33m.[39mtoBe([35m0[39m)[33m;[39m
+     [90m 638 |[39m     [36mconst[39m row2 [33m=[39m res[33m.[39mbody[33m.[39mdata[33m.[39mrowErrors[33m.[39mfind((e) [33m=>[39m e[33m.[39mrow [33m===[39m [35m2[39m)[33m;[39m
+     [90m 639 |[39m     expect(row2[33m.[39mreason)[33m.[39mtoBe([32m'duplicate_active_policy_in_batch'[39m)[33m;[39m[0m
+
+      at Object.toBe (__tests__/import-personnel-behavior.unit.test.js:636:35)
+
+  ● 批内接受集时序与导入结果状态（任务11） › 同一 UPDATE 目标：第1行外部冲突失败不占位，第2行独立校验成功
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+    [0m [90m 658 |[39m     ]))[33m;[39m
+     [90m 659 |[39m     [36mconst[39m res [33m=[39m [36mawait[39m request(app)[33m.[39mpost([32m'/api/import/confirm'[39m)[33m.[39m[36mset[39m(auth)[33m.[39msend({ fileRecordId[33m:[39m [35m1[39m })[33m;[39m
+    [31m[1m>[22m[39m[90m 660 |[39m     expect(res[33m.[39mbody[33m.[39mdata[33m.[39mupdated)[33m.[39mtoBe([35m1[39m)[33m;[39m [90m// 仅行2[39m
+     [90m     |[39m                                   [31m[1m^[22m[39m
+     [90m 661 |[39m     [36mconst[39m row1 [33m=[39m res[33m.[39mbody[33m.[39mdata[33m.[39mrowErrors[33m.[39mfind((e) [33m=>[39m e[33m.[39mrow [33m===[39m [35m1[39m)[33m;[39m
+     [90m 662 |[39m     expect(row1[33m.[39mreason)[33m.[39mtoBe([32m'duplicate_active_policy'[39m)[33m;[39m
+     [90m 663 |[39m     [90m// 行2 不是 duplicate_target_in_batch（失败行不占 target 位）[39m[0m
+
+      at Object.toBe (__tests__/import-personnel-behavior.unit.test.js:660:35)
+
+PASS __tests__/r03-closure-activity.unit.test.js
+  WP-C 提交人身份防伪（FORGED_SUBMITTER_IDENTITY）
+    √ submitterUserId/submitterEmployeeId 及 snake_case 任一非空（含等于本人）一律 403，且事务前拒绝 (5 ms)
+    √ userId/user_id/employeeId/employee_id 与 actor 不一致 403，一致时放行且入库取 actor (3 ms)
+    √ submitterName/submitter_name 与 actor.employeeName 不一致 403，不误伤 subjectEmployeeId (3 ms)
+    √ 未提供 subjectEmployeeId 时，客户端 subjectCodeSnapshot/subjectNameSnapshot 一律不采信 (2 ms)
+  WP-C 部门与乡镇真实性（服务端部门推导与跨乡镇拒绝）
+    √ 伪造 submitterDept/submitter_dept 403；与 serverDept 一致或省略时通过且入库 serverDept (3 ms)
+    √ 普通用户伪造/跨乡镇 town 拒绝 403 TOWN_SCOPE_FORBIDDEN；省略 town 自动填 serverTown (3 ms)
+    √ town 空白/超长/非字符串仍优先按格式 400 INVALID_TOWN（普通角色与 admin 均如此） (1 ms)
+    √ 普通角色部门解析不出乡镇时抛 400 TOWN_UNRESOLVED（即使客户端传了合法格式 town） (1 ms)
+    √ 全局角色 admin/system_admin/hse_manager 允许指定合法 town，submitter_dept 仍取服务端部门 (3 ms)
+    √ 客户端 body 伪造 role=admin 不能提权跨乡镇；admin 无部门时 submitter_dept 满足 NOT NULL (3 ms)
+  WP-C 业务员工 subjectEmployeeId 校验与快照真实性
+    √ 员工不存在（admin 与普通角色）或已软删（普通角色）均拒绝，零写入 (1 ms)
+    √ 普通角色 onboarding 本乡镇员工成功、跨乡镇替人提交 403；admin 代管跨乡镇豁免但快照仍取 DB (1 ms)
+  WP-C 幂等归属安全、并发防双写与 Outbox 载荷
+    √ 同用户幂等重放只生成 1 条正式记录、1 条 Outbox、绑附件 1 次，Outbox payload 为非空摘要 (1 ms)
+    √ 同用户 5 路并发相同 clientRequestId：仅 1 次真实写入，其余幂等命中 (3 ms)
+    √ 跨用户幂等键冲突（事务内预查命中）返回 409 且不泄露他人记录 id/bizUuid/recordNo (42 ms)
+    √ 23505 兜底重查分支：跨用户抛 409 不泄露；同用户返回幂等；record_no 23505 不误判为幂等 (3 ms)
+    √ 跨用户并发争抢同一 clientRequestId：恰一人成功，另一人 409 (1 ms)
+  WP-C 同事务原子性：附件绑定或 Outbox 失败全部回滚
+    √ 附件跨用户绑定拒绝（前一条已绑、后一条越权抛错）：业务行、Outbox 回滚为 0，已绑附件也回滚 staging (2 ms)
+    √ bindAttachments mock 直接抛 ATTACHMENT_FORBIDDEN 时整事务回滚业务行与 Outbox 为 0 (1 ms)
+    √ Outbox 入队异常时，业务行与已执行附件绑定同事务回滚 (4 ms)
+  WP-C 五类活动合法提交与权限边界
+    √ 管理员可提交五类活动（含指定乡镇与代管入职），编号/Outbox 摘要正确 (2 ms)
+    √ 各非全局角色（township_manager/manager/production）本乡镇提交五类活动合法；权限不足 403 (4 ms)
+  WP-C mobileV1Activities 路由层：状态码透传、201 结构与权限
+    √ 普通用户伪造 town/dept/提交人均透传 HTTP 403 与业务 errorCode (28 ms)
+    √ 跨用户幂等冲突路由返回 HTTP 409，响应体不含他人记录标识；本人重放 201 且 idempotentReplay=true (14 ms)
+    √ 路由强制使用 req.user.role（服务端角色），viewer 无权限 403，req.actor.role 被污染也不提权 (10 ms)
+
+PASS __tests__/fix01-idempotency-fingerprint.unit.test.js
+  FIX01 WP-D 任务书 D3：幂等键绑定规范化请求内容
+    √ D3-1 同用户同键同内容重放成功返回原记录（含 Date 型日期列与字符串 bigint），仅 1 行业务、1 条 Outbox、绑定 1 次 (11 ms)
+    √ D3-2 同用户同键变更任一业务字段（month/activityKind/stateCode/noReason/trainingCategory/week/trainDate/remark/hireDateSnapshot）一律 409 且回滚 (11 ms)
+    √ D3-3 同用户同键变更 town、submitterDept（服务端部门变化）、subjectEmployeeId 均 409；伪造快照串不影响幂等 (5 ms)
+    √ D3-4 跨用户使用相同幂等键（无论内容是否相同）均 409 且不泄露原记录 id/bizUuid/recordNo，附件不被绑走 (2 ms)
+    √ D3-5 服务端规范化后等价的请求不误判 409（省略 town vs 显式 town、ID 字符串/数字、多余字段） (3 ms)
+    √ D3-6 不同附件集合一律 409（省略/新增/替换/改槽位）；相同附件集合顺序不同或等价写法幂等成功 (7 ms)
+    √ D3-7 并发 6 路完全相同内容同键：全部成功、仅 1 个非 replay，业务表 1 行、Outbox 1 条、只绑 1 次附件 (4 ms)
+    √ D3-8 并发同键不同内容：两两互异请求恰好 1 成功其余全 409；两组内容并发落库仅 1 行且同组幂等、异组 409 (7 ms)
+    √ D3-9 23505 兜底分支同样核对归属与指纹：同内容幂等成功，不同内容或不同附件 409，跨用户 409 不泄露 (6 ms)
+    √ D3-10 事务失败与冲突严格 ROLLBACK 无 COMMIT：业务/Outbox/附件绑定无残留，回滚后同键可重试成功 (41 ms)
+  FIX01 WP-D 纯函数 computeRequestFingerprint / canonicalizeForFingerprint
+    √ 返回 64 位 sha256 hex，属性插入顺序无关，canonicalizeForFingerprint 输出固定顺序数组 (1 ms)
+    √ 规范化对称：数字/字符串 ID、Date/YYYY-MM-DD 日期、null/undefined、字符串 trim 等价 (1 ms)
+    √ 对 FINGERPRINT_FIELDS 中每个业务字段单独扰动均改变指纹（字段敏感） (3 ms)
+  FIX01 WP-D 路由层 HTTP 状态码与响应契约
+    √ 同键同内容 HTTP 201（重放 idempotentReplay=true）；同键不同内容 HTTP 409 errorCode=CLIENT_REQUEST_ID_CONFLICT 且不泄露 (30 ms)
+
