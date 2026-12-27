@@ -1,0 +1,82 @@
+{
+  "task": "HSE-DB-PRODUCTION-CLOSURE-SPRINT-02",
+  "generated_local_date": "2026-12-27",
+  "overall_status": "BLOCKED",
+  "production_review_ready": false,
+  "candidate": {
+    "branch": "local/prod-closure-sprint02",
+    "head": "4a2baf3c0338f321020efe8a9dfb14dabe92f11f",
+    "tree": "69b1213da7420d467d8abfff80f4cb81331d7c81",
+    "parent": "7dcbc9a1990544b4ed60813fe774a54fa28cc5ee",
+    "base_branch": "local/prod-readiness-candidate",
+    "base_head": "7dcbc9a1990544b4ed60813fe774a54fa28cc5ee",
+    "base_tree": "fbb9279ce573d93f14ec89157d274c76df58110d",
+    "worktree": "D:\\hse-temp-cache\\wave2-closure-sprint-02\\worktrees\\wt-closure",
+    "pushed": false
+  },
+  "workstreams": {
+    "A_miniprogram_v1": {
+      "status": "BLOCKED_P0_NOT_MIGRATED",
+      "strict_active_non_v1_call_lines": 55,
+      "distinct_non_v1_paths": 33,
+      "migrated_lines": 0,
+      "blocked_lines": 55,
+      "note": "此前宽松正则口径约58行含注释/守卫常量；未做批量URL替换，旧服务端文件未删除"
+    },
+    "B_legacy_formal_migration": {
+      "status": "PARTIAL_TOOL_AND_SYNTHETIC_VERIFIED_REAL_DATA_NOT_VERIFIED",
+      "formal_targets_implemented": ["training_activity_records"],
+      "employee_identity_mapping": "exact employee_code, no name inference",
+      "synthetic_run": {
+        "total_lines": 6,
+        "unique_records": 4,
+        "duplicate_lines": 1,
+        "batch_status": "completed_with_errors",
+        "reconciled": true,
+        "formal_mapped_records": 2,
+        "formal_distinct_targets": 2,
+        "orphan_attachments": 1,
+        "failed_lines": 2,
+        "failure_codes": ["EMPLOYEE_MAP_NOT_FOUND", "MISSING_REQUIRED_FIELD"],
+        "idempotent_rerun_formal_rows": 2,
+        "interrupt_resume_checkpoint": 6,
+        "interrupt_resume_formal_rows": 2
+      }
+    },
+    "C_feishu_one_way_governance": {
+      "status": "EXTERNAL_BLOCKED",
+      "inventory_findings": 33,
+      "unclassified_runtime": 0,
+      "allowed_production_writers": ["server/services/feishuBitableClient.js"],
+      "legacy_runtime_direct_writer": "grid-mobile-cloudflare/worker/storage/feishuAdapter.js",
+      "production_ready": false,
+      "cutover_blockers": [
+        "旧Cloudflare Worker未授权下线/隔离前仍具备直接写飞书能力",
+        "真实飞书测试应用未授权，限流/超时/权限失效联调未执行"
+      ]
+    },
+    "D_docker_preprod": {
+      "status": "EXTERNAL_BLOCKED",
+      "dockerfile_count": 7,
+      "all_node_bases_24": true,
+      "corrected_auxiliary_dockerfiles": ["deploy/frontend/Dockerfile", "安全看板vben/scripts/deploy/Dockerfile"],
+      "container_runtime_available": false,
+      "container_build_executed": false,
+      "container_run_executed": false
+    }
+  },
+  "regression": {
+    "pg_outbox_worker_e2e": {"passed": 7, "total": 7, "db": "test_r04_dualdeploy_preprod_01"},
+    "outbox_runtime_real_pg": {"passed": 13, "total": 13, "db": "test_hse_t0b_pkg2_01"},
+    "feishu_write_governance_unit": {"passed": 3, "total": 3},
+    "t3_schema_audit_unit": {"passed": 22, "total": 22},
+    "full_jest": {"total": 2651, "passed": 2647, "failed": 4, "new_failures": 0, "note": "4项均为基线既有历史失败"}
+  },
+  "not_done_or_external_authorization_needed": [
+    "A线33个小程序旧路径的Express v1实现、权限与页面切换",
+    "B线真实旧H5/飞书数据样本、其他正式业务域映射、真实对账、COS附件迁移与生产迁移授权",
+    "C线真实测试飞书授权联调及旧Cloudflare Worker写入口下线/权限收口授权",
+    "D线可用Docker隔离环境及真实Node24镜像构建、容器启停、容器内Worker恢复与版本回滚验证",
+    "生产数据库迁移、生产部署、生产配置变更授权"
+  ]
+}

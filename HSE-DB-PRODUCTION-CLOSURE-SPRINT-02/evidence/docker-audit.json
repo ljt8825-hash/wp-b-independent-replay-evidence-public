@@ -1,0 +1,92 @@
+{
+  "schema": "hse.docker-preprod-audit.v1",
+  "node_target": 24,
+  "container_runtime_available": false,
+  "runtimes": [
+    {
+      "bin": "docker",
+      "available": false
+    },
+    {
+      "bin": "podman",
+      "available": false
+    },
+    {
+      "bin": "nerdctl",
+      "available": false
+    }
+  ],
+  "dockerfiles": [
+    {
+      "path": "Dockerfile",
+      "froms": [
+        "node:24-bookworm-slim"
+      ],
+      "all_node_bases_24": true,
+      "has_healthcheck": true,
+      "has_user": false
+    },
+    {
+      "path": "Dockerfile.backend",
+      "froms": [
+        "node:24-alpine"
+      ],
+      "all_node_bases_24": true,
+      "has_healthcheck": false,
+      "has_user": false
+    },
+    {
+      "path": "Dockerfile.frontend.vben",
+      "froms": [
+        "node:24-slim",
+        "nginx:stable-alpine"
+      ],
+      "all_node_bases_24": true,
+      "has_healthcheck": false,
+      "has_user": false
+    },
+    {
+      "path": "deploy/Dockerfile.backend",
+      "froms": [
+        "node:24-slim"
+      ],
+      "all_node_bases_24": true,
+      "has_healthcheck": true,
+      "has_user": true
+    },
+    {
+      "path": "deploy/Dockerfile.frontend",
+      "froms": [
+        "node:24-alpine",
+        "nginx:alpine"
+      ],
+      "all_node_bases_24": true,
+      "has_healthcheck": false,
+      "has_user": false
+    },
+    {
+      "path": "deploy/frontend/Dockerfile",
+      "froms": [
+        "node:24-alpine",
+        "nginx:alpine"
+      ],
+      "all_node_bases_24": true,
+      "has_healthcheck": false,
+      "has_user": false
+    },
+    {
+      "path": "安全看板vben/scripts/deploy/Dockerfile",
+      "froms": [
+        "node:24-slim",
+        "nginx:stable-alpine"
+      ],
+      "all_node_bases_24": true,
+      "has_healthcheck": false,
+      "has_user": false
+    }
+  ],
+  "node24_all": true,
+  "container_build_executed": false,
+  "container_run_executed": false,
+  "status": "EXTERNAL_BLOCKED"
+}

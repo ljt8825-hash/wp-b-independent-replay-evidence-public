@@ -1,0 +1,35 @@
+PASS __tests__/r04-t3-schema-compat-audit.unit.test.js (9.528 s)
+  T3 静态审计 JSON 确定性再生成与结构
+    √ committed JSON 与 buildAudit()/generateAudit() 实时生成结果 deepStrictEqual，且无时间戳 (5220 ms)
+    √ CLI 默认 stdout 精确输出 JSON.stringify(result, null, 2)，--out 文件字节一致 (2291 ms)
+    √ occurrences 结构、refType/codeCategory 枚举与排序规则正确，含 runtime-static 与 test-only (1045 ms)
+  attachmentService.js / activityService.js 的 employee/users SQL 引用与精确行号
+    √ server/services/attachmentService.js 捕获 employee.department 与 users.department 且行号落在正确 SQL 语句上 (2 ms)
+    √ server/services/activityService.js 捕获 employee.department 与 users.department 且行号落在正确 SQL 语句上 (2 ms)
+    √ 两个重点服务中所有涉及 employee/users 的直接 SQL 查询及其列均被完整列出 (1 ms)
+  migrationGuarantees 与入职日期候选列结论
+    √ migrationGuarantees 字段结构完整，productionVerified/inferredFromLocalTestDb 恒 false (14 ms)
+    √ R03 001 与 005 迁移文件不创建/不修改四张目标表（四表标记全 false） (2 ms)
+    √ employee.department 迁移保证结论与真实扫描结果一致（当前扫描为无 CREATE/ADD 保证） (1 ms)
+    √ 入职日期候选列区分 employee 物理列与 training_activity_records 快照列
+  静态扫描器合成用例：别名归属、动态 SQL、test-only 与注释排除
+    √ 带别名多行模板 SQL：explicit-qualified 行号精确，单表动态列位为 runtime-dynamic (1 ms)
+    √ 多表语句未限定裸列名不做归属，注释中的 SQL 不捕获，测试路径为 test-only (1 ms)
+  check-t3-schema-status --status 连接前拒绝与只读约束（spy clientFactory，零真实连接）
+    √ 非合规库名 safety_dashboard 在连接前拒绝：exitCode=2 且 clientFactory 0 调用 (2 ms)
+    √ 非合规库名 hse_prod 在连接前拒绝：exitCode=2 且 clientFactory 0 调用 (1 ms)
+    √ 非合规库名 prod_db 在连接前拒绝：exitCode=2 且 clientFactory 0 调用
+    √ 非合规库名 test-bad-char 在连接前拒绝：exitCode=2 且 clientFactory 0 调用 (1 ms)
+    √ 非合规库名 test_bad-dash 在连接前拒绝：exitCode=2 且 clientFactory 0 调用
+    √ 未传 --db 时即使设置 process.env.DB_NAME 也不兜底，clientFactory 0 调用 (1 ms)
+    √ --expect-db 与 --db 不一致在连接前拒绝（含 main 输出纯 JSON） (1 ms)
+    √ 子进程运行 --db safety_dashboard：exit 2 且 stdout JSON.parse 成功 (230 ms)
+    √ 合法 test_ 库名使用 mock client 全流程：仅 SELECT（外加 BEGIN/ROLLBACK）、ROLLBACK 与 end，且不传 password (14 ms)
+  生产只读 SQL 草案纯 SELECT 安全校验
+    √ 文件头含醒目未授权禁执行声明，去注释后每条语句仅 BEGIN/ROLLBACK/SELECT 且无写操作关键字 (4 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       22 passed, 22 total
+Snapshots:   0 total
+Time:        9.738 s
+Ran all test suites within paths "__tests__/r04-t3-schema-compat-audit.unit.test.js".

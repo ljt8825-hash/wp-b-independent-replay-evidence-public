@@ -1,0 +1,43 @@
+{
+  "tag": "sprint02-e2e",
+  "wt": "D:\\hse-temp-cache\\wave2-closure-sprint-02\\worktrees\\wt-closure",
+  "serverDir": "D:\\hse-temp-cache\\wave2-closure-sprint-02\\worktrees\\wt-closure\\server",
+  "head": "7dcbc9a1990544b4ed60813fe774a54fa28cc5ee",
+  "command": "C:\\Users\\honey\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\443d029cf52a32ab98529bf54f395ce1\\node\\node.exe D:\\hse-temp-cache\\wave2-closure-sprint-02\\worktrees\\wt-closure\\server\\node_modules\\jest\\bin\\jest.js --runInBand --ci --no-cache --cacheDirectory C:\\Users\\honey\\AppData\\Local\\Temp\\jest-cache-worktrees-sprint02-e2e --json --outputFile D:\\hse-temp-cache\\wave2-closure-sprint-02\\evidence\\regression\\e2e\\sprint02-e2e.jest.json --config jest.r03-pg.config.js --runTestsByPath D:\\hse-temp-cache\\wave2-closure-sprint-02\\worktrees\\wt-closure\\server\\__tests__\\r03-pg\\r04-t0b-int-fix01-e2e.test.js",
+  "cwd": "D:\\hse-temp-cache\\wave2-closure-sprint-02\\worktrees\\wt-closure\\server",
+  "envSummary": {
+    "NODE_ENV": "test",
+    "DB_NAME": "test_r04_dualdeploy_preprod_01",
+    "R03_TEST_PG_DBNAME": "test_r04_dualdeploy_preprod_01",
+    "ALLOW_INTEGRATION_TESTS": "true",
+    "FEISHU_SYNC_ENABLED": "false",
+    "ATTACHMENT_STORAGE_DRIVER": "mock"
+  },
+  "exitCode": 0,
+  "signal": null,
+  "timedOut": false,
+  "durationMs": 11469,
+  "logPaths": {
+    "jestJson": "D:\\hse-temp-cache\\wave2-closure-sprint-02\\evidence\\regression\\e2e\\sprint02-e2e.jest.json",
+    "stdout": "D:\\hse-temp-cache\\wave2-closure-sprint-02\\evidence\\regression\\e2e\\sprint02-e2e.stdout.log",
+    "stderr": "D:\\hse-temp-cache\\wave2-closure-sprint-02\\evidence\\regression\\e2e\\sprint02-e2e.stderr.log"
+  },
+  "gitStatusBefore": " M deploy/frontend/Dockerfile\n M server/scripts/r04-legacy-migration.cjs\n M \"\\345\\256\\211\\345\\205\\250\\347\\234\\213\\346\\235\\277vben/scripts/deploy/Dockerfile\"\n?? server/__tests__/r04-feishu-write-governance.unit.test.js\n?? server/db/migrations/008_r04_legacy_batch_partial_status.sql\n?? server/db/migrations/009_r04_legacy_batch_status_width.sql\n?? server/db/migrations/rollback/008_r04_legacy_batch_partial_status_down.sql\n?? server/db/migrations/rollback/009_r04_legacy_batch_status_width_down.sql\n?? server/scripts/audit-dockerfiles.cjs\n?? server/scripts/audit-feishu-write-paths.cjs\n?? server/scripts/audit-miniprogram-mobile-calls.cjs\n",
+  "gitStatusAfter": " M deploy/frontend/Dockerfile\n M server/scripts/r04-legacy-migration.cjs\n M \"\\345\\256\\211\\345\\205\\250\\347\\234\\213\\346\\235\\277vben/scripts/deploy/Dockerfile\"\n?? server/__tests__/r04-feishu-write-governance.unit.test.js\n?? server/db/migrations/008_r04_legacy_batch_partial_status.sql\n?? server/db/migrations/009_r04_legacy_batch_status_width.sql\n?? server/db/migrations/rollback/008_r04_legacy_batch_partial_status_down.sql\n?? server/db/migrations/rollback/009_r04_legacy_batch_status_width_down.sql\n?? server/scripts/audit-dockerfiles.cjs\n?? server/scripts/audit-feishu-write-paths.cjs\n?? server/scripts/audit-miniprogram-mobile-calls.cjs\n",
+  "dirtyAfterNotInBefore": [],
+  "suites": {
+    "total": 1,
+    "passed": 1,
+    "failed": 0
+  },
+  "tests": {
+    "total": 7,
+    "passed": 7,
+    "failed": 0,
+    "pending": 0,
+    "todo": 0,
+    "skipped": 0
+  },
+  "failedTests": [],
+  "failedTestKeys": []
+}

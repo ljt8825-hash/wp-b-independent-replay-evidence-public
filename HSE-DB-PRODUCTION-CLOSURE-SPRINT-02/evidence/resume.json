@@ -1,0 +1,78 @@
+{
+  "batch_id": "sp2-formal-02",
+  "status": "completed_with_errors",
+  "last_error": "PARTIAL_FAILURES",
+  "source_sha256": "32a91b9afe5435679440b21b102a34988fc352e5d6822053d1a37412a504d09a",
+  "total_lines": 6,
+  "processed_lines": 6,
+  "checkpoint_line": 6,
+  "record_status_counts": [
+    {
+      "source": "h5",
+      "entity": "activity",
+      "status": "mapped",
+      "n": 2
+    },
+    {
+      "source": "h5",
+      "entity": "activity",
+      "status": "staged",
+      "n": 1
+    },
+    {
+      "source": "h5",
+      "entity": "attachment",
+      "status": "orphan",
+      "n": 1
+    }
+  ],
+  "failure_code_counts": [
+    {
+      "error_code": "EMPLOYEE_MAP_NOT_FOUND",
+      "n": 1
+    },
+    {
+      "error_code": "MISSING_REQUIRED_FIELD",
+      "n": 1
+    }
+  ],
+  "failure_details": [
+    {
+      "line_no": 4,
+      "entity": "activity",
+      "legacy_id": "SP2-WRONGEMP",
+      "error_code": "EMPLOYEE_MAP_NOT_FOUND",
+      "error_message": "未找到有效员工 employee_code=NOT_EXIST_999，禁止按姓名推断"
+    },
+    {
+      "line_no": 6,
+      "entity": "activity",
+      "legacy_id": "SP2-BAD-MONTH",
+      "error_code": "MISSING_REQUIRED_FIELD",
+      "error_message": "缺少必填字段: month"
+    }
+  ],
+  "orphans": [
+    {
+      "source": "h5",
+      "entity": "attachment",
+      "legacy_id": "SP2-ATT-ORPHAN",
+      "legacy_parent_id": "NO_SUCH_PARENT"
+    }
+  ],
+  "formal_target": {
+    "target_table": "training_activity_records",
+    "mapped_records": 2,
+    "distinct_targets": 2
+  },
+  "totals": {
+    "staged": 3,
+    "orphan": 1,
+    "failed": 2
+  },
+  "reconciled": true,
+  "totalLines": 6,
+  "uniqueRecords": 4,
+  "duplicateLines": 1,
+  "formal": true
+}

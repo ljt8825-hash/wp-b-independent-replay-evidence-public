@@ -1,0 +1,82 @@
+[
+  {
+    "path": "01-总览与最终状态.md",
+    "size_bytes": 3924
+  },
+  {
+    "path": "02-小程序统一Express入口迁移盘点.md",
+    "size_bytes": 3472
+  },
+  {
+    "path": "03-历史数据正式迁移与对账.md",
+    "size_bytes": 3403
+  },
+  {
+    "path": "04-飞书写入口治理与外部阻断.md",
+    "size_bytes": 2308
+  },
+  {
+    "path": "05-Docker审计与基础组件回归.md",
+    "size_bytes": 2998
+  },
+  {
+    "path": "06-生产切换前置条件与回滚清单.md",
+    "size_bytes": 4228
+  },
+  {
+    "path": "acceptance-summary.json",
+    "size_bytes": 3775
+  },
+  {
+    "path": "evidence/docker-audit.json",
+    "size_bytes": 1936
+  },
+  {
+    "path": "evidence/dryrun.json",
+    "size_bytes": 476
+  },
+  {
+    "path": "evidence/feishu-governance-unit.log",
+    "size_bytes": 579
+  },
+  {
+    "path": "evidence/feishu-write-inventory.json",
+    "size_bytes": 22484
+  },
+  {
+    "path": "evidence/formal-rerun.json",
+    "size_bytes": 1634
+  },
+  {
+    "path": "evidence/formal-run1.json",
+    "size_bytes": 1702
+  },
+  {
+    "path": "evidence/full-jest.summary.json",
+    "size_bytes": 8489
+  },
+  {
+    "path": "evidence/mobile-call-inventory.json",
+    "size_bytes": 28673
+  },
+  {
+    "path": "evidence/resume.json",
+    "size_bytes": 1702
+  },
+  {
+    "path": "evidence/sample-formal.jsonl",
+    "size_bytes": 1523
+  },
+  {
+    "path": "evidence/sprint02-e2e.summary.json",
+    "size_bytes": 3344
+  },
+  {
+    "path": "evidence/sprint02-outbox-runtime.summary.json",
+    "size_bytes": 3410
+  },
+  {
+    "path": "evidence/t3-unit.log",
+    "size_bytes": 3185
+  }
+]
