@@ -1,0 +1,2180 @@
+diff --git a/server/__tests__/sprint07-fix04-archive-jwt.unit.test.js b/server/__tests__/sprint07-fix04-archive-jwt.unit.test.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..62f8c75bd34f0fc8b1144e14e17b5fbff2cb3352
+--- /dev/null
++++ b/server/__tests__/sprint07-fix04-archive-jwt.unit.test.js
+@@ -0,0 +1,133 @@
++'use strict';
++
++const fs = require('fs');
++const os = require('os');
++const path = require('path');
++const { spawnSync } = require('child_process');
++const jwt = require('jsonwebtoken');
++
++const ARCHIVE_DIR = path.resolve(__dirname, '..', 'scripts', '_archive');
++const SCRIPTS = [
++  '_r6_cmp_api_sql.js',
++  '_r6_confirm_api.js',
++  '_r6_gen_token.js',
++  '_r6_probe_api.js',
++  '_r6_probe_bc.js',
++  '_r6_upload_api.js',
++];
++const TEST_SECRET = 'fix04-test-only-secret-0123456789abcdef';
++
++function makePreload(tmpDir) {
++  const preloadPath = path.join(tmpDir, 'archive-preload.cjs');
++  const source = `'use strict';
++const Module = require('module');
++const fs = require('fs');
++const origLoad = Module._load;
++Module._load = function(request, parent, isMain) {
++  if (/config[\\\\/]db(\\.js)?$/i.test(request)) {
++    return { pool: { query: async () => ({ rows: [{ id: 1, employee_id: 1, employee_name: '测试', score_total: 1 }] }), end: async () => {} } };
++  }
++  return origLoad.apply(this, arguments);
++};
++global.fetch = async (url) => {
++  console.error('TEST_FETCH_REACHED ' + String(url).replace(/\\?.*$/, ''));
++  return {
++    status: 200,
++    ok: true,
++    json: async () => ({ data: { list: [{ id: 1, employeeId: 1, employeeName: '测试', scoreTotal: 1 }], total: 0 } }),
++    text: async () => '{"ok":true,"list":[]}',
++  };
++};
++const origRead = fs.readFileSync;
++fs.readFileSync = function(p) {
++  if (String(p).endsWith('_r6_backfill_zhangzhonghua.xlsx')) return Buffer.from('fake-xlsx-fixture-for-test');
++  return origRead.apply(fs, arguments);
++};
++`;
++  fs.writeFileSync(preloadPath, source);
++  return preloadPath;
++}
++
++function runScript(script, { secret, preloadPath } = {}) {
++  const env = { ...process.env };
++  delete env.JWT_SECRET;
++  delete env.NODE_OPTIONS;
++  if (secret !== undefined) env.JWT_SECRET = secret;
++  const args = preloadPath ? ['-r', preloadPath, path.join(ARCHIVE_DIR, script)] : [path.join(ARCHIVE_DIR, script)];
++  return spawnSync(process.execPath, args, { env, encoding: 'utf8', timeout: 30000 });
++}
++
++describe('Sprint-07-FIX04 WP-B：6 个归档脚本 JWT_SECRET 防回归真实执行测试', () => {
++  let tmpDir;
++  let preloadPath;
++
++  beforeAll(() => {
++    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'fix04-archive-jwt-'));
++    preloadPath = makePreload(tmpDir);
++  });
++
++  afterAll(() => {
++    try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch (_) { /* ignore */ }
++  });
++
++  test.each(SCRIPTS)('%s：缺失 JWT_SECRET 时 fail-closed 且不进入业务执行', (script) => {
++    const r = runScript(script, { preloadPath });
++    expect(r.status).not.toBe(0);
++    expect(r.stderr).toContain('JWT_SECRET 未设置或为空');
++    expect(r.stderr).not.toContain('ReferenceError');
++    expect(r.stdout || '').toBe('');
++    expect(r.stderr).not.toContain('TEST_FETCH_REACHED');
++  });
++
++  test.each(SCRIPTS)('%s：空字符串/空白 JWT_SECRET 时 fail-closed', (script) => {
++    for (const secret of ['', '   ', '\t\n']) {
++      const r = runScript(script, { secret, preloadPath });
++      expect(r.status).not.toBe(0);
++      expect(r.stderr).toContain('JWT_SECRET 未设置或为空');
++      expect(r.stderr).not.toContain('ReferenceError');
++      expect(r.stderr).not.toContain('TEST_FETCH_REACHED');
++    }
++  });
++
++  test.each(SCRIPTS)('%s：__REQUIRED_/please_change_this/placeholder 等占位符 fail-closed', (script) => {
++    for (const secret of ['__REQUIRED_JWT_SECRET__', 'please_change_this_to_a_strong_random_secret', 'change-me', 'placeholder']) {
++      const r = runScript(script, { secret, preloadPath });
++      expect(r.status).not.toBe(0);
++      expect(r.stderr).toContain('JWT_SECRET 为占位符');
++      expect(r.stderr).not.toContain('ReferenceError');
++      expect(r.stderr).not.toContain('TEST_FETCH_REACHED');
++    }
++  });
++
++  test('_r6_gen_token.js：配置有效 JWT_SECRET 后真实执行并签发可校验 JWT，输出不回显密钥', () => {
++    const r = runScript('_r6_gen_token.js', { secret: TEST_SECRET });
++    if (r.status !== 0) throw new Error('gen_token failed with status ' + r.status);
++    const token = String(r.stdout || '').trim();
++    let verified;
++    try { verified = jwt.verify(token, TEST_SECRET); } catch (_) { throw new Error('gen_token output is not a valid JWT for configured secret'); }
++    expect(verified.id).toBe(1);
++    expect(verified.role).toBe('admin');
++    expect(String(r.stdout || '')).not.toContain(TEST_SECRET);
++    expect(String(r.stderr || '')).not.toContain(TEST_SECRET);
++  });
++
++  test.each(['_r6_cmp_api_sql.js', '_r6_confirm_api.js', '_r6_probe_api.js', '_r6_probe_bc.js', '_r6_upload_api.js'])(
++    '%s：配置有效 JWT_SECRET 后真实走完执行路径，未回显密钥',
++    (script) => {
++      const r = runScript(script, { secret: TEST_SECRET, preloadPath });
++      if (r.status !== 0) throw new Error(script + ' failed with status ' + r.status + ' :: ' + String(r.stderr || '').slice(0, 200));
++      const out = String(r.stdout || '') + String(r.stderr || '');
++      expect(out).not.toContain(TEST_SECRET);
++      expect(out).not.toContain('ReferenceError');
++      expect(r.stderr).toContain('TEST_FETCH_REACHED');
++    }
++  );
++
++  test('归档脚本中不存在旧式 process.env.JWT_SECRET; 未赋值引用或硬编码 JWT 字面量赋值', () => {
++    for (const script of SCRIPTS) {
++      const src = fs.readFileSync(path.join(ARCHIVE_DIR, script), 'utf8');
++      expect(src).not.toMatch(/(^|\n)\s*process\.env\.JWT_SECRET\s*;\s*if\s*\(/);
++      expect(src).not.toMatch(/const\s+JWT_SECRET\s*=\s*['"]/);
++    }
++  });
++});
+\ No newline at end of file
+diff --git a/server/__tests__/sprint07-fix04-miniprogram-contract-audit.unit.test.js b/server/__tests__/sprint07-fix04-miniprogram-contract-audit.unit.test.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..c72c51649abe0acb9e24dfa9d8f345f8748d3a9c
+--- /dev/null
++++ b/server/__tests__/sprint07-fix04-miniprogram-contract-audit.unit.test.js
+@@ -0,0 +1,208 @@
++'use strict';
++
++const fs = require('fs');
++const os = require('os');
++const path = require('path');
++const { audit } = require('../scripts/audit-miniprogram-mobile-calls.cjs');
++
++const tmpRoots = [];
++afterAll(() => {
++  for (const dir of tmpRoots) {
++    try { fs.rmSync(dir, { recursive: true, force: true }); } catch (_) { /* ignore */ }
++  }
++});
++
++function writeFile(root, rel, content) {
++  const full = path.join(root, rel);
++  fs.mkdirSync(path.dirname(full), { recursive: true });
++  fs.writeFileSync(full, content, 'utf8');
++}
++
++/**
++ * 构造最小真实源码树：server/app.js + routes/mobileV1.js + routes/mobileV1Legacy.js + services/mobileV1OpsService.js
++ * + miniprogram 调用页面。所有源码都是审计脚本实际解析的 JS/TS 文本。
++ */
++function makeFixture(opts = {}) {
++  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hse-fix04-wpc-'));
++  tmpRoots.push(root);
++  const appMount = opts.appMount !== false;
++  const globalAuth = opts.globalAuth !== false;
++  const routerGuard = opts.routerGuard !== false;
++  const mountPrefix = opts.mountPrefix || '/legacy';
++  const appLines = ["const app = require('express')();"];
++  if (globalAuth) appLines.push("app.use('/api', authMiddleware);");
++  if (appMount) appLines.push(`app.use('/api/mobile/v1', require('./routes/mobileV1'));`);
++  appLines.push('module.exports = app;');
++  writeFile(root, 'server/app.js', appLines.join('\n'));
++
++  const entryLines = ["const express = require('express');", "const router = express.Router();"];
++  if (routerGuard) entryLines.push('router.use(mobileAuthGuard);');
++  entryLines.push(`router.use('${mountPrefix}', require('./mobileV1Legacy'));`);
++  entryLines.push('module.exports = router;');
++  writeFile(root, 'server/routes/mobileV1.js', entryLines.join('\n'));
++
++  const routeLines = [
++    "const express = require('express');",
++    "const router = express.Router();",
++    "const svc = require('../services/mobileV1OpsService');",
++    "function wrap(fn) { return (req, res) => { const out = fn(req); res.json(out); }; }",
++    "function getDb() { throw new Error('db-stub'); }",
++    "function actor(req) { return req.actor || req.user || {}; }",
++  ];
++  for (const r of opts.routes || []) {
++    const handler = r.handler || `wrap((req, ${r.method === 'GET' ? 'q' : 'body'}) => svc.${r.service} (getDb(), actor(req), ${r.method === 'GET' ? 'q' : 'body'}))`;
++    routeLines.push(`router.${r.method.toLowerCase()}('${r.routePath || '/thing'}', ${handler});`);
++  }
++  routeLines.push('module.exports = router;');
++  writeFile(root, 'server/routes/mobileV1Legacy.js', routeLines.join('\n'));
++
++  const serviceLines = [];
++  for (const [name, body] of Object.entries(opts.services || {})) {
++    serviceLines.push(`async function ${name}(db, actor, payload = {}) { ${body} return { ok: true }; }`);
++  }
++  writeFile(root, 'server/services/mobileV1OpsService.js', serviceLines.join('\n'));
++  writeFile(root, 'miniprogram/miniprogram/pages/test/test.ts', opts.mini || 'export const x = 1;\n');
++  return root;
++}
++
++const GET_QUERY_ROUTE = { method: 'GET', service: 'getThing' };
++const POST_BODY_ROUTE = { method: 'POST', service: 'postThing' };
++const services = {
++  getThing: "return { ok: true, id: payload.id };",
++  postThing: "return { ok: true, name: payload.name };",
++};
++
++describe('FIX04 WP-C 接口契约反例', () => {
++  test('反例1：小程序 GET，Express 只有 POST → 必须判定 method_mismatch', () => {
++    const root = makeFixture({
++      routes: [POST_BODY_ROUTE],
++      services,
++      mini: "export async function f(){ return apiGet('/api/mobile/v1/legacy/thing'); }\n",
++    });
++    const report = audit(root);
++    expect(report.cutover_ready).toBe(false);
++    expect(report.call_mappings[0].mismatches.some((m) => m.startsWith('method_mismatch'))).toBe(true);
++    expect(report.call_mappings[0].matched).toBe(false);
++  });
++
++  test('反例2：小程序 POST，Express 只有 GET → 必须判定 method_mismatch', () => {
++    const root = makeFixture({
++      routes: [GET_QUERY_ROUTE],
++      services,
++      mini: "export async function f(){ return apiPost('/api/mobile/v1/legacy/thing', { name: 'n' }); }\n",
++    });
++    const report = audit(root);
++    expect(report.cutover_ready).toBe(false);
++    expect(report.call_mappings[0].mismatches.some((m) => m.startsWith('method_mismatch'))).toBe(true);
++  });
++
++  test('反例3a：POST 路径一致但参数位置不同（小程序 query 传参，Express 读 body）→ 必须识别', () => {
++    const root = makeFixture({
++      routes: [POST_BODY_ROUTE],
++      services,
++      mini: "export async function f(){ return request('/api/mobile/v1/legacy/thing?name=n', { method: 'POST' }); }\n",
++    });
++    const report = audit(root);
++    expect(report.cutover_ready).toBe(false);
++    expect(report.call_mappings[0].mismatches).toContain('parameter_location_mismatch:query_on_post');
++    expect(report.call_mappings[0].matched).toBe(false);
++  });
++
++  test('反例3b：GET 路径一致但发送 body（Express 读 query）→ 必须识别 body_on_get', () => {
++    const root = makeFixture({
++      routes: [{ ...GET_QUERY_ROUTE, handler: 'wrap((req, body) => svc.getThing(getDb(), actor(req), body))' }],
++      services: { getThing: 'return { ok: true, id: payload.id };' },
++      mini: "export async function f(){ return request('/api/mobile/v1/legacy/thing', { method: 'GET', data: { id: 1 } }); }\n",
++    });
++    const report = audit(root);
++    expect(report.cutover_ready).toBe(false);
++    expect(report.call_mappings[0].mismatches).toContain('parameter_location_mismatch:body_on_get');
++  });
++
++  test('反例4：路由在子文件存在但未挂载到 app → 不得判定覆盖', () => {
++    const root = makeFixture({
++      appMount: false,
++      routes: [GET_QUERY_ROUTE],
++      services,
++      mini: "export async function f(){ return apiGet('/api/mobile/v1/legacy/thing'); }\n",
++    });
++    const report = audit(root);
++    expect(report.express_v1_routes[0].mounted).toBe(false);
++    expect(report.cutover_ready).toBe(false);
++    expect(report.call_mappings[0].mismatches).toContain('route_not_mounted');
++  });
++
++  test('反例5：路由存在且挂载，但 handler 没有真实业务处理 → 不得判定完整覆盖', () => {
++    const root = makeFixture({
++      routes: [{ method: 'GET', routePath: '/thing', handler: '(_req, res) => res.json({ ok: true })' }],
++      services,
++      mini: "export async function f(){ return apiGet('/api/mobile/v1/legacy/thing'); }\n",
++    });
++    const report = audit(root);
++    expect(report.interface_mapping[0].business_handler).toBe(false);
++    expect(report.cutover_ready).toBe(false);
++    expect(report.call_mappings[0].mismatches).toContain('no_business_handler');
++  });
++
++  test('反例6：未知动态路径不得被已有动态路由误判覆盖', () => {
++    const root = makeFixture({
++      routes: [{ method: 'GET', routePath: '/files/:id/url', service: 'getThing' }],
++      services,
++      mini: "export async function f(){ return apiGet('/api/mobile/v1/legacy/files/123/url'); }\nexport async function g(){ return apiGet('/api/mobile/v1/legacy/files/123/extra'); }\n",
++    });
++    const report = audit(root);
++    expect(report.cutover_ready).toBe(false);
++    expect(report.v1_paths_unmatched).toEqual(['/api/mobile/v1/legacy/files/123/extra']);
++    const bad = report.call_mappings.find((c) => c.pathname.endsWith('/extra'));
++    expect(bad.mismatches).toContain('path_not_registered');
++    const good = report.call_mappings.find((c) => c.pathname.endsWith('/123/url'));
++    expect(good.matched).toBe(true);
++    expect(good.matched_route.path).toBe('/api/mobile/v1/legacy/files/:id/url');
++  });
++
++  test('反例7：同一路径多 HTTP 方法分别核对（GET+POST 均匹配），且缺失方法仍报 method_mismatch', () => {
++    const rootBoth = makeFixture({
++      routes: [GET_QUERY_ROUTE, POST_BODY_ROUTE],
++      services,
++      mini: "export async function f(){ return apiGet('/api/mobile/v1/legacy/thing?id=1'); }\nexport async function g(){ return apiPost('/api/mobile/v1/legacy/thing', { name: 'n' }); }\n",
++    });
++    const okReport = audit(rootBoth);
++    expect(okReport.cutover_ready).toBe(true);
++    expect(okReport.express_v1_route_count).toBe(2);
++    expect(okReport.call_mappings.map((c) => c.matched_route.method).sort()).toEqual(['GET', 'POST']);
++
++    const rootOnlyGet = makeFixture({
++      routes: [GET_QUERY_ROUTE],
++      services,
++      mini: "export async function f(){ return apiGet('/api/mobile/v1/legacy/thing?id=1'); }\nexport async function g(){ return apiPost('/api/mobile/v1/legacy/thing', { name: 'n' }); }\n",
++    });
++    const badReport = audit(rootOnlyGet);
++    expect(badReport.cutover_ready).toBe(false);
++    const postCall = badReport.call_mappings.find((c) => c.method === 'POST');
++    expect(postCall.mismatches.some((m) => m.startsWith('method_mismatch(available=GET)'))).toBe(true);
++  });
++
++  test('补充：认证挂载链缺失（未挂 mobileAuthGuard）→ 不得判定 cutover_ready', () => {
++    const root = makeFixture({
++      routerGuard: false,
++      routes: [GET_QUERY_ROUTE],
++      services,
++      mini: "export async function f(){ return apiGet('/api/mobile/v1/legacy/thing?id=1'); }\n",
++    });
++    const report = audit(root);
++    expect(report.express_v1_routes[0].auth_ok).toBe(false);
++    expect(report.call_mappings[0].mismatches).toContain('auth_chain_missing');
++    expect(report.cutover_ready).toBe(false);
++  });
++
++  test('补充：POST body 字段全部不匹配且非透传 → parameter_name_mismatch', () => {
++    const root = makeFixture({
++      routes: [POST_BODY_ROUTE],
++      services,
++      mini: "export async function f(){ return apiPost('/api/mobile/v1/legacy/thing', { wrong: 'n' }); }\n",
++    });
++    const report = audit(root);
++    expect(report.cutover_ready).toBe(false);
++    expect(report.call_mappings[0].mismatches).toContain('parameter_name_mismatch:body');
++  });
++});
+\ No newline at end of file
+diff --git a/server/__tests__/sprint07-integration-mobile-call-audit.unit.test.js b/server/__tests__/sprint07-integration-mobile-call-audit.unit.test.js
+index 517e82fa6faaae6b26c509b1d06ccb67a8e0c49d..3be267db7cf730e7506b1f0525c296c6e99ac70d 100644
+--- a/server/__tests__/sprint07-integration-mobile-call-audit.unit.test.js
++++ b/server/__tests__/sprint07-integration-mobile-call-audit.unit.test.js
+@@ -3,21 +3,31 @@
+ const path = require('path');
+ const { audit, collectExpressV1Routes } = require('../scripts/audit-miniprogram-mobile-calls.cjs');
+ 
+-describe('Sprint-07 集成交付：小程序移动端 API 路由覆盖审计', () => {
++describe('Sprint-07-FIX04：小程序移动端 API 真实契约审计（方法/路径/挂载/挂载链/参数位置/业务处理）', () => {
+   const repoRoot = path.resolve(__dirname, '..', '..');
+ 
+-  test('Express v1 路由清单从源码解析，覆盖小程序全部 v1 调用且无旧非 v1 调用', () => {
++  test('真实仓库：全部小程序 v1 调用按方法+路径+挂载+业务处理+参数位置匹配，无旧非 v1 调用', () => {
+     const routes = collectExpressV1Routes(repoRoot);
+     expect(routes.length).toBeGreaterThanOrEqual(30);
+     expect(routes.some((r) => r.method === 'GET' && r.path === '/api/mobile/v1/me')).toBe(true);
+     expect(routes.some((r) => r.method === 'POST' && r.path === '/api/mobile/v1/hazard/submit')).toBe(true);
++    expect(routes.some((r) => r.method === 'POST' && r.path === '/api/mobile/v1/attachments')).toBe(true);
++    expect(routes.some((r) => r.method === 'GET' && r.path === '/api/mobile/v1/attachments/:id/url')).toBe(true);
+ 
+     const report = audit(repoRoot);
++    expect(report.schema).toBe('hse.miniprogram-mobile-contract-audit.v3');
+     expect(report.non_v1_call_lines).toBe(0);
+     expect(report.distinct_non_v1_paths).toBe(0);
++    expect(report.v1_call_lines).toBeGreaterThanOrEqual(50);
+     expect(report.distinct_v1_paths).toBeGreaterThanOrEqual(30);
+     expect(report.v1_paths_unmatched).toEqual([]);
+-    expect(report.v1_endpoints.every((e) => e.mounted === true && e.matched_routes.length > 0)).toBe(true);
++    expect(report.contract_violations).toEqual([]);
++    expect(report.interface_mapping.every((r) => r.mounted === true && r.business_handler === true && r.auth_ok === true)).toBe(true);
++    expect(report.call_mappings.every((c) => c.matched === true && c.mismatches.length === 0)).toBe(true);
++    expect(report.call_mappings.some((c) => c.method === 'POST' && c.pathname === '/api/mobile/v1/attachments' && c.multipart === true && c.body_keys.includes('file'))).toBe(true);
++    expect(report.call_mappings.some((c) => c.method === 'GET' && c.pathname === '/api/mobile/v1/attachments/:id/url')).toBe(true);
++    // 完整核对请求体：小程序发送但 Express Service 未读取的字段必须显式记录为告警，而不是静默忽略
++    expect(report.parameter_warnings.some((w) => w.pathname === '/api/mobile/v1/hazard/review' && w.warnings.includes('unused_body_parameter:action'))).toBe(true);
+     expect(report.cutover_ready).toBe(true);
+   });
+ });
+\ No newline at end of file
+diff --git a/server/db/audit/t3-schema-compat-audit.json b/server/db/audit/t3-schema-compat-audit.json
+index 4680f7ba0912443471c8b950f3c4880a80cdf6d5..caf04b989c7e752726ffe6f927272f613a1c9948 100644
+--- a/server/db/audit/t3-schema-compat-audit.json
++++ b/server/db/audit/t3-schema-compat-audit.json
+@@ -66,7 +66,7 @@
+     ]
+   },
+   "summary": {
+-    "scannedJsFiles": 1087,
++    "scannedJsFiles": 1089,
+     "scannedSqlSourceFiles": 189,
+     "totalOccurrences": 3417,
+     "distinctTargetTablesWithReferences": [
+diff --git a/server/db/migrations/010_r04_mobile_v1_operations.sql b/server/db/migrations/010_r04_mobile_v1_operations.sql
+index 120e6a60981b1dbcb5fe1daff2e25e29ce54114e..3e2c540333ae913049ed673b1290370ea56d89ab 100644
+--- a/server/db/migrations/010_r04_mobile_v1_operations.sql
++++ b/server/db/migrations/010_r04_mobile_v1_operations.sql
+@@ -17,8 +17,10 @@ CREATE TABLE IF NOT EXISTS public.migration_010_created_objects (
+   object_type varchar(16) NOT NULL CHECK (object_type IN ('column', 'index', 'table')),
+   object_name varchar(160) NOT NULL,
+   created_at  timestamptz NOT NULL DEFAULT now(),
++  definition_fingerprint text,
+   PRIMARY KEY (object_type, object_name)
+ );
++ALTER TABLE public.migration_010_created_objects ADD COLUMN IF NOT EXISTS definition_fingerprint text;
+ 
+ -- (1) 基础表：仅在不存在时创建；已存在（如生产旧 hazards / grid_inspection_records）则原样保留且不登记
+ DO $mig$
+@@ -162,10 +164,15 @@ END $mig$;
+ --     键字段名称/数量/顺序 + INCLUDE 列 + 表达式索引 + 默认操作符类及其命名空间 + 排序规则 + 排序选项 + 部分索引谓词）
+ --   Sprint-07-FIX01：不再只看 public schema 中是否存在同名索引。
+ --   Sprint-07-FIX02：补齐操作符类/命名空间、排序规则、indoption（ASC/DESC、NULLS FIRST/LAST）、
+---                    indisvalid/indisready/indislive、表达式索引与 INCLUDE 列核验；全部依据 PostgreSQL 系统目录结构化比较，
+---                    不使用 pg_get_indexdef 文本或仅按名称判断。预期默认操作符类按实际目标列的数据类型从 pg_opclass/pg_cast 推导，
+---                    不硬编码“所有类型默认操作符类相同”。
+---     * 同名索引不存在 → 创建并由来源账本登记为 010 创建；
++--                    indisvalid/indisready/indislive、表达式索引与 INCLUDE 列核验；全部依据 PostgreSQL 系统目录结构化比较。
++--   Sprint-07-FIX04：按 PostgreSQL GetDefaultOpClass 语义解析默认 btree 操作符类：
++--                    * domain 递归取基础类型；精确 opcintype 匹配优先；
++--                    * 仅接受 IsBinaryCoercible 语义（二进制转换 + castcontext='i'，或 anyarray/anycompatible 等伪类型），
++--                      明确拒绝 assignment-only（castcontext='a'/'e'）转换；
++--                    * 无精确匹配时 preferred type 优先；同一优先级多候选或 0 候选 → 明确报错，绝不按 OID 任意选择；
++--                    * 保留 opclass 所属命名空间；创建后重新读取系统目录复核完整定义，通过后才登记来源账本；
++--                    * 来源账本保存创建时规范化定义指纹，供回滚识别列类型/排序规则变化或人工替换。
++--     * 同名索引不存在 → 创建、创建后目录复核、通过后由来源账本登记为 010 创建；
+ --     * 同名索引已存在于目标表且完整定义完全一致 → 保留，不登记来源（不是本次 010 创建）；
+ --     * 同名索引属于其他表 / 同名对象不是索引 / 目标表同名索引任一关键属性不一致 → 明确报错，整笔迁移事务回滚；
+ --     * 目标表已有定义一致但不同名的索引不视为满足，仍创建预期名称索引并登记（严格按预期名称核对）。
+@@ -177,6 +184,12 @@ DECLARE
+   v_target_oid oid;
+   v_indrelid oid;
+   v_unique boolean;
++  v_primary boolean;
++  v_exclusion boolean;
++  v_clustered boolean;
++  v_replident boolean;
++  v_nullsnotdistinct boolean;
++  v_immediate boolean;
+   v_indisvalid boolean;
+   v_indisready boolean;
+   v_indislive boolean;
+@@ -196,10 +209,30 @@ DECLARE
+   v_indclass_ns text[];
+   v_indclass_names text[];
+   v_indcollation oid[];
++  v_indcollation_names text[];
+   v_indoption int2[];
+   v_pred text;
+   v_exp_pred text;
+   v_am text;
++  v_opclass_options_present boolean;
++  v_created boolean := false;
++  v_fingerprint text;
++  v_key_ord integer;
++  v_key_attnum int2;
++  v_col_type oid;
++  v_col_coll oid;
++  v_base_type oid;
++  v_base_cat text;
++  v_exact_count bigint;
++  v_pref_count bigint;
++  v_compat_count bigint;
++  v_exact_oid oid;
++  v_pref_oid oid;
++  v_compat_oid oid;
++  v_cand_list text;
++  v_resolved_oid oid;
++  v_resolved_ns text;
++  v_resolved_name text;
+ BEGIN
+   FOR v_spec IN
+     SELECT * FROM (VALUES
+@@ -227,6 +260,9 @@ BEGIN
+        'CREATE INDEX idx_mobile_dispatch_record ON public.mobile_dispatch_tasks (record_type, record_id)')
+     ) AS t(idx_name, tbl, is_unique, cols, pred, ddl)
+   LOOP
++    v_created := false;
++    v_oid := NULL;
++    v_relkind := NULL;
+     v_target_oid := to_regclass(format('public.%I', v_spec.tbl))::oid;
+     IF v_target_oid IS NULL THEN
+       RAISE EXCEPTION '[010][INDEX_TARGET_TABLE_MISSING] 预期索引 % 的目标表 public.% 不存在，拒绝继续迁移（整笔事务回滚）。', v_spec.idx_name, v_spec.tbl;
+@@ -249,45 +285,123 @@ BEGIN
+         v_spec.idx_name, v_spec.tbl, v_missing_cols;
+     END IF;
+ 
+-    -- 按每个键列的实际数据类型解析 btree 默认操作符类及其命名空间：
+-    --  1) 优先 opcintype 与列类型完全相同的默认 opclass；
+-    --  2) 否则沿二进制兼容转换（pg_cast.castmethod='b'）解析（如 varchar → text 默认 text_ops）；
+-    --  不假定所有字段类型默认 opclass 相同，不硬编码 text_ops/int8_ops。
+-    SELECT array_agg(oc.oid ORDER BY k.ord), array_agg(oc_ns.nspname::text ORDER BY k.ord)
+-      INTO v_exp_class, v_exp_class_ns
+-      FROM unnest(v_exp_key_attnums) WITH ORDINALITY AS k(attnum, ord)
+-      JOIN pg_attribute a
+-        ON a.attrelid = v_target_oid AND a.attnum = k.attnum
+-      JOIN LATERAL (
+-        SELECT o.oid, o.opcnamespace
+-          FROM pg_opclass o
+-          JOIN pg_am am ON am.oid = o.opcmethod
+-         WHERE am.amname = 'btree'
+-           AND o.opcdefault
+-           AND (
+-             o.opcintype = a.atttypid
+-             OR EXISTS (
+-               SELECT 1 FROM pg_cast ca
+-                WHERE ca.castsource = a.atttypid
+-                  AND ca.casttarget = o.opcintype
+-                  AND ca.castmethod = 'b'
+-                  AND ca.castcontext IN ('i', 'a')
+-             )
+-           )
+-         ORDER BY (o.opcintype = a.atttypid) DESC, o.oid
++    -- 按每个键列实际数据类型解析默认 btree opclass 与预期 collation：
++    --   domain 递归取基础类型；精确 opcintype 优先；否则仅接受 PostgreSQL IsBinaryCoercible 语义的隐式二进制兼容候选
++    --   （pg_cast method='b' AND context='i'，以及 anyarray/anyenum/anyrange/record 等伪类型）；
++    --   assignment-only（context='a'）绝不视为隐式兼容；preferred type 优先；无法唯一确定即报错。
++    v_exp_class := ARRAY[]::oid[];
++    v_exp_class_ns := ARRAY[]::text[];
++    v_exp_coll := ARRAY[]::oid[];
++    FOR v_key_attnum, v_key_ord IN
++      SELECT k.attnum, k.ord::integer
++        FROM unnest(v_exp_key_attnums) WITH ORDINALITY AS k(attnum, ord)
++       ORDER BY k.ord
++    LOOP
++      SELECT a.atttypid, a.attcollation
++        INTO v_col_type, v_col_coll
++        FROM pg_attribute a
++       WHERE a.attrelid = v_target_oid AND a.attnum = v_key_attnum;
++
++      WITH RECURSIVE domain_chain AS (
++        SELECT t.oid, t.typtype, t.typbasetype
++          FROM pg_type t
++         WHERE t.oid = v_col_type
++        UNION ALL
++        SELECT t.oid, t.typtype, t.typbasetype
++          FROM domain_chain dc
++          JOIN pg_type t ON t.oid = dc.typbasetype
++         WHERE dc.typtype = 'd' AND dc.typbasetype <> 0
++      ),
++      base AS (
++        SELECT t.oid, t.typcategory, t.typtype AS base_typtype, t.typelem, t.typlen
++          FROM domain_chain dc
++          JOIN pg_type t ON t.oid = dc.oid
++         WHERE dc.typtype <> 'd'
+          LIMIT 1
+-      ) oc ON true
+-      JOIN pg_namespace oc_ns ON oc_ns.oid = oc.opcnamespace;
+-    IF v_exp_class IS NULL OR cardinality(v_exp_class) IS DISTINCT FROM cardinality(v_spec.cols) THEN
+-      RAISE EXCEPTION '[010][INDEX_DEFAULT_OPCLASS_UNRESOLVED] 无法为预期索引 % 的目标列解析 btree 默认操作符类（目标表 public.%），拒绝继续迁移（整笔事务回滚）。',
+-        v_spec.idx_name, v_spec.tbl;
+-    END IF;
++      ),
++      candidates AS (
++        SELECT o.oid, o.opcintype, o.opcname, ns.nspname,
++               (o.opcintype = b.oid) AS is_exact,
++               CASE WHEN o.opcintype = b.oid THEN false ELSE (
++                 o.opcintype IN (SELECT pt.oid FROM pg_type pt WHERE pt.typname IN ('any', 'anyelement', 'anycompatible'))
++                 OR (o.opcintype IN (SELECT pt.oid FROM pg_type pt WHERE pt.typname IN ('anyarray', 'anycompatiblearray'))
++                     AND b.typelem <> 0 AND b.typlen = -1)
++                 OR (o.opcintype IN (SELECT pt.oid FROM pg_type pt WHERE pt.typname IN ('anynonarray', 'anycompatiblenonarray'))
++                     AND NOT (b.typelem <> 0 AND b.typlen = -1))
++                 OR (o.opcintype IN (SELECT pt.oid FROM pg_type pt WHERE pt.typname = 'anyenum')
++                     AND b.base_typtype = 'e')
++                 OR (o.opcintype IN (SELECT pt.oid FROM pg_type pt WHERE pt.typname IN ('anyrange', 'anycompatiblerange'))
++                     AND b.base_typtype = 'r')
++                 OR (o.opcintype IN (SELECT pt.oid FROM pg_type pt WHERE pt.typname IN ('anymultirange', 'anycompatiblemultirange'))
++                     AND b.base_typtype = 'm')
++                 OR (o.opcintype IN (SELECT pt.oid FROM pg_type pt WHERE pt.typname = 'record')
++                     AND b.base_typtype = 'c')
++                 OR (o.opcintype IN (SELECT pt.oid FROM pg_type pt WHERE pt.typname = '_record')
++                     AND b.typelem <> 0 AND b.typlen = -1
++                     AND EXISTS (SELECT 1 FROM pg_type et WHERE et.oid = b.typelem AND et.typtype = 'c'))
++                 OR EXISTS (
++                   SELECT 1 FROM pg_cast ca
++                    WHERE ca.castsource = b.oid
++                      AND ca.casttarget = o.opcintype
++                      AND ca.castmethod = 'b'
++                      AND ca.castcontext = 'i'
++                 )
++               ) END AS is_binary_compatible,
++               (ct.typcategory = b.typcategory AND ct.typispreferred) AS is_preferred
++          FROM base b
++          CROSS JOIN pg_opclass o
++          JOIN pg_am am ON am.oid = o.opcmethod
++          JOIN pg_namespace ns ON ns.oid = o.opcnamespace
++          JOIN pg_type ct ON ct.oid = o.opcintype
++         WHERE o.opcdefault AND am.amname = 'btree'
++      )
++      SELECT (SELECT oid FROM base),
++             (SELECT typcategory::text FROM base),
++             (SELECT count(*) FROM candidates WHERE is_exact),
++             (SELECT count(*) FROM candidates WHERE is_binary_compatible AND is_preferred),
++             (SELECT count(*) FROM candidates WHERE is_binary_compatible AND NOT is_preferred),
++             (SELECT oid FROM candidates WHERE is_exact ORDER BY oid LIMIT 1),
++             (SELECT oid FROM candidates WHERE is_binary_compatible AND is_preferred ORDER BY oid LIMIT 1),
++             (SELECT oid FROM candidates WHERE is_binary_compatible AND NOT is_preferred ORDER BY oid LIMIT 1),
++             (SELECT string_agg(nspname || '.' || opcname, ', ' ORDER BY nspname, opcname)
++                FROM candidates WHERE is_exact OR is_binary_compatible)
++        INTO v_base_type, v_base_cat, v_exact_count, v_pref_count, v_compat_count,
++             v_exact_oid, v_pref_oid, v_compat_oid, v_cand_list;
++
++      IF v_base_type IS NULL THEN
++        RAISE EXCEPTION '[010][INDEX_DEFAULT_OPCLASS_UNRESOLVED] 预期索引 % 的目标列 % 类型（%）（oid=%）无法解析基础类型，拒绝继续迁移（整笔事务回滚）。',
++          v_spec.idx_name, v_key_attnum, v_col_type::regtype, v_col_type;
++      END IF;
++
++      IF v_exact_count > 1 THEN
++        RAISE EXCEPTION '[010][INDEX_DEFAULT_OPCLASS_AMBIGUOUS] 预期索引 % 的目标列 % 类型 %（基础类型 %，类别 %）存在 % 个精确默认 btree opclass 候选（%），无法唯一确定；拒绝按 OID 任选，整笔事务回滚。',
++          v_spec.idx_name, v_key_attnum, v_col_type::regtype, v_base_type::regtype, v_base_cat, v_exact_count, v_cand_list;
++      ELSIF v_exact_count = 1 THEN
++        v_resolved_oid := v_exact_oid;
++      ELSIF v_pref_count > 1 THEN
++        RAISE EXCEPTION '[010][INDEX_DEFAULT_OPCLASS_AMBIGUOUS] 预期索引 % 的目标列 % 类型 %（基础类型 %，类别 %）存在 % 个 preferred 隐式二进制兼容默认 btree opclass 候选（%），无法唯一确定；拒绝按 OID 任选，整笔事务回滚。',
++          v_spec.idx_name, v_key_attnum, v_col_type::regtype, v_base_type::regtype, v_base_cat, v_pref_count, v_cand_list;
++      ELSIF v_pref_count = 1 THEN
++        v_resolved_oid := v_pref_oid;
++      ELSIF v_compat_count > 1 THEN
++        RAISE EXCEPTION '[010][INDEX_DEFAULT_OPCLASS_AMBIGUOUS] 预期索引 % 的目标列 % 类型 %（基础类型 %，类别 %）存在 % 个非 preferred 隐式二进制兼容默认 btree opclass 候选（%），无法唯一确定；拒绝按 OID 任选，整笔事务回滚。',
++          v_spec.idx_name, v_key_attnum, v_col_type::regtype, v_base_type::regtype, v_base_cat, v_compat_count, v_cand_list;
++      ELSIF v_compat_count = 1 THEN
++        v_resolved_oid := v_compat_oid;
++      ELSE
++        RAISE EXCEPTION '[010][INDEX_DEFAULT_OPCLASS_UNRESOLVED] 无法为预期索引 % 的目标列 % 类型 %（基础类型 %，类别 %）解析默认 btree 操作符类：无精确匹配，且无隐式二进制兼容候选（assignment-only 转换不计入；候选=%），拒绝继续迁移（整笔事务回滚）。',
++          v_spec.idx_name, v_key_attnum, v_col_type::regtype, v_base_type::regtype, v_base_cat, COALESCE(v_cand_list, '(none)');
++      END IF;
+ 
+-    -- 预期排序规则：隐式索引使用目标列的 attcollation（不可排序类型为 0）
+-    SELECT array_agg(a.attcollation::oid ORDER BY k.ord)
+-      INTO v_exp_coll
+-      FROM unnest(v_exp_key_attnums) WITH ORDINALITY AS k(attnum, ord)
+-      JOIN pg_attribute a ON a.attrelid = v_target_oid AND a.attnum = k.attnum;
++      SELECT ns.nspname::text, o.opcname::text
++        INTO v_resolved_ns, v_resolved_name
++        FROM pg_opclass o
++        JOIN pg_namespace ns ON ns.oid = o.opcnamespace
++       WHERE o.oid = v_resolved_oid;
++      v_exp_class := array_append(v_exp_class, v_resolved_oid);
++      v_exp_class_ns := array_append(v_exp_class_ns, v_resolved_ns);
++      v_exp_coll := array_append(v_exp_coll, v_col_coll::oid);
++    END LOOP;
+ 
+     -- 预期排序选项：010 的 DDL 均为默认 ASC NULLS LAST（btree indoption = 0）
+     v_exp_option := array_fill(0::int2, ARRAY[cardinality(v_spec.cols)]);
+@@ -299,77 +413,149 @@ BEGIN
+      LIMIT 1;
+ 
+     IF v_oid IS NULL THEN
+-      -- 目标索引不存在：由 010 创建并登记来源
++      -- 目标索引不存在：由 010 创建；随后必须重新读取系统目录复核，通过后才允许登记来源账本
+       EXECUTE v_spec.ddl;
+-      INSERT INTO public.migration_010_created_objects (object_type, object_name)
+-      VALUES ('index', format('public.%s', v_spec.idx_name))
+-      ON CONFLICT DO NOTHING;
+-    ELSE
+-      -- public 中存在同名对象：必须逐项核对归属与完整定义，绝不允许「同名即满足」
++      v_created := true;
++      SELECT c.oid, c.relkind INTO v_oid, v_relkind
++        FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
++       WHERE n.nspname = 'public' AND c.relname = v_spec.idx_name
++       LIMIT 1;
++      IF v_oid IS NULL THEN
++        RAISE EXCEPTION '[010][INDEX_POST_CREATE_MISMATCH] 预期索引 % 创建后在系统目录中不可见，拒绝登记来源账本并整笔事务回滚。', v_spec.idx_name;
++      END IF;
+       IF v_relkind <> 'i' THEN
+-        RAISE EXCEPTION '[010][INDEX_NAME_CONFLICT_NOT_INDEX] public.% 已存在但不是索引（relkind=%），拒绝继续迁移（整笔事务回滚）。', v_spec.idx_name, v_relkind;
++        RAISE EXCEPTION '[010][INDEX_POST_CREATE_MISMATCH] 预期索引 % 创建后对象类型不是索引（relkind=%），拒绝登记来源账本并整笔事务回滚。', v_spec.idx_name, v_relkind;
+       END IF;
++    ELSIF v_relkind <> 'i' THEN
++      -- public 中存在同名非索引对象：明确报错，整笔事务回滚
++      RAISE EXCEPTION '[010][INDEX_NAME_CONFLICT_NOT_INDEX] public.% 已存在但不是索引（relkind=%），拒绝继续迁移（整笔事务回滚）。', v_spec.idx_name, v_relkind;
++    END IF;
+ 
+-      SELECT i.indrelid, i.indisunique, i.indisvalid, i.indisready, i.indislive,
+-             (i.indexprs IS NOT NULL),
+-             i.indnatts, i.indnkeyatts,
+-             ARRAY(
+-               SELECT k.attnum::int2 FROM unnest(i.indkey::int2[]) WITH ORDINALITY AS k(attnum, ord)
+-                WHERE k.ord <= i.indnkeyatts ORDER BY k.ord
+-             ),
+-             ARRAY(
+-               SELECT k.attnum::int2 FROM unnest(i.indkey::int2[]) WITH ORDINALITY AS k(attnum, ord)
+-                WHERE k.ord > i.indnkeyatts ORDER BY k.ord
+-             ),
+-             ARRAY(SELECT cls.oc_oid::oid FROM unnest(i.indclass::oid[]) WITH ORDINALITY AS cls(oc_oid, ord) ORDER BY cls.ord),
+-             (SELECT array_agg(ocp_ns.nspname::text ORDER BY cls.ord)
+-                FROM unnest(i.indclass::oid[]) WITH ORDINALITY AS cls(oc_oid, ord)
+-                JOIN pg_opclass ocp ON ocp.oid = cls.oc_oid
+-                JOIN pg_namespace ocp_ns ON ocp_ns.oid = ocp.opcnamespace),
+-             (SELECT array_agg(ocp_ns.nspname::text || '.' || ocp.opcname ORDER BY cls.ord)
+-                FROM unnest(i.indclass::oid[]) WITH ORDINALITY AS cls(oc_oid, ord)
+-                JOIN pg_opclass ocp ON ocp.oid = cls.oc_oid
+-                JOIN pg_namespace ocp_ns ON ocp_ns.oid = ocp.opcnamespace),
+-             ARRAY(SELECT c.oid::oid FROM unnest(i.indcollation::oid[]) WITH ORDINALITY AS c(oid, ord) ORDER BY c.ord),
+-             ARRAY(SELECT o.opt::int2 FROM unnest(i.indoption::int2[]) WITH ORDINALITY AS o(opt, ord) ORDER BY o.ord),
+-             COALESCE(btrim(regexp_replace(pg_get_expr(i.indpred, i.indrelid), '\s+', ' ', 'g')), ''),
+-             am.amname
+-        INTO v_indrelid, v_unique, v_indisvalid, v_indisready, v_indislive, v_has_expr,
+-             v_natts, v_nkeyattrs, v_key_attnums, v_include_attnums,
+-             v_indclass, v_indclass_ns, v_indclass_names,
+-             v_indcollation, v_indoption, v_pred, v_am
++    -- 从系统目录读取索引完整定义（新建与既有对象统一走同一结构化核验）
++    SELECT i.indrelid, i.indisunique, i.indisprimary, i.indisexclusion, i.indisclustered, i.indisreplident,
++           COALESCE((to_jsonb(i)->>'indnullsnotdistinct')::boolean, false), i.indimmediate,
++           i.indisvalid, i.indisready, i.indislive,
++           (i.indexprs IS NOT NULL),
++           i.indnatts, i.indnkeyatts,
++           ARRAY(
++             SELECT k.attnum::int2 FROM unnest(i.indkey::int2[]) WITH ORDINALITY AS k(attnum, ord)
++              WHERE k.ord <= i.indnkeyatts ORDER BY k.ord
++           ),
++           ARRAY(
++             SELECT k.attnum::int2 FROM unnest(i.indkey::int2[]) WITH ORDINALITY AS k(attnum, ord)
++              WHERE k.ord > i.indnkeyatts ORDER BY k.ord
++           ),
++           ARRAY(SELECT cls.oc_oid::oid FROM unnest(i.indclass::oid[]) WITH ORDINALITY AS cls(oc_oid, ord) ORDER BY cls.ord),
++           (SELECT array_agg(ocp_ns.nspname::text ORDER BY cls.ord)
++              FROM unnest(i.indclass::oid[]) WITH ORDINALITY AS cls(oc_oid, ord)
++              JOIN pg_opclass ocp ON ocp.oid = cls.oc_oid
++              JOIN pg_namespace ocp_ns ON ocp_ns.oid = ocp.opcnamespace),
++           (SELECT array_agg(ocp_ns.nspname::text || '.' || ocp.opcname ORDER BY cls.ord)
++              FROM unnest(i.indclass::oid[]) WITH ORDINALITY AS cls(oc_oid, ord)
++              JOIN pg_opclass ocp ON ocp.oid = cls.oc_oid
++              JOIN pg_namespace ocp_ns ON ocp_ns.oid = ocp.opcnamespace),
++           ARRAY(SELECT c.oid::oid FROM unnest(i.indcollation::oid[]) WITH ORDINALITY AS c(oid, ord) ORDER BY c.ord),
++           (SELECT array_agg(CASE WHEN col.oid::oid = 0 THEN '0' ELSE cn.nspname::text || '.' || co.collname::text END ORDER BY col.ord)
++              FROM unnest(i.indcollation::oid[]) WITH ORDINALITY AS col(oid, ord)
++              LEFT JOIN pg_collation co ON co.oid = col.oid
++              LEFT JOIN pg_namespace cn ON cn.oid = co.collnamespace),
++           ARRAY(SELECT o.opt::int2 FROM unnest(i.indoption::int2[]) WITH ORDINALITY AS o(opt, ord) ORDER BY o.ord),
++           COALESCE(btrim(regexp_replace(pg_get_expr(i.indpred, i.indrelid), '\s+', ' ', 'g')), ''),
++           am.amname,
++           EXISTS (
++             SELECT 1 FROM pg_attribute ia
++              WHERE ia.attrelid = i.indexrelid AND ia.attnum > 0 AND ia.attnum <= i.indnkeyatts
++                AND ia.attoptions IS NOT NULL
++           )
++      INTO v_indrelid, v_unique, v_primary, v_exclusion, v_clustered, v_replident,
++           v_nullsnotdistinct, v_immediate, v_indisvalid, v_indisready, v_indislive, v_has_expr,
++           v_natts, v_nkeyattrs, v_key_attnums, v_include_attnums,
++           v_indclass, v_indclass_ns, v_indclass_names,
++           v_indcollation, v_indcollation_names, v_indoption, v_pred, v_am, v_opclass_options_present
+         FROM pg_index i
+         JOIN pg_class ic ON ic.oid = i.indexrelid
+         JOIN pg_am am ON am.oid = ic.relam
+        WHERE i.indexrelid = v_oid;
+ 
+-      IF v_indrelid <> v_target_oid THEN
+-        RAISE EXCEPTION '[010][INDEX_NAME_CONFLICT_OTHER_TABLE] 同名索引 public.% 属于 %，但 010 预期归属 public.%：拒绝跳过并整笔迁移回滚。',
++    IF v_indrelid <> v_target_oid THEN
++      IF v_created THEN
++        RAISE EXCEPTION '[010][INDEX_POST_CREATE_MISMATCH] 预期索引 % 创建后归属表为 %，与预期 public.% 不一致，拒绝登记来源账本并整笔事务回滚。',
+           v_spec.idx_name, v_indrelid::regclass, v_spec.tbl;
+       END IF;
++      RAISE EXCEPTION '[010][INDEX_NAME_CONFLICT_OTHER_TABLE] 同名索引 public.% 属于 %，但 010 预期归属 public.%：拒绝跳过并整笔迁移回滚。',
++        v_spec.idx_name, v_indrelid::regclass, v_spec.tbl;
++    END IF;
+ 
+-      IF v_unique IS DISTINCT FROM v_spec.is_unique
+-         OR v_indisvalid IS DISTINCT FROM true
+-         OR v_indisready IS DISTINCT FROM true
+-         OR v_indislive IS DISTINCT FROM true
+-         OR v_am IS DISTINCT FROM 'btree'
+-         OR v_has_expr IS DISTINCT FROM false
+-         OR v_nkeyattrs IS DISTINCT FROM cardinality(v_spec.cols)
+-         OR v_natts IS DISTINCT FROM cardinality(v_spec.cols)
+-         OR v_include_attnums IS DISTINCT FROM ARRAY[]::int2[]
+-         OR v_key_attnums IS DISTINCT FROM v_exp_key_attnums
+-         OR v_indclass IS DISTINCT FROM v_exp_class
+-         OR v_indclass_ns IS DISTINCT FROM v_exp_class_ns
+-         OR v_indcollation IS DISTINCT FROM v_exp_coll
+-         OR v_indoption IS DISTINCT FROM v_exp_option
+-         OR v_pred IS DISTINCT FROM v_exp_pred THEN
+-        RAISE EXCEPTION '[010][INDEX_DEFINITION_MISMATCH] 目标表 public.% 已存在同名索引 %，但完整定义与 010 预期不一致（实际 unique=% valid=% ready=% live=% expr=% am=% key_attnums=% nkeys=% natts=% include_attnums=% opclass=% opclass_ns=% collation=% indoption=% pred=[%]；预期 unique=% key_attnums=% include=[] opclass=% opclass_ns=% collation=% indoption=% pred=[%]）：拒绝继续迁移并整笔事务回滚。',
+-          v_spec.tbl, v_spec.idx_name,
+-          v_unique, v_indisvalid, v_indisready, v_indislive, v_has_expr, v_am, v_key_attnums, v_nkeyattrs, v_natts, v_include_attnums,
+-          v_indclass_names, v_indclass_ns, v_indcollation, v_indoption, v_pred,
+-          v_spec.is_unique, v_exp_key_attnums, v_exp_class, v_exp_class_ns, v_exp_coll, v_exp_option, v_exp_pred;
++    IF v_unique IS DISTINCT FROM v_spec.is_unique
++       OR v_primary IS DISTINCT FROM false
++       OR v_exclusion IS DISTINCT FROM false
++       OR v_clustered IS DISTINCT FROM false
++       OR v_replident IS DISTINCT FROM false
++       OR v_nullsnotdistinct IS DISTINCT FROM false
++       OR v_immediate IS DISTINCT FROM true
++       OR v_indisvalid IS DISTINCT FROM true
++       OR v_indisready IS DISTINCT FROM true
++       OR v_indislive IS DISTINCT FROM true
++       OR v_am IS DISTINCT FROM 'btree'
++       OR v_has_expr IS DISTINCT FROM false
++       OR v_nkeyattrs IS DISTINCT FROM cardinality(v_spec.cols)
++       OR v_natts IS DISTINCT FROM cardinality(v_spec.cols)
++       OR v_include_attnums IS DISTINCT FROM ARRAY[]::int2[]
++       OR v_key_attnums IS DISTINCT FROM v_exp_key_attnums
++       OR v_indclass IS DISTINCT FROM v_exp_class
++       OR v_indclass_ns IS DISTINCT FROM v_exp_class_ns
++       OR v_indcollation IS DISTINCT FROM v_exp_coll
++       OR v_indoption IS DISTINCT FROM v_exp_option
++       OR v_pred IS DISTINCT FROM v_exp_pred
++       OR v_opclass_options_present IS DISTINCT FROM false THEN
++      IF v_created THEN
++        RAISE EXCEPTION '[010][INDEX_POST_CREATE_MISMATCH] 索引 % 创建后系统目录完整定义复核失败（实际 table=% unique=% primary=% exclusion=% clustered=% replident=% nnd=% immediate=% valid=% ready=% live=% expr=% am=% key_attnums=% nkeys=% natts=% include_attnums=% opclass=% opclass_ns=% collation=% indoption=% options=% pred=[%]；预期 table=public.% unique=% key_attnums=% include=[] opclass=% opclass_ns=% collation=% indoption=% pred=[%]）：拒绝写入来源账本并整笔事务回滚。',
++          v_spec.idx_name, v_indrelid::regclass, v_unique, v_primary, v_exclusion, v_clustered, v_replident, v_nullsnotdistinct, v_immediate,
++          v_indisvalid, v_indisready, v_indislive, v_has_expr, v_am, v_key_attnums, v_nkeyattrs, v_natts, v_include_attnums,
++          v_indclass_names, v_indclass_ns, v_indcollation, v_indoption, v_opclass_options_present, v_pred,
++          v_spec.tbl, v_spec.is_unique, v_exp_key_attnums, v_exp_class, v_exp_class_ns, v_exp_coll, v_exp_option, v_exp_pred;
+       END IF;
++      RAISE EXCEPTION '[010][INDEX_DEFINITION_MISMATCH] 目标表 public.% 已存在同名索引 %，但完整定义与 010 预期不一致（实际 unique=% primary=% exclusion=% clustered=% replident=% nnd=% immediate=% valid=% ready=% live=% expr=% am=% key_attnums=% nkeys=% natts=% include_attnums=% opclass=% opclass_ns=% collation=% indoption=% options=% pred=[%]；预期 unique=% key_attnums=% include=[] opclass=% opclass_ns=% collation=% indoption=% pred=[%]）：拒绝继续迁移并整笔事务回滚。',
++        v_spec.tbl, v_spec.idx_name,
++        v_unique, v_primary, v_exclusion, v_clustered, v_replident, v_nullsnotdistinct, v_immediate,
++        v_indisvalid, v_indisready, v_indislive, v_has_expr, v_am, v_key_attnums, v_nkeyattrs, v_natts, v_include_attnums,
++        v_indclass_names, v_indclass_ns, v_indcollation, v_indoption, v_opclass_options_present, v_pred,
++        v_spec.is_unique, v_exp_key_attnums, v_exp_class, v_exp_class_ns, v_exp_coll, v_exp_option, v_exp_pred;
++    END IF;
+ 
++    IF v_created THEN
++      -- 创建并复核通过后，登记来源账本（附规范化定义指纹；任何列类型/排序规则变化都会使后续回滚指纹不一致）
++      v_fingerprint := jsonb_build_object(
++        'table', format('public.%I', v_spec.tbl),
++        'unique', v_unique,
++        'primary', v_primary,
++        'exclusion', v_exclusion,
++        'clustered', v_clustered,
++        'replident', v_replident,
++        'nulls_not_distinct', v_nullsnotdistinct,
++        'immediate', v_immediate,
++        'valid', v_indisvalid,
++        'ready', v_indisready,
++        'live', v_indislive,
++        'expr', v_has_expr,
++        'am', v_am,
++        'nkeyattrs', v_nkeyattrs,
++        'natts', v_natts,
++        'key_attnums', to_jsonb(v_key_attnums),
++        'include_attnums', to_jsonb(v_include_attnums),
++        'opclass', to_jsonb(v_indclass_names),
++        'opclass_ns', to_jsonb(v_indclass_ns),
++        'collation', to_jsonb(v_indcollation_names),
++        'indoption', to_jsonb(v_indoption),
++        'pred', v_pred,
++        'opclass_options_present', v_opclass_options_present
++      )::text;
++      INSERT INTO public.migration_010_created_objects (object_type, object_name, definition_fingerprint)
++      VALUES ('index', format('public.%s', v_spec.idx_name), v_fingerprint)
++      ON CONFLICT (object_type, object_name)
++      DO UPDATE SET definition_fingerprint = EXCLUDED.definition_fingerprint;
++      RAISE NOTICE '[010][INDEX_CREATED_AND_VERIFIED] public.% 创建后系统目录复核通过并登记 010 来源账本。', v_spec.idx_name;
++    ELSE
+       -- 目标表同名索引完整定义完全一致：历史既有对象，保留且不登记来源（010 未创建它）
+       RAISE NOTICE '[010][INDEX_PRESENT_EXACT] public.% 已存在完整定义完全一致的索引，保留且不写入来源账本。', v_spec.idx_name;
+     END IF;
+diff --git a/server/db/migrations/rollback/010_r04_mobile_v1_operations_down.sql b/server/db/migrations/rollback/010_r04_mobile_v1_operations_down.sql
+index 2ce063d309920c8ade5a0cdfe62f439a719e055b..1d018c6b405cd0507168a4375381e5f052d86d79 100644
+--- a/server/db/migrations/rollback/010_r04_mobile_v1_operations_down.sql
++++ b/server/db/migrations/rollback/010_r04_mobile_v1_operations_down.sql
+@@ -67,6 +67,31 @@ DECLARE
+   v_idx_pred text;
+   v_idx_exp_pred text;
+   v_idx_am text;
++  v_idx_primary boolean;
++  v_idx_exclusion boolean;
++  v_idx_clustered boolean;
++  v_idx_replident boolean;
++  v_idx_nullsnotdistinct boolean;
++  v_idx_immediate boolean;
++  v_idx_opclass_options_present boolean;
++  v_idx_coll_names text[];
++  v_idx_fingerprint text;
++  v_key_ord integer;
++  v_key_attnum int2;
++  v_col_type oid;
++  v_col_coll oid;
++  v_base_type oid;
++  v_base_cat text;
++  v_exact_count bigint;
++  v_pref_count bigint;
++  v_compat_count bigint;
++  v_exact_oid oid;
++  v_pref_oid oid;
++  v_compat_oid oid;
++  v_cand_list text;
++  v_resolved_oid oid;
++  v_resolved_ns text;
++  v_resolved_name text;
+ BEGIN
+   -- (0) 来源账本存在性：缺失即无法确认对象来源 → 拒绝破坏性回滚
+   IF v_prov IS NULL THEN
+@@ -82,8 +107,12 @@ BEGIN
+     SELECT 1 FROM information_schema.columns
+      WHERE table_schema = 'public' AND table_name = 'migration_010_created_objects'
+        AND column_name = 'object_name'
++  ) OR NOT EXISTS (
++    SELECT 1 FROM information_schema.columns
++     WHERE table_schema = 'public' AND table_name = 'migration_010_created_objects'
++       AND column_name = 'definition_fingerprint'
+   ) THEN
+-    RAISE EXCEPTION '[010 rollback][UNKNOWN_ORIGIN] 010 对象来源账本结构不完整，无法确认对象来源，拒绝破坏性回滚（零 DDL）。';
++    RAISE EXCEPTION '[010 rollback][UNKNOWN_ORIGIN] 010 对象来源账本结构不完整（或为缺少 definition_fingerprint 完整定义指纹的旧候选账本），无法确认 010 索引完整定义，拒绝破坏性回滚（零 DDL）。';
+   END IF;
+ 
+   IF to_regclass('public.schema_migrations') IS NOT NULL THEN
+@@ -100,7 +129,7 @@ BEGIN
+ 
+   -- (1) 逐条校验账本登记对象（先全量校验，后统一撤销；校验不通过则任何对象都不动）
+   FOR v_rec IN
+-    SELECT object_type, object_name FROM public.migration_010_created_objects
++    SELECT object_type, object_name, definition_fingerprint FROM public.migration_010_created_objects
+      ORDER BY object_type, object_name
+   LOOP
+     IF v_rec.object_type = 'column' THEN
+@@ -205,77 +234,175 @@ BEGIN
+         RAISE EXCEPTION '[010 rollback][UNKNOWN_ORIGIN] 来源账本登记的索引 % 的预期目标列在 public.% 中不完整或不存在，无法确认其定义仍与 010 一致，拒绝删除（零 DDL）。', v_rec.object_name, v_idx_spec.tbl;
+       END IF;
+ 
+-      -- 按每个预期键列的实际数据类型解析 btree 默认操作符类及其命名空间（优先精确类型，其次二进制兼容转换）
+-      SELECT array_agg(oc.oid ORDER BY k.ord), array_agg(oc_ns.nspname::text ORDER BY k.ord)
+-        INTO v_idx_exp_class, v_idx_exp_class_ns
+-        FROM unnest(v_idx_exp_keys) WITH ORDINALITY AS k(attnum, ord)
+-        JOIN pg_attribute a
+-          ON a.attrelid = v_idx_target_oid AND a.attnum = k.attnum
+-        JOIN LATERAL (
+-          SELECT o.oid, o.opcnamespace
+-            FROM pg_opclass o
+-            JOIN pg_am am ON am.oid = o.opcmethod
+-           WHERE am.amname = 'btree'
+-             AND o.opcdefault
+-             AND (
+-               o.opcintype = a.atttypid
+-               OR EXISTS (
+-                 SELECT 1 FROM pg_cast ca
+-                  WHERE ca.castsource = a.atttypid
+-                    AND ca.casttarget = o.opcintype
+-                    AND ca.castmethod = 'b'
+-                    AND ca.castcontext IN ('i', 'a')
+-               )
+-             )
+-           ORDER BY (o.opcintype = a.atttypid) DESC, o.oid
++      -- Sprint-07-FIX04：按 PostgreSQL GetDefaultOpClass 语义解析默认 btree opclass 与预期 collation：
++      -- domain 取基础类型；精确匹配优先；仅接受隐式二进制兼容（castmethod='b' AND castcontext='i' / 伪类型）；
++      -- assignment-only 不计入；preferred type 优先；无法唯一确定即拒绝删除（零 DDL）。
++      v_idx_exp_class := ARRAY[]::oid[];
++      v_idx_exp_class_ns := ARRAY[]::text[];
++      v_idx_exp_coll := ARRAY[]::oid[];
++      FOR v_key_attnum, v_key_ord IN
++        SELECT k.attnum, k.ord::integer
++          FROM unnest(v_idx_exp_keys) WITH ORDINALITY AS k(attnum, ord)
++         ORDER BY k.ord
++      LOOP
++        SELECT a.atttypid, a.attcollation
++          INTO v_col_type, v_col_coll
++          FROM pg_attribute a
++         WHERE a.attrelid = v_idx_target_oid AND a.attnum = v_key_attnum;
++
++        WITH RECURSIVE domain_chain AS (
++          SELECT t.oid, t.typtype, t.typbasetype
++            FROM pg_type t
++           WHERE t.oid = v_col_type
++          UNION ALL
++          SELECT t.oid, t.typtype, t.typbasetype
++            FROM domain_chain dc
++            JOIN pg_type t ON t.oid = dc.typbasetype
++           WHERE dc.typtype = 'd' AND dc.typbasetype <> 0
++        ),
++        base AS (
++          SELECT t.oid, t.typcategory, t.typtype AS base_typtype, t.typelem, t.typlen
++            FROM domain_chain dc
++            JOIN pg_type t ON t.oid = dc.oid
++           WHERE dc.typtype <> 'd'
+            LIMIT 1
+-        ) oc ON true
+-        JOIN pg_namespace oc_ns ON oc_ns.oid = oc.opcnamespace;
+-      IF v_idx_exp_class IS NULL OR cardinality(v_idx_exp_class) IS DISTINCT FROM cardinality(v_idx_spec.cols) THEN
+-        RAISE EXCEPTION '[010 rollback][UNKNOWN_ORIGIN] 无法为来源账本登记的索引 % 解析目标列默认 btree 操作符类，无法确认其定义，拒绝删除（零 DDL）。', v_rec.object_name;
+-      END IF;
++        ),
++        candidates AS (
++          SELECT o.oid, o.opcintype, o.opcname, ns.nspname,
++                 (o.opcintype = b.oid) AS is_exact,
++                 CASE WHEN o.opcintype = b.oid THEN false ELSE (
++                   o.opcintype IN (SELECT pt.oid FROM pg_type pt WHERE pt.typname IN ('any', 'anyelement', 'anycompatible'))
++                   OR (o.opcintype IN (SELECT pt.oid FROM pg_type pt WHERE pt.typname IN ('anyarray', 'anycompatiblearray'))
++                       AND b.typelem <> 0 AND b.typlen = -1)
++                   OR (o.opcintype IN (SELECT pt.oid FROM pg_type pt WHERE pt.typname IN ('anynonarray', 'anycompatiblenonarray'))
++                       AND NOT (b.typelem <> 0 AND b.typlen = -1))
++                   OR (o.opcintype IN (SELECT pt.oid FROM pg_type pt WHERE pt.typname = 'anyenum')
++                       AND b.base_typtype = 'e')
++                   OR (o.opcintype IN (SELECT pt.oid FROM pg_type pt WHERE pt.typname IN ('anyrange', 'anycompatiblerange'))
++                       AND b.base_typtype = 'r')
++                   OR (o.opcintype IN (SELECT pt.oid FROM pg_type pt WHERE pt.typname IN ('anymultirange', 'anycompatiblemultirange'))
++                       AND b.base_typtype = 'm')
++                   OR (o.opcintype IN (SELECT pt.oid FROM pg_type pt WHERE pt.typname = 'record')
++                       AND b.base_typtype = 'c')
++                   OR (o.opcintype IN (SELECT pt.oid FROM pg_type pt WHERE pt.typname = '_record')
++                       AND b.typelem <> 0 AND b.typlen = -1
++                       AND EXISTS (SELECT 1 FROM pg_type et WHERE et.oid = b.typelem AND et.typtype = 'c'))
++                   OR EXISTS (
++                     SELECT 1 FROM pg_cast ca
++                      WHERE ca.castsource = b.oid
++                        AND ca.casttarget = o.opcintype
++                        AND ca.castmethod = 'b'
++                        AND ca.castcontext = 'i'
++                   )
++                 ) END AS is_binary_compatible,
++                 (ct.typcategory = b.typcategory AND ct.typispreferred) AS is_preferred
++            FROM base b
++            CROSS JOIN pg_opclass o
++            JOIN pg_am am ON am.oid = o.opcmethod
++            JOIN pg_namespace ns ON ns.oid = o.opcnamespace
++            JOIN pg_type ct ON ct.oid = o.opcintype
++           WHERE o.opcdefault AND am.amname = 'btree'
++        )
++        SELECT (SELECT oid FROM base),
++               (SELECT typcategory::text FROM base),
++               (SELECT count(*) FROM candidates WHERE is_exact),
++               (SELECT count(*) FROM candidates WHERE is_binary_compatible AND is_preferred),
++               (SELECT count(*) FROM candidates WHERE is_binary_compatible AND NOT is_preferred),
++               (SELECT oid FROM candidates WHERE is_exact ORDER BY oid LIMIT 1),
++               (SELECT oid FROM candidates WHERE is_binary_compatible AND is_preferred ORDER BY oid LIMIT 1),
++               (SELECT oid FROM candidates WHERE is_binary_compatible AND NOT is_preferred ORDER BY oid LIMIT 1),
++               (SELECT string_agg(nspname || '.' || opcname, ', ' ORDER BY nspname, opcname)
++                  FROM candidates WHERE is_exact OR is_binary_compatible)
++          INTO v_base_type, v_base_cat, v_exact_count, v_pref_count, v_compat_count,
++               v_exact_oid, v_pref_oid, v_compat_oid, v_cand_list;
+ 
+-      SELECT array_agg(a.attcollation::oid ORDER BY k.ord)
+-        INTO v_idx_exp_coll
+-        FROM unnest(v_idx_exp_keys) WITH ORDINALITY AS k(attnum, ord)
+-        JOIN pg_attribute a ON a.attrelid = v_idx_target_oid AND a.attnum = k.attnum;
++        IF v_base_type IS NULL THEN
++          RAISE EXCEPTION '[010 rollback][UNKNOWN_ORIGIN] 来源账本登记的索引 % 的目标列 %（类型 oid=%）无法解析基础类型，无法确认其定义，拒绝删除（零 DDL）。', v_rec.object_name, v_key_attnum, v_col_type;
++        END IF;
++        IF v_exact_count > 1 THEN
++          RAISE EXCEPTION '[010 rollback][UNKNOWN_ORIGIN] 来源账本登记的索引 % 的目标列 % 类型 %（基础类型 %，类别 %）存在 % 个精确默认 btree opclass 候选（%），无法唯一确定；拒绝删除（零 DDL）。',
++            v_rec.object_name, v_key_attnum, v_col_type::regtype, v_base_type::regtype, v_base_cat, v_exact_count, v_cand_list;
++        ELSIF v_exact_count = 1 THEN
++          v_resolved_oid := v_exact_oid;
++        ELSIF v_pref_count > 1 THEN
++          RAISE EXCEPTION '[010 rollback][UNKNOWN_ORIGIN] 来源账本登记的索引 % 的目标列 % 类型 %（基础类型 %，类别 %）存在 % 个 preferred 隐式二进制兼容默认 btree opclass 候选（%），无法唯一确定；拒绝删除（零 DDL）。',
++            v_rec.object_name, v_key_attnum, v_col_type::regtype, v_base_type::regtype, v_base_cat, v_pref_count, v_cand_list;
++        ELSIF v_pref_count = 1 THEN
++          v_resolved_oid := v_pref_oid;
++        ELSIF v_compat_count > 1 THEN
++          RAISE EXCEPTION '[010 rollback][UNKNOWN_ORIGIN] 来源账本登记的索引 % 的目标列 % 类型 %（基础类型 %，类别 %）存在 % 个非 preferred 隐式二进制兼容默认 btree opclass 候选（%），无法唯一确定；拒绝删除（零 DDL）。',
++            v_rec.object_name, v_key_attnum, v_col_type::regtype, v_base_type::regtype, v_base_cat, v_compat_count, v_cand_list;
++        ELSIF v_compat_count = 1 THEN
++          v_resolved_oid := v_compat_oid;
++        ELSE
++          RAISE EXCEPTION '[010 rollback][UNKNOWN_ORIGIN] 无法为来源账本登记的索引 % 的目标列 % 类型 %（基础类型 %，类别 %）解析默认 btree 操作符类：无精确匹配且无隐式二进制兼容候选（assignment-only 不计入；候选=%），无法确认其定义，拒绝删除（零 DDL）。',
++            v_rec.object_name, v_key_attnum, v_col_type::regtype, v_base_type::regtype, v_base_cat, COALESCE(v_cand_list, '(none)');
++        END IF;
++
++        SELECT ns.nspname::text, o.opcname::text
++          INTO v_resolved_ns, v_resolved_name
++          FROM pg_opclass o
++          JOIN pg_namespace ns ON ns.oid = o.opcnamespace
++         WHERE o.oid = v_resolved_oid;
++        v_idx_exp_class := array_append(v_idx_exp_class, v_resolved_oid);
++        v_idx_exp_class_ns := array_append(v_idx_exp_class_ns, v_resolved_ns);
++        v_idx_exp_coll := array_append(v_idx_exp_coll, v_col_coll::oid);
++      END LOOP;
+       v_idx_exp_opt := array_fill(0::int2, ARRAY[cardinality(v_idx_spec.cols)]);
+ 
+-      SELECT i.indrelid, i.indisunique, i.indisvalid, i.indisready, i.indislive,
+-             (i.indexprs IS NOT NULL),
+-             i.indnatts, i.indnkeyatts,
+-             ARRAY(
+-               SELECT k.attnum::int2 FROM unnest(i.indkey::int2[]) WITH ORDINALITY AS k(attnum, ord)
+-                WHERE k.ord <= i.indnkeyatts ORDER BY k.ord
+-             ),
+-             ARRAY(
+-               SELECT k.attnum::int2 FROM unnest(i.indkey::int2[]) WITH ORDINALITY AS k(attnum, ord)
+-                WHERE k.ord > i.indnkeyatts ORDER BY k.ord
+-             ),
+-             ARRAY(SELECT cls.oc_oid::oid FROM unnest(i.indclass::oid[]) WITH ORDINALITY AS cls(oc_oid, ord) ORDER BY cls.ord),
+-             (SELECT array_agg(ocp_ns.nspname::text ORDER BY cls.ord)
+-                FROM unnest(i.indclass::oid[]) WITH ORDINALITY AS cls(oc_oid, ord)
+-                JOIN pg_opclass ocp ON ocp.oid = cls.oc_oid
+-                JOIN pg_namespace ocp_ns ON ocp_ns.oid = ocp.opcnamespace),
+-             (SELECT array_agg(ocp_ns.nspname::text || '.' || ocp.opcname ORDER BY cls.ord)
+-                FROM unnest(i.indclass::oid[]) WITH ORDINALITY AS cls(oc_oid, ord)
+-                JOIN pg_opclass ocp ON ocp.oid = cls.oc_oid
+-                JOIN pg_namespace ocp_ns ON ocp_ns.oid = ocp.opcnamespace),
+-             ARRAY(SELECT c.oid::oid FROM unnest(i.indcollation::oid[]) WITH ORDINALITY AS c(oid, ord) ORDER BY c.ord),
+-             ARRAY(SELECT o.opt::int2 FROM unnest(i.indoption::int2[]) WITH ORDINALITY AS o(opt, ord) ORDER BY o.ord),
+-             COALESCE(btrim(regexp_replace(pg_get_expr(i.indpred, i.indrelid), '\s+', ' ', 'g')), ''),
+-             am.amname
+-        INTO v_idx_indrelid, v_idx_unique, v_idx_valid, v_idx_ready, v_idx_live, v_idx_expr,
+-             v_idx_natts, v_idx_nkey, v_idx_key_attnums, v_idx_inc_attnums,
+-             v_idx_class, v_idx_class_ns, v_idx_class_names,
+-             v_idx_coll, v_idx_opt, v_idx_pred, v_idx_am
+-        FROM pg_index i
+-        JOIN pg_class ic ON ic.oid = i.indexrelid
+-        JOIN pg_am am ON am.oid = ic.relam
+-       WHERE i.indexrelid = v_idx_oid;
++      SELECT i.indrelid, i.indisunique, i.indisprimary, i.indisexclusion, i.indisclustered, i.indisreplident,
++               COALESCE((to_jsonb(i)->>'indnullsnotdistinct')::boolean, false), i.indimmediate,
++               i.indisvalid, i.indisready, i.indislive,
++               (i.indexprs IS NOT NULL),
++               i.indnatts, i.indnkeyatts,
++               ARRAY(
++                 SELECT k.attnum::int2 FROM unnest(i.indkey::int2[]) WITH ORDINALITY AS k(attnum, ord)
++                  WHERE k.ord <= i.indnkeyatts ORDER BY k.ord
++               ),
++               ARRAY(
++                 SELECT k.attnum::int2 FROM unnest(i.indkey::int2[]) WITH ORDINALITY AS k(attnum, ord)
++                  WHERE k.ord > i.indnkeyatts ORDER BY k.ord
++               ),
++               ARRAY(SELECT cls.oc_oid::oid FROM unnest(i.indclass::oid[]) WITH ORDINALITY AS cls(oc_oid, ord) ORDER BY cls.ord),
++               (SELECT array_agg(ocp_ns.nspname::text ORDER BY cls.ord)
++                  FROM unnest(i.indclass::oid[]) WITH ORDINALITY AS cls(oc_oid, ord)
++                  JOIN pg_opclass ocp ON ocp.oid = cls.oc_oid
++                  JOIN pg_namespace ocp_ns ON ocp_ns.oid = ocp.opcnamespace),
++               (SELECT array_agg(ocp_ns.nspname::text || '.' || ocp.opcname ORDER BY cls.ord)
++                  FROM unnest(i.indclass::oid[]) WITH ORDINALITY AS cls(oc_oid, ord)
++                  JOIN pg_opclass ocp ON ocp.oid = cls.oc_oid
++                  JOIN pg_namespace ocp_ns ON ocp_ns.oid = ocp.opcnamespace),
++               ARRAY(SELECT c.oid::oid FROM unnest(i.indcollation::oid[]) WITH ORDINALITY AS c(oid, ord) ORDER BY c.ord),
++               (SELECT array_agg(CASE WHEN col.oid::oid = 0 THEN '0' ELSE cn.nspname::text || '.' || co.collname::text END ORDER BY col.ord)
++                  FROM unnest(i.indcollation::oid[]) WITH ORDINALITY AS col(oid, ord)
++                  LEFT JOIN pg_collation co ON co.oid = col.oid
++                  LEFT JOIN pg_namespace cn ON cn.oid = co.collnamespace),
++               ARRAY(SELECT o.opt::int2 FROM unnest(i.indoption::int2[]) WITH ORDINALITY AS o(opt, ord) ORDER BY o.ord),
++               COALESCE(btrim(regexp_replace(pg_get_expr(i.indpred, i.indrelid), '\s+', ' ', 'g')), ''),
++               am.amname,
++               EXISTS (
++                 SELECT 1 FROM pg_attribute ia
++                  WHERE ia.attrelid = i.indexrelid AND ia.attnum > 0 AND ia.attnum <= i.indnkeyatts
++                    AND ia.attoptions IS NOT NULL
++               )
++          INTO v_idx_indrelid, v_idx_unique, v_idx_primary, v_idx_exclusion, v_idx_clustered, v_idx_replident,
++               v_idx_nullsnotdistinct, v_idx_immediate, v_idx_valid, v_idx_ready, v_idx_live, v_idx_expr,
++               v_idx_natts, v_idx_nkey, v_idx_key_attnums, v_idx_inc_attnums,
++               v_idx_class, v_idx_class_ns, v_idx_class_names,
++               v_idx_coll, v_idx_coll_names, v_idx_opt, v_idx_pred, v_idx_am, v_idx_opclass_options_present
++          FROM pg_index i
++          JOIN pg_class ic ON ic.oid = i.indexrelid
++          JOIN pg_am am ON am.oid = ic.relam
++         WHERE i.indexrelid = v_idx_oid;
+       v_idx_exp_pred := COALESCE(btrim(regexp_replace(v_idx_spec.pred, '\s+', ' ', 'g')), '');
+       IF v_idx_indrelid IS DISTINCT FROM v_idx_target_oid
+          OR v_idx_unique IS DISTINCT FROM v_idx_spec.is_unique
++         OR v_idx_primary IS DISTINCT FROM false
++         OR v_idx_exclusion IS DISTINCT FROM false
++         OR v_idx_clustered IS DISTINCT FROM false
++         OR v_idx_replident IS DISTINCT FROM false
++         OR v_idx_nullsnotdistinct IS DISTINCT FROM false
++         OR v_idx_immediate IS DISTINCT FROM true
+          OR v_idx_valid IS DISTINCT FROM true
+          OR v_idx_ready IS DISTINCT FROM true
+          OR v_idx_live IS DISTINCT FROM true
+@@ -289,13 +416,49 @@ BEGIN
+          OR v_idx_class_ns IS DISTINCT FROM v_idx_exp_class_ns
+          OR v_idx_coll IS DISTINCT FROM v_idx_exp_coll
+          OR v_idx_opt IS DISTINCT FROM v_idx_exp_opt
+-         OR v_idx_pred IS DISTINCT FROM v_idx_exp_pred THEN
+-        RAISE EXCEPTION '[010 rollback][UNKNOWN_ORIGIN] 来源账本登记的索引 % 当前完整定义或归属已与 010 预期不一致（实际 table=% unique=% valid=% ready=% live=% expr=% am=% key_attnums=% nkeys=% natts=% include_attnums=% opclass=% opclass_ns=% collation=% indoption=% pred=[%]；预期 table=public.% unique=% key_attnums=% include=[] opclass=% opclass_ns=% collation=% indoption=% pred=[%]），无法确认仍为 010 创建，拒绝删除（零 DDL）。',
+-          v_rec.object_name, COALESCE(v_idx_indrelid::regclass::text, '(null)'), v_idx_unique, v_idx_valid, v_idx_ready, v_idx_live, v_idx_expr, v_idx_am,
++         OR v_idx_pred IS DISTINCT FROM v_idx_exp_pred
++         OR v_idx_opclass_options_present IS DISTINCT FROM false THEN
++        RAISE EXCEPTION '[010 rollback][UNKNOWN_ORIGIN] 来源账本登记的索引 % 当前完整定义或归属已与 010 预期不一致（实际 table=% unique=% primary=% exclusion=% clustered=% replident=% nnd=% immediate=% valid=% ready=% live=% expr=% am=% key_attnums=% nkeys=% natts=% include_attnums=% opclass=% opclass_ns=% collation=% indoption=% options=% pred=[%]；预期 table=public.% unique=% key_attnums=% include=[] opclass=% opclass_ns=% collation=% indoption=% pred=[%]），无法确认仍为 010 创建，拒绝删除（零 DDL）。',
++          v_rec.object_name, COALESCE(v_idx_indrelid::regclass::text, '(null)'), v_idx_unique, v_idx_primary, v_idx_exclusion, v_idx_clustered, v_idx_replident, v_idx_nullsnotdistinct, v_idx_immediate,
++          v_idx_valid, v_idx_ready, v_idx_live, v_idx_expr, v_idx_am,
+           v_idx_key_attnums, v_idx_nkey, v_idx_natts, v_idx_inc_attnums,
+-          v_idx_class_names, v_idx_class_ns, v_idx_coll, v_idx_opt, v_idx_pred,
++          v_idx_class_names, v_idx_class_ns, v_idx_coll, v_idx_opt, v_idx_opclass_options_present, v_idx_pred,
+           v_idx_spec.tbl, v_idx_spec.is_unique, v_idx_exp_keys, v_idx_exp_class, v_idx_exp_class_ns, v_idx_exp_coll, v_idx_exp_opt, v_idx_exp_pred;
+       END IF;
++
++      -- 将当前系统目录完整定义与 010 创建时登记的定义指纹比较：列类型/排序规则/opclass/排序选项等任一变化 → 拒绝删除
++      v_idx_fingerprint := jsonb_build_object(
++        'table', format('public.%I', v_idx_spec.tbl),
++        'unique', v_idx_unique,
++        'primary', v_idx_primary,
++        'exclusion', v_idx_exclusion,
++        'clustered', v_idx_clustered,
++        'replident', v_idx_replident,
++        'nulls_not_distinct', v_idx_nullsnotdistinct,
++        'immediate', v_idx_immediate,
++        'valid', v_idx_valid,
++        'ready', v_idx_ready,
++        'live', v_idx_live,
++        'expr', v_idx_expr,
++        'am', v_idx_am,
++        'nkeyattrs', v_idx_nkey,
++        'natts', v_idx_natts,
++        'key_attnums', to_jsonb(v_idx_key_attnums),
++        'include_attnums', to_jsonb(v_idx_inc_attnums),
++        'opclass', to_jsonb(v_idx_class_names),
++        'opclass_ns', to_jsonb(v_idx_class_ns),
++        'collation', to_jsonb(v_idx_coll_names),
++        'indoption', to_jsonb(v_idx_opt),
++        'pred', v_idx_pred,
++        'opclass_options_present', v_idx_opclass_options_present
++      )::text;
++      IF v_rec.definition_fingerprint IS NULL THEN
++        RAISE EXCEPTION '[010 rollback][UNKNOWN_ORIGIN] 来源账本登记的索引 % 缺少 010 创建时完整定义指纹，无法确认当前定义仍与 010 预期一致（可能为旧候选账本或来源不明），拒绝删除（零 DDL）。', v_rec.object_name;
++      END IF;
++      IF v_rec.definition_fingerprint IS DISTINCT FROM v_idx_fingerprint THEN
++        RAISE EXCEPTION '[010 rollback][UNKNOWN_ORIGIN] 来源账本登记的索引 % 当前完整定义与 010 创建时定义指纹不一致（目标列类型/排序规则、opclass、排序选项、谓词或索引状态可能已变化/被人工替换），拒绝删除（零 DDL）。实际指纹=%；登记指纹=%',
++          v_rec.object_name, v_idx_fingerprint, v_rec.definition_fingerprint;
++      END IF;
+       -- 仅到此处才在后续阶段 (3.1) 允许 DROP INDEX；索引不阻断数据校验
+ 
+     ELSE
+diff --git a/server/scripts/_archive/_r6_cmp_api_sql.js b/server/scripts/_archive/_r6_cmp_api_sql.js
+index 2b8689d04524b32901f2a700967b4b3aec73c50c..51593b114b10f02584fe004828b7a2e62ecc35cf 100644
+--- a/server/scripts/_archive/_r6_cmp_api_sql.js
++++ b/server/scripts/_archive/_r6_cmp_api_sql.js
+@@ -1,4 +1,15 @@
+-const { pool } = require('../config/db');
++function requireJwtSecret() {
++  const raw = process.env.JWT_SECRET;
++  if (typeof raw !== 'string' || raw.trim().length === 0) {
++    throw new Error('JWT_SECRET 未设置或为空，拒绝运行（fail-closed）');
++  }
++  if (/__REQUIRED_|please_change_this|change[-_]?me|placeholder|^<.*>$/i.test(raw.trim())) {
++    throw new Error('JWT_SECRET 为占位符，拒绝运行（fail-closed）');
++  }
++  return raw;
++}
++const JWT_SECRET = requireJwtSecret();
++const { pool } = require('../../config/db');
+ const jwt = require('jsonwebtoken');
+ const crypto = require('crypto');
+ (async () => {
+@@ -19,7 +30,6 @@ const crypto = require('crypto');
+   console.log('SQL 含张忠华:', q.rows.filter(r=>String(r.employee_name).includes('张忠华')).map(r=>`${r.id}/${r.employee_id}/${r.employee_name}/${r.score_total}`).join('; ') || '无');
+ 
+   // 2) API 全量拉取
+-  process.env.JWT_SECRET; if (!JWT_SECRET) { throw new Error('JWT_SECRET 未设置，拒绝运行'); }
+   const token = jwt.sign({ id: 1, username: 'admin', role: 'admin', realName: '管理员', type: 'access' }, JWT_SECRET, { expiresIn: '12h', jwtid: crypto.randomUUID() });
+   const url = 'http://localhost:5800/api/hse/assessment-monthly/cycles/24/targets?page=1&page_size=100&grid_level=' + encodeURIComponent('二级网格长,三级网格长') + '&sort_by=score_total&sort_order=desc';
+   const r = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+diff --git a/server/scripts/_archive/_r6_confirm_api.js b/server/scripts/_archive/_r6_confirm_api.js
+index 3721331f12a3ab1d7dd1e64f656590f3e910d97d..c1944ef9ffcbd8936650a003d6f47287c7e815f7 100644
+--- a/server/scripts/_archive/_r6_confirm_api.js
++++ b/server/scripts/_archive/_r6_confirm_api.js
+@@ -1,6 +1,16 @@
+ const jwt = require('jsonwebtoken');
+ const crypto = require('crypto');
+-process.env.JWT_SECRET; if (!JWT_SECRET) { throw new Error('JWT_SECRET 未设置，拒绝运行'); }
++function requireJwtSecret() {
++  const raw = process.env.JWT_SECRET;
++  if (typeof raw !== 'string' || raw.trim().length === 0) {
++    throw new Error('JWT_SECRET 未设置或为空，拒绝运行（fail-closed）');
++  }
++  if (/__REQUIRED_|please_change_this|change[-_]?me|placeholder|^<.*>$/i.test(raw.trim())) {
++    throw new Error('JWT_SECRET 为占位符，拒绝运行（fail-closed）');
++  }
++  return raw;
++}
++const JWT_SECRET = requireJwtSecret();
+ const token = jwt.sign({ id: 1, username: 'admin', role: 'admin', realName: '管理员', type: 'access' }, JWT_SECRET, { expiresIn: '2h', jwtid: crypto.randomUUID() });
+ 
+ (async () => {
+diff --git a/server/scripts/_archive/_r6_gen_token.js b/server/scripts/_archive/_r6_gen_token.js
+index 68fd9414f24ee7828b4d81450fa7e6869a952c65..fb5716abdba4846dc99e13b959ab892f70d3040a 100644
+--- a/server/scripts/_archive/_r6_gen_token.js
++++ b/server/scripts/_archive/_r6_gen_token.js
+@@ -1,6 +1,16 @@
+ const jwt = require('jsonwebtoken');
+ const crypto = require('crypto');
+-process.env.JWT_SECRET; if (!JWT_SECRET) { throw new Error('JWT_SECRET 未设置，拒绝运行'); }
++function requireJwtSecret() {
++  const raw = process.env.JWT_SECRET;
++  if (typeof raw !== 'string' || raw.trim().length === 0) {
++    throw new Error('JWT_SECRET 未设置或为空，拒绝运行（fail-closed）');
++  }
++  if (/__REQUIRED_|please_change_this|change[-_]?me|placeholder|^<.*>$/i.test(raw.trim())) {
++    throw new Error('JWT_SECRET 为占位符，拒绝运行（fail-closed）');
++  }
++  return raw;
++}
++const JWT_SECRET = requireJwtSecret();
+ const payload = { id: 1, username: 'admin', role: 'admin', realName: '管理员', type: 'access' };
+ const token = jwt.sign(payload, JWT_SECRET, { expiresIn: '12h', jwtid: crypto.randomUUID() });
+ console.log(token);
+diff --git a/server/scripts/_archive/_r6_probe_api.js b/server/scripts/_archive/_r6_probe_api.js
+index 50c12a6d6ae12410d24b165513d3dcf467269e6b..85e56a830c1fd8131aef5687bc9c401ff385304a 100644
+--- a/server/scripts/_archive/_r6_probe_api.js
++++ b/server/scripts/_archive/_r6_probe_api.js
+@@ -1,6 +1,16 @@
+ const jwt = require('jsonwebtoken');
+ const crypto = require('crypto');
+-process.env.JWT_SECRET; if (!JWT_SECRET) { throw new Error('JWT_SECRET 未设置，拒绝运行'); }
++function requireJwtSecret() {
++  const raw = process.env.JWT_SECRET;
++  if (typeof raw !== 'string' || raw.trim().length === 0) {
++    throw new Error('JWT_SECRET 未设置或为空，拒绝运行（fail-closed）');
++  }
++  if (/__REQUIRED_|please_change_this|change[-_]?me|placeholder|^<.*>$/i.test(raw.trim())) {
++    throw new Error('JWT_SECRET 为占位符，拒绝运行（fail-closed）');
++  }
++  return raw;
++}
++const JWT_SECRET = requireJwtSecret();
+ const token = jwt.sign({ id: 1, username: 'admin', role: 'admin', realName: '管理员', type: 'access' }, JWT_SECRET, { expiresIn: '2h', jwtid: crypto.randomUUID() });
+ 
+ (async () => {
+diff --git a/server/scripts/_archive/_r6_probe_bc.js b/server/scripts/_archive/_r6_probe_bc.js
+index 79cb9e6fc23ea3aae86af0497e7af1d5c53db3fe..71e2acc0286e49cc46cd9abcf62f5d7f9378a27f 100644
+--- a/server/scripts/_archive/_r6_probe_bc.js
++++ b/server/scripts/_archive/_r6_probe_bc.js
+@@ -1,6 +1,16 @@
+ const jwt = require('jsonwebtoken');
+ const crypto = require('crypto');
+-process.env.JWT_SECRET; if (!JWT_SECRET) { throw new Error('JWT_SECRET 未设置，拒绝运行'); }
++function requireJwtSecret() {
++  const raw = process.env.JWT_SECRET;
++  if (typeof raw !== 'string' || raw.trim().length === 0) {
++    throw new Error('JWT_SECRET 未设置或为空，拒绝运行（fail-closed）');
++  }
++  if (/__REQUIRED_|please_change_this|change[-_]?me|placeholder|^<.*>$/i.test(raw.trim())) {
++    throw new Error('JWT_SECRET 为占位符，拒绝运行（fail-closed）');
++  }
++  return raw;
++}
++const JWT_SECRET = requireJwtSecret();
+ (async () => {
+   const token = jwt.sign({ id: 1, username: 'admin', role: 'admin', realName: '管理员', type: 'access' }, JWT_SECRET, { expiresIn: '12h', jwtid: crypto.randomUUID() });
+   const h = { Authorization: `Bearer ${token}` };
+diff --git a/server/scripts/_archive/_r6_upload_api.js b/server/scripts/_archive/_r6_upload_api.js
+index d5567f18a8c44d6a3d1ea9084a1dedbd634d2c1e..e6a0761177bdd370fd6d5b6f622b2cd612a534bf 100644
+--- a/server/scripts/_archive/_r6_upload_api.js
++++ b/server/scripts/_archive/_r6_upload_api.js
+@@ -2,7 +2,17 @@ const fs = require('fs');
+ const path = require('path');
+ const jwt = require('jsonwebtoken');
+ const crypto = require('crypto');
+-process.env.JWT_SECRET; if (!JWT_SECRET) { throw new Error('JWT_SECRET 未设置，拒绝运行'); }
++function requireJwtSecret() {
++  const raw = process.env.JWT_SECRET;
++  if (typeof raw !== 'string' || raw.trim().length === 0) {
++    throw new Error('JWT_SECRET 未设置或为空，拒绝运行（fail-closed）');
++  }
++  if (/__REQUIRED_|please_change_this|change[-_]?me|placeholder|^<.*>$/i.test(raw.trim())) {
++    throw new Error('JWT_SECRET 为占位符，拒绝运行（fail-closed）');
++  }
++  return raw;
++}
++const JWT_SECRET = requireJwtSecret();
+ const token = jwt.sign({ id: 1, username: 'admin', role: 'admin', realName: '管理员', type: 'access' }, JWT_SECRET, { expiresIn: '2h', jwtid: crypto.randomUUID() });
+ 
+ (async () => {
+diff --git a/server/scripts/audit-miniprogram-mobile-calls.cjs b/server/scripts/audit-miniprogram-mobile-calls.cjs
+index 2ac3ac6022c98b4a3b6798840ae1c25194cd3c76..c7fc9f4098ac0683319c211db51bac253f4faa45 100644
+--- a/server/scripts/audit-miniprogram-mobile-calls.cjs
++++ b/server/scripts/audit-miniprogram-mobile-calls.cjs
+@@ -2,15 +2,17 @@
+ 'use strict';
+ 
+ /**
+- * 小程序移动端 API 静态盘点（只读，不修改小程序）。
+- * 1. 列出 Express 实际挂载的 /api/mobile/v1/* 路由（从 mobileV1.js 及其子路由源码解析，不硬编码清单）。
+- * 2. 检查小程序是否仍存在旧 `/api/mobile/*`（非 v1）调用。
+- * 3. 检查小程序调用的 `/api/mobile/v1/*` 路径是否全部能在 Express 路由中匹配。
++ * Sprint-07-FIX04 小程序移动端 API 真实契约审计（只读，不修改小程序）。
++ * - 解析 miniprogram 实际调用：HTTP 方法、路径、query/body/path/multipart 参数位置与名称、请求体结构。
++ * - 解析 Express app 挂载 + mobileV1 子路由挂载 + 路由 handler / 业务 Service / 认证与权限检查。
++ * - 逐调核对 method + path + mount + business handler + 参数位置/名称；任一不匹配不得 cutover_ready=true。
++ * - 同时继续拦截旧 `/api/mobile/*`（非 v1）调用。
+  */
+ const fs = require('fs');
+ const path = require('path');
+ 
+ function walk(dir, out = []) {
++  if (!fs.existsSync(dir)) return out;
+   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+     const full = path.join(dir, e.name);
+     if (e.isDirectory()) walk(full, out);
+@@ -19,52 +21,568 @@ function walk(dir, out = []) {
+   return out;
+ }
+ 
+-function isCommentLine(line) {
+-  const t = line.trim();
+-  return t.startsWith('//') || t.startsWith('*') || t.startsWith('/*');
++/** 去注释但保留字符串/模板字面量与字符位置（换行保留）。 */
++function stripComments(text) {
++  let out = '';
++  let i = 0;
++  let state = 'code';
++  while (i < text.length) {
++    const c = text[i];
++    const n = text[i + 1];
++    if (state === 'code') {
++      if (c === '/' && n === '/') { state = 'line'; out += '  '; i += 2; continue; }
++      if (c === '/' && n === '*') { state = 'block'; out += '  '; i += 2; continue; }
++      if (c === "'") { state = 'single'; out += c; i += 1; continue; }
++      if (c === '"') { state = 'double'; out += c; i += 1; continue; }
++      if (c === '`') { state = 'template'; out += c; i += 1; continue; }
++      out += c; i += 1; continue;
++    }
++    if (state === 'line') {
++      if (c === '\n') { state = 'code'; out += '\n'; } else out += ' ';
++      i += 1; continue;
++    }
++    if (state === 'block') {
++      if (c === '*' && n === '/') { state = 'code'; out += '  '; i += 2; continue; }
++      out += c === '\n' ? '\n' : ' '; i += 1; continue;
++    }
++    if (state === 'single' || state === 'double') {
++      out += c; i += 1;
++      if (c === '\\' && i < text.length) { out += text[i]; i += 1; continue; }
++      if ((state === 'single' && c === "'") || (state === 'double' && c === '"')) state = 'code';
++      continue;
++    }
++    if (state === 'template') {
++      out += c; i += 1;
++      if (c === '\\' && i < text.length) { out += text[i]; i += 1; continue; }
++      if (c === '`') { state = 'code'; continue; }
++      continue;
++    }
++  }
++  return out;
++}
++
++function findMatching(text, openIndex, openChar, closeChar) {
++  let depth = 0;
++  let state = 'code';
++  for (let i = openIndex; i < text.length; i += 1) {
++    const c = text[i];
++    if (state !== 'code') {
++      if (c === '\\') { i += 1; continue; }
++      if (state === 'single' && c === "'") state = 'code';
++      else if (state === 'double' && c === '"') state = 'code';
++      else if (state === 'template' && c === '`') state = 'code';
++      continue;
++    }
++    if (c === "'") { state = 'single'; continue; }
++    if (c === '"') { state = 'double'; continue; }
++    if (c === '`') { state = 'template'; continue; }
++    if (c === openChar) depth += 1;
++    else if (c === closeChar) { depth -= 1; if (depth === 0) return i; }
++  }
++  return -1;
++}
++
++function splitTopLevelArgs(text, openParenIndex) {
++  const close = findMatching(text, openParenIndex, '(', ')');
++  if (close < 0) return { args: [], close: -1 };
++  const inner = text.slice(openParenIndex + 1, close);
++  const args = [];
++  let start = 0;
++  let depth = 0;
++  let state = 'code';
++  for (let i = 0; i < inner.length; i += 1) {
++    const c = inner[i];
++    if (state !== 'code') {
++      if (c === '\\') { i += 1; continue; }
++      if (state === 'single' && c === "'") state = 'code';
++      else if (state === 'double' && c === '"') state = 'code';
++      else if (state === 'template' && c === '`') state = 'code';
++      continue;
++    }
++    if (c === "'") { state = 'single'; continue; }
++    if (c === '"') { state = 'double'; continue; }
++    if (c === '`') { state = 'template'; continue; }
++    if ('([{'.includes(c)) depth += 1;
++    else if (')]}'.includes(c)) depth -= 1;
++    else if (c === ',' && depth === 0) { args.push(inner.slice(start, i).trim()); start = i + 1; }
++  }
++  const tail = inner.slice(start).trim();
++  if (tail || args.length) args.push(tail);
++  return { args, close };
++}
++
++function unquoteLiteral(lit) {
++  const body = lit.slice(1, -1);
++  return body.replace(/\\(['"\\`])/g, '$1');
++}
++
++function collectStringLiterals(expr) {
++  const out = [];
++  let state = null;
++  let cur = '';
++  for (let i = 0; i < expr.length; i += 1) {
++    const c = expr[i];
++    if (!state) {
++      if (c === "'" || c === '"' || c === '`') { state = c; cur = ''; }
++      continue;
++    }
++    if (c === '\\') { cur += expr[i + 1] || ''; i += 1; continue; }
++    if (c === state) { out.push(cur); state = null; cur = ''; continue; }
++    cur += c;
++  }
++  return out;
+ }
+ 
+-function inferMethod(line, pathname) {
+-  if (/apiPost|mobileApiPost|method:\s*['"]POST['"]/.test(line)) return 'POST';
+-  if (/apiGet|mobileApiGet|method:\s*['"]GET['"]/.test(line)) return 'GET';
+-  if (/upload|photo/.test(pathname) && /upload/i.test(pathname)) return 'POST';
+-  return 'GET';
++function resolveIdentifierExpr(fileText, ident, position) {
++  const re = new RegExp(`(?:const|let|var)\\s+${ident}(?:\\s*:[^=;]+)?\\s*=\\s*([^;\\n]+)`, 'g');
++  let m;
++  let last = null;
++  while ((m = re.exec(fileText))) {
++    if (m.index >= position) break;
++    last = m[1];
++  }
++  return last;
+ }
+ 
+-function joinRoute(prefix, routePath) {
+-  const p = String(routePath || '').trim();
+-  const pre = String(prefix || '').trim();
+-  if (p === '/' || p === '') return pre || '';
+-  return (pre + '/' + p.replace(/^\/+/, '')).replace(/\/+/g, '/');
++function pathInfoFromExpr(expr, fileText, position) {
++  const literals = collectStringLiterals(expr);
++  let pathname = '';
++  const queryKeys = new Set();
++  const queryVariable = /\b([A-Za-z_]\w*)\.join\(/.exec(expr);
++  if (/\/api\/mobile\/v1\/attachments\//.test(expr) && /\/url/.test(expr)) pathname = '/api/mobile/v1/attachments/:id/url';
++  for (const lit of literals) {
++    const qIdx = lit.indexOf('?');
++    const beforeQ = qIdx >= 0 ? lit.slice(0, qIdx) : lit;
++    if (!pathname && beforeQ.includes('/api/mobile/v1')) pathname = beforeQ;
++    else if (pathname && qIdx < 0 && beforeQ.startsWith('/') && !pathname.includes(':id/url')) {
++      if (pathname.endsWith('/') && beforeQ === '/url') pathname += ':id/url';
++      else pathname += beforeQ;
++    }
++    const qSource = qIdx >= 0 ? lit.slice(qIdx) : lit;
++    for (const km of qSource.matchAll(/[?&]([A-Za-z_]\w*)=/g)) queryKeys.add(km[1]);
++  }
++  if (pathname.endsWith('/:id/url')) pathname = pathname.replace(/\/+$/, '');
++  if (!pathname) return null;
++  pathname = pathname.replace(/\/+$/, '') || '/';
++  // query 变量（params.push('mine=1') / const params = ['offset=', ...]）在调用前邻近源码中收集键名
++  if (queryVariable) {
++    const v = queryVariable[1];
++    const start = Math.max(0, position - 2500);
++    const nearby = fileText.slice(start, position);
++    const pushRe = new RegExp(`\\b${v}\\.push\\(\\s*['"]([A-Za-z_]\\w*)=`, 'g');
++    for (const pm of nearby.matchAll(pushRe)) queryKeys.add(pm[1]);
++    const arrRe = new RegExp(`(?:const|let|var)\\s+${v}[^=]*=\\s*\\[([^\\]]*)\\]`, 'g');
++    let am;
++    let lastArr = null;
++    while ((am = arrRe.exec(nearby))) lastArr = am[1];
++    if (lastArr) for (const km of lastArr.matchAll(/['"]([A-Za-z_]\w*)=/g)) queryKeys.add(km[1]);
++  }
++  return { pathname, query_keys: [...queryKeys].sort() };
++}
++
++function shapeOfValue(expr) {
++  const t = String(expr || '').trim();
++  if (!t) return 'empty';
++  if (t.startsWith('{')) return 'object';
++  if (t.startsWith('[')) return 'array';
++  if (/^['"`]/.test(t)) return 'string';
++  if (/^-?\d+(\.\d+)?$/.test(t)) return 'number';
++  if (/^(true|false)$/.test(t)) return 'boolean';
++  if (/^[A-Za-z_$][\w$]*$/.test(t)) return 'identifier:' + t;
++  if (/^[A-Za-z_$][\w$]*\s*\(/.test(t)) return 'call';
++  return 'expression';
++}
++
++function parseObjectProps(objText) {
++  const t = String(objText || '').trim();
++  if (!t.startsWith('{')) return [];
++  const close = findMatching(t, 0, '{', '}');
++  const inner = t.slice(1, close < 0 ? t.length : close);
++  const parts = [];
++  let start = 0;
++  let depth = 0;
++  let state = 'code';
++  for (let i = 0; i < inner.length; i += 1) {
++    const c = inner[i];
++    if (state !== 'code') {
++      if (c === '\\') { i += 1; continue; }
++      if (state === 'single' && c === "'") state = 'code';
++      else if (state === 'double' && c === '"') state = 'code';
++      else if (state === 'template' && c === '`') state = 'code';
++      continue;
++    }
++    if (c === "'") { state = 'single'; continue; }
++    if (c === '"') { state = 'double'; continue; }
++    if (c === '`') { state = 'template'; continue; }
++    if ('([{'.includes(c)) depth += 1;
++    else if (')]}'.includes(c)) depth -= 1;
++    else if (c === ',' && depth === 0) { parts.push(inner.slice(start, i).trim()); start = i + 1; }
++  }
++  const tail = inner.slice(start).trim();
++  if (tail) parts.push(tail);
++  const props = [];
++  for (const part of parts) {
++    if (!part) continue;
++    let colon = -1;
++    let d = 0;
++    let st = 'code';
++    for (let i = 0; i < part.length; i += 1) {
++      const c = part[i];
++      if (st !== 'code') {
++        if (c === '\\') { i += 1; continue; }
++        if (st === 'single' && c === "'") st = 'code';
++        else if (st === 'double' && c === '"') st = 'code';
++        else if (st === 'template' && c === '`') st = 'code';
++        continue;
++      }
++      if (c === "'") { st = 'single'; continue; }
++      if (c === '"') { st = 'double'; continue; }
++      if (c === '`') { st = 'template'; continue; }
++      if ('([{'.includes(c)) d += 1;
++      else if (')]}'.includes(c)) d -= 1;
++      else if (c === ':' && d === 0) { colon = i; break; }
++    }
++    if (colon < 0) {
++      const name = part.trim();
++      if (/^[A-Za-z_$][\w$]*$/.test(name)) props.push({ name, value: name, kind: 'identifier:' + name });
++    } else {
++      let rawKey = part.slice(0, colon).trim();
++      if (/^['"]/.test(rawKey)) rawKey = rawKey.slice(1, -1);
++      const value = part.slice(colon + 1).trim();
++      props.push({ name: rawKey, value, kind: shapeOfValue(value) });
++    }
++  }
++  return props;
++}
++
++function objectLiteralAt(expr) {
++  const t = String(expr || '').trim();
++  if (!t.startsWith('{')) return null;
++  const close = findMatching(t, 0, '{', '}');
++  return t.slice(0, close < 0 ? t.length : close + 1);
++}
++
++function resolveIdentifierBody(fileText, ident, position) {
++  const re = new RegExp(`(?:const|let|var)\\s+${ident}(?:\\s*:[^=;]+)?\\s*=\\s*\\{`, 'g');
++  let m;
++  let last = null;
++  while ((m = re.exec(fileText))) {
++    if (m.index >= position) break;
++    last = m;
++  }
++  if (!last) return { keys: [], shape: {} };
++  const open = fileText.indexOf('{', last.index);
++  const close = findMatching(fileText, open, '{', '}');
++  if (close < 0) return { keys: [], shape: {} };
++  const props = parseObjectProps(fileText.slice(open, close + 1));
++  const shape = {};
++  for (const p of props) shape[p.name] = p.kind;
++  const slice = fileText.slice(last.index, position);
++  const assignRe = new RegExp(`\\b${ident}\\.([A-Za-z_]\\w*)\\s*=(?!=)`, 'g');
++  for (const am of slice.matchAll(assignRe)) {
++    if (!Object.prototype.hasOwnProperty.call(shape, am[1])) shape[am[1]] = 'assigned';
++  }
++  return { keys: Object.keys(shape), shape };
++}
++
++function bodyFromExpr(expr, fileText, position) {
++  const e = String(expr || '').trim();
++  if (!e) return { keys: [], shape: {} };
++  const obj = objectLiteralAt(e);
++  if (obj) {
++    const props = parseObjectProps(obj);
++    const shape = {};
++    for (const p of props) shape[p.name] = p.kind;
++    return { keys: Object.keys(shape), shape };
++  }
++  if (/^[A-Za-z_$][\w$]*$/.test(e)) return resolveIdentifierBody(fileText, e, position);
++  return { keys: [], shape: {}, dynamic: e };
++}
++
++function collectMiniProgramCalls(rootDir) {
++  const miniRoot = path.join(rootDir, 'miniprogram', 'miniprogram');
++  const calls = [];
++  const legacy = [];
++  for (const full of walk(miniRoot)) {
++    const rel = path.relative(rootDir, full).replace(/\\/g, '/');
++    if (rel.endsWith('/api/client.ts')) continue; // 安全守卫常量，不是网络调用
++    const raw = fs.readFileSync(full, 'utf8');
++    const text = stripComments(raw);
++    const lineForPos = (pos) => text.slice(0, pos).split('\n').length;
++
++    // legacy 非 v1 路径守卫（排除注释与 api/client.ts 常量）
++    for (const lm of text.matchAll(/['"`](\/api\/mobile\/(?!v1)[^'"`]*)['"`]/g)) {
++      const rawPath = lm[1];
++      legacy.push({ file: rel, line: lineForPos(lm.index), pathname: rawPath.split('?')[0], raw_path: rawPath });
++    }
++
++    // wx.uploadFile / wx.request 实际调用（附件上传与授权下载）
++    for (const wm of text.matchAll(/\bwx\.(uploadFile|request)\s*\(/g)) {
++      const open = wm.index + wm[0].length - 1;
++      const split = splitTopLevelArgs(text, open);
++      if (!split.args.length) continue;
++      const obj = objectLiteralAt(split.args[0]);
++      if (!obj) continue;
++      const props = parseObjectProps(obj);
++      const prop = (name) => (props.find((p) => p.name === name) || {}).value || '';
++      const urlExpr = prop('url');
++      if (!urlExpr.includes('/api/mobile/v1')) continue;
++      let info = pathInfoFromExpr(urlExpr, text, wm.index);
++      if (!info) continue;
++      const isUpload = wm[1] === 'uploadFile';
++      const method = isUpload ? 'POST' : String(prop('method') || 'GET').replace(/['"]/g, '').toUpperCase();
++      const bodyKeys = [];
++      const bodyShape = {};
++      if (isUpload) {
++        const nameVal = prop('name');
++        const field = nameVal ? unquoteLiteral(nameVal.trim()) : 'file';
++        bodyKeys.push(field);
++        bodyShape[field] = 'file(multipart)';
++        const fdProp = props.find((p) => p.name === 'formData');
++        if (fdProp) {
++          const fdObj = objectLiteralAt(fdProp.value);
++          if (fdObj) for (const p of parseObjectProps(fdObj)) { bodyKeys.push(p.name); bodyShape[p.name] = p.kind; }
++        }
++      }
++      calls.push({
++        file: rel, line: lineForPos(wm.index), method, pathname: info.pathname,
++        query_keys: info.query_keys, body_keys: bodyKeys, body_shape: bodyShape,
++        path_params: info.pathname.includes(':id') ? ['id'] : [],
++        multipart: isUpload, call_kind: isUpload ? 'wx.uploadFile' : 'wx.request',
++      });
++    }
++
++    // apiGet/apiPost/mobileApiGet/mobileApiPost/request 调用
++    const callRe = /\b(apiGet|apiPost|mobileApiGet|mobileApiPost|request)\s*(?:<[^<>()]*>)?\s*\(/g;
++    let cm;
++    while ((cm = callRe.exec(text))) {
++      const before = text.slice(Math.max(0, cm.index - 30), cm.index);
++      if (/(?:function\s+|\.\s*)$/.test(before)) continue; // 跳过函数定义
++      const open = cm.index + cm[0].length - 1;
++      const split = splitTopLevelArgs(text, open);
++      if (!split.args.length) continue;
++      const first = split.args[0];
++      let expr = first;
++      if (/^[A-Za-z_$][\w$]*$/.test(first.trim())) {
++        const resolved = resolveIdentifierExpr(text, first.trim(), cm.index);
++        if (resolved) expr = resolved;
++      }
++      if (!expr.includes('/api/mobile/v1') && !(first.trim() && resolveIdentifierExpr(text, first.trim(), cm.index) || '').includes('/api/mobile/v1')) continue;
++      const info = pathInfoFromExpr(expr, text, cm.index);
++      if (!info) continue;
++      const name = cm[1];
++      let method = name === 'apiPost' || name === 'mobileApiPost' ? 'POST' : 'GET';
++      let bodyExpr = '';
++      if (name === 'apiPost' || name === 'mobileApiPost') {
++        bodyExpr = split.args[1] || '';
++      } else if (name === 'request' || name === 'mobileApiRequest') {
++        const opts = objectLiteralAt(split.args[1] || '');
++        if (opts) {
++          const props = parseObjectProps(opts);
++          const mp = props.find((p) => p.name === 'method');
++          if (mp) method = unquoteLiteral(mp.value.trim()).toUpperCase();
++          const dp = props.find((p) => p.name === 'data');
++          if (dp) bodyExpr = dp.value;
++        }
++      }
++      const body = bodyFromExpr(bodyExpr, text, cm.index);
++      calls.push({
++        file: rel, line: lineForPos(cm.index), method, pathname: info.pathname,
++        query_keys: info.query_keys, body_keys: body.keys, body_shape: body.shape,
++        path_params: info.pathname.includes(':id') ? ['id'] : [],
++        multipart: false, call_kind: name,
++      });
++    }
++  }
++  // 去重同文件同位置重复识别（同一调用可能同时被 wx.* 与通用扫描匹配时避免）
++  const seen = new Set();
++  const deduped = calls.filter((c) => {
++    const k = `${c.file}:${c.line}:${c.method}:${c.pathname}:${c.call_kind}`;
++    if (seen.has(k)) return false;
++    seen.add(k);
++    return true;
++  });
++  return { calls: deduped.sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line), legacy };
++}
++
++function joinRoute(...parts) {
++  let out = '';
++  for (const p of parts) {
++    const s = String(p || '').trim();
++    if (!s || s === '/') continue;
++    out += '/' + s.replace(/^\/+|\/+$/g, '');
++  }
++  return (out || '/').replace(/\/+/g, '/');
++}
++
++function extractFunctionBody(source, fnName) {
++  const re = new RegExp(`(?:async\\s+)?function\\s+${fnName}\\s*\\(([^)]*)\\)\\s*\\{`, 'g');
++  const m = re.exec(source);
++  if (!m) return null;
++  const open = m.index + m[0].length - 1;
++  const close = findMatching(source, open, '{', '}');
++  if (close < 0) return null;
++  return { params: m[1].split(',').map((s) => s.trim()).filter(Boolean), body: source.slice(open, close + 1) };
++}
++
++function extractFieldsFromService(body, paramName) {
++  const fields = new Set();
++  if (!body || !paramName) return [];
++  const p = paramName.replace(/[^A-Za-z0-9_$]/g, '');
++  if (!p) return [];
++  const directRe = new RegExp(`\\b${p}(?:\\?\\.|\\.)([A-Za-z_]\\w*)`, 'g');
++  for (const m of body.matchAll(directRe)) fields.add(m[1]);
++  const destructRe = new RegExp(`(?:const|let|var)\\s*\\{([^}]*)\\}\\s*=\\s*${p}\\b`, 'g');
++  for (const m of body.matchAll(destructRe)) {
++    for (const part of m[1].split(',')) {
++      const name = part.split(':')[0].trim().split('=')[0].trim();
++      if (/^[A-Za-z_]\w*$/.test(name)) fields.add(name);
++    }
++  }
++  return [...fields].sort();
++}
++
++function extractHandlerParams(handlerText, method, serviceFields) {
++  const query = new Set(serviceFields.query || []);
++  const body = new Set(serviceFields.body || []);
++  const pathParams = new Set(serviceFields.path || []);
++  const add = (set, lm, re) => { for (const m of lm.matchAll(re)) set.add(m[1]); };
++  add(query, handlerText, /\b(?:req\.query|q|query)(?:\?\.|\.)([A-Za-z_]\w*)/g);
++  add(body, handlerText, /\b(?:req\.body|body|payload)(?:\?\.|\.)([A-Za-z_]\w*)/g);
++  add(pathParams, handlerText, /\b(?:req\.params|params)(?:\?\.|\.)([A-Za-z_]\w*)/g);
++  for (const m of handlerText.matchAll(/const\s*\{([^}]*)\}\s*=\s*(req\.query|req\.body|req\.params|query|body|payload)\b/g)) {
++    const target = /query/.test(m[2]) ? query : /params/.test(m[2]) ? pathParams : body;
++    for (const p of m[1].split(',')) {
++      const n = p.split(':')[0].trim().split('=')[0].trim();
++      if (/^[A-Za-z_]\w*$/.test(n)) target.add(n);
++    }
++  }
++  // multipart 中间件 .single('file') / .array('files') / .fields([...])
++  const multipart = new Set();
++  for (const m of handlerText.matchAll(/\.(?:single|array)\(\s*['"]([A-Za-z_]\w*)['"]\s*\)/g)) multipart.add(m[1]);
++  if (/req\.file\b/.test(handlerText) && multipart.size === 0) multipart.add('file');
++  if (multipart.size) for (const f of multipart) body.add(f);
++  return { query: [...query].sort(), body: [...body].sort(), path: [...pathParams].sort(), multipart: [...multipart].sort() };
+ }
+ 
+-/** 解析 mobileV1.js 的子路由挂载前缀，再读取各子路由文件中的 router.get/post 定义。 */
+ function collectExpressV1Routes(rootDir) {
+   const routesDir = path.join(rootDir, 'server', 'routes');
+   const entryPath = path.join(routesDir, 'mobileV1.js');
+-  const prefixes = new Map();
++  const appPath = path.join(rootDir, 'server', 'app.js');
+   let entry = '';
+-  try { entry = fs.readFileSync(entryPath, 'utf8'); } catch (_err) { return []; }
+-  const useRe = /router\.use\(\s*['"]([^'"]*)['"]\s*,\s*require\(\s*['"]\.\/([^'"]+)['"]\s*\)\s*\)/g;
+-  let m;
+-  while ((m = useRe.exec(entry))) {
+-    const prefix = m[1] === '/' ? '' : m[1];
+-    prefixes.set(m[2], prefix);
++  let app = '';
++  try { entry = fs.readFileSync(entryPath, 'utf8'); } catch (_) { return []; }
++  try { app = fs.readFileSync(appPath, 'utf8'); } catch (_) { app = ''; }
++  const mountMatch = app.match(/app\.use\(\s*['"]\/api\/mobile\/v1['"]\s*,\s*(?:authMiddleware\s*,\s*)?require\(\s*['"]\.\/routes\/mobileV1['"]\s*\)\s*\)/);
++  const rootMounted = !!mountMatch;
++  const mountPos = mountMatch ? mountMatch.index : -1;
++  const globalAuthMatch = app.match(/app\.use\(\s*['"]\/api['"]\s*,\s*authMiddleware\s*\)/);
++  const globalAuthBeforeMount = !!globalAuthMatch && mountPos >= 0 && globalAuthMatch.index < mountPos;
++  const routerGuard = /router\.use\(\s*mobileAuthGuard\s*\)/.test(entry);
++  const authChain = {
++    root_mounted: rootMounted,
++    global_auth_before_mount: globalAuthBeforeMount,
++    router_guard: routerGuard,
++    chain: [
++      globalAuthBeforeMount ? 'app:/api:authMiddleware' : 'MISSING app:/api:authMiddleware',
++      rootMounted ? 'app:/api/mobile/v1 -> routes/mobileV1' : 'MISSING app:/api/mobile/v1 mount',
++      routerGuard ? 'mobileV1:mobileAuthGuard' : 'MISSING mobileV1:mobileAuthGuard',
++    ],
++  };
++
++  // 解析 service alias -> 文件
++  const serviceAliases = {};
++  for (const m of entry.matchAll(/(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*require\(\s*['"](\.\.\/services\/[^'"]+)['"]\s*\)/g)) serviceAliases[m[1]] = m[2];
++
++  const mounts = [];
++  for (const m of entry.matchAll(/router\.use\(\s*['"]([^'"]*)['"]\s*,\s*require\(\s*['"]\.\/([^'"]+)['"]\s*\)\s*\)/g)) {
++    mounts.push({ prefix: m[1] === '/' ? '' : m[1], mod: m[2].endsWith('.js') ? m[2] : `${m[2]}.js` });
+   }
++
+   const routes = [];
+-  const routeRe = /router\.(get|post|put|patch|delete)\(\s*['"]([^'"]+)['"]/g;
+-  for (const [mod, prefix] of prefixes.entries()) {
+-    const fileName = mod.endsWith('.js') ? mod : `${mod}.js`;
++  const parseRouteFile = (fileName, mountPrefix) => {
+     const full = path.join(routesDir, fileName);
+-    if (!fs.existsSync(full)) continue;
++    if (!fs.existsSync(full)) return;
+     const text = fs.readFileSync(full, 'utf8');
+-    let r;
+-    while ((r = routeRe.exec(text))) {
+-      const method = r[1].toUpperCase();
+-      const routePath = '/api/mobile/v1' + joinRoute(prefix, r[2]);
+-      routes.push({ method, path: routePath.replace(/\/+$/, '') || '/api/mobile/v1', file: `server/routes/${fileName}` });
++    const routeDefs = [];
++    const routeRe = /router\.(get|post|put|patch|delete)\s*\(\s*['"]([^'"]+)['"]\s*,/g;
++    let rm;
++    while ((rm = routeRe.exec(text))) routeDefs.push({ method: rm[1].toUpperCase(), routePath: rm[2], start: rm.index, bodyStart: rm.index + rm[0].length });
++    // 本文件 service alias（如 const svc = require('../services/mobileV1OpsService')）
++    const localAliases = { ...serviceAliases };
++    for (const am of text.matchAll(/(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*require\(\s*['"](\.\.\/services\/[^'"]+)['"]\s*\)/g)) localAliases[am[1]] = am[2];
++    for (let i = 0; i < routeDefs.length; i += 1) {
++      const def = routeDefs[i];
++      const handlerText = text.slice(def.bodyStart, i + 1 < routeDefs.length ? routeDefs[i + 1].start : text.length);
++      const fullPath = joinRoute('/api/mobile/v1', mountPrefix, def.routePath);
++      const pathParams = [...def.routePath.matchAll(/:([A-Za-z_]\w*)/g)].map((x) => x[1]);
++      const serviceCalls = [];
++      const serviceFields = { query: [], body: [], path: [] };
++      for (const sm of handlerText.matchAll(/\b([A-Za-z_$][\w$]*)\.([A-Za-z_$][\w$]*)\s*\(/g)) {
++        const alias = sm[1];
++        if (!localAliases[alias]) continue;
++        const mod = localAliases[alias];
++        const svcPath = path.resolve(routesDir, mod.endsWith('.js') ? mod : mod + '.js');
++        const fnName = sm[2];
++        serviceCalls.push(`${path.basename(svcPath, '.js')}.${fnName}`);
++        try {
++          const svcSource = fs.readFileSync(svcPath, 'utf8');
++          const fn = extractFunctionBody(svcSource, fnName);
++          if (fn && fn.params.length) {
++            const p = fn.params[fn.params.length - 1];
++            const fields = extractFieldsFromService(fn.body, p);
++            const allowedQuery = new Set([...pathParams, ...handlerText.matchAll(/\bq\.([A-Za-z_]\w*)/g)].map((x) => x[1]));
++            for (const f of fields) {
++              if (def.method === 'GET') serviceFields.query.push(f);
++              else serviceFields.body.push(f);
++            }
++            // 若 handler 显式把 q.id/record_id 作为参数传入（getHazardDetail），也归入 query
++            if (def.method === 'GET') for (const qm of handlerText.matchAll(/\bq\.([A-Za-z_]\w*)/g)) serviceFields.query.push(qm[1]);
++          }
++        } catch (_) { /* service 源不可读时保留调用名，参数核验将 fail-closed */ }
++      }
++      // 直接业务函数调用（profile/attachments/activities）
++      for (const dm of handlerText.matchAll(/\b(createActivityWithOutbox|uploadAttachment|getAttachmentDownloadUrl|resolveMobileCapabilities|changePassword|getPermissionsForRole|hasAnyPermission)\s*\(/g)) {
++        serviceCalls.push(dm[1]);
++      }
++      const uniqueCalls = [...new Set(serviceCalls)];
++      const parsed = extractHandlerParams(handlerText, def.method, serviceFields);
++      const bodyParams = new Set(parsed.body);
++      const queryParams = new Set(parsed.query);
++      const bodyAcceptsAny = def.method !== 'GET' && /\b(?:req\.body|body|payload)\b/.test(handlerText);
++      if (def.method === 'GET') for (const f of bodyParams) { queryParams.add(f); } // 理论上 GET 不应读 body；若读则视作异常保留
++      // 业务处理证据：业务 Service 调用或 DB 查询；空 handler / 仅 res.json 不算业务处理
++      const hasServiceCall = uniqueCalls.some((c) => !c.startsWith('getPermissionsForRole') && !c.startsWith('hasAnyPermission'));
++      const hasBusinessHandler = hasServiceCall || /\b(?:db|pool)\.query\s*\(/.test(handlerText);
++      const authIndicators = [];
++      for (const pat of [/req\.user\b/g, /req\.actor\b/g, /hasAnyPermission\s*\(/g, /getPermissionsForRole\s*\(/g, /requireRole\s*\(/g]) {
++        if (pat.test(handlerText)) authIndicators.push(pat.source);
++      }
++      const permissionCodes = [...new Set([...handlerText.matchAll(/['"](hse:[a-z0-9:_-]+)['"]/g)].map((m) => m[1]))];
++      routes.push({
++        method: def.method,
++        path: fullPath,
++        route_definition: `/api/mobile/v1${mountPrefix}${def.routePath.startsWith('/') ? '' : '/'}${def.routePath}`,
++        file: `server/routes/${fileName}`,
++        mount_prefix: joinRoute('/api/mobile/v1', mountPrefix),
++        mounted: rootMounted,
++        path_params: pathParams,
++        query_params: def.method === 'GET' ? [...new Set([...queryParams, ...serviceFields.query])].sort() : [...new Set(serviceFields.query)].sort(),
++        body_params: [...new Set([...bodyParams, ...serviceFields.body])].sort(),
++        body_accepts_any: bodyAcceptsAny,
++        multipart_fields: parsed.multipart,
++        service_calls: uniqueCalls,
++        business_handler: hasBusinessHandler,
++        auth_chain: authChain.chain,
++        auth_ok: rootMounted && globalAuthBeforeMount && routerGuard,
++        auth_indicators: [...new Set(authIndicators)],
++        permission_codes: permissionCodes,
++      });
+     }
+-  }
++  };
++  for (const mnt of mounts) parseRouteFile(mnt.mod, mnt.prefix);
++  // 若 mobileV1.js 直接定义路由（无子路由挂载）也纳入
++  if (mounts.length === 0) parseRouteFile('mobileV1.js', '');
+   return routes;
+ }
+ 
+@@ -77,95 +595,124 @@ function routePatternToRegex(routePath) {
+ }
+ 
+ function audit(rootDir) {
+-  const miniRoot = path.join(rootDir, 'miniprogram', 'miniprogram');
+-  const calls = [];
+-  const byPath = {};
+-  const v1ByPath = {};
+   const expressRoutes = collectExpressV1Routes(rootDir);
+   const routeMatchers = expressRoutes.map((r) => ({ ...r, re: routePatternToRegex(r.path) }));
++  const { calls: miniCalls, legacy } = collectMiniProgramCalls(rootDir);
++  const v1Calls = miniCalls.filter((c) => c.pathname.startsWith('/api/mobile/v1'));
+ 
+-  for (const full of walk(miniRoot)) {
+-    const rel = path.relative(rootDir, full).replace(/\\/g, '/');
+-    if (rel.endsWith('/api/client.ts')) continue; // 安全守卫中的路径分类常量，不是网络调用
+-    const lines = fs.readFileSync(full, 'utf8').split(/\r?\n/);
+-    for (let i = 0; i < lines.length; i += 1) {
+-      const line = lines[i];
+-      if (isCommentLine(line)) continue;
+-
+-      // 旧非 v1 `/api/mobile/*`（排除 `/api/mobile/v1`）
+-      const legacy = line.match(/['"`](\/api\/mobile\/(?!v1)[^'"`]*)['"`]/);
+-      if (legacy) {
+-        const rawPath = legacy[1];
+-        const pathname = rawPath.split('?')[0];
+-        const method = inferMethod(line, pathname);
+-        calls.push({
+-          file: rel, line: i + 1, method, raw_path: rawPath, pathname,
+-          disposition: 'blocked_missing_v1_route',
+-          reason: 'Express v1 尚未实现等价参数/响应/权限契约，禁止仅替换 URL',
+-        });
+-        byPath[pathname] = byPath[pathname] || { pathname, count: 0, files: new Set() };
+-        byPath[pathname].count += 1;
+-        byPath[pathname].files.add(rel);
++  const callMappings = [];
++  for (const c of v1Calls) {
++    const pathMatches = routeMatchers.filter((r) => r.re.test(c.pathname));
++    const methodMatches = pathMatches.filter((r) => r.method === c.method);
++    const mismatches = [];
++    const parameterWarnings = [];
++    let matchedRoute = methodMatches[0] || null;
++    if (pathMatches.length === 0) mismatches.push('path_not_registered');
++    else if (methodMatches.length === 0) mismatches.push(`method_mismatch(available=${[...new Set(pathMatches.map((r) => r.method))].join(',')})`);
++    if (matchedRoute) {
++      if (!matchedRoute.mounted) mismatches.push('route_not_mounted');
++      if (!matchedRoute.business_handler) mismatches.push('no_business_handler');
++      if (!matchedRoute.auth_ok) mismatches.push('auth_chain_missing');
++      const routePathParams = new Set(matchedRoute.path_params);
++      const callPathParams = new Set(c.pathname.match(/\/:([A-Za-z_]\w*)/g)?.map((s) => s.slice(2)) || []);
++      for (const p of routePathParams) if (callPathParams.size && !callPathParams.has(p)) mismatches.push(`path_param_name_mismatch:${p}`);
++      // 参数位置与名称
++      if (c.method === 'GET' && c.body_keys.length > 0) mismatches.push('parameter_location_mismatch:body_on_get');
++      if (c.method === 'POST' && c.query_keys.length > 0 && matchedRoute.query_params.length === 0) mismatches.push('parameter_location_mismatch:query_on_post');
++      const rq = new Set(matchedRoute.query_params);
++      const rb = new Set(matchedRoute.body_params);
++      if (c.query_keys.length > 0 && rq.size > 0) {
++        for (const k of c.query_keys) if (!rq.has(k)) parameterWarnings.push(`unused_query_parameter:${k}`);
++        if (c.query_keys.every((k) => !rq.has(k))) mismatches.push('parameter_name_mismatch:query');
+       }
+-
+-      // 新 v1 路径调用（覆盖路径和挂载契约，不把路径常量清单当运行时证据）
+-      const v1Matches = line.match(/\/api\/mobile\/v1\/[A-Za-z0-9_/:.-]*/g) || [];
+-      for (let rawPath of v1Matches) {
+-        if (/\/attachments\/$/.test(rawPath) && /['"]\/url['"]/.test(line)) rawPath += ':id/url';
+-        const pathname = rawPath.replace(/[?#].*$/, '').replace(/\/+$/, '');
+-        if (!pathname || pathname === '/api/mobile/v1') continue;
+-        const entry = v1ByPath[pathname] || { pathname, count: 0, files: new Set() };
+-        entry.count += 1;
+-        entry.files.add(rel);
+-        v1ByPath[pathname] = entry;
++      if (c.body_keys.length > 0 && rb.size > 0) {
++        for (const k of c.body_keys) if (!rb.has(k)) parameterWarnings.push(`unused_body_parameter:${k}`);
++        if (c.body_keys.every((k) => !rb.has(k))) mismatches.push('parameter_name_mismatch:body');
+       }
++      if (c.body_keys.length > 0 && rb.size === 0 && !c.multipart && !matchedRoute.body_accepts_any) mismatches.push('parameter_location_mismatch:body_not_read_by_handler');
++      if (matchedRoute.multipart_fields.length > 0 && matchedRoute.multipart_fields.includes('file') && !c.body_keys.includes('file') && !c.multipart) mismatches.push('parameter_location_mismatch:multipart_file_required');
+     }
++    const uniqueMismatches = [...new Set(mismatches)];
++    const uniqueWarnings = [...new Set(parameterWarnings)];
++    callMappings.push({
++      file: c.file,
++      line: c.line,
++      method: c.method,
++      pathname: c.pathname,
++      call_kind: c.call_kind,
++      query_keys: c.query_keys,
++      body_keys: c.body_keys,
++      body_shape: c.body_shape,
++      path_params: c.path_params,
++      multipart: c.multipart,
++      matched_route: matchedRoute ? { method: matchedRoute.method, path: matchedRoute.path, file: matchedRoute.file } : null,
++      service_calls: matchedRoute ? matchedRoute.service_calls : [],
++      auth_chain: matchedRoute ? matchedRoute.auth_chain : [],
++      matched: uniqueMismatches.length === 0 && !!matchedRoute,
++      mismatches: uniqueMismatches,
++      parameter_warnings: uniqueWarnings,
++    });
+   }
+ 
+-  const endpoints = Object.values(byPath)
+-    .map((x) => ({ pathname: x.pathname, call_lines: x.count, files: [...x.files].sort(), disposition: 'blocked_missing_v1_route' }))
+-    .sort((a, b) => b.call_lines - a.call_lines || a.pathname.localeCompare(b.pathname));
+-
+-  const v1Endpoints = Object.values(v1ByPath)
+-    .map((x) => {
+-      const matched = routeMatchers.filter((r) => r.re.test(x.pathname));
+-      return {
+-        pathname: x.pathname,
+-        call_lines: x.count,
+-        files: [...x.files].sort(),
+-        matched_routes: matched.map((r) => `${r.method} ${r.path}`),
+-        mounted: matched.length > 0,
+-      };
+-    })
+-    .sort((a, b) => a.pathname.localeCompare(b.pathname));
+-  const unmatchedV1 = v1Endpoints.filter((x) => !x.mounted).map((x) => x.pathname);
++  const v1Paths = [...new Set(v1Customers(v1Calls))].sort();
++  function v1Customers(list) { return list.map((c) => c.pathname); }
++  const unmatchedPaths = [...new Set(callMappings.filter((m) => !m.matched).map((m) => m.pathname))].sort();
++  const interfaceMapping = expressRoutes.map((r) => {
++    const calls = callMappings.filter((m) => m.matched_route && m.matched_route.method === r.method && m.matched_route.path === r.path);
++    return {
++      method: r.method,
++      path: r.path,
++      mounted: r.mounted,
++      business_handler: r.business_handler,
++      auth_ok: r.auth_ok,
++      path_params: r.path_params,
++      query_params: r.query_params,
++      body_params: r.body_params,
++      body_accepts_any: r.body_accepts_any,
++      multipart_fields: r.multipart_fields,
++      service_calls: r.service_calls,
++      auth_chain: r.auth_chain,
++      auth_indicators: r.auth_indicators,
++      permission_codes: r.permission_codes,
++      call_count: calls.length,
++      call_sites: calls.map((c) => `${c.file}:${c.line}`),
++    };
++  }).sort((a, b) => a.path.localeCompare(b.path) || a.method.localeCompare(b.method));
+ 
+   return {
+-    schema: 'hse.miniprogram-mobile-calls.v2',
++    schema: 'hse.miniprogram-mobile-contract-audit.v3',
+     existing_express_v1_routes: expressRoutes.map((r) => `${r.method} ${r.path}`),
+     express_v1_route_count: expressRoutes.length,
+-    non_v1_call_lines: calls.length,
+-    distinct_non_v1_paths: endpoints.length,
+-    migrated_lines: v1Endpoints.reduce((sum, x) => sum + x.call_lines, 0),
+-    blocked_lines: calls.length,
+-    v1_call_lines: v1Endpoints.reduce((sum, x) => sum + x.call_lines, 0),
+-    distinct_v1_paths: v1Endpoints.length,
+-    v1_paths_unmatched: unmatchedV1,
+-    v1_endpoints: v1Endpoints,
+-    calls,
+-    endpoints,
+-    cutover_ready: calls.length === 0 && unmatchedV1.length === 0,
++    express_v1_routes: expressRoutes,
++    interface_mapping: interfaceMapping,
++    non_v1_call_lines: legacy.length,
++    distinct_non_v1_paths: [...new Set(legacy.map((x) => x.pathname))].length,
++    legacy_calls: legacy,
++    migrated_lines: v1Calls.length,
++    blocked_lines: legacy.length,
++    v1_call_lines: v1Calls.length,
++    distinct_v1_paths: v1Paths.length,
++    v1_paths_unmatched: unmatchedPaths,
++    call_mappings: callMappings,
++    unmatched_calls: callMappings.filter((m) => !m.matched),
++    contract_violations: callMappings.filter((m) => !m.matched).map((m) => ({ file: m.file, line: m.line, method: m.method, pathname: m.pathname, mismatches: m.mismatches })),
++    parameter_warnings: callMappings.filter((m) => m.parameter_warnings.length > 0).map((m) => ({ file: m.file, line: m.line, method: m.method, pathname: m.pathname, warnings: m.parameter_warnings })),
++    cutover_ready: legacy.length === 0 && v1Calls.length > 0 && callMappings.every((m) => m.matched),
+   };
+ }
+ 
+ if (require.main === module) {
+   const args = process.argv.slice(2);
+-  const rootI = args.indexOf('--root'); const outI = args.indexOf('--out');
++  const rootI = args.indexOf('--root');
++  const outI = args.indexOf('--out');
+   const root = rootI >= 0 ? path.resolve(args[rootI + 1]) : path.resolve(__dirname, '..', '..');
+   const report = audit(root);
+   const text = JSON.stringify(report, null, 2) + '\n';
+-  if (outI >= 0) { fs.mkdirSync(path.dirname(path.resolve(args[outI + 1])), { recursive: true }); fs.writeFileSync(path.resolve(args[outI + 1]), text, 'utf8'); }
++  if (outI >= 0) {
++    fs.mkdirSync(path.dirname(path.resolve(args[outI + 1])), { recursive: true });
++    fs.writeFileSync(path.resolve(args[outI + 1]), text, 'utf8');
++  }
+   process.stdout.write(text);
+   process.exit(report.cutover_ready ? 0 : 1);
+ }
+-module.exports = { audit, collectExpressV1Routes };
+\ No newline at end of file
++module.exports = { audit, collectExpressV1Routes, collectMiniProgramCalls };
+\ No newline at end of file

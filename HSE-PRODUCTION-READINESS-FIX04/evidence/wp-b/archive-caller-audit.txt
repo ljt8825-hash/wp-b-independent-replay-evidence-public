@@ -1,0 +1,6 @@
+_r6_cmp_api_sql.js -> server\__tests__\sprint07-fix04-archive-jwt.unit.test.js
+_r6_confirm_api.js -> server\__tests__\sprint07-fix04-archive-jwt.unit.test.js
+_r6_gen_token.js -> server\__tests__\sprint07-fix04-archive-jwt.unit.test.js
+_r6_probe_api.js -> server\__tests__\sprint07-fix04-archive-jwt.unit.test.js
+_r6_probe_bc.js -> server\__tests__\sprint07-fix04-archive-jwt.unit.test.js
+_r6_upload_api.js -> server\__tests__\sprint07-fix04-archive-jwt.unit.test.js

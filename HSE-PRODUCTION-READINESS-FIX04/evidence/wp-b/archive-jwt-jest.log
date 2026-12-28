@@ -1,0 +1,34 @@
+PASS __tests__/sprint07-fix04-archive-jwt.unit.test.js (5.973 s)
+  Sprint-07-FIX04 WP-B：6 个归档脚本 JWT_SECRET 防回归真实执行测试
+    √ _r6_cmp_api_sql.js：缺失 JWT_SECRET 时 fail-closed 且不进入业务执行 (74 ms)
+    √ _r6_confirm_api.js：缺失 JWT_SECRET 时 fail-closed 且不进入业务执行 (111 ms)
+    √ _r6_gen_token.js：缺失 JWT_SECRET 时 fail-closed 且不进入业务执行 (116 ms)
+    √ _r6_probe_api.js：缺失 JWT_SECRET 时 fail-closed 且不进入业务执行 (116 ms)
+    √ _r6_probe_bc.js：缺失 JWT_SECRET 时 fail-closed 且不进入业务执行 (113 ms)
+    √ _r6_upload_api.js：缺失 JWT_SECRET 时 fail-closed 且不进入业务执行 (108 ms)
+    √ _r6_cmp_api_sql.js：空字符串/空白 JWT_SECRET 时 fail-closed (211 ms)
+    √ _r6_confirm_api.js：空字符串/空白 JWT_SECRET 时 fail-closed (348 ms)
+    √ _r6_gen_token.js：空字符串/空白 JWT_SECRET 时 fail-closed (315 ms)
+    √ _r6_probe_api.js：空字符串/空白 JWT_SECRET 时 fail-closed (365 ms)
+    √ _r6_probe_bc.js：空字符串/空白 JWT_SECRET 时 fail-closed (314 ms)
+    √ _r6_upload_api.js：空字符串/空白 JWT_SECRET 时 fail-closed (323 ms)
+    √ _r6_cmp_api_sql.js：__REQUIRED_/please_change_this/placeholder 等占位符 fail-closed (262 ms)
+    √ _r6_confirm_api.js：__REQUIRED_/please_change_this/placeholder 等占位符 fail-closed (422 ms)
+    √ _r6_gen_token.js：__REQUIRED_/please_change_this/placeholder 等占位符 fail-closed (463 ms)
+    √ _r6_probe_api.js：__REQUIRED_/please_change_this/placeholder 等占位符 fail-closed (438 ms)
+    √ _r6_probe_bc.js：__REQUIRED_/please_change_this/placeholder 等占位符 fail-closed (437 ms)
+    √ _r6_upload_api.js：__REQUIRED_/please_change_this/placeholder 等占位符 fail-closed (448 ms)
+    √ _r6_gen_token.js：配置有效 JWT_SECRET 后真实执行并签发可校验 JWT，输出不回显密钥 (108 ms)
+    √ _r6_cmp_api_sql.js：配置有效 JWT_SECRET 后真实走完执行路径，未回显密钥 (112 ms)
+    √ _r6_confirm_api.js：配置有效 JWT_SECRET 后真实走完执行路径，未回显密钥 (108 ms)
+    √ _r6_probe_api.js：配置有效 JWT_SECRET 后真实走完执行路径，未回显密钥 (105 ms)
+    √ _r6_probe_bc.js：配置有效 JWT_SECRET 后真实走完执行路径，未回显密钥 (114 ms)
+    √ _r6_upload_api.js：配置有效 JWT_SECRET 后真实走完执行路径，未回显密钥 (123 ms)
+    √ 归档脚本中不存在旧式 process.env.JWT_SECRET; 未赋值引用或硬编码 JWT 字面量赋值 (2 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       25 passed, 25 total
+Snapshots:   0 total
+Time:        6.027 s
+Ran all test suites matching __tests__/sprint07-fix04-archive-jwt.unit.test.js.
+Test results written to: ..\..\..\evidence\wp-b\archive-jwt-jest.json

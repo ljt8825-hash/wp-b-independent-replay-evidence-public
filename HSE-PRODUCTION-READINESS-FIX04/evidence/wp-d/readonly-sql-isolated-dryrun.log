@@ -1,0 +1,99 @@
+BEGIN
+ db_user  |           db_name            |                                pg_version                                | transaction_read_only | server_version_num |          checked_at           
+----------+------------------------------+--------------------------------------------------------------------------+-----------------------+--------------------+-------------------------------
+ postgres | test_fix04_readonly_precheck | PostgreSQL 17.10 on x86_64-windows, compiled by msvc-19.44.35227, 64-bit | on                    | 170010             | 2026-12-28 17:52:41.043724+08
+(1 row)
+
+ schema_migrations_exists 
+--------------------------
+ t
+(1 row)
+
+ provenance_table_exists 
+-------------------------
+ t
+(1 row)
+
+ definition_fingerprint_column_exists 
+--------------------------------------
+ t
+(1 row)
+
+ table_schema |          table_name           |      column_name       |        data_type         | is_nullable 
+--------------+-------------------------------+------------------------+--------------------------+-------------
+ public       | migration_010_created_objects | object_type            | character varying        | NO
+ public       | migration_010_created_objects | object_name            | character varying        | NO
+ public       | migration_010_created_objects | created_at             | timestamp with time zone | NO
+ public       | migration_010_created_objects | definition_fingerprint | text                     | YES
+ public       | schema_migrations             | version                | character varying        | NO
+ public       | schema_migrations             | name                   | character varying        | NO
+ public       | schema_migrations             | sha256                 | character                | NO
+ public       | schema_migrations             | execution_ms           | integer                  | NO
+ public       | schema_migrations             | applied_at             | timestamp with time zone | NO
+(9 rows)
+
+               idx_name               |     expected_table      | exists_in_public |           found_index_name           | found_schema |       found_table       | indisunique | indisvalid | indisready | indislive | access_method |      opclasses      |     opclass_schemas     | indoption 
+--------------------------------------+-------------------------+------------------+--------------------------------------+--------------+-------------------------+-------------+------------+------------+-----------+---------------+---------------------+-------------------------+-----------
+ idx_gir_submitter                    | grid_inspection_records | t                | idx_gir_submitter                    | public       | grid_inspection_records | f           | t          | t          | t         | btree         | {int8_ops}          | {pg_catalog}            | 0
+ idx_gir_town                         | grid_inspection_records | t                | idx_gir_town                         | public       | grid_inspection_records | f           | t          | t          | t         | btree         | {text_ops}          | {pg_catalog}            | 0
+ idx_hazards_assignee                 | hazards                 | t                | idx_hazards_assignee                 | public       | hazards                 | f           | t          | t          | t         | btree         | {int8_ops}          | {pg_catalog}            | 0
+ idx_hazards_submitter                | hazards                 | t                | idx_hazards_submitter                | public       | hazards                 | f           | t          | t          | t         | btree         | {int8_ops}          | {pg_catalog}            | 0
+ idx_hazards_township                 | hazards                 | t                | idx_hazards_township                 | public       | hazards                 | f           | t          | t          | t         | btree         | {text_ops}          | {pg_catalog}            | 0
+ idx_mobile_dispatch_assignee         | mobile_dispatch_tasks   | t                | idx_mobile_dispatch_assignee         | public       | mobile_dispatch_tasks   | f           | t          | t          | t         | btree         | {int8_ops,text_ops} | {pg_catalog,pg_catalog} | 0 0
+ idx_mobile_dispatch_assigner         | mobile_dispatch_tasks   | t                | idx_mobile_dispatch_assigner         | public       | mobile_dispatch_tasks   | f           | t          | t          | t         | btree         | {int8_ops,text_ops} | {pg_catalog,pg_catalog} | 0 0
+ idx_mobile_dispatch_record           | mobile_dispatch_tasks   | t                | idx_mobile_dispatch_record           | public       | mobile_dispatch_tasks   | f           | t          | t          | t         | btree         | {text_ops,int8_ops} | {pg_catalog,pg_catalog} | 0 0
+ ux_gir_client_request_id             | grid_inspection_records | t                | ux_gir_client_request_id             | public       | grid_inspection_records | t           | t          | t          | t         | btree         | {text_ops}          | {pg_catalog}            | 0
+ ux_hazards_client_request_id         | hazards                 | t                | ux_hazards_client_request_id         | public       | hazards                 | t           | t          | t          | t         | btree         | {text_ops}          | {pg_catalog}            | 0
+ ux_mobile_dispatch_client_request_id | mobile_dispatch_tasks   | t                | ux_mobile_dispatch_client_request_id | public       | mobile_dispatch_tasks   | t           | t          | t          | t         | btree         | {text_ops}          | {pg_catalog}            | 0
+(11 rows)
+
+ other_schema | index_name | table_name 
+--------------+------------+------------
+(0 rows)
+
+       table_name        |         attname         | attnum |      column_type       | typtype | typcategory | base_type | is_domain | column_collation | attnotnull 
+-------------------------+-------------------------+--------+------------------------+---------+-------------+-----------+-----------+------------------+------------
+ hazards                 | township                |      4 | character varying(64)  | b       | S           | -         | f         | default          | f
+ hazards                 | category                |      5 | character varying(64)  | b       | S           | -         | f         | default          | f
+ hazards                 | location                |      8 | character varying(128) | b       | S           | -         | f         | default          | f
+ hazards                 | status                  |     15 | character varying(24)  | b       | S           | -         | f         | default          | f
+ hazards                 | client_request_id       |     22 | character varying(64)  | b       | S           | -         | f         | default          | f
+ hazards                 | submitter_employee_id   |     25 | bigint                 | b       | N           | -         | f         |                  | f
+ hazards                 | assigned_to_employee_id |     28 | bigint                 | b       | N           | -         | f         |                  | f
+ hazards                 | review_result           |     36 | character varying(24)  | b       | S           | -         | f         | default          | f
+ grid_inspection_records | client_request_id       |     23 | character varying(64)  | b       | S           | -         | f         | default          | f
+ grid_inspection_records | submitter_employee_id   |     25 | bigint                 | b       | N           | -         | f         |                  | f
+ grid_inspection_records | status                  |     29 | character varying(24)  | b       | S           | -         | f         | default          | t
+ mobile_dispatch_tasks   | record_type             |      2 | character varying(16)  | b       | S           | -         | f         | default          | t
+ mobile_dispatch_tasks   | record_id               |      3 | bigint                 | b       | N           | -         | f         |                  | t
+ mobile_dispatch_tasks   | assigner_employee_id    |      6 | bigint                 | b       | N           | -         | f         |                  | t
+ mobile_dispatch_tasks   | assignee_employee_id    |      8 | bigint                 | b       | N           | -         | f         |                  | t
+ mobile_dispatch_tasks   | status                  |     11 | character varying(16)  | b       | S           | -         | f         | default          | t
+ mobile_dispatch_tasks   | client_request_id       |     15 | character varying(64)  | b       | S           | -         | f         | default          | f
+(17 rows)
+
+     opcname      | opcnamespace | opcdefault | opcintype | amname 
+------------------+--------------+------------+-----------+--------
+ bpchar_ops       | pg_catalog   | t          | character | btree
+ inet_ops         | pg_catalog   | t          | inet      | btree
+ int8_ops         | pg_catalog   | t          | bigint    | btree
+ text_ops         | pg_catalog   | t          | text      | btree
+ text_pattern_ops | pg_catalog   | f          | text      | btree
+ varchar_ops      | pg_catalog   | f          | text      | btree
+(6 rows)
+
+       table_name        | contype |                 conname                 | convalidated 
+-------------------------+---------+-----------------------------------------+--------------
+ hazards                 | p       | hazards_pkey                            | t
+ grid_inspection_records | p       | grid_inspection_records_pkey            | t
+ mobile_dispatch_tasks   | c       | mobile_dispatch_tasks_record_type_check | t
+ mobile_dispatch_tasks   | c       | mobile_dispatch_tasks_status_check      | t
+ mobile_dispatch_tasks   | p       | mobile_dispatch_tasks_pkey              | t
+(5 rows)
+
+ prod_schema_verification_status |                              note                              
+---------------------------------+----------------------------------------------------------------
+ NOT_VERIFIED                    | 需生产只读账号与授权窗口后执行并回填；本查询本身不修改任何对象
+(1 row)
+
+ROLLBACK

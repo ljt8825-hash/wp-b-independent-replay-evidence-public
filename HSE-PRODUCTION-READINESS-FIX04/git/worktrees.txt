@@ -1,0 +1,24 @@
+F:/hse-sprint07/repo.git                                     (bare)
+F:/hse-production-readiness-fix04/clean-checkout             8a0eb4d (detached HEAD)
+F:/hse-production-readiness-fix04/worktrees/integration      8a0eb4d [local/hse-production-readiness-fix04]
+F:/hse-production-readiness-fix04/worktrees/wp-a             d92c6f5 [sprint07-fix04/wp-a]
+F:/hse-production-readiness-fix04/worktrees/wp-b             0b3d557 [sprint07-fix04/wp-b]
+F:/hse-production-readiness-fix04/worktrees/wp-c             7fdd40b [sprint07-fix04/wp-c]
+F:/hse-production-readiness-integrated/worktrees/clean-final f369629 (detached HEAD)
+F:/hse-production-readiness-integrated/worktrees/final-clean f369629 (detached HEAD)
+F:/hse-production-readiness-integrated/worktrees/integration f369629 [local/hse-production-readiness-integration]
+F:/hse-sprint07/clean-checkout                               b133510 (detached HEAD)
+F:/hse-sprint07/worktrees/wt-fix-a                           3867b23 [sprint07-fix01/wp-a]
+F:/hse-sprint07/worktrees/wt-fix-b                           6a3f9aa [sprint07-fix01/wp-b]
+F:/hse-sprint07/worktrees/wt-fix-c                           175b6e5 [sprint07-fix01/wp-c]
+F:/hse-sprint07/worktrees/wt-fix-int                         b133510 [local/prod-closure-sprint07-fix01]
+F:/hse-sprint07/worktrees/wt-fix02-a                         9381397 [sprint07-fix02/wp-a]
+F:/hse-sprint07/worktrees/wt-fix02-c                         8aa3f1d [sprint07-fix02/wp-c]
+F:/hse-sprint07/worktrees/wt-fix02-int                       c8fe0ff [local/prod-closure-sprint07-fix02]
+F:/hse-sprint07/worktrees/wt-int                             a4504c6 [local/prod-closure-sprint07]
+F:/hse-sprint07/worktrees/wt-wpa                             75afa0f [sprint07/wp-a]
+F:/hse-sprint07/worktrees/wt-wpb                             333badc [sprint07/wp-b]
+F:/hse-sprint07/worktrees/wt-wpc                             519c890 [sprint07/wp-c]
+F:/hse-sprint07/worktrees/wt-wpd                             fc7c5a9 [sprint07/wp-d]
+F:/hse-sprint07/worktrees/wt-wpe                             0fb50ed [sprint07/wp-e]
+F:/hse-sprint07-fix02/clean-checkout                         c8fe0ff (detached HEAD)

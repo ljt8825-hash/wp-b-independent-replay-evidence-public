@@ -1,0 +1,10 @@
+== prod archive script JWT structure/sha256 ==
+_r6_cmp_api_sql.js sha256=2a2a12bf3fdf29b60853ad6f04553cd32e9395d1231eda830e7d58b9ec9e6633 guard=0 envref=0 literal=0 if_not=0
+_r6_confirm_api.js sha256=88049ef34ea2c41bc1fab9bd4d1ff770fb3c466fbcd6f3c520a445f9f0a4cfe3 guard=0 envref=0 literal=0 if_not=0
+_r6_gen_token.js sha256=b5525bfc25fa9a37d972380fec61c94fcb29cf365b255fc72c1cdb3c7b5c3cb3 guard=0 envref=0 literal=0 if_not=0
+_r6_probe_api.js sha256=6a5dfdb0843dcf7ca591f7c2eba3aaf2d45584af7cc2a98043dfa9318301a271 guard=0 envref=0 literal=0 if_not=0
+_r6_probe_bc.js sha256=a075c3eb0c66cf3fb1f57b00663690cf0319cf04e9b4eb8e705732a9136daee7 guard=0 envref=0 literal=0 if_not=0
+_r6_upload_api.js sha256=e429e7d3ecaf7c506923d729481b09aa21b5d59662e4c25caad93b6f7f95b556 guard=0 envref=0 literal=0 if_not=0
+== prod worker feishu adapter markers ==
+/opt/h5-mobile/worker/storage/feishuAdapter.js sha256=11b9a734b457079b388ab6fb2361b9040d0c002684d43283bbc85dbb301f8e78 open_feishu=1 bitable_v1=9 createRecord=3
+/opt/h5-mobile/worker/deploy.js sha256=bfa0a52b3f2d704af7bf71c0e21f3e0c9f4baf2631e6b370abdd3a35548cacee open_feishu=0 bitable_v1=0 createRecord=4

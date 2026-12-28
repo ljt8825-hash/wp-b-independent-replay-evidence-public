@@ -1,0 +1,50 @@
+== host ==
+VM-0-17-ubuntu
+5.15.0-181-generic
+== docker/psql ==
+docker=NOT_FOUND
+podman=NOT_FOUND
+nerdctl=NOT_FOUND
+psql=NOT_FOUND
+postgres=NOT_FOUND
+== services ==
+inactive
+inactive
+active
+active
+== hse-readonly git ==
+33c820a2ccca0a1d738546cfc0ade9da475c7cf3
+== archived scripts in readonly mirror ==
+/opt/hse-readonly/server/scripts/_archive/_r6_baseline.js
+/opt/hse-readonly/server/scripts/_archive/_r6_baseline_s8.js
+/opt/hse-readonly/server/scripts/_archive/_r6_check119.js
+/opt/hse-readonly/server/scripts/_archive/_r6_checkimp.js
+/opt/hse-readonly/server/scripts/_archive/_r6_checksoft.js
+/opt/hse-readonly/server/scripts/_archive/_r6_checkstate.js
+/opt/hse-readonly/server/scripts/_archive/_r6_cleanup.js
+/opt/hse-readonly/server/scripts/_archive/_r6_cmp_api_sql.js
+/opt/hse-readonly/server/scripts/_archive/_r6_confirm_api.js
+/opt/hse-readonly/server/scripts/_archive/_r6_gen_backfill.js
+/opt/hse-readonly/server/scripts/_archive/_r6_gen_token.js
+/opt/hse-readonly/server/scripts/_archive/_r6_probe_api.js
+/opt/hse-readonly/server/scripts/_archive/_r6_probe_bc.js
+/opt/hse-readonly/server/scripts/_archive/_r6_probe_cycle.js
+/opt/hse-readonly/server/scripts/_archive/_r6_probe_db.js
+/opt/hse-readonly/server/scripts/_archive/_r6_probe_grid2.js
+/opt/hse-readonly/server/scripts/_archive/_r6_probe_grid.js
+/opt/hse-readonly/server/scripts/_archive/_r6_probe_s9.js
+/opt/hse-readonly/server/scripts/_archive/_r6_probe_zhangzh.js
+/opt/hse-readonly/server/scripts/_archive/_r6_probe_zzh2.js
+/opt/hse-readonly/server/scripts/_archive/_r6_probe_zzh_grid.js
+/opt/hse-readonly/server/scripts/_archive/_r6_schema.js
+/opt/hse-readonly/server/scripts/_archive/_r6_state.js
+/opt/hse-readonly/server/scripts/_archive/_r6_tables.js
+/opt/hse-readonly/server/scripts/_archive/_r6_trig.js
+/opt/hse-readonly/server/scripts/_archive/_r6_upload_api.js
+/opt/hse-readonly/server/scripts/_archive/_r6_users.js
+/opt/hse-readonly/server/scripts/_archive/_r6_verify_clean.js
+/opt/hse-readonly/server/scripts/_archive/_r6_verify_s8.js
+== h5-mobile direct feishu markers ==
+0
+== etc h5-mobile files ==
+h5-mobile.env

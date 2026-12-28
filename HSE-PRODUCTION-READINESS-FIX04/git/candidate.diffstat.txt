@@ -1,0 +1,14 @@
+ .../sprint07-fix04-archive-jwt.unit.test.js        | 133 ++++
+ ...7-fix04-miniprogram-contract-audit.unit.test.js | 208 ++++++
+ ...nt07-integration-mobile-call-audit.unit.test.js |  16 +-
+ server/db/audit/t3-schema-compat-audit.json        |   2 +-
+ .../db/migrations/010_r04_mobile_v1_operations.sql | 382 ++++++++---
+ .../rollback/010_r04_mobile_v1_operations_down.sql | 303 +++++++--
+ server/scripts/_archive/_r6_cmp_api_sql.js         |  14 +-
+ server/scripts/_archive/_r6_confirm_api.js         |  12 +-
+ server/scripts/_archive/_r6_gen_token.js           |  12 +-
+ server/scripts/_archive/_r6_probe_api.js           |  12 +-
+ server/scripts/_archive/_r6_probe_bc.js            |  12 +-
+ server/scripts/_archive/_r6_upload_api.js          |  12 +-
+ server/scripts/audit-miniprogram-mobile-calls.cjs  | 755 ++++++++++++++++++---
+ 13 files changed, 1590 insertions(+), 283 deletions(-)

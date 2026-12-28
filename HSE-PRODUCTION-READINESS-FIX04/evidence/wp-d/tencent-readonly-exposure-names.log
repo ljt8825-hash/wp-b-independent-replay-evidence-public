@@ -1,0 +1,11 @@
+_r6_cmp_api_sql.js=JWT_SECRET_REFERENCE_NO_LITERAL
+_r6_confirm_api.js=JWT_SECRET_REFERENCE_NO_LITERAL
+_r6_gen_token.js=JWT_SECRET_REFERENCE_NO_LITERAL
+_r6_probe_api.js=JWT_SECRET_REFERENCE_NO_LITERAL
+_r6_probe_bc.js=JWT_SECRET_REFERENCE_NO_LITERAL
+_r6_upload_api.js=JWT_SECRET_REFERENCE_NO_LITERAL
+== h5 direct feishu file markers ==
+/opt/h5-mobile/worker/deploy.js marker_lines=0
+/opt/h5-mobile/worker/src/feishuAdapter.js=MISSING
+== env var names only (no values) ==
+sed: can't read /etc/h5-mobile/h5-mobile.env: Permission denied

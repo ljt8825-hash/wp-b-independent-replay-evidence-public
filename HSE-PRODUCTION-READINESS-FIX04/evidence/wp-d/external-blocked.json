@@ -1,0 +1,42 @@
+{
+  "schema": "hse.fix04.wp-d.external-blocked.v1",
+  "checked_at": "2026-12-28",
+  "D1_docker": {
+    "status": "EXTERNAL_BLOCKED",
+    "local_windows": "docker/podman/nerdctl NOT_FOUND; WSL has no installed distro",
+    "tencent_prod_host": "docker/podman/nerdctl NOT_FOUND; docker.service/podman.service inactive",
+    "prepared": [
+      "reference/docker-isolated-validation.sh",
+      "reference/docker-isolated-validation.README.md",
+      "deploy/docker-compose.production.yml",
+      "deploy/Dockerfile.backend",
+      "deploy/.env.production.example"
+    ],
+    "not_verified": ["real image build", "container start/health", "restart/abnormal exit recovery", "worker lease recovery in container"]
+  },
+  "D2_prod_pg": {
+    "status": "EXTERNAL_BLOCKED",
+    "reason": "no production readonly PG credential/account injected (local env names check empty; production host has no psql client and /etc/h5-mobile/h5-mobile.env is permission denied); no production connection attempted",
+    "prepared": [
+      "reference/fix04-prod-readonly-precheck.sql",
+      "reference/sprint07-prod-schema-readonly-check.sql (reused from FIX02/FIX03 package)",
+      "isolated readonly dry-run evidence"
+    ],
+    "not_verified": ["production version/settings", "production table/column/index/schema_migrations state", "candidate-vs-production diff"]
+  },
+  "D3_feishu": {
+    "status": "EXTERNAL_APPROVAL_REQUIRED",
+    "observed_readonly": "tencent /opt/h5-mobile/worker/storage/feishuAdapter.js contains open.feishu.cn(1) + bitable/v1(9) + createRecord(3); production H5 /api/* -> old worker direct-write path remains; no permission change or worker stop executed",
+    "prepared": ["Feishu cutover/rollback checklist in delivery report"]
+  },
+  "D4_cos": {
+    "status": "EXTERNAL_BLOCKED",
+    "reason": "no COS test bucket credentials present in local environment/package; no real upload/download/permission test executed",
+    "prepared": ["reference COS/WeChat test plan and acceptance checklist"]
+  },
+  "D5_wechat_miniprogram": {
+    "status": "EXTERNAL_BLOCKED",
+    "d_drive_inventory": "D:\\WeChatProjects\\miniprogram-1 exists, 157 files, 1329792 bytes, read-only; not copied or modified",
+    "reason": "no real WeChat test AppID/secret/test account/real-device session available; no production WeChat config change"
+  }
+}

@@ -1,0 +1,4199 @@
+{
+  "schema": "hse.miniprogram-mobile-contract-audit.v3",
+  "existing_express_v1_routes": [
+    "GET /api/mobile/v1/me",
+    "GET /api/mobile/v1/menus",
+    "POST /api/mobile/v1/account/password",
+    "GET /api/mobile/v1/roster",
+    "GET /api/mobile/v1/org/subordinates",
+    "GET /api/mobile/v1/hazard/detail",
+    "GET /api/mobile/v1/hazard/list",
+    "POST /api/mobile/v1/hazard/ai-fill",
+    "POST /api/mobile/v1/hazard/assign",
+    "GET /api/mobile/v1/hazard/assignable",
+    "POST /api/mobile/v1/hazard/rectify",
+    "POST /api/mobile/v1/hazard/review",
+    "POST /api/mobile/v1/hazard/submit",
+    "GET /api/mobile/v1/hazard/todos",
+    "GET /api/mobile/v1/patrol/meta",
+    "GET /api/mobile/v1/patrol/records",
+    "POST /api/mobile/v1/patrol/attach",
+    "POST /api/mobile/v1/patrol/submit",
+    "POST /api/mobile/v1/assign",
+    "POST /api/mobile/v1/assign/complete",
+    "GET /api/mobile/v1/dispatched",
+    "GET /api/mobile/v1/summary",
+    "GET /api/mobile/v1/inbox",
+    "POST /api/mobile/v1/training/detail",
+    "POST /api/mobile/v1/training/list",
+    "POST /api/mobile/v1/training/submit",
+    "POST /api/mobile/v1/training/summary",
+    "POST /api/mobile/v1/training/todos",
+    "POST /api/mobile/v1/training/inspect/candidates",
+    "POST /api/mobile/v1/training/onboard/candidates",
+    "POST /api/mobile/v1/training/onboard/submit",
+    "POST /api/mobile/v1/training/review",
+    "POST /api/mobile/v1/attachments",
+    "GET /api/mobile/v1/attachments/:id/url",
+    "POST /api/mobile/v1/activities"
+  ],
+  "express_v1_route_count": 35,
+  "express_v1_routes": [
+    {
+      "method": "GET",
+      "path": "/api/mobile/v1/me",
+      "route_definition": "/api/mobile/v1/me",
+      "file": "server/routes/mobileV1Profile.js",
+      "mount_prefix": "/api/mobile/v1",
+      "mounted": true,
+      "path_params": [],
+      "query_params": [],
+      "body_params": [],
+      "body_accepts_any": false,
+      "multipart_fields": [],
+      "service_calls": [
+        "resolveMobileCapabilities"
+      ],
+      "business_handler": true,
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_ok": true,
+      "auth_indicators": [
+        "req\\.user\\b",
+        "req\\.actor\\b"
+      ],
+      "permission_codes": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/mobile/v1/menus",
+      "route_definition": "/api/mobile/v1/menus",
+      "file": "server/routes/mobileV1Profile.js",
+      "mount_prefix": "/api/mobile/v1",
+      "mounted": true,
+      "path_params": [],
+      "query_params": [],
+      "body_params": [],
+      "body_accepts_any": false,
+      "multipart_fields": [],
+      "service_calls": [
+        "resolveMobileCapabilities"
+      ],
+      "business_handler": true,
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_ok": true,
+      "auth_indicators": [
+        "req\\.user\\b",
+        "req\\.actor\\b"
+      ],
+      "permission_codes": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/account/password",
+      "route_definition": "/api/mobile/v1/account/password",
+      "file": "server/routes/mobileV1Legacy.js",
+      "mount_prefix": "/api/mobile/v1",
+      "mounted": true,
+      "path_params": [],
+      "query_params": [],
+      "body_params": [
+        "confirmPassword",
+        "confirm_password",
+        "newPassword",
+        "new_password",
+        "oldPassword",
+        "old_password"
+      ],
+      "body_accepts_any": true,
+      "multipart_fields": [],
+      "service_calls": [
+        "mobileV1OpsService.changePassword",
+        "changePassword"
+      ],
+      "business_handler": true,
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_ok": true,
+      "auth_indicators": [],
+      "permission_codes": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/mobile/v1/roster",
+      "route_definition": "/api/mobile/v1/roster",
+      "file": "server/routes/mobileV1Legacy.js",
+      "mount_prefix": "/api/mobile/v1",
+      "mounted": true,
+      "path_params": [],
+      "query_params": [
+        "limit",
+        "q"
+      ],
+      "body_params": [],
+      "body_accepts_any": false,
+      "multipart_fields": [],
+      "service_calls": [
+        "mobileV1OpsService.listRoster"
+      ],
+      "business_handler": true,
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_ok": true,
+      "auth_indicators": [],
+      "permission_codes": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/mobile/v1/org/subordinates",
+      "route_definition": "/api/mobile/v1/org/subordinates",
+      "file": "server/routes/mobileV1Legacy.js",
+      "mount_prefix": "/api/mobile/v1",
+      "mounted": true,
+      "path_params": [],
+      "query_params": [
+        "under"
+      ],
+      "body_params": [],
+      "body_accepts_any": false,
+      "multipart_fields": [],
+      "service_calls": [
+        "mobileV1OpsService.listSubordinates"
+      ],
+      "business_handler": true,
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_ok": true,
+      "auth_indicators": [],
+      "permission_codes": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/mobile/v1/hazard/detail",
+      "route_definition": "/api/mobile/v1/hazard/detail",
+      "file": "server/routes/mobileV1Legacy.js",
+      "mount_prefix": "/api/mobile/v1",
+      "mounted": true,
+      "path_params": [],
+      "query_params": [
+        "id",
+        "record_id"
+      ],
+      "body_params": [],
+      "body_accepts_any": false,
+      "multipart_fields": [],
+      "service_calls": [
+        "mobileV1OpsService.getHazardDetail"
+      ],
+      "business_handler": true,
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_ok": true,
+      "auth_indicators": [],
+      "permission_codes": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/mobile/v1/hazard/list",
+      "route_definition": "/api/mobile/v1/hazard/list",
+      "file": "server/routes/mobileV1Legacy.js",
+      "mount_prefix": "/api/mobile/v1",
+      "mounted": true,
+      "path_params": [],
+      "query_params": [
+        "scope",
+        "status"
+      ],
+      "body_params": [],
+      "body_accepts_any": false,
+      "multipart_fields": [],
+      "service_calls": [
+        "mobileV1OpsService.listHazards"
+      ],
+      "business_handler": true,
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_ok": true,
+      "auth_indicators": [],
+      "permission_codes": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/hazard/ai-fill",
+      "route_definition": "/api/mobile/v1/hazard/ai-fill",
+      "file": "server/routes/mobileV1Legacy.js",
+      "mount_prefix": "/api/mobile/v1",
+      "mounted": true,
+      "path_params": [],
+      "query_params": [],
+      "body_params": [],
+      "body_accepts_any": true,
+      "multipart_fields": [],
+      "service_calls": [
+        "mobileV1OpsService.hazardAiFill"
+      ],
+      "business_handler": true,
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_ok": true,
+      "auth_indicators": [],
+      "permission_codes": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/hazard/assign",
+      "route_definition": "/api/mobile/v1/hazard/assign",
+      "file": "server/routes/mobileV1Legacy.js",
+      "mount_prefix": "/api/mobile/v1",
+      "mounted": true,
+      "path_params": [],
+      "query_params": [],
+      "body_params": [
+        "assignee_code",
+        "assignee_id",
+        "assignee_name",
+        "deadline",
+        "employee_code",
+        "id",
+        "note",
+        "record_id"
+      ],
+      "body_accepts_any": true,
+      "multipart_fields": [],
+      "service_calls": [
+        "mobileV1OpsService.assignHazard"
+      ],
+      "business_handler": true,
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_ok": true,
+      "auth_indicators": [],
+      "permission_codes": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/mobile/v1/hazard/assignable",
+      "route_definition": "/api/mobile/v1/hazard/assignable",
+      "file": "server/routes/mobileV1Legacy.js",
+      "mount_prefix": "/api/mobile/v1",
+      "mounted": true,
+      "path_params": [],
+      "query_params": [
+        "q"
+      ],
+      "body_params": [],
+      "body_accepts_any": false,
+      "multipart_fields": [],
+      "service_calls": [
+        "mobileV1OpsService.listHazardAssignable"
+      ],
+      "business_handler": true,
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_ok": true,
+      "auth_indicators": [],
+      "permission_codes": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/hazard/rectify",
+      "route_definition": "/api/mobile/v1/hazard/rectify",
+      "file": "server/routes/mobileV1Legacy.js",
+      "mount_prefix": "/api/mobile/v1",
+      "mounted": true,
+      "path_params": [],
+      "query_params": [],
+      "body_params": [
+        "id",
+        "note",
+        "photo_tokens",
+        "record_id"
+      ],
+      "body_accepts_any": true,
+      "multipart_fields": [],
+      "service_calls": [
+        "mobileV1OpsService.rectifyHazard"
+      ],
+      "business_handler": true,
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_ok": true,
+      "auth_indicators": [],
+      "permission_codes": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/hazard/review",
+      "route_definition": "/api/mobile/v1/hazard/review",
+      "file": "server/routes/mobileV1Legacy.js",
+      "mount_prefix": "/api/mobile/v1",
+      "mounted": true,
+      "path_params": [],
+      "query_params": [],
+      "body_params": [
+        "comment",
+        "id",
+        "note",
+        "record_id",
+        "result",
+        "review_result"
+      ],
+      "body_accepts_any": true,
+      "multipart_fields": [],
+      "service_calls": [
+        "mobileV1OpsService.reviewHazard"
+      ],
+      "business_handler": true,
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_ok": true,
+      "auth_indicators": [],
+      "permission_codes": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/hazard/submit",
+      "route_definition": "/api/mobile/v1/hazard/submit",
+      "file": "server/routes/mobileV1Legacy.js",
+      "mount_prefix": "/api/mobile/v1",
+      "mounted": true,
+      "path_params": [],
+      "query_params": [],
+      "body_params": [
+        "category",
+        "clientRequestId",
+        "client_request_id",
+        "description",
+        "hazard_date",
+        "latitude",
+        "level",
+        "location",
+        "longitude",
+        "major_hazard",
+        "photo_tokens",
+        "rectify_basis",
+        "rectify_suggestion",
+        "risk_level",
+        "source",
+        "three_violation",
+        "town",
+        "township"
+      ],
+      "body_accepts_any": true,
+      "multipart_fields": [],
+      "service_calls": [
+        "mobileV1OpsService.submitHazard"
+      ],
+      "business_handler": true,
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_ok": true,
+      "auth_indicators": [],
+      "permission_codes": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/mobile/v1/hazard/todos",
+      "route_definition": "/api/mobile/v1/hazard/todos",
+      "file": "server/routes/mobileV1Legacy.js",
+      "mount_prefix": "/api/mobile/v1",
+      "mounted": true,
+      "path_params": [],
+      "query_params": [
+        "employeeId"
+      ],
+      "body_params": [],
+      "body_accepts_any": false,
+      "multipart_fields": [],
+      "service_calls": [
+        "mobileV1OpsService.hazardTodos"
+      ],
+      "business_handler": true,
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_ok": true,
+      "auth_indicators": [],
+      "permission_codes": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/mobile/v1/patrol/meta",
+      "route_definition": "/api/mobile/v1/patrol/meta",
+      "file": "server/routes/mobileV1Legacy.js",
+      "mount_prefix": "/api/mobile/v1",
+      "mounted": true,
+      "path_params": [],
+      "query_params": [
+        "employeeCode",
+        "employeeId",
+        "employeeName"
+      ],
+      "body_params": [],
+      "body_accepts_any": false,
+      "multipart_fields": [],
+      "service_calls": [
+        "mobileV1OpsService.getPatrolMeta"
+      ],
+      "business_handler": true,
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_ok": true,
+      "auth_indicators": [],
+      "permission_codes": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/mobile/v1/patrol/records",
+      "route_definition": "/api/mobile/v1/patrol/records",
+      "file": "server/routes/mobileV1Legacy.js",
+      "mount_prefix": "/api/mobile/v1",
+      "mounted": true,
+      "path_params": [],
+      "query_params": [
+        "id",
+        "limit",
+        "mine",
+        "month",
+        "offset",
+        "record_id"
+      ],
+      "body_params": [],
+      "body_accepts_any": false,
+      "multipart_fields": [],
+      "service_calls": [
+        "mobileV1OpsService.getPatrolRecord",
+        "mobileV1OpsService.listPatrolRecords"
+      ],
+      "business_handler": true,
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_ok": true,
+      "auth_indicators": [],
+      "permission_codes": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/patrol/attach",
+      "route_definition": "/api/mobile/v1/patrol/attach",
+      "file": "server/routes/mobileV1Legacy.js",
+      "mount_prefix": "/api/mobile/v1",
+      "mounted": true,
+      "path_params": [],
+      "query_params": [],
+      "body_params": [
+        "id",
+        "kind",
+        "photo_tokens",
+        "record_id"
+      ],
+      "body_accepts_any": true,
+      "multipart_fields": [],
+      "service_calls": [
+        "mobileV1OpsService.attachPatrol"
+      ],
+      "business_handler": true,
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_ok": true,
+      "auth_indicators": [],
+      "permission_codes": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/patrol/submit",
+      "route_definition": "/api/mobile/v1/patrol/submit",
+      "file": "server/routes/mobileV1Legacy.js",
+      "mount_prefix": "/api/mobile/v1",
+      "mounted": true,
+      "path_params": [],
+      "query_params": [],
+      "body_params": [
+        "assignee_name",
+        "clientRequestId",
+        "client_request_id",
+        "description",
+        "grid",
+        "inspection_date",
+        "inspection_time",
+        "inspection_time_local",
+        "is_violation",
+        "person_name",
+        "photo_taken",
+        "photo_tokens",
+        "problem_type",
+        "source",
+        "town",
+        "violation",
+        "violation_desc",
+        "violation_people"
+      ],
+      "body_accepts_any": true,
+      "multipart_fields": [],
+      "service_calls": [
+        "mobileV1OpsService.submitPatrol"
+      ],
+      "business_handler": true,
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_ok": true,
+      "auth_indicators": [],
+      "permission_codes": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/assign",
+      "route_definition": "/api/mobile/v1/assign",
+      "file": "server/routes/mobileV1Legacy.js",
+      "mount_prefix": "/api/mobile/v1",
+      "mounted": true,
+      "path_params": [],
+      "query_params": [],
+      "body_params": [
+        "assignee_code",
+        "assignee_id",
+        "assignee_name",
+        "clientRequestId",
+        "client_request_id",
+        "deadline",
+        "employee_code",
+        "note",
+        "patrol_record_id",
+        "record_id",
+        "town"
+      ],
+      "body_accepts_any": true,
+      "multipart_fields": [],
+      "service_calls": [
+        "mobileV1OpsService.createTask"
+      ],
+      "business_handler": true,
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_ok": true,
+      "auth_indicators": [],
+      "permission_codes": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/assign/complete",
+      "route_definition": "/api/mobile/v1/assign/complete",
+      "file": "server/routes/mobileV1Legacy.js",
+      "mount_prefix": "/api/mobile/v1",
+      "mounted": true,
+      "path_params": [],
+      "query_params": [],
+      "body_params": [
+        "id",
+        "note",
+        "photo_tokens",
+        "record_id"
+      ],
+      "body_accepts_any": true,
+      "multipart_fields": [],
+      "service_calls": [
+        "mobileV1OpsService.completeTask"
+      ],
+      "business_handler": true,
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_ok": true,
+      "auth_indicators": [],
+      "permission_codes": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/mobile/v1/dispatched",
+      "route_definition": "/api/mobile/v1/dispatched",
+      "file": "server/routes/mobileV1Legacy.js",
+      "mount_prefix": "/api/mobile/v1",
+      "mounted": true,
+      "path_params": [],
+      "query_params": [
+        "employeeId"
+      ],
+      "body_params": [],
+      "body_accepts_any": false,
+      "multipart_fields": [],
+      "service_calls": [
+        "mobileV1OpsService.listDispatched"
+      ],
+      "business_handler": true,
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_ok": true,
+      "auth_indicators": [],
+      "permission_codes": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/mobile/v1/summary",
+      "route_definition": "/api/mobile/v1/summary",
+      "file": "server/routes/mobileV1Legacy.js",
+      "mount_prefix": "/api/mobile/v1",
+      "mounted": true,
+      "path_params": [],
+      "query_params": [
+        "employeeId"
+      ],
+      "body_params": [],
+      "body_accepts_any": false,
+      "multipart_fields": [],
+      "service_calls": [
+        "mobileV1OpsService.getSummary"
+      ],
+      "business_handler": true,
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_ok": true,
+      "auth_indicators": [],
+      "permission_codes": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/mobile/v1/inbox",
+      "route_definition": "/api/mobile/v1/inbox",
+      "file": "server/routes/mobileV1Legacy.js",
+      "mount_prefix": "/api/mobile/v1",
+      "mounted": true,
+      "path_params": [],
+      "query_params": [
+        "employeeId",
+        "employeeName"
+      ],
+      "body_params": [],
+      "body_accepts_any": false,
+      "multipart_fields": [],
+      "service_calls": [
+        "mobileV1OpsService.listInbox"
+      ],
+      "business_handler": true,
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_ok": true,
+      "auth_indicators": [],
+      "permission_codes": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/training/detail",
+      "route_definition": "/api/mobile/v1/training/detail",
+      "file": "server/routes/mobileV1Legacy.js",
+      "mount_prefix": "/api/mobile/v1",
+      "mounted": true,
+      "path_params": [],
+      "query_params": [],
+      "body_params": [
+        "id",
+        "recordId",
+        "record_id"
+      ],
+      "body_accepts_any": true,
+      "multipart_fields": [],
+      "service_calls": [
+        "mobileV1OpsService.trainingDetail"
+      ],
+      "business_handler": true,
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_ok": true,
+      "auth_indicators": [],
+      "permission_codes": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/training/list",
+      "route_definition": "/api/mobile/v1/training/list",
+      "file": "server/routes/mobileV1Legacy.js",
+      "mount_prefix": "/api/mobile/v1",
+      "mounted": true,
+      "path_params": [],
+      "query_params": [],
+      "body_params": [
+        "month",
+        "town"
+      ],
+      "body_accepts_any": true,
+      "multipart_fields": [],
+      "service_calls": [
+        "mobileV1OpsService.listTraining"
+      ],
+      "business_handler": true,
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_ok": true,
+      "auth_indicators": [],
+      "permission_codes": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/training/submit",
+      "route_definition": "/api/mobile/v1/training/submit",
+      "file": "server/routes/mobileV1Legacy.js",
+      "mount_prefix": "/api/mobile/v1",
+      "mounted": true,
+      "path_params": [],
+      "query_params": [],
+      "body_params": [
+        "clientRequestId",
+        "client_request_id",
+        "items",
+        "month",
+        "note"
+      ],
+      "body_accepts_any": true,
+      "multipart_fields": [],
+      "service_calls": [
+        "mobileV1OpsService.submitTraining"
+      ],
+      "business_handler": true,
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_ok": true,
+      "auth_indicators": [],
+      "permission_codes": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/training/summary",
+      "route_definition": "/api/mobile/v1/training/summary",
+      "file": "server/routes/mobileV1Legacy.js",
+      "mount_prefix": "/api/mobile/v1",
+      "mounted": true,
+      "path_params": [],
+      "query_params": [],
+      "body_params": [
+        "month"
+      ],
+      "body_accepts_any": true,
+      "multipart_fields": [],
+      "service_calls": [
+        "mobileV1OpsService.trainingSummary"
+      ],
+      "business_handler": true,
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_ok": true,
+      "auth_indicators": [],
+      "permission_codes": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/training/todos",
+      "route_definition": "/api/mobile/v1/training/todos",
+      "file": "server/routes/mobileV1Legacy.js",
+      "mount_prefix": "/api/mobile/v1",
+      "mounted": true,
+      "path_params": [],
+      "query_params": [],
+      "body_params": [
+        "employeeId"
+      ],
+      "body_accepts_any": true,
+      "multipart_fields": [],
+      "service_calls": [
+        "mobileV1OpsService.trainingTodos"
+      ],
+      "business_handler": true,
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_ok": true,
+      "auth_indicators": [],
+      "permission_codes": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/training/inspect/candidates",
+      "route_definition": "/api/mobile/v1/training/inspect/candidates",
+      "file": "server/routes/mobileV1Legacy.js",
+      "mount_prefix": "/api/mobile/v1",
+      "mounted": true,
+      "path_params": [],
+      "query_params": [],
+      "body_params": [
+        "month"
+      ],
+      "body_accepts_any": true,
+      "multipart_fields": [],
+      "service_calls": [
+        "mobileV1OpsService.inspectCandidates"
+      ],
+      "business_handler": true,
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_ok": true,
+      "auth_indicators": [],
+      "permission_codes": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/training/onboard/candidates",
+      "route_definition": "/api/mobile/v1/training/onboard/candidates",
+      "file": "server/routes/mobileV1Legacy.js",
+      "mount_prefix": "/api/mobile/v1",
+      "mounted": true,
+      "path_params": [],
+      "query_params": [],
+      "body_params": [
+        "month"
+      ],
+      "body_accepts_any": true,
+      "multipart_fields": [],
+      "service_calls": [
+        "mobileV1OpsService.onboardCandidates"
+      ],
+      "business_handler": true,
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_ok": true,
+      "auth_indicators": [],
+      "permission_codes": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/training/onboard/submit",
+      "route_definition": "/api/mobile/v1/training/onboard/submit",
+      "file": "server/routes/mobileV1Legacy.js",
+      "mount_prefix": "/api/mobile/v1",
+      "mounted": true,
+      "path_params": [],
+      "query_params": [],
+      "body_params": [
+        "clientRequestId",
+        "client_request_id",
+        "employees",
+        "month"
+      ],
+      "body_accepts_any": true,
+      "multipart_fields": [],
+      "service_calls": [
+        "mobileV1OpsService.submitOnboard"
+      ],
+      "business_handler": true,
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_ok": true,
+      "auth_indicators": [],
+      "permission_codes": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/training/review",
+      "route_definition": "/api/mobile/v1/training/review",
+      "file": "server/routes/mobileV1Legacy.js",
+      "mount_prefix": "/api/mobile/v1",
+      "mounted": true,
+      "path_params": [],
+      "query_params": [],
+      "body_params": [
+        "action",
+        "id",
+        "note",
+        "reason",
+        "recordId",
+        "record_id",
+        "rejectReason",
+        "result"
+      ],
+      "body_accepts_any": true,
+      "multipart_fields": [],
+      "service_calls": [
+        "mobileV1OpsService.reviewTraining"
+      ],
+      "business_handler": true,
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_ok": true,
+      "auth_indicators": [],
+      "permission_codes": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/attachments",
+      "route_definition": "/api/mobile/v1/attachments/",
+      "file": "server/routes/mobileV1Attachments.js",
+      "mount_prefix": "/api/mobile/v1/attachments",
+      "mounted": true,
+      "path_params": [],
+      "query_params": [],
+      "body_params": [
+        "file",
+        "slot"
+      ],
+      "body_accepts_any": true,
+      "multipart_fields": [
+        "file"
+      ],
+      "service_calls": [
+        "uploadAttachment"
+      ],
+      "business_handler": true,
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_ok": true,
+      "auth_indicators": [
+        "req\\.user\\b",
+        "req\\.actor\\b"
+      ],
+      "permission_codes": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/mobile/v1/attachments/:id/url",
+      "route_definition": "/api/mobile/v1/attachments/:id/url",
+      "file": "server/routes/mobileV1Attachments.js",
+      "mount_prefix": "/api/mobile/v1/attachments",
+      "mounted": true,
+      "path_params": [
+        "id"
+      ],
+      "query_params": [],
+      "body_params": [],
+      "body_accepts_any": false,
+      "multipart_fields": [],
+      "service_calls": [
+        "getAttachmentDownloadUrl"
+      ],
+      "business_handler": true,
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_ok": true,
+      "auth_indicators": [
+        "req\\.user\\b",
+        "req\\.actor\\b"
+      ],
+      "permission_codes": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/activities",
+      "route_definition": "/api/mobile/v1/activities/",
+      "file": "server/routes/mobileV1Activities.js",
+      "mount_prefix": "/api/mobile/v1/activities",
+      "mounted": true,
+      "path_params": [],
+      "query_params": [],
+      "body_params": [],
+      "body_accepts_any": true,
+      "multipart_fields": [],
+      "service_calls": [
+        "getPermissionsForRole",
+        "hasAnyPermission",
+        "createActivityWithOutbox"
+      ],
+      "business_handler": true,
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_ok": true,
+      "auth_indicators": [
+        "req\\.user\\b",
+        "req\\.actor\\b",
+        "hasAnyPermission\\s*\\(",
+        "getPermissionsForRole\\s*\\("
+      ],
+      "permission_codes": [
+        "hse:mobile:activity:submit-monthly",
+        "hse:mobile:activity:submit-town"
+      ]
+    }
+  ],
+  "interface_mapping": [
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/account/password",
+      "mounted": true,
+      "business_handler": true,
+      "auth_ok": true,
+      "path_params": [],
+      "query_params": [],
+      "body_params": [
+        "confirmPassword",
+        "confirm_password",
+        "newPassword",
+        "new_password",
+        "oldPassword",
+        "old_password"
+      ],
+      "body_accepts_any": true,
+      "multipart_fields": [],
+      "service_calls": [
+        "mobileV1OpsService.changePassword",
+        "changePassword"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_indicators": [],
+      "permission_codes": [],
+      "call_count": 1,
+      "call_sites": [
+        "miniprogram/miniprogram/pages/password/password.ts:58"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/activities",
+      "mounted": true,
+      "business_handler": true,
+      "auth_ok": true,
+      "path_params": [],
+      "query_params": [],
+      "body_params": [],
+      "body_accepts_any": true,
+      "multipart_fields": [],
+      "service_calls": [
+        "getPermissionsForRole",
+        "hasAnyPermission",
+        "createActivityWithOutbox"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_indicators": [
+        "req\\.user\\b",
+        "req\\.actor\\b",
+        "hasAnyPermission\\s*\\(",
+        "getPermissionsForRole\\s*\\("
+      ],
+      "permission_codes": [
+        "hse:mobile:activity:submit-monthly",
+        "hse:mobile:activity:submit-town"
+      ],
+      "call_count": 0,
+      "call_sites": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/assign",
+      "mounted": true,
+      "business_handler": true,
+      "auth_ok": true,
+      "path_params": [],
+      "query_params": [],
+      "body_params": [
+        "assignee_code",
+        "assignee_id",
+        "assignee_name",
+        "clientRequestId",
+        "client_request_id",
+        "deadline",
+        "employee_code",
+        "note",
+        "patrol_record_id",
+        "record_id",
+        "town"
+      ],
+      "body_accepts_any": true,
+      "multipart_fields": [],
+      "service_calls": [
+        "mobileV1OpsService.createTask"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_indicators": [],
+      "permission_codes": [],
+      "call_count": 1,
+      "call_sites": [
+        "miniprogram/miniprogram/pages/rectify/rectify.ts:129"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/assign/complete",
+      "mounted": true,
+      "business_handler": true,
+      "auth_ok": true,
+      "path_params": [],
+      "query_params": [],
+      "body_params": [
+        "id",
+        "note",
+        "photo_tokens",
+        "record_id"
+      ],
+      "body_accepts_any": true,
+      "multipart_fields": [],
+      "service_calls": [
+        "mobileV1OpsService.completeTask"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_indicators": [],
+      "permission_codes": [],
+      "call_count": 1,
+      "call_sites": [
+        "miniprogram/miniprogram/pages/rectify/rectify.ts:69"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/attachments",
+      "mounted": true,
+      "business_handler": true,
+      "auth_ok": true,
+      "path_params": [],
+      "query_params": [],
+      "body_params": [
+        "file",
+        "slot"
+      ],
+      "body_accepts_any": true,
+      "multipart_fields": [
+        "file"
+      ],
+      "service_calls": [
+        "uploadAttachment"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_indicators": [
+        "req\\.user\\b",
+        "req\\.actor\\b"
+      ],
+      "permission_codes": [],
+      "call_count": 1,
+      "call_sites": [
+        "miniprogram/miniprogram/utils/request.ts:340"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/mobile/v1/attachments/:id/url",
+      "mounted": true,
+      "business_handler": true,
+      "auth_ok": true,
+      "path_params": [
+        "id"
+      ],
+      "query_params": [],
+      "body_params": [],
+      "body_accepts_any": false,
+      "multipart_fields": [],
+      "service_calls": [
+        "getAttachmentDownloadUrl"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_indicators": [
+        "req\\.user\\b",
+        "req\\.actor\\b"
+      ],
+      "permission_codes": [],
+      "call_count": 1,
+      "call_sites": [
+        "miniprogram/miniprogram/utils/request.ts:412"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/mobile/v1/dispatched",
+      "mounted": true,
+      "business_handler": true,
+      "auth_ok": true,
+      "path_params": [],
+      "query_params": [
+        "employeeId"
+      ],
+      "body_params": [],
+      "body_accepts_any": false,
+      "multipart_fields": [],
+      "service_calls": [
+        "mobileV1OpsService.listDispatched"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_indicators": [],
+      "permission_codes": [],
+      "call_count": 2,
+      "call_sites": [
+        "miniprogram/miniprogram/pages/records/records.ts:134",
+        "miniprogram/miniprogram/pages/stat/stat.ts:102"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/hazard/ai-fill",
+      "mounted": true,
+      "business_handler": true,
+      "auth_ok": true,
+      "path_params": [],
+      "query_params": [],
+      "body_params": [],
+      "body_accepts_any": true,
+      "multipart_fields": [],
+      "service_calls": [
+        "mobileV1OpsService.hazardAiFill"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_indicators": [],
+      "permission_codes": [],
+      "call_count": 1,
+      "call_sites": [
+        "miniprogram/miniprogram/pages/hazard/form/form.ts:97"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/hazard/assign",
+      "mounted": true,
+      "business_handler": true,
+      "auth_ok": true,
+      "path_params": [],
+      "query_params": [],
+      "body_params": [
+        "assignee_code",
+        "assignee_id",
+        "assignee_name",
+        "deadline",
+        "employee_code",
+        "id",
+        "note",
+        "record_id"
+      ],
+      "body_accepts_any": true,
+      "multipart_fields": [],
+      "service_calls": [
+        "mobileV1OpsService.assignHazard"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_indicators": [],
+      "permission_codes": [],
+      "call_count": 1,
+      "call_sites": [
+        "miniprogram/miniprogram/pages/hazard/assign/assign.ts:130"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/mobile/v1/hazard/assignable",
+      "mounted": true,
+      "business_handler": true,
+      "auth_ok": true,
+      "path_params": [],
+      "query_params": [
+        "q"
+      ],
+      "body_params": [],
+      "body_accepts_any": false,
+      "multipart_fields": [],
+      "service_calls": [
+        "mobileV1OpsService.listHazardAssignable"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_indicators": [],
+      "permission_codes": [],
+      "call_count": 1,
+      "call_sites": [
+        "miniprogram/miniprogram/pages/hazard/assign/assign.ts:82"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/mobile/v1/hazard/detail",
+      "mounted": true,
+      "business_handler": true,
+      "auth_ok": true,
+      "path_params": [],
+      "query_params": [
+        "id",
+        "record_id"
+      ],
+      "body_params": [],
+      "body_accepts_any": false,
+      "multipart_fields": [],
+      "service_calls": [
+        "mobileV1OpsService.getHazardDetail"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_indicators": [],
+      "permission_codes": [],
+      "call_count": 3,
+      "call_sites": [
+        "miniprogram/miniprogram/pages/hazard/assign/assign.ts:55",
+        "miniprogram/miniprogram/pages/hazard/detail/detail.ts:79",
+        "miniprogram/miniprogram/pages/hazard/rectify/rectify.ts:40"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/mobile/v1/hazard/list",
+      "mounted": true,
+      "business_handler": true,
+      "auth_ok": true,
+      "path_params": [],
+      "query_params": [
+        "scope",
+        "status"
+      ],
+      "body_params": [],
+      "body_accepts_any": false,
+      "multipart_fields": [],
+      "service_calls": [
+        "mobileV1OpsService.listHazards"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_indicators": [],
+      "permission_codes": [],
+      "call_count": 2,
+      "call_sites": [
+        "miniprogram/miniprogram/pages/hazard/list/list.ts:73",
+        "miniprogram/miniprogram/pages/hazard/review/review.ts:65"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/hazard/rectify",
+      "mounted": true,
+      "business_handler": true,
+      "auth_ok": true,
+      "path_params": [],
+      "query_params": [],
+      "body_params": [
+        "id",
+        "note",
+        "photo_tokens",
+        "record_id"
+      ],
+      "body_accepts_any": true,
+      "multipart_fields": [],
+      "service_calls": [
+        "mobileV1OpsService.rectifyHazard"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_indicators": [],
+      "permission_codes": [],
+      "call_count": 1,
+      "call_sites": [
+        "miniprogram/miniprogram/pages/hazard/rectify/rectify.ts:75"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/hazard/review",
+      "mounted": true,
+      "business_handler": true,
+      "auth_ok": true,
+      "path_params": [],
+      "query_params": [],
+      "body_params": [
+        "comment",
+        "id",
+        "note",
+        "record_id",
+        "result",
+        "review_result"
+      ],
+      "body_accepts_any": true,
+      "multipart_fields": [],
+      "service_calls": [
+        "mobileV1OpsService.reviewHazard"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_indicators": [],
+      "permission_codes": [],
+      "call_count": 1,
+      "call_sites": [
+        "miniprogram/miniprogram/pages/hazard/detail/detail.ts:154"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/hazard/submit",
+      "mounted": true,
+      "business_handler": true,
+      "auth_ok": true,
+      "path_params": [],
+      "query_params": [],
+      "body_params": [
+        "category",
+        "clientRequestId",
+        "client_request_id",
+        "description",
+        "hazard_date",
+        "latitude",
+        "level",
+        "location",
+        "longitude",
+        "major_hazard",
+        "photo_tokens",
+        "rectify_basis",
+        "rectify_suggestion",
+        "risk_level",
+        "source",
+        "three_violation",
+        "town",
+        "township"
+      ],
+      "body_accepts_any": true,
+      "multipart_fields": [],
+      "service_calls": [
+        "mobileV1OpsService.submitHazard"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_indicators": [],
+      "permission_codes": [],
+      "call_count": 1,
+      "call_sites": [
+        "miniprogram/miniprogram/pages/hazard/form/form.ts:192"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/mobile/v1/hazard/todos",
+      "mounted": true,
+      "business_handler": true,
+      "auth_ok": true,
+      "path_params": [],
+      "query_params": [
+        "employeeId"
+      ],
+      "body_params": [],
+      "body_accepts_any": false,
+      "multipart_fields": [],
+      "service_calls": [
+        "mobileV1OpsService.hazardTodos"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_indicators": [],
+      "permission_codes": [],
+      "call_count": 1,
+      "call_sites": [
+        "miniprogram/miniprogram/pages/hazard/todos/todos.ts:63"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/mobile/v1/inbox",
+      "mounted": true,
+      "business_handler": true,
+      "auth_ok": true,
+      "path_params": [],
+      "query_params": [
+        "employeeId",
+        "employeeName"
+      ],
+      "body_params": [],
+      "body_accepts_any": false,
+      "multipart_fields": [],
+      "service_calls": [
+        "mobileV1OpsService.listInbox"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_indicators": [],
+      "permission_codes": [],
+      "call_count": 4,
+      "call_sites": [
+        "miniprogram/miniprogram/pages/home/home.ts:136",
+        "miniprogram/miniprogram/pages/me/me.ts:47",
+        "miniprogram/miniprogram/pages/records/records.ts:157",
+        "miniprogram/miniprogram/pages/stat/stat.ts:117"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/mobile/v1/me",
+      "mounted": true,
+      "business_handler": true,
+      "auth_ok": true,
+      "path_params": [],
+      "query_params": [],
+      "body_params": [],
+      "body_accepts_any": false,
+      "multipart_fields": [],
+      "service_calls": [
+        "resolveMobileCapabilities"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_indicators": [
+        "req\\.user\\b",
+        "req\\.actor\\b"
+      ],
+      "permission_codes": [],
+      "call_count": 2,
+      "call_sites": [
+        "miniprogram/miniprogram/api/mobileV1.ts:148",
+        "miniprogram/miniprogram/pages/me/me.ts:71"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/mobile/v1/menus",
+      "mounted": true,
+      "business_handler": true,
+      "auth_ok": true,
+      "path_params": [],
+      "query_params": [],
+      "body_params": [],
+      "body_accepts_any": false,
+      "multipart_fields": [],
+      "service_calls": [
+        "resolveMobileCapabilities"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_indicators": [
+        "req\\.user\\b",
+        "req\\.actor\\b"
+      ],
+      "permission_codes": [],
+      "call_count": 0,
+      "call_sites": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/mobile/v1/org/subordinates",
+      "mounted": true,
+      "business_handler": true,
+      "auth_ok": true,
+      "path_params": [],
+      "query_params": [
+        "under"
+      ],
+      "body_params": [],
+      "body_accepts_any": false,
+      "multipart_fields": [],
+      "service_calls": [
+        "mobileV1OpsService.listSubordinates"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_indicators": [],
+      "permission_codes": [],
+      "call_count": 4,
+      "call_sites": [
+        "miniprogram/miniprogram/pages/person/person.ts:74",
+        "miniprogram/miniprogram/pages/person/person.ts:110",
+        "miniprogram/miniprogram/pages/person/person.ts:130",
+        "miniprogram/miniprogram/pages/rectify/rectify.ts:100"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/patrol/attach",
+      "mounted": true,
+      "business_handler": true,
+      "auth_ok": true,
+      "path_params": [],
+      "query_params": [],
+      "body_params": [
+        "id",
+        "kind",
+        "photo_tokens",
+        "record_id"
+      ],
+      "body_accepts_any": true,
+      "multipart_fields": [],
+      "service_calls": [
+        "mobileV1OpsService.attachPatrol"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_indicators": [],
+      "permission_codes": [],
+      "call_count": 2,
+      "call_sites": [
+        "miniprogram/miniprogram/pages/detail/detail.ts:134",
+        "miniprogram/miniprogram/pages/rectify/rectify.ts:74"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/mobile/v1/patrol/meta",
+      "mounted": true,
+      "business_handler": true,
+      "auth_ok": true,
+      "path_params": [],
+      "query_params": [
+        "employeeCode",
+        "employeeId",
+        "employeeName"
+      ],
+      "body_params": [],
+      "body_accepts_any": false,
+      "multipart_fields": [],
+      "service_calls": [
+        "mobileV1OpsService.getPatrolMeta"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_indicators": [],
+      "permission_codes": [],
+      "call_count": 2,
+      "call_sites": [
+        "miniprogram/miniprogram/pages/check/check.ts:50",
+        "miniprogram/miniprogram/pages/vio/vio.ts:20"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/mobile/v1/patrol/records",
+      "mounted": true,
+      "business_handler": true,
+      "auth_ok": true,
+      "path_params": [],
+      "query_params": [
+        "id",
+        "limit",
+        "mine",
+        "month",
+        "offset",
+        "record_id"
+      ],
+      "body_params": [],
+      "body_accepts_any": false,
+      "multipart_fields": [],
+      "service_calls": [
+        "mobileV1OpsService.getPatrolRecord",
+        "mobileV1OpsService.listPatrolRecords"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_indicators": [],
+      "permission_codes": [],
+      "call_count": 3,
+      "call_sites": [
+        "miniprogram/miniprogram/pages/detail/detail.ts:63",
+        "miniprogram/miniprogram/pages/records/records.ts:106",
+        "miniprogram/miniprogram/pages/stat/stat.ts:87"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/patrol/submit",
+      "mounted": true,
+      "business_handler": true,
+      "auth_ok": true,
+      "path_params": [],
+      "query_params": [],
+      "body_params": [
+        "assignee_name",
+        "clientRequestId",
+        "client_request_id",
+        "description",
+        "grid",
+        "inspection_date",
+        "inspection_time",
+        "inspection_time_local",
+        "is_violation",
+        "person_name",
+        "photo_taken",
+        "photo_tokens",
+        "problem_type",
+        "source",
+        "town",
+        "violation",
+        "violation_desc",
+        "violation_people"
+      ],
+      "body_accepts_any": true,
+      "multipart_fields": [],
+      "service_calls": [
+        "mobileV1OpsService.submitPatrol"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_indicators": [],
+      "permission_codes": [],
+      "call_count": 2,
+      "call_sites": [
+        "miniprogram/miniprogram/pages/check/check.ts:141",
+        "miniprogram/miniprogram/pages/confirm/confirm.ts:70"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/mobile/v1/roster",
+      "mounted": true,
+      "business_handler": true,
+      "auth_ok": true,
+      "path_params": [],
+      "query_params": [
+        "limit",
+        "q"
+      ],
+      "body_params": [],
+      "body_accepts_any": false,
+      "multipart_fields": [],
+      "service_calls": [
+        "mobileV1OpsService.listRoster"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_indicators": [],
+      "permission_codes": [],
+      "call_count": 1,
+      "call_sites": [
+        "miniprogram/miniprogram/pages/person/person.ts:165"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/mobile/v1/summary",
+      "mounted": true,
+      "business_handler": true,
+      "auth_ok": true,
+      "path_params": [],
+      "query_params": [
+        "employeeId"
+      ],
+      "body_params": [],
+      "body_accepts_any": false,
+      "multipart_fields": [],
+      "service_calls": [
+        "mobileV1OpsService.getSummary"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_indicators": [],
+      "permission_codes": [],
+      "call_count": 2,
+      "call_sites": [
+        "miniprogram/miniprogram/pages/check/check.ts:70",
+        "miniprogram/miniprogram/pages/home/home.ts:135"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/training/detail",
+      "mounted": true,
+      "business_handler": true,
+      "auth_ok": true,
+      "path_params": [],
+      "query_params": [],
+      "body_params": [
+        "id",
+        "recordId",
+        "record_id"
+      ],
+      "body_accepts_any": true,
+      "multipart_fields": [],
+      "service_calls": [
+        "mobileV1OpsService.trainingDetail"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_indicators": [],
+      "permission_codes": [],
+      "call_count": 3,
+      "call_sites": [
+        "miniprogram/miniprogram/pages/training/detail/detail.ts:76",
+        "miniprogram/miniprogram/pages/training/form/form.ts:141",
+        "miniprogram/miniprogram/pages/training/onboard/onboard.ts:103"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/training/inspect/candidates",
+      "mounted": true,
+      "business_handler": true,
+      "auth_ok": true,
+      "path_params": [],
+      "query_params": [],
+      "body_params": [
+        "month"
+      ],
+      "body_accepts_any": true,
+      "multipart_fields": [],
+      "service_calls": [
+        "mobileV1OpsService.inspectCandidates"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_indicators": [],
+      "permission_codes": [],
+      "call_count": 1,
+      "call_sites": [
+        "miniprogram/miniprogram/pages/training/inspect/inspect.ts:82"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/training/list",
+      "mounted": true,
+      "business_handler": true,
+      "auth_ok": true,
+      "path_params": [],
+      "query_params": [],
+      "body_params": [
+        "month",
+        "town"
+      ],
+      "body_accepts_any": true,
+      "multipart_fields": [],
+      "service_calls": [
+        "mobileV1OpsService.listTraining"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_indicators": [],
+      "permission_codes": [],
+      "call_count": 2,
+      "call_sites": [
+        "miniprogram/miniprogram/pages/training/admins/admins.ts:73",
+        "miniprogram/miniprogram/pages/training/list/list.ts:94"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/training/onboard/candidates",
+      "mounted": true,
+      "business_handler": true,
+      "auth_ok": true,
+      "path_params": [],
+      "query_params": [],
+      "body_params": [
+        "month"
+      ],
+      "body_accepts_any": true,
+      "multipart_fields": [],
+      "service_calls": [
+        "mobileV1OpsService.onboardCandidates"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_indicators": [],
+      "permission_codes": [],
+      "call_count": 1,
+      "call_sites": [
+        "miniprogram/miniprogram/pages/training/onboard/onboard.ts:86"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/training/onboard/submit",
+      "mounted": true,
+      "business_handler": true,
+      "auth_ok": true,
+      "path_params": [],
+      "query_params": [],
+      "body_params": [
+        "clientRequestId",
+        "client_request_id",
+        "employees",
+        "month"
+      ],
+      "body_accepts_any": true,
+      "multipart_fields": [],
+      "service_calls": [
+        "mobileV1OpsService.submitOnboard"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_indicators": [],
+      "permission_codes": [],
+      "call_count": 1,
+      "call_sites": [
+        "miniprogram/miniprogram/pages/training/onboard/onboard.ts:216"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/training/review",
+      "mounted": true,
+      "business_handler": true,
+      "auth_ok": true,
+      "path_params": [],
+      "query_params": [],
+      "body_params": [
+        "action",
+        "id",
+        "note",
+        "reason",
+        "recordId",
+        "record_id",
+        "rejectReason",
+        "result"
+      ],
+      "body_accepts_any": true,
+      "multipart_fields": [],
+      "service_calls": [
+        "mobileV1OpsService.reviewTraining"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_indicators": [],
+      "permission_codes": [],
+      "call_count": 1,
+      "call_sites": [
+        "miniprogram/miniprogram/pages/training/detail/detail.ts:217"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/training/submit",
+      "mounted": true,
+      "business_handler": true,
+      "auth_ok": true,
+      "path_params": [],
+      "query_params": [],
+      "body_params": [
+        "clientRequestId",
+        "client_request_id",
+        "items",
+        "month",
+        "note"
+      ],
+      "body_accepts_any": true,
+      "multipart_fields": [],
+      "service_calls": [
+        "mobileV1OpsService.submitTraining"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_indicators": [],
+      "permission_codes": [],
+      "call_count": 2,
+      "call_sites": [
+        "miniprogram/miniprogram/pages/training/form/form.ts:388",
+        "miniprogram/miniprogram/pages/training/inspect/inspect.ts:196"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/training/summary",
+      "mounted": true,
+      "business_handler": true,
+      "auth_ok": true,
+      "path_params": [],
+      "query_params": [],
+      "body_params": [
+        "month"
+      ],
+      "body_accepts_any": true,
+      "multipart_fields": [],
+      "service_calls": [
+        "mobileV1OpsService.trainingSummary"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_indicators": [],
+      "permission_codes": [],
+      "call_count": 2,
+      "call_sites": [
+        "miniprogram/miniprogram/pages/training/home/home.ts:106",
+        "miniprogram/miniprogram/pages/training/towns/towns.ts:56"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/mobile/v1/training/todos",
+      "mounted": true,
+      "business_handler": true,
+      "auth_ok": true,
+      "path_params": [],
+      "query_params": [],
+      "body_params": [
+        "employeeId"
+      ],
+      "body_accepts_any": true,
+      "multipart_fields": [],
+      "service_calls": [
+        "mobileV1OpsService.trainingTodos"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "auth_indicators": [],
+      "permission_codes": [],
+      "call_count": 2,
+      "call_sites": [
+        "miniprogram/miniprogram/pages/training/home/home.ts:107",
+        "miniprogram/miniprogram/pages/training/todos/todos.ts:43"
+      ]
+    }
+  ],
+  "non_v1_call_lines": 0,
+  "distinct_non_v1_paths": 0,
+  "legacy_calls": [],
+  "migrated_lines": 56,
+  "blocked_lines": 0,
+  "v1_call_lines": 56,
+  "distinct_v1_paths": 33,
+  "v1_paths_unmatched": [],
+  "call_mappings": [
+    {
+      "file": "miniprogram/miniprogram/api/mobileV1.ts",
+      "line": 148,
+      "method": "GET",
+      "pathname": "/api/mobile/v1/me",
+      "call_kind": "request",
+      "query_keys": [],
+      "body_keys": [],
+      "body_shape": {},
+      "path_params": [],
+      "multipart": false,
+      "matched_route": {
+        "method": "GET",
+        "path": "/api/mobile/v1/me",
+        "file": "server/routes/mobileV1Profile.js"
+      },
+      "service_calls": [
+        "resolveMobileCapabilities"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "matched": true,
+      "mismatches": [],
+      "parameter_warnings": []
+    },
+    {
+      "file": "miniprogram/miniprogram/pages/check/check.ts",
+      "line": 50,
+      "method": "GET",
+      "pathname": "/api/mobile/v1/patrol/meta",
+      "call_kind": "apiGet",
+      "query_keys": [],
+      "body_keys": [],
+      "body_shape": {},
+      "path_params": [],
+      "multipart": false,
+      "matched_route": {
+        "method": "GET",
+        "path": "/api/mobile/v1/patrol/meta",
+        "file": "server/routes/mobileV1Legacy.js"
+      },
+      "service_calls": [
+        "mobileV1OpsService.getPatrolMeta"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "matched": true,
+      "mismatches": [],
+      "parameter_warnings": []
+    },
+    {
+      "file": "miniprogram/miniprogram/pages/check/check.ts",
+      "line": 70,
+      "method": "GET",
+      "pathname": "/api/mobile/v1/summary",
+      "call_kind": "apiGet",
+      "query_keys": [],
+      "body_keys": [],
+      "body_shape": {},
+      "path_params": [],
+      "multipart": false,
+      "matched_route": {
+        "method": "GET",
+        "path": "/api/mobile/v1/summary",
+        "file": "server/routes/mobileV1Legacy.js"
+      },
+      "service_calls": [
+        "mobileV1OpsService.getSummary"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "matched": true,
+      "mismatches": [],
+      "parameter_warnings": []
+    },
+    {
+      "file": "miniprogram/miniprogram/pages/check/check.ts",
+      "line": 141,
+      "method": "POST",
+      "pathname": "/api/mobile/v1/patrol/submit",
+      "call_kind": "apiPost",
+      "query_keys": [],
+      "body_keys": [
+        "inspection_time",
+        "grid",
+        "problem_type",
+        "description",
+        "is_violation",
+        "client_request_id",
+        "source",
+        "photo_taken",
+        "photo_tokens"
+      ],
+      "body_shape": {
+        "inspection_time": "call",
+        "grid": "expression",
+        "problem_type": "identifier:problemType",
+        "description": "string",
+        "is_violation": "string",
+        "client_request_id": "call",
+        "source": "expression",
+        "photo_taken": "expression",
+        "photo_tokens": "expression"
+      },
+      "path_params": [],
+      "multipart": false,
+      "matched_route": {
+        "method": "POST",
+        "path": "/api/mobile/v1/patrol/submit",
+        "file": "server/routes/mobileV1Legacy.js"
+      },
+      "service_calls": [
+        "mobileV1OpsService.submitPatrol"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "matched": true,
+      "mismatches": [],
+      "parameter_warnings": []
+    },
+    {
+      "file": "miniprogram/miniprogram/pages/confirm/confirm.ts",
+      "line": 70,
+      "method": "POST",
+      "pathname": "/api/mobile/v1/patrol/submit",
+      "call_kind": "apiPost",
+      "query_keys": [],
+      "body_keys": [
+        "inspection_time",
+        "grid",
+        "problem_type",
+        "description",
+        "is_violation",
+        "violation_desc",
+        "violation_people",
+        "violation_sex",
+        "violation_age",
+        "violation_job",
+        "client_request_id",
+        "source",
+        "photo_taken",
+        "photo_tokens"
+      ],
+      "body_shape": {
+        "inspection_time": "expression",
+        "grid": "expression",
+        "problem_type": "string",
+        "description": "expression",
+        "is_violation": "string",
+        "violation_desc": "expression",
+        "violation_people": "expression",
+        "violation_sex": "expression",
+        "violation_age": "expression",
+        "violation_job": "expression",
+        "client_request_id": "call",
+        "source": "expression",
+        "photo_taken": "expression",
+        "photo_tokens": "expression"
+      },
+      "path_params": [],
+      "multipart": false,
+      "matched_route": {
+        "method": "POST",
+        "path": "/api/mobile/v1/patrol/submit",
+        "file": "server/routes/mobileV1Legacy.js"
+      },
+      "service_calls": [
+        "mobileV1OpsService.submitPatrol"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "matched": true,
+      "mismatches": [],
+      "parameter_warnings": [
+        "unused_body_parameter:violation_sex",
+        "unused_body_parameter:violation_age",
+        "unused_body_parameter:violation_job"
+      ]
+    },
+    {
+      "file": "miniprogram/miniprogram/pages/detail/detail.ts",
+      "line": 63,
+      "method": "GET",
+      "pathname": "/api/mobile/v1/patrol/records",
+      "call_kind": "request",
+      "query_keys": [
+        "id"
+      ],
+      "body_keys": [],
+      "body_shape": {},
+      "path_params": [],
+      "multipart": false,
+      "matched_route": {
+        "method": "GET",
+        "path": "/api/mobile/v1/patrol/records",
+        "file": "server/routes/mobileV1Legacy.js"
+      },
+      "service_calls": [
+        "mobileV1OpsService.getPatrolRecord",
+        "mobileV1OpsService.listPatrolRecords"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "matched": true,
+      "mismatches": [],
+      "parameter_warnings": []
+    },
+    {
+      "file": "miniprogram/miniprogram/pages/detail/detail.ts",
+      "line": 134,
+      "method": "POST",
+      "pathname": "/api/mobile/v1/patrol/attach",
+      "call_kind": "apiPost",
+      "query_keys": [],
+      "body_keys": [
+        "record_id",
+        "kind",
+        "photo_tokens"
+      ],
+      "body_shape": {
+        "record_id": "identifier:id",
+        "kind": "string",
+        "photo_tokens": "identifier:tokens"
+      },
+      "path_params": [],
+      "multipart": false,
+      "matched_route": {
+        "method": "POST",
+        "path": "/api/mobile/v1/patrol/attach",
+        "file": "server/routes/mobileV1Legacy.js"
+      },
+      "service_calls": [
+        "mobileV1OpsService.attachPatrol"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "matched": true,
+      "mismatches": [],
+      "parameter_warnings": []
+    },
+    {
+      "file": "miniprogram/miniprogram/pages/hazard/assign/assign.ts",
+      "line": 55,
+      "method": "GET",
+      "pathname": "/api/mobile/v1/hazard/detail",
+      "call_kind": "apiGet",
+      "query_keys": [
+        "id"
+      ],
+      "body_keys": [],
+      "body_shape": {},
+      "path_params": [],
+      "multipart": false,
+      "matched_route": {
+        "method": "GET",
+        "path": "/api/mobile/v1/hazard/detail",
+        "file": "server/routes/mobileV1Legacy.js"
+      },
+      "service_calls": [
+        "mobileV1OpsService.getHazardDetail"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "matched": true,
+      "mismatches": [],
+      "parameter_warnings": []
+    },
+    {
+      "file": "miniprogram/miniprogram/pages/hazard/assign/assign.ts",
+      "line": 82,
+      "method": "GET",
+      "pathname": "/api/mobile/v1/hazard/assignable",
+      "call_kind": "apiGet",
+      "query_keys": [
+        "q"
+      ],
+      "body_keys": [],
+      "body_shape": {},
+      "path_params": [],
+      "multipart": false,
+      "matched_route": {
+        "method": "GET",
+        "path": "/api/mobile/v1/hazard/assignable",
+        "file": "server/routes/mobileV1Legacy.js"
+      },
+      "service_calls": [
+        "mobileV1OpsService.listHazardAssignable"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "matched": true,
+      "mismatches": [],
+      "parameter_warnings": []
+    },
+    {
+      "file": "miniprogram/miniprogram/pages/hazard/assign/assign.ts",
+      "line": 130,
+      "method": "POST",
+      "pathname": "/api/mobile/v1/hazard/assign",
+      "call_kind": "apiPost",
+      "query_keys": [],
+      "body_keys": [
+        "record_id",
+        "assignee_id",
+        "deadline",
+        "note"
+      ],
+      "body_shape": {
+        "record_id": "expression",
+        "assignee_id": "expression",
+        "deadline": "expression",
+        "note": "call"
+      },
+      "path_params": [],
+      "multipart": false,
+      "matched_route": {
+        "method": "POST",
+        "path": "/api/mobile/v1/hazard/assign",
+        "file": "server/routes/mobileV1Legacy.js"
+      },
+      "service_calls": [
+        "mobileV1OpsService.assignHazard"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "matched": true,
+      "mismatches": [],
+      "parameter_warnings": []
+    },
+    {
+      "file": "miniprogram/miniprogram/pages/hazard/detail/detail.ts",
+      "line": 79,
+      "method": "GET",
+      "pathname": "/api/mobile/v1/hazard/detail",
+      "call_kind": "apiGet",
+      "query_keys": [
+        "id"
+      ],
+      "body_keys": [],
+      "body_shape": {},
+      "path_params": [],
+      "multipart": false,
+      "matched_route": {
+        "method": "GET",
+        "path": "/api/mobile/v1/hazard/detail",
+        "file": "server/routes/mobileV1Legacy.js"
+      },
+      "service_calls": [
+        "mobileV1OpsService.getHazardDetail"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "matched": true,
+      "mismatches": [],
+      "parameter_warnings": []
+    },
+    {
+      "file": "miniprogram/miniprogram/pages/hazard/detail/detail.ts",
+      "line": 154,
+      "method": "POST",
+      "pathname": "/api/mobile/v1/hazard/review",
+      "call_kind": "apiPost",
+      "query_keys": [],
+      "body_keys": [
+        "record_id",
+        "action",
+        "comment"
+      ],
+      "body_shape": {
+        "record_id": "expression",
+        "action": "identifier:action",
+        "comment": "call"
+      },
+      "path_params": [],
+      "multipart": false,
+      "matched_route": {
+        "method": "POST",
+        "path": "/api/mobile/v1/hazard/review",
+        "file": "server/routes/mobileV1Legacy.js"
+      },
+      "service_calls": [
+        "mobileV1OpsService.reviewHazard"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "matched": true,
+      "mismatches": [],
+      "parameter_warnings": [
+        "unused_body_parameter:action"
+      ]
+    },
+    {
+      "file": "miniprogram/miniprogram/pages/hazard/form/form.ts",
+      "line": 97,
+      "method": "POST",
+      "pathname": "/api/mobile/v1/hazard/ai-fill",
+      "call_kind": "apiPost",
+      "query_keys": [],
+      "body_keys": [
+        "image"
+      ],
+      "body_shape": {
+        "image": "string"
+      },
+      "path_params": [],
+      "multipart": false,
+      "matched_route": {
+        "method": "POST",
+        "path": "/api/mobile/v1/hazard/ai-fill",
+        "file": "server/routes/mobileV1Legacy.js"
+      },
+      "service_calls": [
+        "mobileV1OpsService.hazardAiFill"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "matched": true,
+      "mismatches": [],
+      "parameter_warnings": []
+    },
+    {
+      "file": "miniprogram/miniprogram/pages/hazard/form/form.ts",
+      "line": 192,
+      "method": "POST",
+      "pathname": "/api/mobile/v1/hazard/submit",
+      "call_kind": "apiPost",
+      "query_keys": [],
+      "body_keys": [
+        "category",
+        "level",
+        "description",
+        "location",
+        "find_time",
+        "client_request_id",
+        "ai_raw",
+        "rectify_basis",
+        "rectify_suggestion",
+        "three_violation",
+        "major_hazard",
+        "risk_level",
+        "latitude",
+        "longitude",
+        "photo_tokens"
+      ],
+      "body_shape": {
+        "category": "expression",
+        "level": "expression",
+        "description": "identifier:description",
+        "location": "call",
+        "find_time": "call",
+        "client_request_id": "call",
+        "ai_raw": "expression",
+        "rectify_basis": "assigned",
+        "rectify_suggestion": "assigned",
+        "three_violation": "assigned",
+        "major_hazard": "assigned",
+        "risk_level": "assigned",
+        "latitude": "assigned",
+        "longitude": "assigned",
+        "photo_tokens": "assigned"
+      },
+      "path_params": [],
+      "multipart": false,
+      "matched_route": {
+        "method": "POST",
+        "path": "/api/mobile/v1/hazard/submit",
+        "file": "server/routes/mobileV1Legacy.js"
+      },
+      "service_calls": [
+        "mobileV1OpsService.submitHazard"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "matched": true,
+      "mismatches": [],
+      "parameter_warnings": [
+        "unused_body_parameter:find_time",
+        "unused_body_parameter:ai_raw"
+      ]
+    },
+    {
+      "file": "miniprogram/miniprogram/pages/hazard/list/list.ts",
+      "line": 73,
+      "method": "GET",
+      "pathname": "/api/mobile/v1/hazard/list",
+      "call_kind": "apiGet",
+      "query_keys": [
+        "scope"
+      ],
+      "body_keys": [],
+      "body_shape": {},
+      "path_params": [],
+      "multipart": false,
+      "matched_route": {
+        "method": "GET",
+        "path": "/api/mobile/v1/hazard/list",
+        "file": "server/routes/mobileV1Legacy.js"
+      },
+      "service_calls": [
+        "mobileV1OpsService.listHazards"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "matched": true,
+      "mismatches": [],
+      "parameter_warnings": []
+    },
+    {
+      "file": "miniprogram/miniprogram/pages/hazard/rectify/rectify.ts",
+      "line": 40,
+      "method": "GET",
+      "pathname": "/api/mobile/v1/hazard/detail",
+      "call_kind": "apiGet",
+      "query_keys": [
+        "id"
+      ],
+      "body_keys": [],
+      "body_shape": {},
+      "path_params": [],
+      "multipart": false,
+      "matched_route": {
+        "method": "GET",
+        "path": "/api/mobile/v1/hazard/detail",
+        "file": "server/routes/mobileV1Legacy.js"
+      },
+      "service_calls": [
+        "mobileV1OpsService.getHazardDetail"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "matched": true,
+      "mismatches": [],
+      "parameter_warnings": []
+    },
+    {
+      "file": "miniprogram/miniprogram/pages/hazard/rectify/rectify.ts",
+      "line": 75,
+      "method": "POST",
+      "pathname": "/api/mobile/v1/hazard/rectify",
+      "call_kind": "apiPost",
+      "query_keys": [],
+      "body_keys": [
+        "record_id",
+        "note",
+        "photo_tokens"
+      ],
+      "body_shape": {
+        "record_id": "expression",
+        "note": "call",
+        "photo_tokens": "identifier:tokens"
+      },
+      "path_params": [],
+      "multipart": false,
+      "matched_route": {
+        "method": "POST",
+        "path": "/api/mobile/v1/hazard/rectify",
+        "file": "server/routes/mobileV1Legacy.js"
+      },
+      "service_calls": [
+        "mobileV1OpsService.rectifyHazard"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "matched": true,
+      "mismatches": [],
+      "parameter_warnings": []
+    },
+    {
+      "file": "miniprogram/miniprogram/pages/hazard/review/review.ts",
+      "line": 65,
+      "method": "GET",
+      "pathname": "/api/mobile/v1/hazard/list",
+      "call_kind": "apiGet",
+      "query_keys": [
+        "scope"
+      ],
+      "body_keys": [],
+      "body_shape": {},
+      "path_params": [],
+      "multipart": false,
+      "matched_route": {
+        "method": "GET",
+        "path": "/api/mobile/v1/hazard/list",
+        "file": "server/routes/mobileV1Legacy.js"
+      },
+      "service_calls": [
+        "mobileV1OpsService.listHazards"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "matched": true,
+      "mismatches": [],
+      "parameter_warnings": []
+    },
+    {
+      "file": "miniprogram/miniprogram/pages/hazard/todos/todos.ts",
+      "line": 63,
+      "method": "GET",
+      "pathname": "/api/mobile/v1/hazard/todos",
+      "call_kind": "apiGet",
+      "query_keys": [],
+      "body_keys": [],
+      "body_shape": {},
+      "path_params": [],
+      "multipart": false,
+      "matched_route": {
+        "method": "GET",
+        "path": "/api/mobile/v1/hazard/todos",
+        "file": "server/routes/mobileV1Legacy.js"
+      },
+      "service_calls": [
+        "mobileV1OpsService.hazardTodos"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "matched": true,
+      "mismatches": [],
+      "parameter_warnings": []
+    },
+    {
+      "file": "miniprogram/miniprogram/pages/home/home.ts",
+      "line": 135,
+      "method": "GET",
+      "pathname": "/api/mobile/v1/summary",
+      "call_kind": "apiGet",
+      "query_keys": [],
+      "body_keys": [],
+      "body_shape": {},
+      "path_params": [],
+      "multipart": false,
+      "matched_route": {
+        "method": "GET",
+        "path": "/api/mobile/v1/summary",
+        "file": "server/routes/mobileV1Legacy.js"
+      },
+      "service_calls": [
+        "mobileV1OpsService.getSummary"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "matched": true,
+      "mismatches": [],
+      "parameter_warnings": []
+    },
+    {
+      "file": "miniprogram/miniprogram/pages/home/home.ts",
+      "line": 136,
+      "method": "GET",
+      "pathname": "/api/mobile/v1/inbox",
+      "call_kind": "apiGet",
+      "query_keys": [],
+      "body_keys": [],
+      "body_shape": {},
+      "path_params": [],
+      "multipart": false,
+      "matched_route": {
+        "method": "GET",
+        "path": "/api/mobile/v1/inbox",
+        "file": "server/routes/mobileV1Legacy.js"
+      },
+      "service_calls": [
+        "mobileV1OpsService.listInbox"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "matched": true,
+      "mismatches": [],
+      "parameter_warnings": []
+    },
+    {
+      "file": "miniprogram/miniprogram/pages/me/me.ts",
+      "line": 47,
+      "method": "GET",
+      "pathname": "/api/mobile/v1/inbox",
+      "call_kind": "request",
+      "query_keys": [],
+      "body_keys": [],
+      "body_shape": {},
+      "path_params": [],
+      "multipart": false,
+      "matched_route": {
+        "method": "GET",
+        "path": "/api/mobile/v1/inbox",
+        "file": "server/routes/mobileV1Legacy.js"
+      },
+      "service_calls": [
+        "mobileV1OpsService.listInbox"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "matched": true,
+      "mismatches": [],
+      "parameter_warnings": []
+    },
+    {
+      "file": "miniprogram/miniprogram/pages/me/me.ts",
+      "line": 71,
+      "method": "GET",
+      "pathname": "/api/mobile/v1/me",
+      "call_kind": "request",
+      "query_keys": [],
+      "body_keys": [],
+      "body_shape": {},
+      "path_params": [],
+      "multipart": false,
+      "matched_route": {
+        "method": "GET",
+        "path": "/api/mobile/v1/me",
+        "file": "server/routes/mobileV1Profile.js"
+      },
+      "service_calls": [
+        "resolveMobileCapabilities"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "matched": true,
+      "mismatches": [],
+      "parameter_warnings": []
+    },
+    {
+      "file": "miniprogram/miniprogram/pages/password/password.ts",
+      "line": 58,
+      "method": "POST",
+      "pathname": "/api/mobile/v1/account/password",
+      "call_kind": "request",
+      "query_keys": [],
+      "body_keys": [
+        "old_password",
+        "new_password",
+        "confirm_password"
+      ],
+      "body_shape": {
+        "old_password": "identifier:oldPassword",
+        "new_password": "identifier:newPassword",
+        "confirm_password": "identifier:confirmPassword"
+      },
+      "path_params": [],
+      "multipart": false,
+      "matched_route": {
+        "method": "POST",
+        "path": "/api/mobile/v1/account/password",
+        "file": "server/routes/mobileV1Legacy.js"
+      },
+      "service_calls": [
+        "mobileV1OpsService.changePassword",
+        "changePassword"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "matched": true,
+      "mismatches": [],
+      "parameter_warnings": []
+    },
+    {
+      "file": "miniprogram/miniprogram/pages/person/person.ts",
+      "line": 74,
+      "method": "GET",
+      "pathname": "/api/mobile/v1/org/subordinates",
+      "call_kind": "apiGet",
+      "query_keys": [],
+      "body_keys": [],
+      "body_shape": {},
+      "path_params": [],
+      "multipart": false,
+      "matched_route": {
+        "method": "GET",
+        "path": "/api/mobile/v1/org/subordinates",
+        "file": "server/routes/mobileV1Legacy.js"
+      },
+      "service_calls": [
+        "mobileV1OpsService.listSubordinates"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "matched": true,
+      "mismatches": [],
+      "parameter_warnings": []
+    },
+    {
+      "file": "miniprogram/miniprogram/pages/person/person.ts",
+      "line": 110,
+      "method": "GET",
+      "pathname": "/api/mobile/v1/org/subordinates",
+      "call_kind": "apiGet",
+      "query_keys": [
+        "under"
+      ],
+      "body_keys": [],
+      "body_shape": {},
+      "path_params": [],
+      "multipart": false,
+      "matched_route": {
+        "method": "GET",
+        "path": "/api/mobile/v1/org/subordinates",
+        "file": "server/routes/mobileV1Legacy.js"
+      },
+      "service_calls": [
+        "mobileV1OpsService.listSubordinates"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "matched": true,
+      "mismatches": [],
+      "parameter_warnings": []
+    },
+    {
+      "file": "miniprogram/miniprogram/pages/person/person.ts",
+      "line": 130,
+      "method": "GET",
+      "pathname": "/api/mobile/v1/org/subordinates",
+      "call_kind": "apiGet",
+      "query_keys": [],
+      "body_keys": [],
+      "body_shape": {},
+      "path_params": [],
+      "multipart": false,
+      "matched_route": {
+        "method": "GET",
+        "path": "/api/mobile/v1/org/subordinates",
+        "file": "server/routes/mobileV1Legacy.js"
+      },
+      "service_calls": [
+        "mobileV1OpsService.listSubordinates"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "matched": true,
+      "mismatches": [],
+      "parameter_warnings": []
+    },
+    {
+      "file": "miniprogram/miniprogram/pages/person/person.ts",
+      "line": 165,
+      "method": "GET",
+      "pathname": "/api/mobile/v1/roster",
+      "call_kind": "apiGet",
+      "query_keys": [
+        "limit",
+        "q"
+      ],
+      "body_keys": [],
+      "body_shape": {},
+      "path_params": [],
+      "multipart": false,
+      "matched_route": {
+        "method": "GET",
+        "path": "/api/mobile/v1/roster",
+        "file": "server/routes/mobileV1Legacy.js"
+      },
+      "service_calls": [
+        "mobileV1OpsService.listRoster"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "matched": true,
+      "mismatches": [],
+      "parameter_warnings": []
+    },
+    {
+      "file": "miniprogram/miniprogram/pages/records/records.ts",
+      "line": 106,
+      "method": "GET",
+      "pathname": "/api/mobile/v1/patrol/records",
+      "call_kind": "request",
+      "query_keys": [
+        "limit",
+        "mine",
+        "month",
+        "offset"
+      ],
+      "body_keys": [],
+      "body_shape": {},
+      "path_params": [],
+      "multipart": false,
+      "matched_route": {
+        "method": "GET",
+        "path": "/api/mobile/v1/patrol/records",
+        "file": "server/routes/mobileV1Legacy.js"
+      },
+      "service_calls": [
+        "mobileV1OpsService.getPatrolRecord",
+        "mobileV1OpsService.listPatrolRecords"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "matched": true,
+      "mismatches": [],
+      "parameter_warnings": []
+    },
+    {
+      "file": "miniprogram/miniprogram/pages/records/records.ts",
+      "line": 134,
+      "method": "GET",
+      "pathname": "/api/mobile/v1/dispatched",
+      "call_kind": "request",
+      "query_keys": [],
+      "body_keys": [],
+      "body_shape": {},
+      "path_params": [],
+      "multipart": false,
+      "matched_route": {
+        "method": "GET",
+        "path": "/api/mobile/v1/dispatched",
+        "file": "server/routes/mobileV1Legacy.js"
+      },
+      "service_calls": [
+        "mobileV1OpsService.listDispatched"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "matched": true,
+      "mismatches": [],
+      "parameter_warnings": []
+    },
+    {
+      "file": "miniprogram/miniprogram/pages/records/records.ts",
+      "line": 157,
+      "method": "GET",
+      "pathname": "/api/mobile/v1/inbox",
+      "call_kind": "request",
+      "query_keys": [],
+      "body_keys": [],
+      "body_shape": {},
+      "path_params": [],
+      "multipart": false,
+      "matched_route": {
+        "method": "GET",
+        "path": "/api/mobile/v1/inbox",
+        "file": "server/routes/mobileV1Legacy.js"
+      },
+      "service_calls": [
+        "mobileV1OpsService.listInbox"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "matched": true,
+      "mismatches": [],
+      "parameter_warnings": []
+    },
+    {
+      "file": "miniprogram/miniprogram/pages/rectify/rectify.ts",
+      "line": 69,
+      "method": "POST",
+      "pathname": "/api/mobile/v1/assign/complete",
+      "call_kind": "apiPost",
+      "query_keys": [],
+      "body_keys": [
+        "record_id",
+        "note",
+        "photo_tokens"
+      ],
+      "body_shape": {
+        "record_id": "expression",
+        "note": "expression",
+        "photo_tokens": "identifier:tokens"
+      },
+      "path_params": [],
+      "multipart": false,
+      "matched_route": {
+        "method": "POST",
+        "path": "/api/mobile/v1/assign/complete",
+        "file": "server/routes/mobileV1Legacy.js"
+      },
+      "service_calls": [
+        "mobileV1OpsService.completeTask"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "matched": true,
+      "mismatches": [],
+      "parameter_warnings": []
+    },
+    {
+      "file": "miniprogram/miniprogram/pages/rectify/rectify.ts",
+      "line": 74,
+      "method": "POST",
+      "pathname": "/api/mobile/v1/patrol/attach",
+      "call_kind": "apiPost",
+      "query_keys": [],
+      "body_keys": [
+        "record_id",
+        "kind",
+        "photo_tokens"
+      ],
+      "body_shape": {
+        "record_id": "expression",
+        "kind": "string",
+        "photo_tokens": "identifier:tokens"
+      },
+      "path_params": [],
+      "multipart": false,
+      "matched_route": {
+        "method": "POST",
+        "path": "/api/mobile/v1/patrol/attach",
+        "file": "server/routes/mobileV1Legacy.js"
+      },
+      "service_calls": [
+        "mobileV1OpsService.attachPatrol"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "matched": true,
+      "mismatches": [],
+      "parameter_warnings": []
+    },
+    {
+      "file": "miniprogram/miniprogram/pages/rectify/rectify.ts",
+      "line": 100,
+      "method": "GET",
+      "pathname": "/api/mobile/v1/org/subordinates",
+      "call_kind": "apiGet",
+      "query_keys": [],
+      "body_keys": [],
+      "body_shape": {},
+      "path_params": [],
+      "multipart": false,
+      "matched_route": {
+        "method": "GET",
+        "path": "/api/mobile/v1/org/subordinates",
+        "file": "server/routes/mobileV1Legacy.js"
+      },
+      "service_calls": [
+        "mobileV1OpsService.listSubordinates"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "matched": true,
+      "mismatches": [],
+      "parameter_warnings": []
+    },
+    {
+      "file": "miniprogram/miniprogram/pages/rectify/rectify.ts",
+      "line": 129,
+      "method": "POST",
+      "pathname": "/api/mobile/v1/assign",
+      "call_kind": "apiPost",
+      "query_keys": [],
+      "body_keys": [
+        "record_id",
+        "assignee_id",
+        "assignee_name",
+        "town",
+        "note"
+      ],
+      "body_shape": {
+        "record_id": "expression",
+        "assignee_id": "expression",
+        "assignee_name": "expression",
+        "town": "expression",
+        "note": "expression"
+      },
+      "path_params": [],
+      "multipart": false,
+      "matched_route": {
+        "method": "POST",
+        "path": "/api/mobile/v1/assign",
+        "file": "server/routes/mobileV1Legacy.js"
+      },
+      "service_calls": [
+        "mobileV1OpsService.createTask"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "matched": true,
+      "mismatches": [],
+      "parameter_warnings": []
+    },
+    {
+      "file": "miniprogram/miniprogram/pages/stat/stat.ts",
+      "line": 87,
+      "method": "GET",
+      "pathname": "/api/mobile/v1/patrol/records",
+      "call_kind": "apiGet",
+      "query_keys": [
+        "limit",
+        "month",
+        "offset"
+      ],
+      "body_keys": [],
+      "body_shape": {},
+      "path_params": [],
+      "multipart": false,
+      "matched_route": {
+        "method": "GET",
+        "path": "/api/mobile/v1/patrol/records",
+        "file": "server/routes/mobileV1Legacy.js"
+      },
+      "service_calls": [
+        "mobileV1OpsService.getPatrolRecord",
+        "mobileV1OpsService.listPatrolRecords"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "matched": true,
+      "mismatches": [],
+      "parameter_warnings": []
+    },
+    {
+      "file": "miniprogram/miniprogram/pages/stat/stat.ts",
+      "line": 102,
+      "method": "GET",
+      "pathname": "/api/mobile/v1/dispatched",
+      "call_kind": "apiGet",
+      "query_keys": [],
+      "body_keys": [],
+      "body_shape": {},
+      "path_params": [],
+      "multipart": false,
+      "matched_route": {
+        "method": "GET",
+        "path": "/api/mobile/v1/dispatched",
+        "file": "server/routes/mobileV1Legacy.js"
+      },
+      "service_calls": [
+        "mobileV1OpsService.listDispatched"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "matched": true,
+      "mismatches": [],
+      "parameter_warnings": []
+    },
+    {
+      "file": "miniprogram/miniprogram/pages/stat/stat.ts",
+      "line": 117,
+      "method": "GET",
+      "pathname": "/api/mobile/v1/inbox",
+      "call_kind": "apiGet",
+      "query_keys": [],
+      "body_keys": [],
+      "body_shape": {},
+      "path_params": [],
+      "multipart": false,
+      "matched_route": {
+        "method": "GET",
+        "path": "/api/mobile/v1/inbox",
+        "file": "server/routes/mobileV1Legacy.js"
+      },
+      "service_calls": [
+        "mobileV1OpsService.listInbox"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "matched": true,
+      "mismatches": [],
+      "parameter_warnings": []
+    },
+    {
+      "file": "miniprogram/miniprogram/pages/training/admins/admins.ts",
+      "line": 73,
+      "method": "POST",
+      "pathname": "/api/mobile/v1/training/list",
+      "call_kind": "apiPost",
+      "query_keys": [],
+      "body_keys": [
+        "kind",
+        "month",
+        "status"
+      ],
+      "body_shape": {
+        "kind": "string",
+        "month": "expression",
+        "status": "string"
+      },
+      "path_params": [],
+      "multipart": false,
+      "matched_route": {
+        "method": "POST",
+        "path": "/api/mobile/v1/training/list",
+        "file": "server/routes/mobileV1Legacy.js"
+      },
+      "service_calls": [
+        "mobileV1OpsService.listTraining"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "matched": true,
+      "mismatches": [],
+      "parameter_warnings": [
+        "unused_body_parameter:kind",
+        "unused_body_parameter:status"
+      ]
+    },
+    {
+      "file": "miniprogram/miniprogram/pages/training/detail/detail.ts",
+      "line": 76,
+      "method": "POST",
+      "pathname": "/api/mobile/v1/training/detail",
+      "call_kind": "apiPost",
+      "query_keys": [],
+      "body_keys": [
+        "kind",
+        "recordId"
+      ],
+      "body_shape": {
+        "kind": "expression",
+        "recordId": "expression"
+      },
+      "path_params": [],
+      "multipart": false,
+      "matched_route": {
+        "method": "POST",
+        "path": "/api/mobile/v1/training/detail",
+        "file": "server/routes/mobileV1Legacy.js"
+      },
+      "service_calls": [
+        "mobileV1OpsService.trainingDetail"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "matched": true,
+      "mismatches": [],
+      "parameter_warnings": [
+        "unused_body_parameter:kind"
+      ]
+    },
+    {
+      "file": "miniprogram/miniprogram/pages/training/detail/detail.ts",
+      "line": 217,
+      "method": "POST",
+      "pathname": "/api/mobile/v1/training/review",
+      "call_kind": "apiPost",
+      "query_keys": [],
+      "body_keys": [
+        "kind",
+        "recordId",
+        "action",
+        "reason"
+      ],
+      "body_shape": {
+        "kind": "expression",
+        "recordId": "expression",
+        "action": "identifier:action",
+        "reason": "identifier:reason"
+      },
+      "path_params": [],
+      "multipart": false,
+      "matched_route": {
+        "method": "POST",
+        "path": "/api/mobile/v1/training/review",
+        "file": "server/routes/mobileV1Legacy.js"
+      },
+      "service_calls": [
+        "mobileV1OpsService.reviewTraining"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "matched": true,
+      "mismatches": [],
+      "parameter_warnings": [
+        "unused_body_parameter:kind"
+      ]
+    },
+    {
+      "file": "miniprogram/miniprogram/pages/training/form/form.ts",
+      "line": 141,
+      "method": "POST",
+      "pathname": "/api/mobile/v1/training/detail",
+      "call_kind": "apiPost",
+      "query_keys": [],
+      "body_keys": [
+        "kind",
+        "recordId"
+      ],
+      "body_shape": {
+        "kind": "string",
+        "recordId": "identifier:recordId"
+      },
+      "path_params": [],
+      "multipart": false,
+      "matched_route": {
+        "method": "POST",
+        "path": "/api/mobile/v1/training/detail",
+        "file": "server/routes/mobileV1Legacy.js"
+      },
+      "service_calls": [
+        "mobileV1OpsService.trainingDetail"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "matched": true,
+      "mismatches": [],
+      "parameter_warnings": [
+        "unused_body_parameter:kind"
+      ]
+    },
+    {
+      "file": "miniprogram/miniprogram/pages/training/form/form.ts",
+      "line": 388,
+      "method": "POST",
+      "pathname": "/api/mobile/v1/training/submit",
+      "call_kind": "apiPost",
+      "query_keys": [],
+      "body_keys": [
+        "month",
+        "client_request_id",
+        "note",
+        "items"
+      ],
+      "body_shape": {
+        "month": "identifier:month",
+        "client_request_id": "call",
+        "note": "identifier:note",
+        "items": "array"
+      },
+      "path_params": [],
+      "multipart": false,
+      "matched_route": {
+        "method": "POST",
+        "path": "/api/mobile/v1/training/submit",
+        "file": "server/routes/mobileV1Legacy.js"
+      },
+      "service_calls": [
+        "mobileV1OpsService.submitTraining"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "matched": true,
+      "mismatches": [],
+      "parameter_warnings": []
+    },
+    {
+      "file": "miniprogram/miniprogram/pages/training/home/home.ts",
+      "line": 106,
+      "method": "POST",
+      "pathname": "/api/mobile/v1/training/summary",
+      "call_kind": "apiPost",
+      "query_keys": [],
+      "body_keys": [
+        "month"
+      ],
+      "body_shape": {
+        "month": "expression"
+      },
+      "path_params": [],
+      "multipart": false,
+      "matched_route": {
+        "method": "POST",
+        "path": "/api/mobile/v1/training/summary",
+        "file": "server/routes/mobileV1Legacy.js"
+      },
+      "service_calls": [
+        "mobileV1OpsService.trainingSummary"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "matched": true,
+      "mismatches": [],
+      "parameter_warnings": []
+    },
+    {
+      "file": "miniprogram/miniprogram/pages/training/home/home.ts",
+      "line": 107,
+      "method": "POST",
+      "pathname": "/api/mobile/v1/training/todos",
+      "call_kind": "apiPost",
+      "query_keys": [],
+      "body_keys": [],
+      "body_shape": {},
+      "path_params": [],
+      "multipart": false,
+      "matched_route": {
+        "method": "POST",
+        "path": "/api/mobile/v1/training/todos",
+        "file": "server/routes/mobileV1Legacy.js"
+      },
+      "service_calls": [
+        "mobileV1OpsService.trainingTodos"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "matched": true,
+      "mismatches": [],
+      "parameter_warnings": []
+    },
+    {
+      "file": "miniprogram/miniprogram/pages/training/inspect/inspect.ts",
+      "line": 82,
+      "method": "POST",
+      "pathname": "/api/mobile/v1/training/inspect/candidates",
+      "call_kind": "apiPost",
+      "query_keys": [],
+      "body_keys": [
+        "month"
+      ],
+      "body_shape": {
+        "month": "expression"
+      },
+      "path_params": [],
+      "multipart": false,
+      "matched_route": {
+        "method": "POST",
+        "path": "/api/mobile/v1/training/inspect/candidates",
+        "file": "server/routes/mobileV1Legacy.js"
+      },
+      "service_calls": [
+        "mobileV1OpsService.inspectCandidates"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "matched": true,
+      "mismatches": [],
+      "parameter_warnings": []
+    },
+    {
+      "file": "miniprogram/miniprogram/pages/training/inspect/inspect.ts",
+      "line": 196,
+      "method": "POST",
+      "pathname": "/api/mobile/v1/training/submit",
+      "call_kind": "apiPost",
+      "query_keys": [],
+      "body_keys": [
+        "month",
+        "client_request_id",
+        "items"
+      ],
+      "body_shape": {
+        "month": "expression",
+        "client_request_id": "call",
+        "items": "array"
+      },
+      "path_params": [],
+      "multipart": false,
+      "matched_route": {
+        "method": "POST",
+        "path": "/api/mobile/v1/training/submit",
+        "file": "server/routes/mobileV1Legacy.js"
+      },
+      "service_calls": [
+        "mobileV1OpsService.submitTraining"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "matched": true,
+      "mismatches": [],
+      "parameter_warnings": []
+    },
+    {
+      "file": "miniprogram/miniprogram/pages/training/list/list.ts",
+      "line": 94,
+      "method": "POST",
+      "pathname": "/api/mobile/v1/training/list",
+      "call_kind": "apiPost",
+      "query_keys": [],
+      "body_keys": [
+        "kind",
+        "month",
+        "town",
+        "status"
+      ],
+      "body_shape": {
+        "kind": "string",
+        "month": "expression",
+        "town": "assigned",
+        "status": "assigned"
+      },
+      "path_params": [],
+      "multipart": false,
+      "matched_route": {
+        "method": "POST",
+        "path": "/api/mobile/v1/training/list",
+        "file": "server/routes/mobileV1Legacy.js"
+      },
+      "service_calls": [
+        "mobileV1OpsService.listTraining"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "matched": true,
+      "mismatches": [],
+      "parameter_warnings": [
+        "unused_body_parameter:kind",
+        "unused_body_parameter:status"
+      ]
+    },
+    {
+      "file": "miniprogram/miniprogram/pages/training/onboard/onboard.ts",
+      "line": 86,
+      "method": "POST",
+      "pathname": "/api/mobile/v1/training/onboard/candidates",
+      "call_kind": "apiPost",
+      "query_keys": [],
+      "body_keys": [
+        "month"
+      ],
+      "body_shape": {
+        "month": "expression"
+      },
+      "path_params": [],
+      "multipart": false,
+      "matched_route": {
+        "method": "POST",
+        "path": "/api/mobile/v1/training/onboard/candidates",
+        "file": "server/routes/mobileV1Legacy.js"
+      },
+      "service_calls": [
+        "mobileV1OpsService.onboardCandidates"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "matched": true,
+      "mismatches": [],
+      "parameter_warnings": []
+    },
+    {
+      "file": "miniprogram/miniprogram/pages/training/onboard/onboard.ts",
+      "line": 103,
+      "method": "POST",
+      "pathname": "/api/mobile/v1/training/detail",
+      "call_kind": "apiPost",
+      "query_keys": [],
+      "body_keys": [
+        "kind",
+        "recordId"
+      ],
+      "body_shape": {
+        "kind": "string",
+        "recordId": "identifier:recordId"
+      },
+      "path_params": [],
+      "multipart": false,
+      "matched_route": {
+        "method": "POST",
+        "path": "/api/mobile/v1/training/detail",
+        "file": "server/routes/mobileV1Legacy.js"
+      },
+      "service_calls": [
+        "mobileV1OpsService.trainingDetail"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "matched": true,
+      "mismatches": [],
+      "parameter_warnings": [
+        "unused_body_parameter:kind"
+      ]
+    },
+    {
+      "file": "miniprogram/miniprogram/pages/training/onboard/onboard.ts",
+      "line": 216,
+      "method": "POST",
+      "pathname": "/api/mobile/v1/training/onboard/submit",
+      "call_kind": "apiPost",
+      "query_keys": [],
+      "body_keys": [
+        "month",
+        "client_request_id",
+        "employees"
+      ],
+      "body_shape": {
+        "month": "expression",
+        "client_request_id": "call",
+        "employees": "array"
+      },
+      "path_params": [],
+      "multipart": false,
+      "matched_route": {
+        "method": "POST",
+        "path": "/api/mobile/v1/training/onboard/submit",
+        "file": "server/routes/mobileV1Legacy.js"
+      },
+      "service_calls": [
+        "mobileV1OpsService.submitOnboard"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "matched": true,
+      "mismatches": [],
+      "parameter_warnings": []
+    },
+    {
+      "file": "miniprogram/miniprogram/pages/training/todos/todos.ts",
+      "line": 43,
+      "method": "POST",
+      "pathname": "/api/mobile/v1/training/todos",
+      "call_kind": "apiPost",
+      "query_keys": [],
+      "body_keys": [],
+      "body_shape": {},
+      "path_params": [],
+      "multipart": false,
+      "matched_route": {
+        "method": "POST",
+        "path": "/api/mobile/v1/training/todos",
+        "file": "server/routes/mobileV1Legacy.js"
+      },
+      "service_calls": [
+        "mobileV1OpsService.trainingTodos"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "matched": true,
+      "mismatches": [],
+      "parameter_warnings": []
+    },
+    {
+      "file": "miniprogram/miniprogram/pages/training/towns/towns.ts",
+      "line": 56,
+      "method": "POST",
+      "pathname": "/api/mobile/v1/training/summary",
+      "call_kind": "apiPost",
+      "query_keys": [],
+      "body_keys": [
+        "month"
+      ],
+      "body_shape": {
+        "month": "expression"
+      },
+      "path_params": [],
+      "multipart": false,
+      "matched_route": {
+        "method": "POST",
+        "path": "/api/mobile/v1/training/summary",
+        "file": "server/routes/mobileV1Legacy.js"
+      },
+      "service_calls": [
+        "mobileV1OpsService.trainingSummary"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "matched": true,
+      "mismatches": [],
+      "parameter_warnings": []
+    },
+    {
+      "file": "miniprogram/miniprogram/pages/vio/vio.ts",
+      "line": 20,
+      "method": "GET",
+      "pathname": "/api/mobile/v1/patrol/meta",
+      "call_kind": "apiGet",
+      "query_keys": [],
+      "body_keys": [],
+      "body_shape": {},
+      "path_params": [],
+      "multipart": false,
+      "matched_route": {
+        "method": "GET",
+        "path": "/api/mobile/v1/patrol/meta",
+        "file": "server/routes/mobileV1Legacy.js"
+      },
+      "service_calls": [
+        "mobileV1OpsService.getPatrolMeta"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "matched": true,
+      "mismatches": [],
+      "parameter_warnings": []
+    },
+    {
+      "file": "miniprogram/miniprogram/utils/request.ts",
+      "line": 340,
+      "method": "POST",
+      "pathname": "/api/mobile/v1/attachments",
+      "call_kind": "wx.uploadFile",
+      "query_keys": [],
+      "body_keys": [
+        "file",
+        "slot"
+      ],
+      "body_shape": {
+        "file": "file(multipart)",
+        "slot": "string"
+      },
+      "path_params": [],
+      "multipart": true,
+      "matched_route": {
+        "method": "POST",
+        "path": "/api/mobile/v1/attachments",
+        "file": "server/routes/mobileV1Attachments.js"
+      },
+      "service_calls": [
+        "uploadAttachment"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "matched": true,
+      "mismatches": [],
+      "parameter_warnings": []
+    },
+    {
+      "file": "miniprogram/miniprogram/utils/request.ts",
+      "line": 412,
+      "method": "GET",
+      "pathname": "/api/mobile/v1/attachments/:id/url",
+      "call_kind": "wx.request",
+      "query_keys": [],
+      "body_keys": [],
+      "body_shape": {},
+      "path_params": [
+        "id"
+      ],
+      "multipart": false,
+      "matched_route": {
+        "method": "GET",
+        "path": "/api/mobile/v1/attachments/:id/url",
+        "file": "server/routes/mobileV1Attachments.js"
+      },
+      "service_calls": [
+        "getAttachmentDownloadUrl"
+      ],
+      "auth_chain": [
+        "app:/api:authMiddleware",
+        "app:/api/mobile/v1 -> routes/mobileV1",
+        "mobileV1:mobileAuthGuard"
+      ],
+      "matched": true,
+      "mismatches": [],
+      "parameter_warnings": []
+    }
+  ],
+  "unmatched_calls": [],
+  "contract_violations": [],
+  "parameter_warnings": [
+    {
+      "file": "miniprogram/miniprogram/pages/confirm/confirm.ts",
+      "line": 70,
+      "method": "POST",
+      "pathname": "/api/mobile/v1/patrol/submit",
+      "warnings": [
+        "unused_body_parameter:violation_sex",
+        "unused_body_parameter:violation_age",
+        "unused_body_parameter:violation_job"
+      ]
+    },
+    {
+      "file": "miniprogram/miniprogram/pages/hazard/detail/detail.ts",
+      "line": 154,
+      "method": "POST",
+      "pathname": "/api/mobile/v1/hazard/review",
+      "warnings": [
+        "unused_body_parameter:action"
+      ]
+    },
+    {
+      "file": "miniprogram/miniprogram/pages/hazard/form/form.ts",
+      "line": 192,
+      "method": "POST",
+      "pathname": "/api/mobile/v1/hazard/submit",
+      "warnings": [
+        "unused_body_parameter:find_time",
+        "unused_body_parameter:ai_raw"
+      ]
+    },
+    {
+      "file": "miniprogram/miniprogram/pages/training/admins/admins.ts",
+      "line": 73,
+      "method": "POST",
+      "pathname": "/api/mobile/v1/training/list",
+      "warnings": [
+        "unused_body_parameter:kind",
+        "unused_body_parameter:status"
+      ]
+    },
+    {
+      "file": "miniprogram/miniprogram/pages/training/detail/detail.ts",
+      "line": 76,
+      "method": "POST",
+      "pathname": "/api/mobile/v1/training/detail",
+      "warnings": [
+        "unused_body_parameter:kind"
+      ]
+    },
+    {
+      "file": "miniprogram/miniprogram/pages/training/detail/detail.ts",
+      "line": 217,
+      "method": "POST",
+      "pathname": "/api/mobile/v1/training/review",
+      "warnings": [
+        "unused_body_parameter:kind"
+      ]
+    },
+    {
+      "file": "miniprogram/miniprogram/pages/training/form/form.ts",
+      "line": 141,
+      "method": "POST",
+      "pathname": "/api/mobile/v1/training/detail",
+      "warnings": [
+        "unused_body_parameter:kind"
+      ]
+    },
+    {
+      "file": "miniprogram/miniprogram/pages/training/list/list.ts",
+      "line": 94,
+      "method": "POST",
+      "pathname": "/api/mobile/v1/training/list",
+      "warnings": [
+        "unused_body_parameter:kind",
+        "unused_body_parameter:status"
+      ]
+    },
+    {
+      "file": "miniprogram/miniprogram/pages/training/onboard/onboard.ts",
+      "line": 103,
+      "method": "POST",
+      "pathname": "/api/mobile/v1/training/detail",
+      "warnings": [
+        "unused_body_parameter:kind"
+      ]
+    }
+  ],
+  "cutover_ready": true
+}

@@ -1,0 +1,26 @@
+== current archived script buggy self-assignment pattern ==
+_r6_cmp_api_sql.js=NOT_OLD_PATTERN
+_r6_confirm_api.js=NOT_OLD_PATTERN
+_r6_gen_token.js=NOT_OLD_PATTERN
+_r6_probe_api.js=NOT_OLD_PATTERN
+_r6_probe_bc.js=NOT_OLD_PATTERN
+_r6_upload_api.js=NOT_OLD_PATTERN
+== history classification (no secret output) ==
+server/scripts/_archive/_r6_cmp_api_sql.js@33c820a2ccca0a1d738546cfc0ade9da475c7cf3=NO_LITERAL
+server/scripts/_archive/_r6_confirm_api.js@33c820a2ccca0a1d738546cfc0ade9da475c7cf3=NO_LITERAL
+server/scripts/_archive/_r6_gen_token.js@33c820a2ccca0a1d738546cfc0ade9da475c7cf3=NO_LITERAL
+server/scripts/_archive/_r6_probe_api.js@33c820a2ccca0a1d738546cfc0ade9da475c7cf3=NO_LITERAL
+server/scripts/_archive/_r6_probe_bc.js@33c820a2ccca0a1d738546cfc0ade9da475c7cf3=NO_LITERAL
+server/scripts/_archive/_r6_upload_api.js@33c820a2ccca0a1d738546cfc0ade9da475c7cf3=NO_LITERAL
+== h5 legacy feishu markers ==
+/opt/h5-mobile/worker/deploy.js open.feishu.cn=0 bitable_v1=0
+/opt/h5-mobile/node/server.mjs open.feishu.cn=0 bitable_v1=0
+/opt/h5-mobile/worker/storage/index.js
+/opt/h5-mobile/worker/storage/feishuAdapter.js
+/opt/h5-mobile/worker/_t77_init_sent.js
+/opt/h5-mobile/worker/training.js
+/opt/h5-mobile/worker/geo-regeo.js
+/opt/h5-mobile/worker/deploy.js
+/opt/h5-mobile/worker/pinyin-init.js
+/opt/h5-mobile/worker/index.js
+/opt/h5-mobile/worker/geo-ningjin-data.js

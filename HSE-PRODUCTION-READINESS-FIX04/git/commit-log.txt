@@ -1,0 +1,7 @@
+8a0eb4d (HEAD -> local/hse-production-readiness-fix04) chore(fix04): refresh T3 audit snapshot scannedJsFiles 1087->1089 after adding two fix04 tests
+ad9b473 merge(wp-a): default opclass, full index verification and rollback fingerprint safety
+d92c6f5 (sprint07-fix04/wp-a) fix(wp-a): resolve default btree opclass safely and verify full index definition before provenance
+d536b23 merge(wp-c): miniprogram Express API contract audit
+8819e59 merge(wp-b): archive JWT fail-closed guard fixes
+7fdd40b (sprint07-fix04/wp-c) fix(wp-c): audit miniprogram API by HTTP method, mount chain, handler and params
+0b3d557 (sprint07-fix04/wp-b) fix(wp-b): fail-closed JWT_SECRET guards for archived R6 scripts

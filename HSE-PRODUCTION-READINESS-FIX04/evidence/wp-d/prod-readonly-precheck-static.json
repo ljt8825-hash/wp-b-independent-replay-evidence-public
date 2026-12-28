@@ -1,0 +1,21 @@
+{
+  "file": "F:/hse-production-readiness-fix04/delivery/HSE-PRODUCTION-READINESS-FIX04/reference/fix04-prod-readonly-precheck.sql",
+  "statements": 13,
+  "heads": [
+    "BEGIN",
+    "SELECT",
+    "SELECT",
+    "SELECT",
+    "SELECT",
+    "SELECT",
+    "WITH",
+    "SELECT",
+    "SELECT",
+    "SELECT",
+    "SELECT",
+    "SELECT",
+    "ROLLBACK"
+  ],
+  "findings": [],
+  "static_safety_pass": true
+}
