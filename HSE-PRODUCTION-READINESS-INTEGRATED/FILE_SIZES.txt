@@ -15,6 +15,7 @@
 6848	14-隔离验证与全量回归证据索引.md
 2381	15-状态回执.md
 3525	16-生产迁移与回滚手册摘要.md
+2597	17-公开证据上传与远端核验.md
 1127	code/server/__tests__/sprint07-integration-mobile-call-audit.unit.test.js
 2329213	code/server/db/audit/t3-schema-compat-audit.json
 2017	code/server/scripts/_archive/_r6_cmp_api_sql.js
