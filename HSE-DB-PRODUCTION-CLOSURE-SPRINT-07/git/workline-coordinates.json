@@ -1,0 +1,88 @@
+{
+  "baseline": {
+    "commit": "f3582167f8daf4f4f637c12f7bfb8a39e6d6eafd",
+    "tree": "c595c1eb17126161f6c37763e32f185c67a7ccda",
+    "parents": "48c0efd0678a43c75be77a9e864e6e472f38a331 0355cb8eafc42429d971f5325968cca86679caba"
+  },
+  "worklines": [
+    {
+      "branch": "sprint07/wp-a",
+      "commit": "75afa0f9c2008744e61a6d563ff6b51b55568d71",
+      "tree": "2905314cbe91e7f9e0e30d2bbe3122d9af176bae",
+      "parent": "f3582167f8daf4f4f637c12f7bfb8a39e6d6eafd",
+      "subject": "fix(wp-a): record 010 object provenance and make rollback provenance-driven (never drop pre-existing legacy structures)"
+    },
+    {
+      "branch": "sprint07/wp-b",
+      "commit": "333badc60fe84dc65b2e353121f9320acc6893ce",
+      "tree": "28d72ee176e6d6e6b4c9ad19bb85193b9a108e34",
+      "parent": "f3582167f8daf4f4f637c12f7bfb8a39e6d6eafd",
+      "subject": "fix(wp-b): harden production Docker compose (node-fetch healthcheck, dedicated outbox worker, no weak DB password default, single authoritative compose)"
+    },
+    {
+      "branch": "sprint07/wp-c",
+      "commit": "519c890119bef506e24a36844770567f5e833500",
+      "tree": "a9ccd07ae99abc9c1344748b77fe549df5ab0366",
+      "parent": "f3582167f8daf4f4f637c12f7bfb8a39e6d6eafd",
+      "subject": "docs(wp-c): add production read-only PG schema verification SQL package and usage/classification guide"
+    },
+    {
+      "branch": "sprint07/wp-d",
+      "commit": "fc7c5a9bcce6dfb6f3880206a5e28a24438659f9",
+      "tree": "093bd34643761e59bf1d0dfb82648f219d456b1d",
+      "parent": "f3582167f8daf4f4f637c12f7bfb8a39e6d6eafd",
+      "subject": "docs(wp-d): feishu one-way sync cutover plan, legacy entry classification and test-tenant verification script"
+    },
+    {
+      "branch": "sprint07/wp-e",
+      "commit": "0fb50ed3396d6ec2392d1357ef294526a9d32df6",
+      "tree": "37107948b27e6a51b7e70cac5b5c3feaf1afeed3",
+      "parent": "f3582167f8daf4f4f637c12f7bfb8a39e6d6eafd",
+      "subject": "docs(wp-e): COS and WeChat real-integration readiness matrices, credential injection guide and runnable fail-closed COS verify script"
+    }
+  ],
+  "integration_merges": [
+    {
+      "commit": "2a8694ebb08c23b1ddbf946823d3479dffce3f6f",
+      "tree": "a20a6b3a761bbd51d95fd8d6a13f533426cbb950",
+      "parents": "fdf21bd618cb503fd4dd1b8b3654d786d186b864 0fb50ed3396d6ec2392d1357ef294526a9d32df6",
+      "subject": "merge sprint07/wp-e into local/prod-closure-sprint07"
+    },
+    {
+      "commit": "fdf21bd618cb503fd4dd1b8b3654d786d186b864",
+      "tree": "2ae0aee36a01a88e2f2798a95124cce653a18368",
+      "parents": "14c43e85add08086eaffee1f8234c1e8d0dc5bd2 fc7c5a9bcce6dfb6f3880206a5e28a24438659f9",
+      "subject": "merge sprint07/wp-d into local/prod-closure-sprint07"
+    },
+    {
+      "commit": "14c43e85add08086eaffee1f8234c1e8d0dc5bd2",
+      "tree": "a8e22af64ac37a69fbb9b16bfbb96bae933f1928",
+      "parents": "48146b487229b3b3788aee37530f43c7e11f9495 519c890119bef506e24a36844770567f5e833500",
+      "subject": "merge sprint07/wp-c into local/prod-closure-sprint07"
+    },
+    {
+      "commit": "48146b487229b3b3788aee37530f43c7e11f9495",
+      "tree": "a8c6288e82b8406ac584a95a220e6f40e9723132",
+      "parents": "3b605bed361df565032c52f0d9ff46f8de6b33e6 333badc60fe84dc65b2e353121f9320acc6893ce",
+      "subject": "merge sprint07/wp-b into local/prod-closure-sprint07"
+    },
+    {
+      "commit": "3b605bed361df565032c52f0d9ff46f8de6b33e6",
+      "tree": "2905314cbe91e7f9e0e30d2bbe3122d9af176bae",
+      "parents": "f3582167f8daf4f4f637c12f7bfb8a39e6d6eafd 75afa0f9c2008744e61a6d563ff6b51b55568d71",
+      "subject": "merge sprint07/wp-a into local/prod-closure-sprint07"
+    }
+  ],
+  "final": {
+    "branch": "local/prod-closure-sprint07",
+    "head": "a4504c62974278b01d7753e1a0d9fd342ee98164",
+    "tree": "ba245f2d6d6cdf8a7931693c0c65a4ae0864be7c",
+    "parent": "2a8694ebb08c23b1ddbf946823d3479dffce3f6f",
+    "subject": "chore(sprint07-int): relocate feishu test-tenant script out of server runtime paths; regenerate T3 audit snapshot for new scripts (js 1082->1084, sql 188->189; occurrences unchanged 3417)"
+  },
+  "clean_checkout": {
+    "path": "F:\\hse-sprint07\\clean-checkout",
+    "head": "a4504c62974278b01d7753e1a0d9fd342ee98164",
+    "status_after_restore": ""
+  }
+}

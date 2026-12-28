@@ -1,0 +1,4 @@
+{"total":32,"passed":32,"failed":0}
+PASS B01 Dockerfile.backend 可执行指令不再包含 curl 探活
+PASS B02 Dockerfile.backend HEALTHCHECK 使用 node 内置 fetch
+PASS B03 deploy/docker-compose.production.yml 可被 YAML 解析

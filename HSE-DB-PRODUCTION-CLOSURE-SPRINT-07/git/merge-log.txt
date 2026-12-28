@@ -1,0 +1,33 @@
+* a4504c6 (HEAD -> local/prod-closure-sprint07) chore(sprint07-int): relocate feishu test-tenant script out of server runtime paths; regenerate T3 audit snapshot for new scripts (js 1082->1084, sql 188->189; occurrences unchanged 3417)
+*   2a8694e merge sprint07/wp-e into local/prod-closure-sprint07
+|\  
+| * 0fb50ed (sprint07/wp-e) docs(wp-e): COS and WeChat real-integration readiness matrices, credential injection guide and runnable fail-closed COS verify script
+* |   fdf21bd merge sprint07/wp-d into local/prod-closure-sprint07
+|\ \  
+| * | fc7c5a9 (sprint07/wp-d) docs(wp-d): feishu one-way sync cutover plan, legacy entry classification and test-tenant verification script
+| |/  
+* |   14c43e8 merge sprint07/wp-c into local/prod-closure-sprint07
+|\ \  
+| * | 519c890 (sprint07/wp-c) docs(wp-c): add production read-only PG schema verification SQL package and usage/classification guide
+| |/  
+* |   48146b4 merge sprint07/wp-b into local/prod-closure-sprint07
+|\ \  
+| * | 333badc (sprint07/wp-b) fix(wp-b): harden production Docker compose (node-fetch healthcheck, dedicated outbox worker, no weak DB password default, single authoritative compose)
+| |/  
+* |   3b605be merge sprint07/wp-a into local/prod-closure-sprint07
+|\ \  
+| |/  
+|/|   
+| * 75afa0f (sprint07/wp-a) fix(wp-a): record 010 object provenance and make rollback provenance-driven (never drop pre-existing legacy structures)
+|/  
+*   f358216 (local/prod-closure-sprint06) merge: sprint06/wp-a (010 rollback + t3 audit snapshot) into local/prod-closure-sprint06
+|\  
+| * 0355cb8 (sprint06/wp-a) chore(wp-a): regenerate T3 schema compat audit snapshot for 010 rollback script
+* |   48c0efd merge(wp-e): align four stale Jest contracts and harden hazard review/close release
+|\ \  
+| * | dbb91c4 (sprint06/wp-e) fix(wp-e): align four stale contracts with documented business rules and harden review/close client release
+* | |   5a2e55e merge(wp-a): migration 010 rollback/compensation script
+|\ \ \  
+| |/ /  
+|/| /   
+| |/    

@@ -1,0 +1,117 @@
+{
+  "generatedAt": "2026-12-28T12:46:44.4834514+08:00",
+  "environment": {
+    "os": "Windows (local PC)",
+    "node": "v22.23.2",
+    "git": "git version 2.54.0.windows.1",
+    "postgres": "PostgreSQL 17 isolated test databases (127.0.0.1:5433 F-drive test cluster for WP-A/WP-C/WP-F except outbox-runtime; 127.0.0.1:5432 local test cluster for outbox-runtime child-process hardcoded port); no production connection"
+  },
+  "baseline_sprint06": {
+    "ref": "Sprint-06 final evidence full-jest.json",
+    "suites": 153,
+    "tests": 2654,
+    "passed": 2654,
+    "failed": 0,
+    "skipped": 0
+  },
+  "full_jest_final": {
+    "file": "full-jest.json",
+    "suites": 153,
+    "failedSuites": 0,
+    "tests": 2654,
+    "passed": 2654,
+    "failed": 0,
+    "pending": 0,
+    "success": true
+  },
+  "full_jest_failed_attempts": [
+    {
+      "file": "full-jest-run1-failed.json",
+      "suites": 153,
+      "failedSuites": 3,
+      "tests": 2654,
+      "passed": 2649,
+      "failed": 5,
+      "pending": 0,
+      "success": false
+    },
+    {
+      "file": "full-jest-run2-failed.json",
+      "suites": 153,
+      "failedSuites": 2,
+      "tests": 2654,
+      "passed": 2644,
+      "failed": 10,
+      "pending": 0,
+      "success": false
+    },
+    {
+      "file": "full-jest-run3-failed.json",
+      "suites": 153,
+      "failedSuites": 2,
+      "tests": 2654,
+      "passed": 2654,
+      "failed": 0,
+      "pending": 0,
+      "success": false
+    }
+  ],
+  "pg_mobile_v1": {
+    "file": "pg-mobile-v1.json",
+    "suites": 1,
+    "failedSuites": 0,
+    "tests": 13,
+    "passed": 13,
+    "failed": 0,
+    "pending": 0,
+    "success": true
+  },
+  "pg_outbox_chain": {
+    "file": "pg-outbox-chain.json",
+    "suites": 1,
+    "failedSuites": 0,
+    "tests": 3,
+    "passed": 3,
+    "failed": 0,
+    "pending": 0,
+    "success": true
+  },
+  "pg_outbox_runtime": {
+    "file": "pg-outbox-runtime.json",
+    "suites": 1,
+    "failedSuites": 0,
+    "tests": 13,
+    "passed": 13,
+    "failed": 0,
+    "pending": 0,
+    "success": true
+  },
+  "pg_attachment_gc": {
+    "file": "pg-attachment-gc.json",
+    "suites": 1,
+    "failedSuites": 0,
+    "tests": 6,
+    "passed": 6,
+    "failed": 0,
+    "pending": 0,
+    "success": true
+  },
+  "wp_a_rollback_provenance": {
+    "file": "rollback-provenance-tests.json",
+    "total": 11,
+    "passed": 11,
+    "failed": 0
+  },
+  "wp_b_docker_static": {
+    "passed": 32,
+    "total": 32,
+    "failed": 0,
+    "dockerRuntimeStatus": "EXTERNAL_BLOCKED"
+  },
+  "wp_c_readonly_static": {
+    "passed": 8,
+    "total": 8,
+    "failed": 0,
+    "productionReadonlyExecution": "EXTERNAL_BLOCKED / NOT_VERIFIED（无生产只读账号，未连接生产库）"
+  }
+}

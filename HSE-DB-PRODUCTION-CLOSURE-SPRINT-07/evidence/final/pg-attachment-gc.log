@@ -1,0 +1,39 @@
+[integration-gate] OK: 数据库门控通过
+  console.log
+    [DB] PostgreSQL 连接池初始化成功
+
+      at log (config/db.js:48:13)
+
+  console.warn
+    [Hazards] 数据库表初始化失败: relation "hazards" does not exist
+
+      146 |     console.log('[Hazards] 数据库表 attachments/versions/related_risk/finder/responsible/corrector/hazard_type/location/grid/rectification/reviewer 已就绪');
+      147 |   } catch (err) {
+    > 148 |     console.warn('[Hazards] 数据库表初始化失败:', err.message);
+          |             ^
+      149 |   }
+      150 | }
+      151 |
+
+      at warn (services/hazardService.js:148:13)
+      at Object.uploadAttachment (services/hazardService.js:1759:3)
+      at Object.<anonymous> (__tests__/r03-pg/r04-t0b-pkg4-attachment-gc.test.js:544:17)
+
+PASS __tests__/r03-pg/r04-t0b-pkg4-attachment-gc.test.js
+  R04 T0B PKG-4 附件安全与文件路由治理（真实 PG test_hse_t0b_pkg4_01）
+    √ 并发两事务（独立后端连接）竞争：业务绑定持锁先行时，孤儿清理 SKIP LOCKED 跳过绝不误删已绑定对象 (93 ms)
+    √ 交错时序二：GC 先认领后业务 bindAttachments 必须失败；即使外部 SQL 强改 bound，删前复核也拒绝删除 COS (60 ms)
+    √ 上传 DB insert 失败但 COS put 成功：即时删除失败后补偿任务持久落库，补偿处理器清理残留且不碰已绑定对象 (48 ms)
+    √ 补偿任务在真实 PG 中按指数退避 next_retry_at 重试、达到 maxAttempts 进入 dead 不再重试 (32 ms)
+    √ cleanupOrphanAttachments 正常两阶段清理只删真正无绑定的超期孤儿行，bound/新 staging 完好 (13 ms)
+    √ hazardService.uploadAttachment 真实 PG：uploaded_by/changed_by 取 req.user 真实姓名且事务提交 (87 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       6 passed, 6 total
+Snapshots:   0 total
+Time:        1.313 s
+Ran all test suites matching __tests__/r03-pg/r04-t0b-pkg4-attachment-gc.test.js.
+Test results written to: ..\..\evidence\final\pg-attachment-gc.json
+Jest did not exit one second after the test run has completed.
+
+'This usually means that there are asynchronous operations that weren't stopped in your tests. Consider running Jest with `--detectOpenHandles` to troubleshoot this issue.

@@ -1,0 +1,4 @@
+ deploy/Dockerfile.backend            |   6 +-
+ deploy/docker-compose.production.yml | 185 +++++++++++++++++++++++------------
+ docker-compose.production.yml        | 181 ++++------------------------------
+ 3 files changed, 149 insertions(+), 223 deletions(-)

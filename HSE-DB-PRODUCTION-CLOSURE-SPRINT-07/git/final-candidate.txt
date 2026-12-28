@@ -1,0 +1,8 @@
+=== FINAL CANDIDATE local/prod-closure-sprint07 ===
+branch=local/prod-closure-sprint07
+head=a4504c62974278b01d7753e1a0d9fd342ee98164
+tree=ba245f2d6d6cdf8a7931693c0c65a4ae0864be7c
+parent=2a8694ebb08c23b1ddbf946823d3479dffce3f6f
+subject=chore(sprint07-int): relocate feishu test-tenant script out of server runtime paths; regenerate T3 audit snapshot for new scripts (js 1082->1084, sql 188->189; occurrences unchanged 3417)
+authorDate=Mon Dec 28 12:32:19 2026 +0800
+worktree_status_dirty_lines=0

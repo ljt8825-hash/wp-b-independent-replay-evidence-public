@@ -1,0 +1,284 @@
+{
+  "generatedAt": "2026-12-28T04:40:21.708Z",
+  "scope": "static",
+  "note": "本结果为静态 YAML/规则校验与插值模拟，不等于真实 docker build / docker compose config / 容器运行通过",
+  "totals": {
+    "total": 32,
+    "passed": 32,
+    "failed": 0
+  },
+  "checks": [
+    {
+      "id": "B01",
+      "name": "Dockerfile.backend 可执行指令不再包含 curl 探活",
+      "pass": true,
+      "detail": "Dockerfile.backend 非注释指令不含 curl"
+    },
+    {
+      "id": "B02",
+      "name": "Dockerfile.backend HEALTHCHECK 使用 node 内置 fetch",
+      "pass": true,
+      "detail": "# 避免 HEALTHCHECK 恒失败导致容器 unhealthy 并阻塞 hse-frontend 的 depends_on: service_healthy。\nHEALTHCHECK --interval=15s --timeout=5s --retries=3 --start-period=20s \\\n    CMD [\"node\", \"-e\", \"fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\"]\nCMD [\"node\", \"app"
+    },
+    {
+      "id": "B03",
+      "name": "deploy/docker-compose.production.yml 可被 YAML 解析",
+      "pass": true,
+      "detail": "ok"
+    },
+    {
+      "id": "B04",
+      "name": "存在独立 hse-outbox-worker 服务",
+      "pass": true,
+      "detail": "present"
+    },
+    {
+      "id": "B05",
+      "name": "Worker 命令为 node scripts/run-outbox-worker.cjs",
+      "pass": true,
+      "detail": [
+        "node",
+        "scripts/run-outbox-worker.cjs"
+      ]
+    },
+    {
+      "id": "B06",
+      "name": "Worker 与 API 使用相同构建（deploy/Dockerfile.backend）与镜像",
+      "pass": true,
+      "detail": {
+        "workerBuild": {
+          "context": "..",
+          "dockerfile": "deploy/Dockerfile.backend"
+        },
+        "apiBuild": {
+          "context": "..",
+          "dockerfile": "deploy/Dockerfile.backend"
+        }
+      }
+    },
+    {
+      "id": "B07",
+      "name": "Worker 与 API 使用相同数据库/运行时环境（environment 完全一致）",
+      "pass": true,
+      "detail": {
+        "NODE_ENV": "production",
+        "PORT": "3000",
+        "DB_HOST": "hse-db",
+        "DB_PORT": "5432",
+        "DB_NAME": "${DB_NAME:-safety_dashboard}",
+        "DB_USER": "${DB_USER:-hse_app}",
+        "DB_PASSWORD": "${DB_PASSWORD:?DB_PASSWORD 未设置：请在 .env.production 中配置，且与 POSTGRES_PASSWORD 一致}"
+      }
+    },
+    {
+      "id": "B08",
+      "name": "Worker 与 API 使用相同 env_file",
+      "pass": true,
+      "detail": [
+        "../.env.production"
+      ]
+    },
+    {
+      "id": "B09",
+      "name": "API 与 Worker 的 DB_HOST 为 hse-db 且 DB_PORT 为 5432",
+      "pass": true,
+      "detail": {
+        "api": "hse-db",
+        "worker": "hse-db"
+      }
+    },
+    {
+      "id": "B10",
+      "name": "Worker 无对外端口暴露",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "B11",
+      "name": "Worker 重启策略 unless-stopped、限制资源、只读根文件系统、drop ALL capabilities",
+      "pass": true,
+      "detail": {
+        "restart": "unless-stopped",
+        "read_only": true,
+        "cap_drop": [
+          "ALL"
+        ]
+      }
+    },
+    {
+      "id": "B12",
+      "name": "Worker 依赖 hse-db healthy 启动",
+      "pass": true,
+      "detail": {
+        "hse-db": {
+          "condition": "service_healthy"
+        }
+      }
+    },
+    {
+      "id": "B13",
+      "name": "Worker 具备优雅停机宽限期 stop_grace_period",
+      "pass": true,
+      "detail": "60s"
+    },
+    {
+      "id": "B14",
+      "name": "API compose healthcheck 使用 node fetch 且不含 curl",
+      "pass": true,
+      "detail": [
+        "CMD",
+        "node",
+        "-e",
+        "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      ]
+    },
+    {
+      "id": "B15",
+      "name": "前端 healthcheck 使用 wget（nginx:alpine 内置 busybox）且不含 curl",
+      "pass": true,
+      "detail": [
+        "CMD-SHELL",
+        "wget -q -O /dev/null http://127.0.0.1/ || exit 1"
+      ]
+    },
+    {
+      "id": "B16",
+      "name": "前端依赖 API healthy 与 DB healthy",
+      "pass": true,
+      "detail": {
+        "hse-backend": {
+          "condition": "service_healthy"
+        },
+        "hse-db": {
+          "condition": "service_healthy"
+        }
+      }
+    },
+    {
+      "id": "B17",
+      "name": "API 依赖 DB healthy",
+      "pass": true,
+      "detail": {
+        "hse-db": {
+          "condition": "service_healthy"
+        }
+      }
+    },
+    {
+      "id": "B18",
+      "name": "权威 compose 不再包含弱默认口令 hse_prod_password_2024 或 POSTGRES_PASSWORD:- 默认值",
+      "pass": true,
+      "detail": "no weak default"
+    },
+    {
+      "id": "B19-POSTGRES_PASSWORD",
+      "name": "POSTGRES_PASSWORD 使用 ${VAR:?} 强制必填",
+      "pass": true,
+      "detail": "required marker present"
+    },
+    {
+      "id": "B19-DB_PASSWORD",
+      "name": "DB_PASSWORD 使用 ${VAR:?} 强制必填",
+      "pass": true,
+      "detail": "required marker present"
+    },
+    {
+      "id": "B20",
+      "name": "缺少数据库密码等强制变量时插值/配置解析失败（拒绝启动）",
+      "pass": true,
+      "detail": [
+        "required variable DB_PASSWORD is missing: DB_PASSWORD 未设置：请在 .env.production 中配置，且与 POSTGRES_PASSWORD 一致",
+        "required variable POSTGRES_PASSWORD is missing: POSTGRES_PASSWORD 未设置：请在 .env.production 中配置强密码（不得使用默认口令）",
+        "required variable DB_PASSWORD is missing: DB_PASSWORD 未设置：请在 .env.production 中配置"
+      ]
+    },
+    {
+      "id": "B21",
+      "name": "配置合法时插值/配置检查通过",
+      "pass": true,
+      "detail": {
+        "errors": []
+      }
+    },
+    {
+      "id": "B22",
+      "name": "合规插值后 YAML 仍可解析且关键字段生效",
+      "pass": true,
+      "detail": "rendered ok"
+    },
+    {
+      "id": "B23",
+      "name": "根 docker-compose.production.yml 明确标记 DEPRECATED 并指引 deploy/docker-compose.production.yml",
+      "pass": true,
+      "detail": "deprecated stub"
+    },
+    {
+      "id": "B24",
+      "name": "根 compose 不再定义任何可运行生产服务（无 nginx/frontend/app/postgres 冲突入口）",
+      "pass": true,
+      "detail": [
+        "deprecated-root-compose"
+      ]
+    },
+    {
+      "id": "B25",
+      "name": "权威 compose 头部声明唯一权威生产编排入口",
+      "pass": true,
+      "detail": "authoritative header"
+    },
+    {
+      "id": "B26",
+      "name": "API 容器 drop ALL capabilities 且 no-new-privileges",
+      "pass": true,
+      "detail": {
+        "cap_drop": [
+          "ALL"
+        ],
+        "security_opt": [
+          "no-new-privileges:true"
+        ]
+      }
+    },
+    {
+      "id": "B27",
+      "name": "API 端口仅绑定 127.0.0.1（不暴露公网）",
+      "pass": true,
+      "detail": [
+        "127.0.0.1:3000:3000"
+      ]
+    },
+    {
+      "id": "B28",
+      "name": "DB 端口仅绑定 127.0.0.1（不暴露公网）",
+      "pass": true,
+      "detail": [
+        "127.0.0.1:5432:5432"
+      ]
+    },
+    {
+      "id": "B29",
+      "name": "所有常驻服务具备日志轮转与内存限制",
+      "pass": true,
+      "detail": "logging+limits"
+    },
+    {
+      "id": "B30",
+      "name": "所有常驻服务重启策略为 unless-stopped",
+      "pass": true,
+      "detail": "restart policy"
+    },
+    {
+      "id": "B31",
+      "name": "env_file 指向仓库外/未入库的 ../.env.production（敏感配置不硬编码）",
+      "pass": true,
+      "detail": [
+        "../.env.production"
+      ]
+    }
+  ],
+  "dockerRuntime": {
+    "available": false,
+    "error": "Command failed: docker version --format \"{{.Server.Version}}\""
+  },
+  "dockerRuntimeStatus": "EXTERNAL_BLOCKED"
+}

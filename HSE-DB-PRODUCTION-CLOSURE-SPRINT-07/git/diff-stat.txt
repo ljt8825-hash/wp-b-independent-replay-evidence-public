@@ -1,0 +1,15 @@
+ .gitignore                                         |   4 +
+ deploy/.env.production.example                     |  39 +++
+ deploy/Dockerfile.backend                          |   6 +-
+ deploy/docker-compose.production.yml               | 185 +++++++----
+ docker-compose.production.yml                      | 181 ++--------
+ docs/HSE-SPRINT07-WP-D-FEISHU-CUTOVER.md           | 114 +++++++
+ docs/HSE-SPRINT07-WP-E-COS-WECHAT-READINESS.md     | 105 ++++++
+ scripts/verify-feishu-test-tenant.cjs              | 160 +++++++++
+ .../sprint07-prod-schema-readonly-check.README.md  |  70 ++++
+ .../audit/sprint07-prod-schema-readonly-check.sql  | 366 +++++++++++++++++++++
+ server/db/audit/t3-schema-compat-audit.json        |   4 +-
+ .../db/migrations/010_r04_mobile_v1_operations.sql | 295 +++++++++++------
+ .../rollback/010_r04_mobile_v1_operations_down.sql | 331 ++++++++++---------
+ server/scripts/verify-cos-real-test-bucket.cjs     | 116 +++++++
+ 14 files changed, 1490 insertions(+), 486 deletions(-)

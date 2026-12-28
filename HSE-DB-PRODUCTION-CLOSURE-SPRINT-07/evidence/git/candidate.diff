@@ -1,0 +1,2200 @@
+diff --git a/.gitignore b/.gitignore
+index 59e3f15..a55f1f5 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -498,3 +498,7 @@ server/.dev-runtime/
+ outputs/
+ # server 级临时脚本与运行时目录
+ server/_tmp/
++
++# Sprint-07 WP-B: 生产环境变量模板（占位符，无真实密钥）允许入库
++!.env.production.example
++!deploy/.env.production.example
+diff --git a/deploy/.env.production.example b/deploy/.env.production.example
+new file mode 100644
+index 0000000..3dd3c34
+--- /dev/null
++++ b/deploy/.env.production.example
+@@ -0,0 +1,39 @@
++# ============================================================
++# deploy/.env.production.example — 生产环境变量模板（Sprint-07 WP-B）
++# 复制为 .env.production 后填写；文件内不得提交到版本库，不得使用示例占位值直接启动。
++# docker compose -f deploy/docker-compose.production.yml --env-file .env.production config
++# ============================================================
++
++# ---- 强制项（缺失或留空时 compose 配置解析失败，拒绝启动） ----
++# POSTGRES_PASSWORD 与 DB_PASSWORD 必须一致（同一 hse_app 账号）
++POSTGRES_PASSWORD=__REQUIRED_STRONG_DB_PASSWORD__
++DB_PASSWORD=__REQUIRED_STRONG_DB_PASSWORD__
++JWT_SECRET=__REQUIRED_JWT_SECRET__
++JWT_REFRESH_SECRET=__REQUIRED_JWT_REFRESH_SECRET__
++
++# ---- 数据库（与 compose x-backend-env 对齐） ----
++DB_NAME=safety_dashboard
++DB_USER=hse_app
++
++# ---- Outbox Worker（fail-closed：FEISHU_SYNC_ENABLED 非 true 时 Worker 拒绝启动） ----
++FEISHU_SYNC_ENABLED=false
++# 允许同步的目标表白名单（逗号分隔），示例：hazards,grid_inspection_records
++FEISHU_SYNC_ALLOWED_TARGETS=
++# Outbox target → 飞书表映射 JSON 文件/模块约定，见 server/workers/outboxWorkerRuntime.js
++FEISHU_OUTBOX_TARGET_MAP=
++# 飞书应用凭据（由飞书测试租户/生产租户单独下发，不放入仓库）
++FEISHU_APP_ID=
++FEISHU_APP_SECRET=
++FEISHU_BITABLE_APP_TOKEN=
++
++# ---- 附件（生产默认禁止 mock；切 COS 前保持 local/未配置，附件旁路） ----
++ATTACHMENT_STORAGE_DRIVER=
++COS_SECRET_ID=
++COS_SECRET_KEY=
++COS_BUCKET=
++COS_REGION=
++
++# ---- 微信小程序（缺失时登录/绑定接口 fail-closed 返回 503 WECHAT_CONFIG_MISSING） ----
++WX_MINIPROGRAM_APPID=
++WX_MINIPROGRAM_SECRET=
++WX_MINIPROGRAM_APPSECRET=
+\ No newline at end of file
+diff --git a/deploy/Dockerfile.backend b/deploy/Dockerfile.backend
+index 9d4ee33..1dbd226 100644
+--- a/deploy/Dockerfile.backend
++++ b/deploy/Dockerfile.backend
+@@ -35,8 +35,10 @@ USER nodejs
+ EXPOSE 3000
+ 
+ # 健康检查（每15秒检测一次，超时5秒，连续3次失败标记不健康）
+-HEALTHCHECK --interval=15s --timeout=5s --retries=3 \
+-    CMD curl -f http://localhost:3000/api/health || exit 1
++# Sprint-07 WP-B：node:24-slim 默认不包含 curl，改用镜像内必然存在的 Node.js 内置 fetch 探活，
++# 避免 HEALTHCHECK 恒失败导致容器 unhealthy 并阻塞 hse-frontend 的 depends_on: service_healthy。
++HEALTHCHECK --interval=15s --timeout=5s --retries=3 --start-period=20s \
++    CMD ["node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+ 
+ # 启动后端服务
+ CMD ["node", "app.js"]
+diff --git a/deploy/docker-compose.production.yml b/deploy/docker-compose.production.yml
+index 23943f2..0568d26 100644
+--- a/deploy/docker-compose.production.yml
++++ b/deploy/docker-compose.production.yml
+@@ -1,19 +1,58 @@
+ # ============================================================
+-# docker-compose.production.yml — HSE 安全管理系统 生产环境编排
++# docker-compose.production.yml — HSE 安全管理系统 生产环境编排（唯一权威生产编排入口）
+ # 宁津环卫 HSE 安全管理系统 v4.1
+ #
+-# 使用方式:
++# Sprint-07 WP-B 修复：
++#   1) 唯一权威生产 Compose = 本文件（deploy/docker-compose.production.yml）；
++#      仓库根目录的 docker-compose.production.yml 已明确废弃并改为指引桩文件；
++#      docker-compose.yml / docker-compose.vben.yml 仅用于本地开发，不得用于生产。
++#   2) 修复后端 HEALTHCHECK：不再依赖 node:24-slim 中不存在的 curl，
++#      改为镜像内 Node.js 内置 fetch 探活（与 deploy/Dockerfile.backend 一致）。
++#   3) 新增独立 Outbox Worker 服务 hse-outbox-worker：与 hse-backend 使用同一镜像、
++#      同一 env_file、同一数据库配置锚点 x-backend-env，仅以独立进程运行
++#      `node scripts/run-outbox-worker.cjs`，单副本（避免多副本重复消费；租约/幂等仍由 Outbox 保障）。
++#   4) 移除 PostgreSQL 弱默认密码：POSTGRES_PASSWORD / DB_PASSWORD / JWT_SECRET / JWT_REFRESH_SECRET
++#      全部使用 `${VAR:?错误提示}` 强制要求；缺少任一强制配置时 docker compose 配置解析即失败、拒绝启动。
++#   5) 健康依赖：hse-db healthy → hse-backend healthy → hse-frontend healthy；
++#      hse-db healthy → hse-outbox-worker 启动；全部 restart: unless-stopped + 资源限制 + 日志轮转。
++#
++# 使用方式（必须先准备独立的 deploy/.env.production，见 deploy/.env.production.example）:
+ #   cd deploy/
++#   docker compose -f docker-compose.production.yml --env-file ../.env.production config   # 静态校验（缺强制变量应失败）
+ #   docker compose -f docker-compose.production.yml --env-file ../.env.production up -d
++#   docker compose -f docker-compose.production.yml --env-file ../.env.production ps
+ #   docker compose -f docker-compose.production.yml --env-file ../.env.production logs -f
+-#   docker compose -f docker-compose.production.yml down
++#   docker compose -f docker-compose.production.yml --env-file ../.env.production down
+ #
+-# 注意事项:
+-#   1. 启动前请确保 .env.production 文件已正确配置
+-#   2. 首次启动需等待数据库初始化完成（约 10-30 秒）
+-#   3. 生产环境建议配合 Nginx 反向代理使用
++# 必需环境变量（缺一即拒绝启动）:
++#   POSTGRES_PASSWORD, DB_PASSWORD, JWT_SECRET, JWT_REFRESH_SECRET
++#   （hse-db 使用 POSTGRES_PASSWORD 初始化/认证数据库；API 与 Worker 使用 DB_PASSWORD 连接同一数据库，
++#     生产 .env.production 中二者必须保持一致）
++# Worker 额外必需（fail-closed，见 server/scripts/run-outbox-worker.cjs）:
++#   FEISHU_SYNC_ENABLED=true（或由运维显式开启）、FEISHU_SYNC_ALLOWED_TARGETS、FEISHU_OUTBOX_TARGET_MAP
++#   以及飞书应用凭据；未配置时 Worker 进程 fail-closed 退出并在重启策略下重试，不会写任何数据。
+ # ============================================================
+ 
++# 后端 API 与 Outbox Worker 共享的构建与数据库/运行时配置（保证两者使用同一数据库配置来源）
++x-backend-build: &backend-build
++  context: ..
++  dockerfile: deploy/Dockerfile.backend
++
++x-backend-env: &backend-env
++  NODE_ENV: production
++  PORT: "3000"
++  DB_HOST: hse-db            # Docker 内部网络使用服务名作为主机名（API 与 Worker 完全一致）
++  DB_PORT: "5432"
++  DB_NAME: ${DB_NAME:-safety_dashboard}
++  DB_USER: ${DB_USER:-hse_app}
++  DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD 未设置：请在 .env.production 中配置，且与 POSTGRES_PASSWORD 一致}
++
++x-backend-logging: &backend-logging
++  driver: json-file
++  options:
++    max-size: "50m"
++    max-file: "5"
++
+ services:
+ 
+   # ---- 前端服务 (Nginx 静态文件服务) ----
+@@ -31,7 +70,8 @@ services:
+       hse-db:
+         condition: service_healthy
+     healthcheck:
+-      test: ["CMD", "curl", "-f", "http://localhost/ || exit 1"]
++      # nginx:alpine 自带 busybox wget（不依赖 curl）
++      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/ || exit 1"]
+       interval: 30s              # 每 30 秒检查一次
+       timeout: 5s
+       retries: 3
+@@ -45,36 +85,33 @@ services:
+           memory: 64M             # 预留 64MB
+     networks:
+       - hse-network
+-    logging:
+-      driver: json-file
+-      options:
+-        max-size: "50m"
+-        max-file: "5"
++    logging: *backend-logging
++    security_opt:
++      - no-new-privileges:true
++    cap_drop:
++      - ALL
+ 
+   # ---- 后端服务 (Node.js API) ----
+   hse-backend:
+-    build:
+-      context: ..
+-      dockerfile: deploy/Dockerfile.backend
++    build: *backend-build
++    image: hse-backend:prod
+     container_name: hse-backend
+     restart: unless-stopped
++    stop_grace_period: 30s
+     ports:
+       - "127.0.0.1:3000:3000"    # 仅绑定本地回环地址，不暴露到宿主机外部
+     depends_on:
+       hse-db:
+         condition: service_healthy
+     env_file:
+-      - ../.env.production        # 从 .env.production 读取环境变量
+-    environment:
+-      - NODE_ENV=production
+-      - PORT=3000
+-      - DB_HOST=hse-db            # Docker 内部网络使用服务名作为主机名
+-      - DB_PORT=5432
++      - ../.env.production        # 从 .env.production 读取环境变量（含 JWT_SECRET 等）
++    environment: *backend-env
+     volumes:
+-      - uploads_data:/app/uploads  # 上传文件持久化
++      - uploads_data:/app/uploads  # 上传文件持久化（切 COS 后应改为只读/闲置）
+     healthcheck:
+-      test: ["CMD", "curl", "-f", "http://localhost:3000/api/health || exit 1"]
+-      interval: 15s                # 每 15 秒检查一次
++      # 使用 Node.js 内置 fetch（node:24-slim 无 curl）；与 Dockerfile.backend HEALTHCHECK 语义一致
++      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
++      interval: 15s
+       timeout: 5s
+       retries: 3
+       start_period: 20s
+@@ -82,16 +119,51 @@ services:
+       resources:
+         limits:
+           cpus: '1.0'             # 最多使用 1 个 CPU 核心
+-          memory: 512M            # 内存上限 512MB
++          memory: 512M           # 内存上限 512MB
+         reservations:
+-          memory: 128M            # 预留 128MB
++          memory: 128M           # 预留 128MB
+     networks:
+       - hse-network
+-    logging:
+-      driver: json-file
+-      options:
+-        max-size: "50m"
+-        max-file: "5"
++    logging: *backend-logging
++    security_opt:
++      - no-new-privileges:true
++    cap_drop:
++      - ALL
++
++  # ---- 独立 Outbox Worker（PG 业务库 → 飞书只读副本，唯一正式同步进程） ----
++  hse-outbox-worker:
++    build: *backend-build
++    image: hse-backend:prod
++    container_name: hse-outbox-worker
++    restart: unless-stopped
++    # 优雅停机：SIGTERM 后 runtime.stop 归还当前已领取租约；超时 docker 才强杀
++    stop_grace_period: 60s
++    command: ["node", "scripts/run-outbox-worker.cjs"]
++    depends_on:
++      hse-db:
++        condition: service_healthy
++    env_file:
++      - ../.env.production
++    environment: *backend-env
++    # Worker 不提供 HTTP、不写 uploads；只读根文件系统 + /tmp 临时目录
++    read_only: true
++    tmpfs:
++      - /tmp
++    deploy:
++      replicas: 1                 # 单副本：避免多副本重复消费；租约/幂等仍由 pg_sync_outbox 保障
++      resources:
++        limits:
++          cpus: '0.5'
++          memory: 256M
++        reservations:
++          memory: 64M
++    networks:
++      - hse-network
++    logging: *backend-logging
++    security_opt:
++      - no-new-privileges:true
++    cap_drop:
++      - ALL
+ 
+   # ---- PostgreSQL 数据库 ----
+   hse-db:
+@@ -101,9 +173,10 @@ services:
+     ports:
+       - "127.0.0.1:5432:5432"    # 仅本地访问，外部不可直接连接
+     environment:
+-      - POSTGRES_DB=safety_dashboard
+-      - POSTGRES_USER=hse_app
+-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-hse_prod_password_2024}
++      - POSTGRES_DB=${DB_NAME:-safety_dashboard}
++      - POSTGRES_USER=${DB_USER:-hse_app}
++      # 已移除弱默认值：未设置 POSTGRES_PASSWORD 时 compose 配置解析直接失败
++      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD 未设置：请在 .env.production 中配置强密码（不得使用默认口令）}
+       - POSTGRES_INITDB_ARGS=--encoding=UTF8 --locale=C.UTF-8
+       # PostgreSQL 性能调优参数
+       - POSTGRES_SHARED_BUFFERS=256MB
+@@ -114,7 +187,7 @@ services:
+       - postgres_data:/var/lib/postgresql/data          # 数据持久化
+       - ../scripts/import_schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro  # 初始化 SQL
+     healthcheck:
+-      test: ["CMD-SHELL", "pg_isready -U hse_app -d safety_dashboard"]
++      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-hse_app} -d ${DB_NAME:-safety_dashboard}"]
+       interval: 10s
+       timeout: 5s
+       retries: 5
+@@ -128,27 +201,9 @@ services:
+           memory: 512M            # 预留 512MB
+     networks:
+       - hse-network
+-    logging:
+-      driver: json-file
+-      options:
+-        max-size: "50m"
+-        max-file: "5"
+-
+-# ---- 持久化数据卷 ----
+-volumes:
+-  postgres_data:
+-    driver: local
+-    name: hse_postgres_data
+-  uploads_data:
+-    driver: local
+-    name: hse_uploads_data
++    logging: *backend-logging
+ 
+-  # ---- 数据库备份服务（一次性执行） ----
+-  # 使用方式:
+-  #   docker compose -f docker-compose.production.yml --profile backup run --rm backup
+-  #   或配合 crontab 定时执行:
+-  #   0 3 * * * cd /path/to/deploy && docker compose -f docker-compose.production.yml --profile backup run --rm backup
+-  # 生成的备份文件保存在 ./backups/ 目录下
++  # ---- 数据库备份服务（一次性执行，profile: backup） ----
+   backup:
+     image: postgres:17-alpine
+     container_name: hse-backup
+@@ -161,9 +216,9 @@ volumes:
+     environment:
+       - PGHOST=hse-db
+       - PGPORT=5432
+-      - PGDATABASE=safety_dashboard
+-      - PGUSER=hse_app
+-      - PGPASSWORD=${DB_PASSWORD}
++      - PGDATABASE=${DB_NAME:-safety_dashboard}
++      - PGUSER=${DB_USER:-hse_app}
++      - PGPASSWORD=${DB_PASSWORD:?DB_PASSWORD 未设置：请在 .env.production 中配置}
+     entrypoint: >
+       sh -c "
+         TIMESTAMP=$$(date +%Y%m%d_%H%M%S);
+@@ -188,14 +243,24 @@ volumes:
+       - backup
+     networks:
+       - hse-network
++    logging: *backend-logging
+     deploy:
+       resources:
+         limits:
+           cpus: '0.5'
+           memory: 256M
+ 
++# ---- 持久化数据卷 ----
++volumes:
++  postgres_data:
++    driver: local
++    name: hse_postgres_data
++  uploads_data:
++    driver: local
++    name: hse_uploads_data
++
+ # ---- 自定义桥接网络 ----
+ networks:
+   hse-network:
+     driver: bridge
+-    name: hse-network
++    name: hse-network
+\ No newline at end of file
+diff --git a/docker-compose.production.yml b/docker-compose.production.yml
+index a9377d2..f196d10 100644
+--- a/docker-compose.production.yml
++++ b/docker-compose.production.yml
+@@ -1,166 +1,25 @@
+ # ============================================================
+-# docker-compose.production.yml — 生产环境服务编排
+-# 新增: Nginx 反向代理、前端容器、资源限制、重启策略
++# DEPRECATED — 仓库根目录 docker-compose.production.yml 已废弃（Sprint-07 WP-B）
+ # ============================================================
+-# 使用方式:
+-#   docker compose -f docker-compose.yml -f docker-compose.production.yml up -d
++# 本文件原为与 deploy/docker-compose.production.yml 并存的第二套生产编排，缺少独立 Outbox Worker、
++# 使用不同的 Dockerfile/环境变量（DB_PASSWORD 等），两套入口并存会导致误用与配置漂移。
++# 自 Sprint-07 起：
++#   - 唯一权威生产编排文件 = deploy/docker-compose.production.yml
++#   - 唯一权威后端镜像 = deploy/Dockerfile.backend（内含 node fetch HEALTHCHECK）
++#   - 唯一权威前端镜像 = deploy/Dockerfile.frontend
++# 本文件不再包含任何可运行服务定义，保留仅为避免旧脚本误引用时静默失败并给出明确指引。
++# 如执行 `docker compose -f docker-compose.production.yml ...` 将直接报错并提示迁移到 deploy/ 目录。
++# 迁移策略：
++#   1) 运维脚本/CI 将 `-f docker-compose.production.yml` 替换为 `-f deploy/docker-compose.production.yml --env-file .env.production`
++#   2) 环境变量统一收敛到 .env.production（见 deploy/.env.production.example 与 deploy/docker-compose.production.yml 头部注释）
++#   3) 兼容窗口结束后可删除本文件；在此之前不得向本文件恢复服务定义。
+ # ============================================================
+ 
+ services:
+-  # ---- Nginx 反向代理（入口） ----
+-  nginx:
+-    image: nginx:1.27-alpine
+-    container_name: hse-nginx
+-    restart: always
+-    ports:
+-      - "80:80"
+-      - "443:443"
+-    volumes:
+-      - ./deploy/nginx/hse.conf:/etc/nginx/conf.d/default.conf:ro
+-      - ./ssl:/etc/nginx/ssl:ro                    # SSL 证书
+-      - frontend-dist:/usr/share/nginx/html:ro     # 前端静态文件
+-      - nginx-logs:/var/log/nginx
+-    depends_on:
+-      app:
+-        condition: service_healthy
+-      frontend:
+-        condition: service_healthy
+-    deploy:
+-      resources:
+-        limits:
+-          cpus: '0.5'
+-          memory: 256M
+-        reservations:
+-          memory: 128M
+-    networks:
+-      - hse-network
+-
+-  # ---- Vue 3 前端（Nginx 静态服务） ----
+-  frontend:
+-    build:
+-      context: .
+-      dockerfile: deploy/frontend/Dockerfile
+-    container_name: hse-frontend
+-    restart: always
+-    volumes:
+-      - frontend-dist:/usr/share/nginx/html        # 共享构建产物
+-    healthcheck:
+-      test: ["CMD", "wget", "-qO-", "http://localhost/"]
+-      interval: 30s
+-      timeout: 3s
+-      retries: 3
+-      start_period: 5s
+-    deploy:
+-      resources:
+-        limits:
+-          cpus: '0.25'
+-          memory: 128M
+-    networks:
+-      - hse-network
+-
+-  # ---- Node.js 后端（已有） ----
+-  app:
+-    build:
+-      context: .
+-      dockerfile: Dockerfile
+-    container_name: hse-app
+-    restart: always
+-    depends_on:
+-      postgres:
+-        condition: service_healthy
+-    environment:
+-      NODE_ENV: production
+-      PORT: 3000
+-      DB_HOST: postgres
+-      DB_PORT: 5432
+-      DB_USER: ${DB_USER:-hse_app}
+-      DB_PASSWORD: ${DB_PASSWORD:?请设置 DB_PASSWORD}
+-      DB_NAME: ${DB_NAME:-safety_dashboard}
+-      PYTHON_PATH: python3
+-      PYTHONIOENCODING: utf-8
+-      JWT_SECRET: ${JWT_SECRET:?请设置 JWT_SECRET}
+-      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?请设置 JWT_REFRESH_SECRET}
+-      OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-collector:4318"
+-      OTEL_SERVICE_NAME: "hse-backend"
+-      LOGSTASH_HOST: "logstash"
+-      LOGSTASH_PORT: "5001"
+-      UPLOAD_DIR: ./uploads
+-      RATE_LIMIT_WINDOW_MS: "900000"
+-      RATE_LIMIT_MAX_REQUESTS: "500"
+-    ports:
+-      - "127.0.0.1:3000:3000"   # 仅内部访问，由 Nginx 代理
+-    volumes:
+-      - uploads:/app/server/uploads
+-      - ./数据源:/app/数据源:ro
+-      - ./导出文件:/app/导出文件
+-    healthcheck:
+-      test: ["CMD", "curl", "-sf", "http://localhost:3000/api/health"]
+-      interval: 30s
+-      timeout: 5s
+-      retries: 3
+-      start_period: 20s
+-    deploy:
+-      resources:
+-        limits:
+-          cpus: '1.0'
+-          memory: 512M
+-        reservations:
+-          memory: 256M
+-    networks:
+-      - hse-network
+-
+-  # ---- PostgreSQL 数据库（已有，生产环境需调优） ----
+-  postgres:
+-    image: postgres:17-alpine
+-    container_name: hse-postgres
+-    restart: always
+-    environment:
+-      POSTGRES_USER: ${DB_USER:-hse_app}
+-      POSTGRES_PASSWORD: ${DB_PASSWORD:?请设置 DB_PASSWORD}
+-      POSTGRES_DB: ${DB_NAME:-safety_dashboard}
+-      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C.UTF-8"
+-      # 生产环境性能调优
+-      POSTGRES_SHARED_BUFFERS: "256MB"
+-      POSTGRES_EFFECTIVE_CACHE_SIZE: "768MB"
+-      POSTGRES_MAX_CONNECTIONS: "100"
+-    ports:
+-      - "127.0.0.1:5432:5432"   # 仅本地访问
+-    volumes:
+-      - pgdata:/var/lib/postgresql/data
+-      - ./scripts/import_schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+-    healthcheck:
+-      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-hse_app} -d ${DB_NAME:-safety_dashboard}"]
+-      interval: 10s
+-      timeout: 5s
+-      retries: 5
+-      start_period: 10s
+-    deploy:
+-      resources:
+-        limits:
+-          cpus: '1.0'
+-          memory: 1G
+-        reservations:
+-          memory: 512M
+-    networks:
+-      - hse-network
+-
+-# ---- 持久化卷 ----
+-volumes:
+-  pgdata:
+-    driver: local
+-    name: hse_pgdata
+-  uploads:
+-    driver: local
+-    name: hse_uploads
+-  frontend-dist:
+-    driver: local
+-    name: hse_frontend_dist
+-  nginx-logs:
+-    driver: local
+-    name: hse_nginx_logs
+-
+-# ---- 内部网络 ----
+-networks:
+-  hse-network:
+-    driver: bridge
+-    name: hse-network
++  deprecated-root-compose:
++    image: busybox:1.36
++    profiles: ["deprecated"]
++    command:
++      - "sh"
++      - "-c"
++      - "echo 'DEPRECATED: 请使用 deploy/docker-compose.production.yml（--env-file .env.production）；根目录 docker-compose.production.yml 已废弃'; exit 1"
+\ No newline at end of file
+diff --git a/docs/HSE-SPRINT07-WP-D-FEISHU-CUTOVER.md b/docs/HSE-SPRINT07-WP-D-FEISHU-CUTOVER.md
+new file mode 100644
+index 0000000..cb72ff1
+--- /dev/null
++++ b/docs/HSE-SPRINT07-WP-D-FEISHU-CUTOVER.md
+@@ -0,0 +1,114 @@
++# Sprint-07 WP-D：飞书单向同步与旧写入口收口方案
++
++状态：`EXTERNAL_BLOCKED`（无飞书测试租户应用凭据；未修改生产飞书权限、未触碰生产 Cloudflare Worker、未修改线上 H5、未对生产飞书写入任何数据）
++
++> 依据：`server/scripts/audit-feishu-write-paths.cjs` 实时审计（Sprint-07 复核结果见 `evidence/wp-d/audit-feishu-write-paths.json`）、`server/config/legacyToV1MigrationMatrix.json`（24 条旧→v1 迁移矩阵）、Sprint-06 复核结论、`server/__tests__/wps-reverse-write-hard-ban.unit.test.js`（反向写硬封禁矩阵单测）。
++
++## 1. 唯一正式写入路径复核
++
++- 正式写入路径（唯一允许）：**业务 PG 事务内同事务写 `pg_sync_outbox` → 独立 Outbox Worker（`server/scripts/run-outbox-worker.cjs` + `outboxWorkerRuntime`）→ `server/services/feishuSyncClient.js` → `server/services/feishuBitableClient.js` → 飞书多维表格（Bitable）**。
++- 审计结论（Sprint-07 复核，共 33 条 finding，未分类运行时 0）：
++  - `allowed_production_outbox_writer`: 1 —— `server/services/feishuBitableClient.js`（唯一允许的生产写入客户端；仅被 `feishuSyncClient.js` 引用）
++  - `legacy_runtime_direct_writer`: 1 —— `grid-mobile-cloudflare/worker/storage/feishuAdapter.js`（仍具备直写能力，但有写入守卫）
++  - `legacy_worker_other`: 3 —— 旧 CF Worker 探针/辅助脚本（`_feishu_probe/functions/fsprobe.js`、`worker/_probe-accts.mjs`、`worker/_probe-ledger.mjs`，仅字段/记录读取探针，随旧 Worker 下线处理）
++  - `development_tool_only`: 13；`test_only`: 15 —— 不部署、不参与生产运行
++  - `legacy_write_guard_present`: true；`legacy_write_default_state`: `DISABLED_FAIL_CLOSED_UNLESS_ENV_EXPLICIT_TRUE`（仅当 `LEGACY_FEISHU_WRITE_ENABLED === 'true'` 时才写）
++  - `production_ready`: false；cutover blockers 2 条（旧 CF Worker 未下线/隔离；真实飞书测试租户未授权，限流/超时/权限失效联调未执行）
++- 反向写入核查：`wps-reverse-write-hard-ban.unit.test.js` 对 `REVERSE_WRITE_ENABLED × WPS_GRID_DATA_SOURCE` 20 组合矩阵、wpsClient / gridDataSource / gridInspectionRepository / wpsDbsheetAdapter / gridInspectionService / siteMgmtService / wpsGridSyncService 全写入口做 0 出站拒绝测试，并静态断言源码不再读取 `process.env.REVERSE_WRITE_ENABLED`；**不存在飞书/WPS 数据反向写入 PG 的运行路径**（飞书为只读展示副本）。
++
++## 2. 飞书全部写入调用位置清单
++
++| 位置 | 分类 | 写入能力 | 生产切换处置 |
++| --- | --- | --- | --- |
++| `server/services/feishuBitableClient.js` | 正式写入入口（唯一允许） | `records/batch_create` 等 Bitable OpenAPI，经 feishuSyncClient/Outbox Worker 调用 | 保留，唯一生产写入者 |
++| `server/services/feishuSyncClient.js` | 正式写入入口（调用方） | 封装 feishuBitableClient、token 刷新、错误分类 | 保留 |
++| `server/scripts/run-outbox-worker.cjs` + `server/workers/outboxWorkerRuntime.js` + `server/services/outboxWorker.js` | 正式写入入口（Worker 进程） | 领取 Outbox 租约并调用 feishuSyncClient | 保留；生产由 `hse-outbox-worker` 独立容器单副本运行（见 WP-B） |
++| `grid-mobile-cloudflare/worker/storage/feishuAdapter.js` | 历史兼容入口（旧 CF 直写） | `batch_create`/records 更新/删除/字段/表 API（9 处命中） | **待生产切换关闭**：确认 `LEGACY_FEISHU_WRITE_ENABLED` 非 true 或下线旧 Worker；移除 `FEISHU_APP_SECRET` 绑定；切换后 404/只读 |
++| `grid-mobile-cloudflare/_feishu_probe/functions/fsprobe.js` | 已废弃入口（旧探针） | 字段/表读取探针 | 随旧 Worker 下线，禁止部署 |
++| `grid-mobile-cloudflare/worker/_probe-accts.mjs`、`_probe-ledger.mjs` | 已废弃入口（旧本地探针） | 记录/表读取探针 | 不部署 |
++| 旧 H5 `/api/mobile/*`（非 v1）旧写代理路径 | 待生产切换关闭入口 | 旧 CF Worker 侧移动端代理；24 条旧→v1 迁移矩阵见 `server/config/legacyToV1MigrationMatrix.json` | 切换窗口由 Nginx/网关收口：仅放行 `/api/mobile/v1/*` 与 `/api/mobile/auth/*`（登录）和 `/api/wechat-auth/*`，旧 `/api/mobile/*` 其余路径 404；旧 H5 域名/静态资源下线 |
++| 浏览器/H5 直调飞书 OpenAPI | 核查结论：不存在（旧 H5 37 文件引用飞书均在旧 CF Worker 侧，未发现浏览器直调 `open.feishu.cn` 的 app_secret） | — | 切换前抓包复核一次（确认无 `open.feishu.cn` 浏览器直调） |
++| dev 13 处 / test 15 处 | 开发/测试专用 | 本地脚本/测试 | 保留在仓库，禁止进入生产镜像运行路径；生产镜像按 deploy/Dockerfile.backend 仅拷贝运行所需文件 |
++
++> 说明：Sprint-07 未修改旧 Cloudflare Worker 代码/配置，也未改动线上 H5；以上均为静态复核与切换方案。
++
++## 3. 旧入口四类分类（正式 / 历史兼容 / 已废弃 / 待生产切换关闭）
++
++| 类别 | 入口 |
++| --- | --- |
++| **正式写入入口** | `server/services/feishuBitableClient.js` ← `feishuSyncClient.js` ← Outbox Worker（`run-outbox-worker.cjs` / `outboxWorkerRuntime.js` / `outboxWorker.js`）← PG 事务内 `pg_sync_outbox`；移动端正式入口：`/api/mobile/v1/*`、`/api/mobile/auth/*`、`/api/wechat-auth/*` |
++| **历史兼容入口** | `grid-mobile-cloudflare/worker/storage/feishuAdapter.js`（带 `LEGACY_FEISHU_WRITE_ENABLED` 守卫，默认 fail-closed）；旧 Vben/H5 登录 `/api/mobile/auth/login`（手机号+密码，供旧端兼容） |
++| **已废弃入口** | 旧 CF 探针 `_feishu_probe/functions/fsprobe.js`、`worker/_probe-accts.mjs`、`worker/_probe-ledger.mjs`；`legacyToV1MigrationMatrix.json` 中标记已迁移完成的旧 `/api/mobile/*` 路由；`sql/unified_schema.sql` 仅历史参考 |
++| **待生产切换关闭入口** | 旧 CF Worker 全部生产路由（含 `feishuAdapter.js` 写入能力）；H5 旧 `/api/mobile/*`（非 v1/auth/wechat-auth）；旧 H5 域名/静态站点；旧 CF 环境 `FEISHU_APP_SECRET` 绑定 |
++
++## 4. 生产切换窗口关闭顺序（仅在获得生产变更授权后执行，本轮未执行）
++
++1. **T-30min 预检**：重跑 `node server/scripts/audit-feishu-write-paths.cjs`，确认 `allowed_production_writers` 唯一、`legacy_write_guard_present=true`、`unclassified_runtime_count=0`；导出归档。
++2. **T-20min 备份与基线**：对生产 PG 做 `pg_dump` 备份；导出飞书生产多维表格当前记录快照/计数（只读）作为对账基线；记录各表行数与 `pg_sync_outbox` 待处理数量。
++3. **T-10min 冻结旧写入**：确认旧 CF Worker `LEGACY_FEISHU_WRITE_ENABLED` 非 `true`（或临时关闭旧 Worker 写路由/整体停用旧 Worker 路由转发）；移除旧 CF 的 `FEISHU_APP_SECRET` 环境变量绑定。
++4. **T-0 先切后端**：部署/启动唯一权威编排 `deploy/docker-compose.production.yml`（含 `hse-backend` + `hse-outbox-worker` 单副本），确认 API `/api/health` healthy、Worker 正常轮询领取 Outbox；`FEISHU_SYNC_ENABLED=true` 且白名单/目标映射仅指向生产表。
++5. **T+0~T+10 切换读流量**：Nginx 仅放行 `/api/mobile/v1/*`、`/api/mobile/auth/*`、`/api/wechat-auth/*` 及新版前端；旧 `/api/mobile/*` 其余路径返回 404；旧 H5 域名下线/跳转。
++6. **T+10min 对账与验证**（见第 5 节）；通过后进入观察期（至少 30min）：监控 Worker 日志、Outbox 积压/死信、飞书写失败指标。
++7. **T+观察期结束**：确认无死信积压、对账一致，关闭旧 CF Worker（或保持只读/404 并回收路由）；归档切换证据。
++
++> 原则：先切读（新前端/小程序 v1），后关旧写；任何时刻飞书都不作为权威源，不在切换中做飞书→PG 回写。
++
++## 5. 切换前对账、切换后验证与回退条件
++
++### 5.1 切换前数据对账（只读）
++- PG 业务表行数与关键字段汇总（`hazards` / `grid_inspection_records` / `mobile_dispatch_tasks` 计数、按乡镇/状态分布），只读方式导出；
++- `pg_sync_outbox`：`status` 分布（pending/processing/done/dead）、最早/最晚 `created_at`、死信数量；要求切换前 `dead=0` 且无 >15min 的 `processing` 悬挂；
++- 飞书生产表：通过只读 API/导出获取记录条数与关键业务键集合，与 `external_record_map` / Outbox 已同步 `remote_record_id` 做差集统计；
++- 差集分类：`PG 有而飞书无`（待补同步）、`飞书有而 PG 无`（历史遗留/手工数据，需业务确认保留或归档）、字段不一致（记录清单）。
++
++### 5.2 切换后验证（观察期内）
++- `pg_sync_outbox`：新增业务写入后 60s 内出现 `done`，`dead=0`，`processing` 无长期悬挂；
++- 抽样 N 条（至少覆盖新增/更新/派发/巡查/培训/附件各 1 条）：PG 记录 ↔ 飞书记录字段一致，`remote_record_id` 回填正确；
++- 幂等验证：同一业务键重复提交不产生飞书重复记录；
++- 旧写入验证：旧 `/api/mobile/*` 非白名单路径返回 404；旧 CF Worker 无新的写入日志/无飞书写入调用；
++- 日志不含 token/secret（抽检 Worker/API 日志）；
++- 飞书侧只读展示：在飞书手工修改一条测试记录，确认 PG 无任何变化（不存在反向写）。
++
++### 5.3 回退条件与回退动作
++触发任一条件即在 10min 内回退并保留现场：
++- Outbox `dead` 持续增长且 15min 内无法定位；
++- 切换后 API `/api/health` 不健康或新前端关键接口错误率 > 5%；
++- 出现飞书写入导致 PG 数据被修改（反向写）迹象；
++- 对账差异超过约定阈值（如关键表差集 > 0.5% 或存在无法解释的数据错误）。
++
++回退动作（不涉及飞书反向写，不删除 PG 业务数据）：
++1. Nginx 恢复旧只读流量入口（仅回退读，不恢复旧写入）；2. 如 Worker 异常，停 `hse-outbox-worker` 容器即可，PG 业务写入继续进入 Outbox 队列不丢失；3. 修复后使用 Outbox 重放/重试机制补同步（不手工直写飞书）；4. 回退窗口内不修改生产数据库结构。
++
++## 6. 飞书测试租户验证矩阵与执行材料
++
++凭据（受控注入，不入库）：`FEISHU_TEST_APP_ID`、`FEISHU_TEST_APP_SECRET`、`FEISHU_TEST_APP_TOKEN`（测试多维表格）、`FEISHU_TEST_TABLE_ID`、`ALLOW_REAL_FEISHU_TEST=1`。测试脚本：`scripts/verify-feishu-test-tenant.cjs`（Sprint-07 新增，默认无凭据即 `EXTERNAL_BLOCKED` 安全退出，拒绝生产 app_token）。
++
++| # | 场景 | 期望契约 | Sprint-07 现有自动证据 | 测试租户实测状态 |
++| --- | --- | --- | --- | --- |
++| 1 | 正常同步（PG 保存→Outbox→飞书新增/更新） | 同事务入队；Worker 成功置 done；回填 remote_record_id | 隔离 PG Outbox 链路/运行时测试 + Mock 单测 | `NOT_VERIFIED`（无凭据） |
++| 2 | 重复事件幂等 | `event_key`/`sync_revision` 幂等，不重复建记录 | 单测 + 隔离 PG 测试 | `NOT_VERIFIED` |
++| 3 | 飞书限流（429/频控） | 退避重试 `next_retry_at`，`attempts++`，不丢事件 | Mock 注入单测 | `EXTERNAL_BLOCKED`（真实频控阈值待测） |
++| 4 | 网络超时 | 超时归类可重试，保持 pending/retry | Mock 注入单测 | `EXTERNAL_BLOCKED` |
++| 5 | 权限失效（403/无表权限） | 不可重试/或 retry→dead，`[OUTBOX_CRITICAL]` 告警，不静默成功 | 单测 | `EXTERNAL_BLOCKED` |
++| 6 | Token 过期 | 刷新 token 重试一次成功；刷新失败按认证错误处理 | 单测 | `EXTERNAL_BLOCKED`（真实 tenant_access_token 过期周期） |
++| 7 | Worker 中断 | 租约过期可被 reclaim，`reclaim_count++`，无重复消费 | 隔离 PG 运行时测试 | `NOT_VERIFIED`（真实租户） |
++| 8 | Worker 恢复 | 恢复后接管租约并完成同步，Outbox 最终 done | 隔离 PG 运行时测试 | `NOT_VERIFIED` |
++| 9 | 重试 | 失败事件按退避重试直至成功或达上限 | 单测 + 隔离 PG | `NOT_VERIFIED` |
++| 10 | 死信 | 超限进入 dead 并保留错误摘要，不阻塞后续事件 | 单测 + 隔离 PG | `NOT_VERIFIED` |
++| 11 | 对账 | `check-outbox-reconciliation.cjs` 可核对 PG 与飞书差集，输出一致/差异清单 | 脚本存在（只读）；租户实测未执行 | `EXTERNAL_BLOCKED` |
++
++执行方式（凭据就绪后）：
++```bash
++# 1) 测试租户连通性与最小读写预检（拒绝生产 app_token；脚本自带清理探针记录）
++ALLOW_REAL_FEISHU_TEST=1 FEISHU_TEST_APP_ID=<test_app_id> FEISHU_TEST_APP_SECRET=<test_secret> \
++FEISHU_TEST_APP_TOKEN=<test_bitable_app_token> FEISHU_TEST_TABLE_ID=<test_table_id> \
++node scripts/verify-feishu-test-tenant.cjs --out evidence/wp-d/feishu-test-tenant-live.json
++
++# 2) 隔离 PG 上跑 Outbox 全链路/运行时（Mock 或测试租户 client）
++# 详见 WP-F 最终集成报告的 PG 隔离库测试命令；任何情况下不得指向生产库或生产飞书表。
++```
++
++## 7. 解除条件
++
++- 提供飞书**测试租户**自建应用凭据 + 测试多维表格 → 执行矩阵并留存原始日志/测试表导出 → 对应场景由 `EXTERNAL_BLOCKED`/`NOT_VERIFIED` 升级为 `PASS`；
++- 生产切换需另行获得生产飞书权限/Cloudflare Worker/Nginx 变更授权（`EXTERNAL_APPROVAL_REQUIRED`），本轮不执行。
+diff --git a/docs/HSE-SPRINT07-WP-E-COS-WECHAT-READINESS.md b/docs/HSE-SPRINT07-WP-E-COS-WECHAT-READINESS.md
+new file mode 100644
+index 0000000..9ec499a
+--- /dev/null
++++ b/docs/HSE-SPRINT07-WP-E-COS-WECHAT-READINESS.md
+@@ -0,0 +1,105 @@
++# Sprint-07 WP-E：真实 COS 与微信接入准备
++
++状态：
++- COS：`EXTERNAL_BLOCKED`（无独立测试桶与最小权限子账号凭据；未发起任何真实 COS 请求，未触碰生产 COS 桶）
++- 微信小程序：`EXTERNAL_BLOCKED`（无独立测试 AppID/Secret 凭据；未执行真实 `code2session` 登录；未修改 `D:\WeChatProjects\miniprogram-1` 原始项目）
++- Mock/单元/隔离库测试结果仅作自动化证据，**不得**作为真实 COS 或真实微信登录通过证据。
++
++## 一、COS 接入准备
++
++### 1.1 附件服务实现核查（12 项）
++
++| # | 核查项 | 代码位置 | 核查结论 |
++| --- | --- | --- | --- |
++| 1 | 附件服务实现 | `server/services/attachmentStorage.js`（`CosXmlStorage`/`MockAttachmentStorage`/`createStorageFromEnv`）、`server/services/attachmentService.js`、`server/services/attachmentGcService.js`、`server/routes/mobileV1Attachments.js` | 已实现存储抽象、上传/绑定/下载签名/孤儿清理与 GC 补偿任务（迁移 005 `attachment_storage_gc_tasks`） |
++| 2 | COS 配置读取 | `attachmentStorage.js` 从环境读取 `COS_SECRET_ID`/`COS_SECRET_KEY`/`COS_BUCKET`/`COS_REGION`、`ATTACHMENT_STORAGE_DRIVER`；`attachmentService` 读取 `COS_ORPHAN_CRITICAL` | 配置来自环境变量，不在代码/仓库中硬编码密钥；当前进程均未设置 → 真实 COS 未验证 |
++| 3 | 私有桶要求 | `attachmentStorage.js` 使用 COS XML 签名（`getSignedUrl`）生成短时签名 URL；Mock 仅在测试/本地 | 设计面向私有桶（短时签名访问）；需真实测试桶（私有读写）验证 |
++| 4 | 最小权限 | 存储实现仅调用 PutObject/GetObject/DeleteObject/HeadObject 等对象级操作 | 运维需创建仅授予测试桶对象读写的 CAM 子账号（禁止主账号密钥） |
++| 5 | 上传流程 | `attachmentService.uploadAttachment`：先写入 staging（对象存储）→ 落库 → 落库失败补偿删除 → 补偿失败写 GC 任务 | 静态/单测覆盖；真实桶未验证 |
++| 6 | 附件元数据保存 | `biz_attachments`（迁移 001）：biz_type/biz_id、object_key、uploader、size、mime、status(staging/bound)、时间戳；非法/未绑定/越权返回 403 `ATTACHMENT_FORBIDDEN` | 单测/PG 集成覆盖；真实桶未验证 |
++| 7 | 短时签名 URL | `MAX_SIGNED_URL_SECONDS = 600`，`clampExpires` 钳制 `[1, 600]` 秒；`GET /api/mobile/v1/attachments/:id/url` 返回短时 URL | 静态确认；真实签名 URL 生效与过期（403）待测试桶验证 |
++| 8 | URL 过期 | `clampExpires` 上限 600s；验证脚本构造过期时间 `nowMs - 3600s` 预期 403 | 脚本已准备；真实桶未验证 |
++| 9 | 越权访问 | `getAttachmentDownloadUrl` 校验登录、绑定与 `canViewBoundBusiness` 业务归属；绑定他人上传附件返回 403 | 单测/PG 集成覆盖；真实桶联调未验证 |
++| 10 | 解绑、删除与孤儿附件清理 | `cleanupOrphanAttachments` 清理 staging 超期孤儿；`attachment_gc` 任务（活跃对象唯一部分索引、租约 `locked_at/locked_by`、`attempts/next_retry_at/status(dead)`） | 隔离 PG GC 测试覆盖；真实桶未验证 |
++| 11 | 真实测试桶执行脚本 | `server/scripts/verify-cos-real-test-bucket.cjs`（Sprint-07 从 Sprint-06 复用到仓库；fail-closed：缺 `ALLOW_REAL_COS_TEST=1`/凭据即 `EXTERNAL_BLOCKED` exit 3；拒绝含 `prod` 或与 `COS_BUCKET` 相同的桶、拒绝 `test-private-bucket` 占位名；仅操作随机 `sprint07-cos-probe/<uuid>/` 前缀并清理） | 无凭据运行输出 `evidence/wp-e/cos-real-verify.json`（status=`EXTERNAL_BLOCKED`, realCosVerified=false） |
++| 12 | 9 项验收矩阵 | 见 1.2 | 待真实测试桶凭据执行 |
++
++### 1.2 COS 9 项验收矩阵
++
++| # | 验证项 | 期望结果 | 现有自动化证据（Mock/隔离库/静态） | 真实测试桶状态 |
++| --- | --- | --- | --- | --- |
++| 1 | 真实上传 put + 元数据（ETag/大小/Content-Type） | 上传成功，Head/回读对象存在 | 单测 Mock | `EXTERNAL_BLOCKED` |
++| 2 | 下载回读字节一致（sha256/字节比较） | 完全一致 | 单测 Mock | `EXTERNAL_BLOCKED` |
++| 3 | 签名 URL 有效（GET 200） | 有效期内 200 | 单测 Mock | `EXTERNAL_BLOCKED` |
++| 4 | 签名 URL 过期拒绝 | 过期返回 401/403 | 单测 + 脚本构造过期 | `EXTERNAL_BLOCKED` |
++| 5 | 错误凭据签名/访问拒绝 | 返回 401/403 | 单测 Mock | `EXTERNAL_BLOCKED` |
++| 6 | 未知对象 key / 跨桶访问拒绝 | 返回 403/404，不泄露对象存在性 | 单测 Mock | `EXTERNAL_BLOCKED` |
++| 7 | 跨部门/越权访问附件 URL | 返回 403 `ATTACHMENT_FORBIDDEN` | 单测 `fix01-attachment-authz` + PG 集成 | `EXTERNAL_BLOCKED` |
++| 8 | 上传后落库失败补偿删除 / GC 重试 | staging 对象被补偿删除或写入 GC 任务重试，无孤儿长期残留 | 单测 + 隔离库 GC 测试（Mock） | `EXTERNAL_BLOCKED` |
++| 9 | 删除/解绑/孤儿清理 + 日志脱敏 | 删除后不可读；解绑后 403；日志无 SecretKey/无 >600s 长签名 URL | 单测 + 静态检查 | `EXTERNAL_BLOCKED` |
++
++执行命令（凭据就绪后，不得指向生产桶）：
++```bash
++ALLOW_REAL_COS_TEST=1 \
++COS_TEST_BUCKET=hse-attach-test-<random> COS_TEST_REGION=<地域> \
++COS_TEST_SECRET_ID=<测试桶子账号> COS_TEST_SECRET_KEY=<子账号密钥> \
++node server/scripts/verify-cos-real-test-bucket.cjs <repoRoot> <outJson>
++```
++脚本输出 `realCosVerified=true` 且 `status=PASS` 才可作为真实 COS 通过证据；同时需在隔离 PG 上用真实桶补跑附件上传→绑定→下载→越权→GC 全链路（Mock 不能替代）。
++
++## 二、微信小程序接入准备
++
++### 2.1 现有链路核查（8 项）
++
++| # | 核查项 | 代码位置/结论 |
++| --- | --- | --- |
++| 1 | 登录、绑定、刷新、解绑链路 | `server/routes/wechatAuth.js`：`POST /api/wechat-auth/login`（公开白名单，code→openid/unionid→绑定查询→已绑定签 token / 未绑定返回 5 分钟 bindTicket）、`/bind`（密码 bcrypt + 事务锁绑定 + 一微信一账号/一账号一微信 409）、`/refresh`（旋转 refresh token）、`/unbind`（需 JWT+当前密码，旧 jti 黑名单）、`/admin/unbind`（admin/system_admin） |
++| 2 | `code2session` 调用 | `wechatBindingService.createDefaultWxCode2Session` 调用微信 `jscode2session`；单测用 Mock 注入；真实调用需测试 AppID/Secret |
++| 3 | `WX_MINIPROGRAM_SECRET` 缺失时 fail-closed | `wechatBindingService.js:47-49`：`WX_MINIPROGRAM_SECRET || WX_MINIPROGRAM_APPSECRET` 均缺失时抛 `ContractError(503, WECHAT_CONFIG_MISSING, '微信小程序服务端密钥未配置')` → `/api/wechat-auth/login` 503，无回退/无绕过 |
++| 4 | 微信身份与 HSE 员工身份绑定 | `wechat_user_bindings` 表持久化 openid/employee；`resolveAuthenticatedEmployee` 员工身份链；绑定员工与微信绑定必须一致 |
++| 5 | 员工、网格长、管理人员权限边界 | `createMobileAuthGuard` 校验 JWT+活跃绑定+员工身份；业务接口按角色/网格范围鉴权；PG 集成 13 tests 覆盖 401、/me、roster 范围、跨部门拒绝等（隔离库） |
++| 6 | 失效 Token、跨部门访问和越权操作 | 单测 `r03-closure-wechat-auth`/`r03-wechat-binding` + PG 集成覆盖；真实环境需真机复核 |
++| 7 | 小程序统一入口 | `miniprogram/miniprogram/api/client.ts` 仅允许 `/api/mobile/v1/*`（本地拒绝旧 `/api/mobile/*` 非 v1）；`miniprogram/miniprogram/utils/config.ts` 默认 `API_BASE='https://njbkxxhpt.cn'` |
++| 8 | 原始 D 盘项目保护 | `D:\WeChatProjects\miniprogram-1`（appid `wx95fb0d2562b4e5a3`）只读未改动；Sprint-07 未写入 D 盘小程序目录；仓库工作副本为 `miniprogram/` |
++
++### 2.2 测试 AppID 与 Secret 接入说明（受控注入，不入库、不写入证据）
++
++1. **推荐方案 A（独立测试小程序）**：在公司主体下创建/使用独立测试小程序 AppID，获取测试 AppSecret；后端以
++   `WX_MINIPROGRAM_APPID=<test appid>`、`WX_MINIPROGRAM_SECRET=<test secret>`、`WECHAT_BIND_TICKET_SECRET=<独立随机值>`
++   启动在**隔离库**（如 `test_sprint07_wx_01`）与隔离端口（如 `PORT=3106`，`NODE_ENV=development`，`FEISHU_SYNC_ENABLED=false`，`ATTACHMENT_STORAGE_DRIVER=mock`）。
++2. **方案 B（现有 AppID 的测试环境密钥）**：仅允许在隔离后端/预发环境联调，不得在生产后端直接联调，不得将真实 openid 写入生产库。
++3. 微信公众平台后台配置：开发管理 → 开发设置 → 服务器域名（request 合法域名指向隔离/预发 API 域名）；测试 AppID 可见范围设为「企业内」体验版，仅内部员工/网格长/项目管理人员使用；**不开放公众注册**。
++4. 开发者工具侧：可复制仓库 `miniprogram/` 到独立临时目录构建，**禁止覆盖/删除/重建 `D:\WeChatProjects\miniprogram-1`**；真机测试使用体验版二维码，仅限授权内部体验成员。
++5. 任何真实 AppSecret/openid/token 不得写入仓库、证据包或日志；测试完成后在隔离库清理测试绑定。
++
++### 2.3 真机端到端测试清单（具备凭据后执行）
++
++| # | 步骤 | 通过标准 | 当前状态 |
++| --- | --- | --- | --- |
++| 1 | 真机打开测试小程序（体验版），触发 `wx.login` | 请求仅发往 `/api/wechat-auth/login`，无旧 `/api/mobile/*`（非 v1） | `EXTERNAL_BLOCKED` |
++| 2 | 首次登录未绑定 | 返回 `bound:false` + bindTicket（5 分钟有效） | `EXTERNAL_BLOCKED` |
++| 3 | 输入员工账号密码绑定 | 200 返回 access/refresh token + 员工信息；`sys_operation_log` 记录 `wechat_login`/`wechat_bind` | `EXTERNAL_BLOCKED` |
++| 4 | 同一微信重复绑定另一账号 / 同一账号绑定另一微信 | 409，绑定关系不被破坏 | 单测通过；真机待测 |
++| 5 | 业务主流程：隐患提交/整改/复查、巡查提交、派发任务、培训提交 | 全部成功且请求前缀 `/api/mobile/v1/*`；PG 落库+Outbox 同事务 | 隔离库 PG 集成通过（种子会话）；真机待测 |
++| 6 | 附件上传与下载（真机，Mock 或测试桶） | 上传成功、获取短时签名 URL、越权访问 403 | `EXTERNAL_BLOCKED` |
++| 7 | 失效/被篡改 token、解绑后旧 token | 401；解绑后刷新/业务请求拒绝 | 单测/PG 集成通过；真机待测 |
++| 8 | 跨部门/越权：普通员工访问他部门 roster/隐患/附件 | 403 拒绝，无数据泄露 | 单测/PG 集成通过；真机待测 |
++| 9 | 角色边界：员工 / 网格长 / 项目管理人员 | 仅可执行授权操作；未授权角色写接口 403 | 单测/PG 集成通过；真机待测 |
++| 10 | 抓包/服务端日志复核 | 0 条直连 PG、0 条直调飞书、0 条旧 `/api/mobile/*`（非 v1）；日志无 token/secret | 静态通过；真机待测 |
++| 11 | 刷新与解绑链路 | refresh 旋转成功；unbind 后旧 access/refresh 均失效 | 单测通过；真机待测 |
++| 12 | 原始 D 盘小程序未改动 | 文件清单/hash 前后一致（只读核对） | 通过（本轮未写入 D 盘） |
++
++执行参考命令（隔离环境）：
++```bash
++# 隔离库 + 隔离后端（凭据通过受控环境注入，不写入命令行历史/仓库）
++DB_NAME=test_sprint07_wx_01 R03_TEST_PG_DBNAME=test_sprint07_wx_01 ALLOW_INTEGRATION_TESTS=true \
++WX_MINIPROGRAM_APPID=<test appid> WX_MINIPROGRAM_SECRET=<test secret> PORT=3106 NODE_ENV=development \
++FEISHU_SYNC_ENABLED=false ATTACHMENT_STORAGE_DRIVER=mock node app.js
++# 真机/体验版操作后留存请求日志与结果；真实 code 由小程序 wx.login 动态获取，不手工伪造。
++```
++
++## 三、解除条件
++
++- **COS**：提供独立测试桶 + 仅该桶对象读写权限的子账号凭据 → 运行 `verify-cos-real-test-bucket.cjs` 得 `realCosVerified=true` + 隔离 PG 真实桶链路测试通过 → 升级为 `PASS`；否则保持 `EXTERNAL_BLOCKED`。
++- **微信**：提供独立/授权测试 AppID 的 `WX_MINIPROGRAM_SECRET` → 在隔离后端完成真实 `code2session` 登录/绑定/业务/负向与真机清单全部通过并留存日志 → 升级为 `PASS`；否则保持 `EXTERNAL_BLOCKED`。
++- 任何生产 COS 桶/生产微信 Secret 的变更需另行审批（`EXTERNAL_APPROVAL_REQUIRED`），本轮不执行。
+\ No newline at end of file
+diff --git a/scripts/verify-feishu-test-tenant.cjs b/scripts/verify-feishu-test-tenant.cjs
+new file mode 100644
+index 0000000..a259798
+--- /dev/null
++++ b/scripts/verify-feishu-test-tenant.cjs
+@@ -0,0 +1,160 @@
++#!/usr/bin/env node
++'use strict';
++
++/**
++ * Sprint-07 WP-D：飞书测试租户验证脚本（只允许测试租户，默认 fail-closed）
++ *
++ * 安全边界：
++ * - 未设置 ALLOW_REAL_FEISHU_TEST=1 或缺少测试租户凭据时，不做任何网络请求，输出 status=EXTERNAL_BLOCKED；
++ * - 拒绝将生产凭据/生产表当作测试目标：若 FEISHU_TEST_APP_TOKEN 与生产环境变量 FEISHU_BITABLE_APP_TOKEN 相同，
++ *   或 FEISHU_TEST_APP_ID 与 FEISHU_APP_ID 相同且该应用正在生产启用，直接拒绝；
++ * - 仅访问飞书 OpenAPI（tenant_access_token/internal、bitable 表字段/记录读取；可选创建并清理探针记录）；
++ * - 不修改任何 PG / 生产飞书权限，不写入生产表。
++ *
++ * 用法：
++ *   ALLOW_REAL_FEISHU_TEST=1 FEISHU_TEST_APP_ID=... FEISHU_TEST_APP_SECRET=... \
++ *   FEISHU_TEST_APP_TOKEN=... FEISHU_TEST_TABLE_ID=... \
++ *   node server/scripts/verify-feishu-test-tenant.cjs --out evidence/wp-d/feishu-test-tenant-live.json
++ *
++ * 可选：FEISHU_TEST_PROBE_FIELD=<测试表中可写的文本字段名> 时，创建一条 1 行探针记录并在读取确认后删除。
++ */
++
++const fs = require('fs');
++const path = require('path');
++
++const FEISHU_BASE = 'https://open.feishu.cn/open-apis';
++
++function parseArgs(argv) {
++  const out = { out: null };
++  for (let i = 0; i < argv.length; i += 1) {
++    if (argv[i] === '--out' && argv[i + 1]) { out.out = argv[i + 1]; i += 1; } else if (argv[i].startsWith('--out=')) afterOut(argv[i].slice(6), out);
++  }
++  return out;
++}
++function afterOut(v, out) { out.out = v; }
++
++async function call(method, url, token, body) {
++  const res = await fetch(url, {
++    method,
++    headers: {
++      'Content-Type': 'application/json; charset=utf-8',
++      ...(token ? { Authorization: `Bearer ${token}` } : {}),
++    },
++    body: body ? JSON.stringify(body) : undefined,
++  });
++  let json = null;
++  try { json = await res.json(); } catch (_) { json = null; }
++  return { status: res.status, ok: res.ok, code: json && json.code, msg: json && json.msg, json };
++}
++
++async function main() {
++  const args = parseArgs(process.argv.slice(2));
++  const result = {
++    schema: 'hse.feishu-test-tenant-verify.v1',
++    generatedAt: new Date().toISOString(),
++    status: 'EXTERNAL_BLOCKED',
++    networkCalls: 0,
++    steps: [],
++    matrix: {
++      normal_sync: 'NOT_VERIFIED', duplicate_idempotency: 'NOT_VERIFIED', rate_limit_429: 'EXTERNAL_BLOCKED',
++      network_timeout: 'EXTERNAL_BLOCKED', permission_denied: 'EXTERNAL_BLOCKED', token_expired: 'EXTERNAL_BLOCKED',
++      worker_interrupt: 'NOT_VERIFIED', worker_recover: 'NOT_VERIFIED', retry: 'NOT_VERIFIED',
++      dead_letter: 'NOT_VERIFIED', reconciliation: 'EXTERNAL_BLOCKED',
++    },
++    note: '脚本仅做测试租户连通性/最小读写预检；完整矩阵需结合隔离 PG Outbox 运行时测试与人工场景注入，Mock 不能作为真实租户通过证据。',
++  };
++  const writeOut = () => {
++    if (args.out) {
++      const abs = path.resolve(process.cwd(), args.out);
++      fs.mkdirSync(path.dirname(abs), { recursive: true });
++      fs.writeFileSync(abs, JSON.stringify(result, null, 2), 'utf8');
++    }
++  };
++  const finish = (code) => { writeOut(); console.log(JSON.stringify(result, null, 2)); process.exit(code); };
++
++  if (process.env.ALLOW_REAL_FEISHU_TEST !== '1') {
++    result.steps.push({ name: 'guard', status: 'SKIPPED', detail: 'ALLOW_REAL_FEISHU_TEST!=1：未授权真实测试租户调用，不发起网络请求' });
++    return finish(0);
++  }
++  const appId = process.env.FEISHU_TEST_APP_ID || '';
++  const appSecret = process.env.FEISHU_TEST_APP_SECRET || '';
++  const appToken = process.env.FEISHU_TEST_APP_TOKEN || '';
++  const tableId = process.env.FEISHU_TEST_TABLE_ID || '';
++  const missing = [];
++  if (!appId) missing.push('FEISHU_TEST_APP_ID');
++  if (!appSecret) missing.push('FEISHU_TEST_APP_SECRET');
++  if (!appToken) missing.push('FEISHU_TEST_APP_TOKEN');
++  if (!tableId) missing.push('FEISHU_TEST_TABLE_ID');
++  if (missing.length) {
++    result.status = 'EXTERNAL_BLOCKED';
++    result.missing = missing;
++    result.steps.push({ name: 'credentials', status: 'BLOCKED', detail: `缺少测试租户凭据: ${missing.join(', ')}` });
++    return finish(0);
++  }
++  // 拒绝生产目标
++  if (process.env.FEISHU_BITABLE_APP_TOKEN && appToken === process.env.FEISHU_BITABLE_APP_TOKEN) {
++    result.status = 'REFUSED_PRODUCTION_TARGET';
++    result.steps.push({ name: 'guard', status: 'REFUSED', detail: 'FEISHU_TEST_APP_TOKEN 与生产 FEISHU_BITABLE_APP_TOKEN 相同，拒绝执行' });
++    return finish(2);
++  }
++  if (process.env.FEISHU_APP_ID && appId === process.env.FEISHU_APP_ID && process.env.FEISHU_SYNC_ENABLED === 'true') {
++    result.status = 'REFUSED_PRODUCTION_TARGET';
++    result.steps.push({ name: 'guard', status: 'REFUSED', detail: '测试 APP_ID 与生产启用中的 FEISHU_APP_ID 相同，拒绝执行' });
++    return finish(2);
++  }
++
++  try {
++    result.networkCalls += 1;
++    const t = await call('POST', `${FEISHU_BASE}/auth/v3/tenant_access_token/internal`, null, { app_id: appId, app_secret: appSecret });
++    result.steps.push({ name: 'tenant_access_token', httpStatus: t.status, code: t.code, ok: t.code === 0 });
++    if (t.code !== 0 || !t.json || !t.json.tenant_access_token) {
++      result.status = 'FAILED_TOKEN';
++      result.matrix.permission_denied = 'FAILED_AUTH';
++      return finish(1);
++    }
++    const token = t.json.tenant_access_token;
++
++    // 1) 读取表字段结构（权限/连通性）
++    result.networkCalls += 1;
++    const f = await call('GET', `${FEISHU_BASE}/bitable/v1/apps/${encodeURIComponent(appToken)}/tables/${encodeURIComponent(tableId)}/fields?page_size=100`, token);
++    result.steps.push({ name: 'list_fields', httpStatus: f.status, code: f.code, ok: f.code === 0, fieldCount: f.json && f.json.data && f.json.data.items ? f.json.data.items.length : null });
++    if (f.code !== 0) {
++      result.status = 'FAILED_PERMISSION_OR_TABLE';
++      result.matrix.permission_denied = 'CONFIRMED_BY_LIVE';
++      return finish(1);
++    }
++
++    // 2) 读取记录（连通性）
++    result.networkCalls += 1;
++    const r = await call('GET', `${FEISHU_BASE}/bitable/v1/apps/${encodeURIComponent(appToken)}/tables/${encodeURIComponent(tableId)}/records?page_size=1`, token);
++    result.steps.push({ name: 'list_records', httpStatus: r.status, code: r.code, ok: r.code === 0 });
++    result.matrix.normal_sync = r.code === 0 ? 'PREFLIGHT_READ_OK_FULL_SYNC_NOT_VERIFIED' : 'FAILED_READ';
++    result.matrix.reconciliation = r.code === 0 ? 'READ_ONLY_PREFLIGHT_OK' : 'FAILED_READ';
++
++    // 3) 可选：最小写入探针（创建后立即删除，仅测试租户）
++    const probeField = process.env.FEISHU_TEST_PROBE_FIELD || '';
++    if (probeField) {
++      const probeValue = `sprint07-probe-${Date.now()}`;
++      result.networkCalls += 1;
++      const c = await call('POST', `${FEISHU_BASE}/bitable/v1/apps/${encodeURIComponent(appToken)}/tables/${encodeURIComponent(tableId)}/records`, token, { fields: { [probeField]: probeValue } });
++      const recordId = c.json && c.json.data && c.json.data.record && c.json.data.record.record_id;
++      result.steps.push({ name: 'create_probe_record', httpStatus: c.status, code: c.code, ok: c.code === 0, created: !!recordId });
++      if (recordId) {
++        result.networkCalls += 1;
++        const d = await call('DELETE', `${FEISHU_BASE}/bitable/v1/apps/${encodeURIComponent(appToken)}/tables/${encodeURIComponent(tableId)}/records/${encodeURIComponent(recordId)}`, token);
++        result.steps.push({ name: 'delete_probe_record', httpStatus: d.status, code: d.code, ok: d.code === 0, cleaned: d.code === 0 });
++        result.matrix.normal_sync = d.code === 0 ? 'LIVE_WRITE_AND_CLEANUP_OK' : 'LIVE_WRITE_CREATED_CLEANUP_FAILED';
++      }
++    } else {
++      result.steps.push({ name: 'write_probe', status: 'SKIPPED', detail: '未设置 FEISHU_TEST_PROBE_FIELD，仅执行只读预检' });
++    }
++    result.status = 'PREFLIGHT_PASS_FULL_MATRIX_STILL_REQUIRES_RUNTIME_TESTS';
++    return finish(0);
++  } catch (e) {
++    result.status = 'NETWORK_ERROR';
++    result.error = { name: e && e.name, message: String(e && e.message).slice(0, 200) };
++    return finish(1);
++  }
++}
++
++main();
+\ No newline at end of file
+diff --git a/server/db/audit/sprint07-prod-schema-readonly-check.README.md b/server/db/audit/sprint07-prod-schema-readonly-check.README.md
+new file mode 100644
+index 0000000..94ecee9
+--- /dev/null
++++ b/server/db/audit/sprint07-prod-schema-readonly-check.README.md
+@@ -0,0 +1,70 @@
++# Sprint-07 WP-C：生产 PG Schema 只读核验包（使用说明）
++
++> 状态：`EXTERNAL_BLOCKED` / `NOT_VERIFIED`（无生产只读账号，Sprint-07 未连接生产库、未执行任何生产语句）
++> 本包只提供**可直接执行的只读核验 SQL 与解读规则**；不含任何迁移、DDL、DML 或配置修改。
++
++## 1. 文件清单
++
++| 文件 | 说明 |
++| --- | --- |
++| `server/db/audit/sprint07-prod-schema-readonly-check.sql` | 唯一只读核验 SQL（Sprint-07 WP-C 正式版），仅含 `BEGIN TRANSACTION READ ONLY;` + `SELECT/WITH` + `ROLLBACK;` |
++| `server/db/audit/sprint07-prod-schema-readonly-check.README.md` | 本说明 |
++| `server/db/audit/t3-prod-readonly-check-draft.sql` | Sprint-06 T3 草案（保留未改动，T3 审计测试依赖其头部声明） |
++
++## 2. 执行前提与命令（需生产只读账号 + 运维授权）
++
++1. 由运维在生产数据库创建**只读账号**（仅 `SELECT`；不得授予 `INSERT/UPDATE/DELETE/DDL` 权限）。
++2. 推荐使用 psql，整个文件在单个 `READ ONLY` 事务内执行，末尾 `ROLLBACK`，任何写操作会被 PostgreSQL 服务端直接拒绝：
++
++```bash
++psql "host=<PROD_HOST> port=5432 dbname=<PROD_DB> user=<READONLY_USER> sslmode=require" \
++     -X -v ON_ERROR_STOP=1 -P pager=off \
++     -f server/db/audit/sprint07-prod-schema-readonly-check.sql \
++     > sprint07-prod-schema-readonly-result-$(date +%Y%m%d%H%M%S).log 2>&1
++```
++
++3. 执行结果（整份 log）作为生产 Schema 现场证据回传；未拿到只读账号前，本项保持 `NOT_VERIFIED`。
++4. 文件内第 11 段之后的可选区块（O1-O3）默认全部被 `--` 注释，仅在 1-10 段确认对应表/列存在并经授权后才可单独取消注释执行；O1（schema_migrations 行）默认不执行以避免表缺失时报错。
++
++## 3. 检查范围（对应 SQL 段落）
++
++| SQL 段 | 检查内容 |
++| --- | --- |
++| 0 | 会话/数据库/只读状态确认（`transaction_read_only` 必须为 `on`） |
++| 1 | 001-010 迁移涉及 14 张表的存在性与分类 |
++| 2 | `public` 全部表列：类型、长度、精度、可空性、默认值 |
++| 3 | 主键 / 外键 / 唯一约束 / CHECK 约束及验证状态 |
++| 4 | 全部普通索引 / 唯一索引 / 部分索引定义 |
++| 5 | 010 期望 31 列逐列比对（类型/长度/可空性/默认值） |
++| 6 | 010 期望 11 个索引的存在性及归属表 |
++| 7 | 关键字段：`township` / `location` / `review_result` / `category` / `status` / 员工、培训、微信绑定、附件、Outbox、审计、账本等 |
++| 8 | `hazardService.ensureTables()` 运行期新增列（14 列）及运行期建表（`hazard_attachments` / `hazard_versions`）与 001-010 正式迁移的差异 |
++| 9 | `schema_migrations` 存在性与列结构（仅目录查询，不直接读表） |
++| 10 | 010 来源账本 `migration_010_created_objects` 存在性（Sprint-07 WP-A 新增） |
++| 12 | 生产只读核验状态占位（固定 `NOT_VERIFIED`） |
++| O1-O3（默认注释） | 账本版本行、hazards 关键列空值计数、010 来源账本对象清单 |
++
++## 4. 差异分类与处置口径
++
++| 分类 | 含义 | 处置 |
++| --- | --- | --- |
++| `COMPATIBLE` | 对象/列/类型/可空性与正式迁移 SQL 一致 | 无需动作，归档证据 |
++| `NEEDS_MIGRATION` | 正式迁移（001-010）已定义但生产库缺失 | 生成单独迁移方案 + 审批 + 备份 + 演练后由授权窗口执行；本轮不执行 |
++| `BUSINESS_CONFIRMATION_REQUIRED` | 与正式迁移定义不一致：历史列类型/长度不同、运行期 `ensureTables()` 漂移、旧版 010 已执行等 | 业务 + 研发确认以哪套为准；确认前不得自动改列/改类型 |
++| `BLOCKED` | 会阻断迁移 010 或回滚安全（典型：旧 `hazards` 缺少 `township`，`idx_hazards_township` 创建失败；或无法确认 010 来源账本） | 停止对生产执行 010；先补齐历史结构或走补偿方案，重新评审 |
++| `NOT_VERIFIED` | 尚未在生产库实际核验（无只读账号） | 获取只读账号后执行本 SQL 并回填本分类 |
++
++### 关键已知差异（需生产核验确认）
++
++1. **`hazards.location`**：010 定义 `varchar(128)`，`hazardService.ensureTables()` 运行期 `ALTER TABLE ... ADD COLUMN IF NOT EXISTS location VARCHAR(255)`。生产实际长度按 SQL 第 5/7 段结果判定：128 → `COMPATIBLE`；255 或其它 → `BUSINESS_CONFIRMATION_REQUIRED`；缺失 → `NEEDS_MIGRATION`。
++2. **`hazards.review_result`**：010 为 `varchar(24)`，`ensureTables()` 为 `varchar(32)`；处置同上。
++3. **`hazards.township` 缺失**：直接 `BLOCKED`（010 索引依赖）；需先确认历史补齐方案。
++4. **`ensureTables()` 新增但 001-010 未定义**：`related_risk_id`、`risk_level`、`finder_id`、`responsible_id`、`corrector_id`、`hazard_type`、`grid_id`、`rectification`、`reviewer_id`、`rectify_date`、`review_date`、`deadline_days`，以及表 `hazard_attachments`、`hazard_versions`。生产若缺失，分类 `NEEDS_MIGRATION`，但本轮不自动迁移。
++5. **旧版 010 已执行但无来源账本**：第 10 段 `provenance_table_exists = false` 且 `schema_migrations` 含 010 → `BUSINESS_CONFIRMATION_REQUIRED`；此时不得按 WP-A 回滚脚本回滚（回滚脚本会 fail-closed 拒绝）。
++6. **旧 `sql/unified_schema.sql` 口径**：`hazards.township` 32 / `category` 32 / `status` 16 与 010 的 64 / 64 / 24 不同；生产实际长度按第 2/5/7 段核验，不一致记 `BUSINESS_CONFIRMATION_REQUIRED`。
++
++## 5. 本地验证证据（非生产）
++
++- `evidence/wp-c/readonly-sql-dryrun-isolated-db.log`：在隔离 PG 17（F 盘，`127.0.0.1:5433`，库 `test_sprint07_wpc_01`，已应用 001-010）只读 dry-run，exit=0，588 行输出。
++- `evidence/wp-c/readonly-sql-static-check.json/.log`：静态安全审计 8/8 通过（仅 BEGIN/ROLLBACK/SELECT/WITH，无 DDL/DML/临时表/配置修改）。
++- 以上均为**隔离库 dry-run 与静态校验**，不代表生产真实验证；生产结果状态保持 `NOT_VERIFIED` / `EXTERNAL_BLOCKED`。
+\ No newline at end of file
+diff --git a/server/db/audit/sprint07-prod-schema-readonly-check.sql b/server/db/audit/sprint07-prod-schema-readonly-check.sql
+new file mode 100644
+index 0000000..3d6f92a
+--- /dev/null
++++ b/server/db/audit/sprint07-prod-schema-readonly-check.sql
+@@ -0,0 +1,366 @@
++-- =====================================================================
++-- Sprint-07 WP-C：生产 PostgreSQL Schema 只读核验 SQL（READ ONLY / 零 DDL / 零 DML）
++-- 文件：server/db/audit/sprint07-prod-schema-readonly-check.sql
++--
++-- 使用前提（必须由具备授权的运维在生产只读账号/只读会话中执行）：
++--   1) 账号仅需 SELECT 权限（系统目录 + 业务表只读）；本文件不执行任何迁移、不修改配置；
++--   2) 仅通过 psql 只读会话执行，例如：
++--        psql "host=<PROD_HOST> port=5432 dbname=<PROD_DB> user=<READONLY_USER> sslmode=require" \
++--             -v ON_ERROR_STOP=1 -f sprint07-prod-schema-readonly-check.sql
++--   3) 事务显式 BEGIN TRANSACTION READ ONLY，末尾 ROLLBACK，任何写操作都会被服务端拒绝；
++--   4) 文件仅含 BEGIN/ROLLBACK 与只读 SELECT（含 VALUES / 系统目录），无 DDL、无 DML、
++--      无 SET/CREATE TEMP/DO 块/函数调用副作用；
++--   5) 本文件不连接任何数据库执行；SPRINT-07 本地执行结果为 NOT_VERIFIED / EXTERNAL_BLOCKED
++--      （无生产只读账号）。
++--
++-- 输出差异分类枚举：
++--   COMPATIBLE                     对象/列/类型/可空性与正式迁移 SQL 一致
++--   NEEDS_MIGRATION                正式迁移定义存在但库中缺失（需走审批后迁移）
++--   BUSINESS_CONFIRMATION_REQUIRED 与迁移定义不一致（历史结构/运行期 ensureTables 漂移/需业务确认）
++--   BLOCKED                        会阻断迁移 010 或回滚安全（如旧 hazards 缺 township）
++--   NOT_VERIFIED                   当前无生产只读账号，尚未在生产库实测
++-- =====================================================================
++
++BEGIN TRANSACTION READ ONLY;
++
++-- ---------------------------------------------------------------------
++-- 0. 会话与只读状态确认（不访问业务表）
++-- ---------------------------------------------------------------------
++SELECT
++  current_database()            AS database_name,
++  current_user                  AS current_user_name,
++  version()                     AS server_version,
++  current_setting('transaction_read_only') AS transaction_read_only,
++  now()                         AS checked_at;
++
++-- ---------------------------------------------------------------------
++-- 1. 001-010 迁移涉及的表清单（按正式迁移 SQL 汇总的期望存在性）
++-- ---------------------------------------------------------------------
++WITH expected_tables(table_name, first_migration) AS (
++  VALUES
++    ('training_activity_records',   '001'),
++    ('employee_induction_records',  '001'),
++    ('wechat_user_bindings',        '001'),
++    ('biz_attachments',             '001'),
++    ('pg_sync_outbox',              '001'),
++    ('external_record_map',         '001'),
++    ('sys_operation_log',           '001'),
++    ('attachment_storage_gc_tasks', '005'),
++    ('legacy_migration_batches',    '007'),
++    ('legacy_migration_records',    '007'),
++    ('legacy_migration_failures',   '007'),
++    ('hazards',                     '010'),
++    ('grid_inspection_records',     '010'),
++    ('mobile_dispatch_tasks',       '010')
++)
++SELECT
++  e.table_name,
++  e.first_migration,
++  (t.oid IS NOT NULL) AS table_exists,
++  CASE WHEN t.oid IS NOT NULL THEN 'COMPATIBLE' ELSE 'NEEDS_MIGRATION' END AS classification
++FROM expected_tables e
++LEFT JOIN pg_catalog.pg_class t
++  ON t.relname = e.table_name
++ AND t.relkind IN ('r', 'p')
++ AND t.relnamespace = 'public'::regnamespace
++ORDER BY e.first_migration, e.table_name;
++
++-- ---------------------------------------------------------------------
++-- 2. public 下全部表与列清单（实际库全量；供 001-010 对象覆盖与人工比对）
++-- ---------------------------------------------------------------------
++SELECT
++  c.table_name,
++  c.column_name,
++  c.ordinal_position,
++  c.data_type,
++  c.character_maximum_length,
++  c.numeric_precision,
++  c.is_nullable,
++  c.column_default
++FROM information_schema.columns c
++WHERE c.table_schema = 'public'
++ORDER BY c.table_name, c.ordinal_position;
++
++-- ---------------------------------------------------------------------
++-- 3. 主键 / 外键 / 唯一约束 / CHECK 约束（全部 public 表）
++-- ---------------------------------------------------------------------
++SELECT
++  con.conname                                   AS constraint_name,
++  con.conrelid::regclass::text                  AS table_name,
++  con.contype                                   AS constraint_type,
++  pg_get_constraintdef(con.oid)                 AS definition,
++  con.convalidated                              AS validated
++FROM pg_catalog.pg_constraint con
++WHERE con.connamespace = 'public'::regnamespace
++ORDER BY con.conrelid::regclass::text, con.contype, con.conname;
++
++-- ---------------------------------------------------------------------
++-- 4. 全部普通索引 / 唯一索引（含部分索引 WHERE 谓词）
++-- ---------------------------------------------------------------------
++SELECT
++  schemaname,
++  tablename,
++  indexname,
++  indexdef
++FROM pg_catalog.pg_indexes
++WHERE schemaname = 'public'
++ORDER BY tablename, indexname;
++
++-- ---------------------------------------------------------------------
++-- 5. 迁移 010 期望列（31 列）与实际结构逐列比对
++--    期望来源：server/db/migrations/010_r04_mobile_v1_operations.sql（Sprint-07 来源登记版）
++-- ---------------------------------------------------------------------
++WITH expected_columns(table_name, column_name, data_type, character_maximum_length, is_nullable) AS (
++  VALUES
++    ('hazards','client_request_id','character varying',64,'YES'),
++    ('hazards','source','character varying',24,'YES'),
++    ('hazards','submitter_user_id','integer',NULL::int,'YES'),
++    ('hazards','submitter_employee_id','bigint',NULL::int,'YES'),
++    ('hazards','submitter_name','character varying',100,'YES'),
++    ('hazards','submitter_dept','character varying',100,'YES'),
++    ('hazards','assigned_to_employee_id','bigint',NULL::int,'YES'),
++    ('hazards','assigned_by_employee_id','bigint',NULL::int,'YES'),
++    ('hazards','assign_note','character varying',500,'YES'),
++    ('hazards','assigned_at','timestamp with time zone',NULL::int,'YES'),
++    ('hazards','rectify_note','text',NULL::int,'YES'),
++    ('hazards','rectify_photos','jsonb',NULL::int,'NO'),
++    ('hazards','rectified_at','timestamp with time zone',NULL::int,'YES'),
++    ('hazards','review_note','character varying',500,'YES'),
++    ('hazards','review_result','character varying',24,'YES'),
++    ('hazards','reviewer_employee_id','bigint',NULL::int,'YES'),
++    ('hazards','reviewed_at','timestamp with time zone',NULL::int,'YES'),
++    ('hazards','patrol_record_id','bigint',NULL::int,'YES'),
++    ('hazards','ai_fill','jsonb',NULL::int,'NO'),
++    ('hazards','deleted_at','timestamp with time zone',NULL::int,'YES'),
++    ('grid_inspection_records','client_request_id','character varying',64,'YES'),
++    ('grid_inspection_records','submitter_user_id','integer',NULL::int,'YES'),
++    ('grid_inspection_records','submitter_employee_id','bigint',NULL::int,'YES'),
++    ('grid_inspection_records','submitter_name','character varying',100,'YES'),
++    ('grid_inspection_records','town','character varying',64,'YES'),
++    ('grid_inspection_records','department','character varying',100,'YES'),
++    ('grid_inspection_records','status','character varying',24,'NO'),
++    ('grid_inspection_records','hazard_id','bigint',NULL::int,'YES'),
++    ('grid_inspection_records','photos','jsonb',NULL::int,'NO'),
++    ('grid_inspection_records','payload','jsonb',NULL::int,'NO'),
++    ('grid_inspection_records','deleted_at','timestamp with time zone',NULL::int,'YES')
++)
++SELECT
++  e.table_name,
++  e.column_name,
++  e.data_type            AS expected_data_type,
++  e.character_maximum_length AS expected_max_length,
++  e.is_nullable          AS expected_nullable,
++  (c.column_name IS NOT NULL) AS column_exists,
++  c.data_type            AS actual_data_type,
++  c.character_maximum_length AS actual_max_length,
++  c.is_nullable          AS actual_nullable,
++  c.column_default       AS actual_default,
++  CASE
++    WHEN c.column_name IS NULL THEN 'NEEDS_MIGRATION'
++    WHEN c.data_type <> e.data_type THEN 'BUSINESS_CONFIRMATION_REQUIRED'
++    WHEN COALESCE(c.character_maximum_length, -1) <> COALESCE(e.character_maximum_length, -1) THEN 'BUSINESS_CONFIRMATION_REQUIRED'
++    WHEN c.is_nullable <> e.is_nullable THEN 'BUSINESS_CONFIRMATION_REQUIRED'
++    ELSE 'COMPATIBLE'
++  END AS classification
++FROM expected_columns e
++LEFT JOIN information_schema.columns c
++  ON c.table_schema = 'public'
++ AND c.table_name = e.table_name
++ AND c.column_name = e.column_name
++ORDER BY e.table_name, e.column_name;
++
++-- ---------------------------------------------------------------------
++-- 6. 迁移 010 期望索引（11 个）存在性核验
++-- ---------------------------------------------------------------------
++WITH expected_indexes(index_name, table_name) AS (
++  VALUES
++    ('ux_hazards_client_request_id',        'hazards'),
++    ('idx_hazards_township',                'hazards'),
++    ('idx_hazards_submitter',               'hazards'),
++    ('idx_hazards_assignee',                'hazards'),
++    ('ux_gir_client_request_id',            'grid_inspection_records'),
++    ('idx_gir_submitter',                   'grid_inspection_records'),
++    ('idx_gir_town',                        'grid_inspection_records'),
++    ('ux_mobile_dispatch_client_request_id','mobile_dispatch_tasks'),
++    ('idx_mobile_dispatch_assignee',        'mobile_dispatch_tasks'),
++    ('idx_mobile_dispatch_assigner',        'mobile_dispatch_tasks'),
++    ('idx_mobile_dispatch_record',          'mobile_dispatch_tasks')
++)
++SELECT
++  e.index_name,
++  e.table_name AS expected_table,
++  i.tablename   AS actual_table,
++  i.indexdef,
++  CASE
++    WHEN i.indexname IS NULL THEN 'NEEDS_MIGRATION'
++    WHEN i.tablename <> e.table_name THEN 'BUSINESS_CONFIRMATION_REQUIRED'
++    ELSE 'COMPATIBLE'
++  END AS classification
++FROM expected_indexes e
++LEFT JOIN pg_catalog.pg_indexes i
++  ON i.schemaname = 'public'
++ AND i.indexname = e.index_name
++ORDER BY e.table_name, e.index_name;
++
++-- ---------------------------------------------------------------------
++-- 7. 关键字段核验：township / location / review_result / 员工与审计链路
++--    （列存在性、类型、长度、可空性、默认值）
++-- ---------------------------------------------------------------------
++WITH key_columns(table_name, column_name, note) AS (
++  VALUES
++    ('hazards','township',        '010 索引 idx_hazards_township 依赖；旧 hazards 缺列将导致 010 失败（BLOCKED）'),
++    ('hazards','location',        '010 期望 varchar(128)；hazardService.ensureTables 运行期 ALTER 为 varchar(255)'),
++    ('hazards','review_result',   '010 期望 varchar(24)；hazardService.ensureTables 运行期 ALTER 为 varchar(32)'),
++    ('hazards','category',        '010 期望 varchar(64)；旧 unified_schema 为 varchar(32)'),
++    ('hazards','status',          '010 期望 varchar(24)；旧 unified_schema 为 varchar(16)'),
++    ('hazards','is_deleted',      '010 期望 boolean NOT NULL DEFAULT false'),
++    ('hazards','deleted_at',      '010 新增软删除时间'),
++    ('hazards','client_request_id','010 新增幂等键（唯一部分索引）'),
++    ('grid_inspection_records','town','010 新增乡镇字段'),
++    ('grid_inspection_records','client_request_id','010 新增幂等键（唯一部分索引）'),
++    ('grid_inspection_records','submitter_employee_id','010 新增提交人'),
++    ('mobile_dispatch_tasks','record_type','010 新表枚举 patrol/hazard'),
++    ('mobile_dispatch_tasks','status','010 新表枚举 pending/done'),
++    ('employee','id','员工主键（微信绑定/派单归属）'),
++    ('employee','name','员工姓名'),
++    ('employee','employee_code','工号'),
++    ('training_activity_records','town','培训活动乡镇'),
++    ('wechat_user_bindings','employee_id','微信身份与 HSE 员工绑定'),
++    ('biz_attachments','biz_type','附件业务归属'),
++    ('pg_sync_outbox','status','Outbox 状态机'),
++    ('sys_operation_log','action','审计操作类型'),
++    ('schema_migrations','version','迁移账本版本（若表存在）')
++)
++SELECT
++  k.table_name,
++  k.column_name,
++  k.note,
++  c.data_type,
++  c.character_maximum_length,
++  c.is_nullable,
++  c.column_default
++FROM key_columns k
++LEFT JOIN information_schema.columns c
++  ON c.table_schema = 'public'
++ AND c.table_name = k.table_name
++ AND c.column_name = k.column_name
++ORDER BY k.table_name, k.column_name;
++
++-- ---------------------------------------------------------------------
++-- 8. hazardService.ensureTables() 与正式迁移 SQL 的定义差异核验
++--    ensureTables() 运行期会 CREATE TABLE IF NOT EXISTS hazard_attachments/hazard_versions
++--    并对 hazards 执行 ADD COLUMN IF NOT EXISTS（不在 001-010 正式迁移中）
++-- ---------------------------------------------------------------------
++WITH runtime_only(expected_table, expected_column, ensure_tables_type, note) AS (
++  VALUES
++    ('hazards','related_risk_id',   'bigint',        'ensureTables 新增；不在 001-010 正式迁移'),
++    ('hazards','risk_level',        'varchar(32)',   'ensureTables 新增；不在 001-010 正式迁移'),
++    ('hazards','finder_id',         'bigint',        'ensureTables 新增；不在 001-010 正式迁移'),
++    ('hazards','responsible_id',    'bigint',        'ensureTables 新增；不在 001-010 正式迁移'),
++    ('hazards','corrector_id',      'bigint',        'ensureTables 新增；不在 001-010 正式迁移'),
++    ('hazards','hazard_type',       'varchar(64)',   'ensureTables 新增；不在 001-010 正式迁移'),
++    ('hazards','location',          'varchar(255)',  'ensureTables 为 varchar(255)，010 为 varchar(128)：长度不一致'),
++    ('hazards','grid_id',           'bigint',        'ensureTables 新增；不在 001-010 正式迁移'),
++    ('hazards','rectification',     'text',          'ensureTables 新增；不在 001-010 正式迁移'),
++    ('hazards','reviewer_id',       'bigint',        'ensureTables 新增；不在 001-010 正式迁移'),
++    ('hazards','rectify_date',      'date',          'ensureTables 新增；不在 001-010 正式迁移'),
++    ('hazards','review_date',       'date',          'ensureTables 新增；不在 001-010 正式迁移'),
++    ('hazards','review_result',     'varchar(32)',   'ensureTables 为 varchar(32)，010 为 varchar(24)：长度不一致'),
++    ('hazards','deadline_days',     'int',           'ensureTables 新增；不在 001-010 正式迁移')
++)
++SELECT
++  r.expected_table AS table_name,
++  r.expected_column AS column_name,
++  r.ensure_tables_type,
++  r.note,
++  (c.column_name IS NOT NULL) AS column_exists,
++  c.data_type,
++  c.character_maximum_length,
++  c.is_nullable,
++  c.column_default,
++  CASE
++    WHEN c.column_name IS NULL THEN 'NEEDS_MIGRATION'
++    WHEN r.expected_column IN ('location','review_result') THEN 'BUSINESS_CONFIRMATION_REQUIRED'
++    ELSE 'BUSINESS_CONFIRMATION_REQUIRED'
++  END AS classification
++FROM runtime_only r
++LEFT JOIN information_schema.columns c
++  ON c.table_schema = 'public'
++ AND c.table_name = r.expected_table
++ AND c.column_name = r.expected_column
++ORDER BY r.expected_table, r.expected_column;
++
++-- 8b. ensureTables() 运行期建表（hazard_attachments / hazard_versions）是否存在于正式迁移覆盖范围
++SELECT
++  t.table_name,
++  (pgc.oid IS NOT NULL) AS table_exists,
++  'NOT_IN_FORMAL_MIGRATIONS_001_010' AS migration_coverage,
++  'BUSINESS_CONFIRMATION_REQUIRED' AS classification
++FROM (VALUES ('hazard_attachments'), ('hazard_versions')) AS t(table_name)
++LEFT JOIN pg_catalog.pg_class pgc
++  ON pgc.relname = t.table_name
++ AND pgc.relkind IN ('r','p')
++ AND pgc.relnamespace = 'public'::regnamespace
++ORDER BY t.table_name;
++
++-- ---------------------------------------------------------------------
++-- 9. 迁移账本 schema_migrations 目录存在性与列结构（不直接 SELECT 表，避免表缺失报错）
++-- ---------------------------------------------------------------------
++SELECT
++  (s.oid IS NOT NULL) AS schema_migrations_exists,
++  CASE WHEN s.oid IS NULL THEN 'NOT_VERIFIED' ELSE 'COMPATIBLE' END AS classification,
++  c.column_name,
++  c.data_type,
++  c.character_maximum_length,
++  c.is_nullable,
++  c.column_default
++FROM (SELECT to_regclass('public.schema_migrations') AS oid) s
++LEFT JOIN information_schema.columns c
++  ON c.table_schema = 'public'
++ AND c.table_name = 'schema_migrations'
++ORDER BY c.ordinal_position;
++
++-- ---------------------------------------------------------------------
++-- 10. 010 来源账本表 migration_010_created_objects 存在性（Sprint-07 WP-A 新增）
++--     - 表不存在：010 尚未在本库执行（或为旧版 010 已执行库，需 BUSINESS_CONFIRMATION_REQUIRED）
++--     - 表存在：查看登记对象数量（不判断业务数据内容，仅聚合计数）
++-- ---------------------------------------------------------------------
++SELECT
++  (p.oid IS NOT NULL) AS provenance_table_exists,
++  CASE WHEN p.oid IS NOT NULL THEN 'COMPATIBLE' ELSE 'NOT_VERIFIED' END AS classification
++FROM (SELECT to_regclass('public.migration_010_created_objects') AS oid) p;
++
++-- ---------------------------------------------------------------------
++-- 11. 关键表行数概览（仅聚合 COUNT，不读取业务明细；表缺失时返回 NULL 不报错）
++--     使用静态 catalog 查询 + 动态安全统计需业务表存在，故行数统计仅对已确认存在的表执行：
++--     见下方可选区块 O1-O3（默认注释）。生产只读核验时先执行 1-10 段并保存结果。
++-- ---------------------------------------------------------------------
++
++-- ---------------------------------------------------------------------
++-- 12. 总体核验状态占位（无生产只读账号时固定输出 NOT_VERIFIED）
++-- ---------------------------------------------------------------------
++SELECT
++  'NOT_VERIFIED' AS production_readonly_verification_status,
++  '无生产只读账号/未连接生产库；本文件仅为可执行只读核验脚本，需授权后在只读会话执行' AS note;
++
++ROLLBACK;
++
++-- =====================================================================
++-- 可选区块（默认全部注释；仅在 1-10 段确认对应表与列存在、且获得授权后取消注释单独执行）
++-- 注意：这些查询同样只读，执行前需重新 BEGIN TRANSACTION READ ONLY; ... ROLLBACK;
++-- =====================================================================
++
++-- [可选 O1] 迁移账本已执行版本（需先确认 schema_migrations 存在且含 version 列）
++-- SELECT version, name, applied_at FROM public.schema_migrations ORDER BY version;
++
++-- [可选 O2] hazards 关键列数据分布（需先确认对应列存在）
++-- SELECT COUNT(*) AS total_rows,
++--        COUNT(township) AS township_non_null,
++--        COUNT(location) AS location_non_null,
++--        COUNT(review_result) AS review_result_non_null
++-- FROM public.hazards;
++
++-- [可选 O3] 迁移 010 来源账本登记对象清单（需先确认 migration_010_created_objects 存在）
++-- SELECT object_type, object_name, created_at
++-- FROM public.migration_010_created_objects
++-- ORDER BY object_type, object_name;
+\ No newline at end of file
+diff --git a/server/db/audit/t3-schema-compat-audit.json b/server/db/audit/t3-schema-compat-audit.json
+index e7c6429..be825fe 100644
+--- a/server/db/audit/t3-schema-compat-audit.json
++++ b/server/db/audit/t3-schema-compat-audit.json
+@@ -66,8 +66,8 @@
+     ]
+   },
+   "summary": {
+-    "scannedJsFiles": 1082,
+-    "scannedSqlSourceFiles": 188,
++    "scannedJsFiles": 1084,
++    "scannedSqlSourceFiles": 189,
+     "totalOccurrences": 3417,
+     "distinctTargetTablesWithReferences": [
+       "employee",
+diff --git a/server/db/migrations/010_r04_mobile_v1_operations.sql b/server/db/migrations/010_r04_mobile_v1_operations.sql
+index b85dcfa..a30878c 100644
+--- a/server/db/migrations/010_r04_mobile_v1_operations.sql
++++ b/server/db/migrations/010_r04_mobile_v1_operations.sql
+@@ -1,114 +1,191 @@
+ -- R04 Sprint-04: 小程序统一 Express v1 业务表补齐与移动端字段扩展（仅本地/隔离库 schema migration，不执行于生产）
+--- 目标：为 A2 隐患、A3 巡查/派发/汇总提供真实 PG 表；不重复创建已存在基础表，使用 IF NOT EXISTS / ADD COLUMN IF NOT EXISTS。
++-- 目标：为 A2 隐患、A3 巡查/派发/汇总提供真实 PG 表；不重复创建已存在基础表。
++--
++-- Sprint-07 WP-A 变更（对象来源记录，防止回滚误删历史结构）：
++--   本迁移不再使用 `ADD COLUMN IF NOT EXISTS` / `CREATE INDEX IF NOT EXISTS` 的可选语义，
++--   而是先判断对象是否已存在：
++--     * 不存在 → 由 010 创建，并在来源账本 public.migration_010_created_objects 中登记
++--                (object_type ∈ column/index/table, object_name 规范名)；
++--     * 已存在（历史既有列/索引/表）→ 完全跳过，不写来源记录，回滚脚本永不触碰。
++--   回滚脚本只撤销「来源账本登记为 010 创建」且「不含业务数据」的对象；
++--   来源账本缺失（无法确认来源）或登记对象含业务数据 → 拒绝破坏性回滚。
++--   来源账本表 public.migration_010_created_objects 本身在回滚时永久保留（审计用，不删）。
++--   约束：010 不新增任何 HISTORICAL 表上的约束（CHECK 约束仅随 mobile_dispatch_tasks 新表创建），回滚脚本无任何 DROP CONSTRAINT。
+ 
+-CREATE TABLE IF NOT EXISTS public.hazards (
+-  id                    bigserial PRIMARY KEY,
+-  no                    integer,
+-  hazard_date           date,
+-  township              varchar(64),
+-  category              varchar(64),
+-  level                 varchar(16) DEFAULT '一般',
+-  description           text NOT NULL,
+-  location              varchar(128),
+-  measure               text,
+-  deadline              date,
+-  checker               varchar(128),
+-  responsible_dept      varchar(64),
+-  fixer                 varchar(64),
+-  fix_date              date,
+-  status                varchar(24) DEFAULT '未完成',
+-  verify_user           varchar(64),
+-  verify_date           date,
+-  remark                varchar(512),
+-  created_at            timestamptz NOT NULL DEFAULT now(),
+-  updated_at            timestamptz NOT NULL DEFAULT now(),
+-  is_deleted            boolean NOT NULL DEFAULT false
++-- (0) 对象来源账本（010 专用；回滚时保留）
++CREATE TABLE IF NOT EXISTS public.migration_010_created_objects (
++  object_type varchar(16) NOT NULL CHECK (object_type IN ('column', 'index', 'table')),
++  object_name varchar(160) NOT NULL,
++  created_at  timestamptz NOT NULL DEFAULT now(),
++  PRIMARY KEY (object_type, object_name)
+ );
+-ALTER TABLE public.hazards ADD COLUMN IF NOT EXISTS client_request_id varchar(64);
+-ALTER TABLE public.hazards ADD COLUMN IF NOT EXISTS source varchar(24);
+-ALTER TABLE public.hazards ADD COLUMN IF NOT EXISTS submitter_user_id integer;
+-ALTER TABLE public.hazards ADD COLUMN IF NOT EXISTS submitter_employee_id bigint;
+-ALTER TABLE public.hazards ADD COLUMN IF NOT EXISTS submitter_name varchar(100);
+-ALTER TABLE public.hazards ADD COLUMN IF NOT EXISTS submitter_dept varchar(100);
+-ALTER TABLE public.hazards ADD COLUMN IF NOT EXISTS assigned_to_employee_id bigint;
+-ALTER TABLE public.hazards ADD COLUMN IF NOT EXISTS assigned_by_employee_id bigint;
+-ALTER TABLE public.hazards ADD COLUMN IF NOT EXISTS assign_note varchar(500);
+-ALTER TABLE public.hazards ADD COLUMN IF NOT EXISTS assigned_at timestamptz;
+-ALTER TABLE public.hazards ADD COLUMN IF NOT EXISTS rectify_note text;
+-ALTER TABLE public.hazards ADD COLUMN IF NOT EXISTS rectify_photos jsonb NOT NULL DEFAULT '[]'::jsonb;
+-ALTER TABLE public.hazards ADD COLUMN IF NOT EXISTS rectified_at timestamptz;
+-ALTER TABLE public.hazards ADD COLUMN IF NOT EXISTS review_note varchar(500);
+-ALTER TABLE public.hazards ADD COLUMN IF NOT EXISTS review_result varchar(24);
+-ALTER TABLE public.hazards ADD COLUMN IF NOT EXISTS reviewer_employee_id bigint;
+-ALTER TABLE public.hazards ADD COLUMN IF NOT EXISTS reviewed_at timestamptz;
+-ALTER TABLE public.hazards ADD COLUMN IF NOT EXISTS patrol_record_id bigint;
+-ALTER TABLE public.hazards ADD COLUMN IF NOT EXISTS ai_fill jsonb NOT NULL DEFAULT '{}'::jsonb;
+-ALTER TABLE public.hazards ADD COLUMN IF NOT EXISTS deleted_at timestamptz;
+-CREATE UNIQUE INDEX IF NOT EXISTS ux_hazards_client_request_id ON public.hazards (client_request_id) WHERE client_request_id IS NOT NULL;
+-CREATE INDEX IF NOT EXISTS idx_hazards_township ON public.hazards (township);
+-CREATE INDEX IF NOT EXISTS idx_hazards_submitter ON public.hazards (submitter_employee_id);
+-CREATE INDEX IF NOT EXISTS idx_hazards_assignee ON public.hazards (assigned_to_employee_id);
+ 
+-CREATE TABLE IF NOT EXISTS public.grid_inspection_records (
+-  id                    bigserial PRIMARY KEY,
+-  area_team             varchar(100),
+-  upload_time           varchar(64),
+-  inspection_date       date,
+-  personnel_name        varchar(100),
+-  grid_level            varchar(50),
+-  position              varchar(100),
+-  violator_name         varchar(100),
+-  violator_gender       varchar(10),
+-  violator_age          varchar(20),
+-  vehicle_type          varchar(100),
+-  report_status         varchar(50),
+-  image_content         varchar(255),
+-  violation_behavior    text,
+-  violation_type_result varchar(255),
+-  need_rectification    varchar(50),
+-  rectifier             varchar(100),
+-  rectified_photo       varchar(255),
+-  schematic             varchar(255),
+-  created_at            timestamptz NOT NULL DEFAULT now(),
+-  updated_at            timestamptz NOT NULL DEFAULT now(),
+-  is_deleted            boolean NOT NULL DEFAULT false
+-);
+-ALTER TABLE public.grid_inspection_records ADD COLUMN IF NOT EXISTS client_request_id varchar(64);
+-ALTER TABLE public.grid_inspection_records ADD COLUMN IF NOT EXISTS submitter_user_id integer;
+-ALTER TABLE public.grid_inspection_records ADD COLUMN IF NOT EXISTS submitter_employee_id bigint;
+-ALTER TABLE public.grid_inspection_records ADD COLUMN IF NOT EXISTS submitter_name varchar(100);
+-ALTER TABLE public.grid_inspection_records ADD COLUMN IF NOT EXISTS town varchar(64);
+-ALTER TABLE public.grid_inspection_records ADD COLUMN IF NOT EXISTS department varchar(100);
+-ALTER TABLE public.grid_inspection_records ADD COLUMN IF NOT EXISTS status varchar(24) NOT NULL DEFAULT 'submitted';
+-ALTER TABLE public.grid_inspection_records ADD COLUMN IF NOT EXISTS hazard_id bigint;
+-ALTER TABLE public.grid_inspection_records ADD COLUMN IF NOT EXISTS photos jsonb NOT NULL DEFAULT '[]'::jsonb;
+-ALTER TABLE public.grid_inspection_records ADD COLUMN IF NOT EXISTS payload jsonb NOT NULL DEFAULT '{}'::jsonb;
+-ALTER TABLE public.grid_inspection_records ADD COLUMN IF NOT EXISTS deleted_at timestamptz;
+-CREATE UNIQUE INDEX IF NOT EXISTS ux_gir_client_request_id ON public.grid_inspection_records (client_request_id) WHERE client_request_id IS NOT NULL;
+-CREATE INDEX IF NOT EXISTS idx_gir_submitter ON public.grid_inspection_records (submitter_employee_id);
+-CREATE INDEX IF NOT EXISTS idx_gir_town ON public.grid_inspection_records (town);
++-- (1) 基础表：仅在不存在时创建；已存在（如生产旧 hazards / grid_inspection_records）则原样保留且不登记
++DO $mig$
++BEGIN
++  IF to_regclass('public.hazards') IS NULL THEN
++    CREATE TABLE public.hazards (
++      id                    bigserial PRIMARY KEY,
++      no                    integer,
++      hazard_date           date,
++      township              varchar(64),
++      category              varchar(64),
++      level                 varchar(16) DEFAULT '一般',
++      description           text NOT NULL,
++      location              varchar(128),
++      measure               text,
++      deadline              date,
++      checker               varchar(128),
++      responsible_dept      varchar(64),
++      fixer                 varchar(64),
++      fix_date              date,
++      status                varchar(24) DEFAULT '未完成',
++      verify_user           varchar(64),
++      verify_date           date,
++      remark                varchar(512),
++      created_at            timestamptz NOT NULL DEFAULT now(),
++      updated_at            timestamptz NOT NULL DEFAULT now(),
++      is_deleted            boolean NOT NULL DEFAULT false
++    );
++    INSERT INTO public.migration_010_created_objects (object_type, object_name)
++    VALUES ('table', 'public.hazards');
++  END IF;
+ 
+-CREATE TABLE IF NOT EXISTS public.mobile_dispatch_tasks (
+-  id                    bigserial PRIMARY KEY,
+-  record_type           varchar(16) NOT NULL CHECK (record_type IN ('patrol', 'hazard')),
+-  record_id             bigint NOT NULL,
+-  title                 varchar(200),
+-  description           text,
+-  assigner_employee_id  bigint NOT NULL,
+-  assigner_name         varchar(100),
+-  assignee_employee_id  bigint NOT NULL,
+-  assignee_name         varchar(100),
+-  town                  varchar(64),
+-  status                varchar(16) NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'done')),
+-  note                  varchar(500),
+-  complete_note         varchar(500),
+-  due_date              date,
+-  client_request_id     varchar(64),
+-  completed_at          timestamptz,
+-  created_at            timestamptz NOT NULL DEFAULT now(),
+-  updated_at            timestamptz NOT NULL DEFAULT now()
+-);
+-CREATE UNIQUE INDEX IF NOT EXISTS ux_mobile_dispatch_client_request_id ON public.mobile_dispatch_tasks (client_request_id) WHERE client_request_id IS NOT NULL;
+-CREATE INDEX IF NOT EXISTS idx_mobile_dispatch_assignee ON public.mobile_dispatch_tasks (assignee_employee_id, status);
+-CREATE INDEX IF NOT EXISTS idx_mobile_dispatch_assigner ON public.mobile_dispatch_tasks (assigner_employee_id, status);
+-CREATE INDEX IF NOT EXISTS idx_mobile_dispatch_record ON public.mobile_dispatch_tasks (record_type, record_id);
+\ No newline at end of file
++  IF to_regclass('public.grid_inspection_records') IS NULL THEN
++    CREATE TABLE public.grid_inspection_records (
++      id                    bigserial PRIMARY KEY,
++      area_team             varchar(100),
++      upload_time           varchar(64),
++      inspection_date       date,
++      personnel_name        varchar(100),
++      grid_level            varchar(50),
++      position              varchar(100),
++      violator_name         varchar(100),
++      violator_gender       varchar(10),
++      violator_age          varchar(20),
++      vehicle_type          varchar(100),
++      report_status         varchar(50),
++      image_content         varchar(255),
++      violation_behavior    text,
++      violation_type_result varchar(255),
++      need_rectification    varchar(50),
++      rectifier             varchar(100),
++      rectified_photo       varchar(255),
++      schematic             varchar(255),
++      created_at            timestamptz NOT NULL DEFAULT now(),
++      updated_at            timestamptz NOT NULL DEFAULT now(),
++      is_deleted            boolean NOT NULL DEFAULT false
++    );
++    INSERT INTO public.migration_010_created_objects (object_type, object_name)
++    VALUES ('table', 'public.grid_inspection_records');
++  END IF;
++
++  IF to_regclass('public.mobile_dispatch_tasks') IS NULL THEN
++    CREATE TABLE public.mobile_dispatch_tasks (
++      id                    bigserial PRIMARY KEY,
++      record_type           varchar(16) NOT NULL CHECK (record_type IN ('patrol', 'hazard')),
++      record_id             bigint NOT NULL,
++      title                 varchar(200),
++      description           text,
++      assigner_employee_id  bigint NOT NULL,
++      assigner_name         varchar(100),
++      assignee_employee_id  bigint NOT NULL,
++      assignee_name         varchar(100),
++      town                  varchar(64),
++      status                varchar(16) NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'done')),
++      note                  varchar(500),
++      complete_note         varchar(500),
++      due_date              date,
++      client_request_id     varchar(64),
++      completed_at          timestamptz,
++      created_at            timestamptz NOT NULL DEFAULT now(),
++      updated_at            timestamptz NOT NULL DEFAULT now()
++    );
++    INSERT INTO public.migration_010_created_objects (object_type, object_name)
++    VALUES ('table', 'public.mobile_dispatch_tasks');
++  END IF;
++END $mig$;
++
++-- (2) 既有表新增列：逐列判断“是否已存在”，不存在才 ADD 并登记来源；历史既有列一律跳过不登记
++DO $mig$
++DECLARE
++  v_spec record;
++BEGIN
++  FOR v_spec IN
++    SELECT * FROM (VALUES
++      ('hazards', 'client_request_id',        'varchar(64)'),
++      ('hazards', 'source',                   'varchar(24)'),
++      ('hazards', 'submitter_user_id',        'integer'),
++      ('hazards', 'submitter_employee_id',    'bigint'),
++      ('hazards', 'submitter_name',           'varchar(100)'),
++      ('hazards', 'submitter_dept',           'varchar(100)'),
++      ('hazards', 'assigned_to_employee_id',  'bigint'),
++      ('hazards', 'assigned_by_employee_id',  'bigint'),
++      ('hazards', 'assign_note',              'varchar(500)'),
++      ('hazards', 'assigned_at',              'timestamptz'),
++      ('hazards', 'rectify_note',             'text'),
++      ('hazards', 'rectify_photos',           'jsonb NOT NULL DEFAULT ''[]''::jsonb'),
++      ('hazards', 'rectified_at',             'timestamptz'),
++      ('hazards', 'review_note',              'varchar(500)'),
++      ('hazards', 'review_result',            'varchar(24)'),
++      ('hazards', 'reviewer_employee_id',     'bigint'),
++      ('hazards', 'reviewed_at',              'timestamptz'),
++      ('hazards', 'patrol_record_id',         'bigint'),
++      ('hazards', 'ai_fill',                  'jsonb NOT NULL DEFAULT ''{}''::jsonb'),
++      ('hazards', 'deleted_at',               'timestamptz'),
++      ('grid_inspection_records', 'client_request_id',     'varchar(64)'),
++      ('grid_inspection_records', 'submitter_user_id',     'integer'),
++      ('grid_inspection_records', 'submitter_employee_id', 'bigint'),
++      ('grid_inspection_records', 'submitter_name',        'varchar(100)'),
++      ('grid_inspection_records', 'town',                  'varchar(64)'),
++      ('grid_inspection_records', 'department',            'varchar(100)'),
++      ('grid_inspection_records', 'status',                'varchar(24) NOT NULL DEFAULT ''submitted'''),
++      ('grid_inspection_records', 'hazard_id',             'bigint'),
++      ('grid_inspection_records', 'photos',                'jsonb NOT NULL DEFAULT ''[]''::jsonb'),
++      ('grid_inspection_records', 'payload',               'jsonb NOT NULL DEFAULT ''{}''::jsonb'),
++      ('grid_inspection_records', 'deleted_at',            'timestamptz')
++    ) AS t(tbl, col, col_def)
++  LOOP
++    IF NOT EXISTS (
++      SELECT 1 FROM information_schema.columns
++       WHERE table_schema = 'public' AND table_name = v_spec.tbl AND column_name = v_spec.col
++    ) THEN
++      EXECUTE format('ALTER TABLE public.%I ADD COLUMN %I %s', v_spec.tbl, v_spec.col, v_spec.col_def);
++      INSERT INTO public.migration_010_created_objects (object_type, object_name)
++      VALUES ('column', format('public.%s.%s', v_spec.tbl, v_spec.col))
++      ON CONFLICT DO NOTHING;
++    END IF;
++  END LOOP;
++END $mig$;
++
++-- (3) 索引：按索引名判断“是否已存在”，不存在才 CREATE 并登记来源；历史既有同名索引一律跳过不登记
++DO $mig$
++DECLARE
++  v_spec record;
++BEGIN
++  FOR v_spec IN
++    SELECT * FROM (VALUES
++      ('ux_hazards_client_request_id',       'CREATE UNIQUE INDEX ux_hazards_client_request_id ON public.hazards (client_request_id) WHERE client_request_id IS NOT NULL'),
++      ('idx_hazards_township',               'CREATE INDEX idx_hazards_township ON public.hazards (township)'),
++      ('idx_hazards_submitter',              'CREATE INDEX idx_hazards_submitter ON public.hazards (submitter_employee_id)'),
++      ('idx_hazards_assignee',               'CREATE INDEX idx_hazards_assignee ON public.hazards (assigned_to_employee_id)'),
++      ('ux_gir_client_request_id',           'CREATE UNIQUE INDEX ux_gir_client_request_id ON public.grid_inspection_records (client_request_id) WHERE client_request_id IS NOT NULL'),
++      ('idx_gir_submitter',                  'CREATE INDEX idx_gir_submitter ON public.grid_inspection_records (submitter_employee_id)'),
++      ('idx_gir_town',                       'CREATE INDEX idx_gir_town ON public.grid_inspection_records (town)'),
++      ('ux_mobile_dispatch_client_request_id','CREATE UNIQUE INDEX ux_mobile_dispatch_client_request_id ON public.mobile_dispatch_tasks (client_request_id) WHERE client_request_id IS NOT NULL'),
++      ('idx_mobile_dispatch_assignee',       'CREATE INDEX idx_mobile_dispatch_assignee ON public.mobile_dispatch_tasks (assignee_employee_id, status)'),
++      ('idx_mobile_dispatch_assigner',       'CREATE INDEX idx_mobile_dispatch_assigner ON public.mobile_dispatch_tasks (assigner_employee_id, status)'),
++      ('idx_mobile_dispatch_record',         'CREATE INDEX idx_mobile_dispatch_record ON public.mobile_dispatch_tasks (record_type, record_id)')
++    ) AS t(idx_name, ddl)
++  LOOP
++    IF NOT EXISTS (
++      SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
++       WHERE n.nspname = 'public' AND c.relname = v_spec.idx_name AND c.relkind = 'i'
++    ) THEN
++      EXECUTE v_spec.ddl;
++      INSERT INTO public.migration_010_created_objects (object_type, object_name)
++      VALUES ('index', format('public.%s', v_spec.idx_name))
++      ON CONFLICT DO NOTHING;
++    END IF;
++  END LOOP;
++END $mig$;
+\ No newline at end of file
+diff --git a/server/db/migrations/rollback/010_r04_mobile_v1_operations_down.sql b/server/db/migrations/rollback/010_r04_mobile_v1_operations_down.sql
+index b2af54c..28839a4 100644
+--- a/server/db/migrations/rollback/010_r04_mobile_v1_operations_down.sql
++++ b/server/db/migrations/rollback/010_r04_mobile_v1_operations_down.sql
+@@ -1,171 +1,198 @@
+--- HSE-DB-PRODUCTION-CLOSURE-SPRINT-06 · WP-A
++-- HSE-DB-PRODUCTION-CLOSURE-SPRINT-07 · WP-A
+ -- 回滚 / 补偿脚本 for 010_r04_mobile_v1_operations.sql
+--- （预期由 run-migrations.cjs --down 010 在单事务内执行；失败即整体 ROLLBACK 且账本保留）
++-- （由 run-migrations.cjs --down 010 在单事务内执行，也可由 psql 直接执行；全部逻辑位于单个 DO 块，异常即整体回滚）
+ --
+--- 010 做了什么（纯增量）：
+---   * hazards                 : CREATE TABLE IF NOT EXISTS + ADD COLUMN IF NOT EXISTS ×20 + 4 个索引
+---   * grid_inspection_records : CREATE TABLE IF NOT EXISTS + ADD COLUMN IF NOT EXISTS ×11 + 3 个索引
+---   * mobile_dispatch_tasks   : CREATE TABLE IF NOT EXISTS + 4 个索引
+---   * 全文件无 DROP / TRUNCATE / DELETE / UPDATE / RENAME，不删除、不覆盖既有数据。
+---
+--- 本脚本的安全设计（fail-closed，不伪造回滚能力）：
+---   1) hazards / grid_inspection_records 可能在生产先于 010 存在（旧 H5 / 历史隐患数据），
+---      本脚本【永不 DROP 这两张表】，只撤销 010 新增的索引与列；
+---   2) 仅当 010 新增列 / 新增表【不含任何业务数据】时才执行结构撤销；
+---      只要检测到任意一行用到 010 新增列（hazards / grid_inspection_records）
+---      或 mobile_dispatch_tasks 存在任意行，立即 RAISE EXCEPTION 整体中止：
+---      —— 不删除任何结构、不删除任何数据，schema_migrations 账本行由调用方回滚保留；
+---      —— 此时唯一安全的补偿是「保留增量结构（保表保列）+ 回退应用代码 / 前滚修复」。
+---   3) 不可逆说明：DROP COLUMN / DROP TABLE 本身不可逆；本脚本只对「空壳结构」执行，
+---      因此不存在需要事后恢复的业务数据；若需保留空结构以外的任何数据，必须走人工评审与备份恢复。
+---   4) 生产执行前提：先完成只读元数据比对（见 WP-A Schema 差异报告）与受控窗口审批；
+---      禁止在未确认生产 hazards / grid_inspection_records 既有列定义前直接执行。
++-- 设计原则（Sprint-07 修复「历史既有同名空列/同名索引被误删」的结构性风险）：
++--   1) 不再以「对象当前有没有数据 / 是否为空」判断归属，而只认 010 写入的来源账本
++--      public.migration_010_created_objects（object_type ∈ column/index/table）。
++--      —— 010 执行前就存在的历史列/索引/表不会进入账本 → 本脚本永不 DROP / ALTER 它们；
++--      —— 历史既有同名约束：010 不在历史表上新增约束，本脚本不包含任何 DROP CONSTRAINT，故天然不受影响。
++--   2) 来源账本缺失（表不存在 / 结构异常 / 无法确认对象来源）→ 拒绝破坏性回滚（RAISE EXCEPTION，零 DDL）。
++--   3) 只撤销「账本登记为 010 创建」且「不含任何业务数据」的对象：
++--      —— 账本登记的列：仅当该列在全部行上都为 NULL 或等于列默认值时才允许 DROP COLUMN；
++--      —— 账本登记的表：仅 mobile_dispatch_tasks 且表为空（0 行）时才 DROP TABLE；
++--      —— 账本登记的索引：存在才 DROP INDEX，不存在则跳过（容忍回滚中断后的重复执行）。
++--   4) hazards / grid_inspection_records 两张表本体【永不 DROP】（即使由 010 创建也保留，仅撤销其登记列/索引）。
++--   5) 任一登记对象已被业务数据使用 → 不删除任何对象、不删除任何数据，抛出 [COMPENSATION_MODE]
++--      → 进入「保表保列补偿模式」：保留增量 Schema + 回退应用代码 / 前滚修复；schema_migrations 账本保留。
++--   6) 幂等 / 可重入：成功回滚后账本中已撤销对象的记录被清除，再次执行是空操作；
++--      若上次执行被中断留下部分对象缺失，本次按「对象不存在则跳过并清理账本记录」继续完成，不产生二次破坏。
++--   7) 不可逆说明：DROP COLUMN / DROP TABLE 不可逆；但本脚本只对其上从未写入任何非默认数据的对象执行，
++--      因此不存在需要恢复的业务数据；有数据时一律拒绝并走补偿模式或人工评审 + 备份恢复。
+ 
+-DO $$
++DO $rb$
+ DECLARE
+-  v_spec record;
+-  v_has boolean;
+-  v_cnt bigint;
++  v_prov regclass := to_regclass('public.migration_010_created_objects');
++  v_rec record;
++  v_prov_count bigint := 0;
+   v_issues text := '';
+-  v_has_hazards boolean := to_regclass('public.hazards') IS NOT NULL;
+-  v_has_gir boolean := to_regclass('public.grid_inspection_records') IS NOT NULL;
+-  v_has_mdt boolean := to_regclass('public.mobile_dispatch_tasks') IS NOT NULL;
++  v_dropped_idx text := '';
++  v_dropped_col text := '';
++  v_dropped_tbl text := '';
++  v_schema text;
++  v_tbl text;
++  v_col text;
++  v_cnt bigint;
++  v_rows bigint;
++  v_def text;
++  v_has_col boolean;
++  v_rel regclass;
++  v_has_ledger boolean := false;
+ BEGIN
+-  -- (1) hazards 中 010 新增列的业务数据检测
+-  IF v_has_hazards THEN
+-    FOR v_spec IN
+-      SELECT * FROM (VALUES
+-        ('client_request_id',        'client_request_id IS NOT NULL'),
+-        ('source',                   'source IS NOT NULL'),
+-        ('submitter_user_id',        'submitter_user_id IS NOT NULL'),
+-        ('submitter_employee_id',    'submitter_employee_id IS NOT NULL'),
+-        ('submitter_name',           'submitter_name IS NOT NULL'),
+-        ('submitter_dept',           'submitter_dept IS NOT NULL'),
+-        ('assigned_to_employee_id',  'assigned_to_employee_id IS NOT NULL'),
+-        ('assigned_by_employee_id',  'assigned_by_employee_id IS NOT NULL'),
+-        ('assign_note',              'assign_note IS NOT NULL'),
+-        ('assigned_at',              'assigned_at IS NOT NULL'),
+-        ('rectify_note',             'rectify_note IS NOT NULL'),
+-        ('rectify_photos',           'rectify_photos IS DISTINCT FROM ''[]''::jsonb'),
+-        ('rectified_at',             'rectified_at IS NOT NULL'),
+-        ('review_note',              'review_note IS NOT NULL'),
+-        ('review_result',            'review_result IS NOT NULL'),
+-        ('reviewer_employee_id',     'reviewer_employee_id IS NOT NULL'),
+-        ('reviewed_at',              'reviewed_at IS NOT NULL'),
+-        ('patrol_record_id',         'patrol_record_id IS NOT NULL'),
+-        ('ai_fill',                  'ai_fill IS DISTINCT FROM ''{}''::jsonb'),
+-        ('deleted_at',               'deleted_at IS NOT NULL')
+-      ) AS t(col, pred)
+-    LOOP
+-      SELECT EXISTS (
+-        SELECT 1 FROM information_schema.columns
+-         WHERE table_schema = 'public' AND table_name = 'hazards' AND column_name = v_spec.col
+-      ) INTO v_has;
+-      IF v_has THEN
+-        EXECUTE format('SELECT count(*) FROM public.hazards WHERE %s', v_spec.pred) INTO v_cnt;
+-        IF v_cnt > 0 THEN
+-          v_issues := v_issues || format('hazards.%s(%s rows); ', v_spec.col, v_cnt);
+-        END IF;
+-      END IF;
+-    END LOOP;
++  -- (0) 来源账本存在性：缺失即无法确认对象来源 → 拒绝破坏性回滚
++  IF v_prov IS NULL THEN
++    RAISE EXCEPTION '[010 rollback][UNKNOWN_ORIGIN] 未找到 010 对象来源账本 public.migration_010_created_objects，无法确认哪些对象由 010 创建。拒绝任何破坏性回滚；本次未执行任何 DDL/DML。请先完成只读元数据核验（WP-C 检查 SQL）并人工评审补偿/恢复方案。';
+   END IF;
+ 
+-  -- (2) grid_inspection_records 中 010 新增列的业务数据检测
+-  IF v_has_gir THEN
+-    FOR v_spec IN
+-      SELECT * FROM (VALUES
+-        ('client_request_id',        'client_request_id IS NOT NULL'),
+-        ('submitter_user_id',        'submitter_user_id IS NOT NULL'),
+-        ('submitter_employee_id',    'submitter_employee_id IS NOT NULL'),
+-        ('submitter_name',           'submitter_name IS NOT NULL'),
+-        ('town',                     'town IS NOT NULL'),
+-        ('department',               'department IS NOT NULL'),
+-        ('status',                   'status IS DISTINCT FROM ''submitted'''),
+-        ('hazard_id',                'hazard_id IS NOT NULL'),
+-        ('photos',                   'photos IS DISTINCT FROM ''[]''::jsonb'),
+-        ('payload',                  'payload IS DISTINCT FROM ''{}''::jsonb'),
+-        ('deleted_at',               'deleted_at IS NOT NULL')
+-      ) AS t(col, pred)
+-    LOOP
+-      SELECT EXISTS (
+-        SELECT 1 FROM information_schema.columns
+-         WHERE table_schema = 'public' AND table_name = 'grid_inspection_records' AND column_name = v_spec.col
+-      ) INTO v_has;
+-      IF v_has THEN
+-        EXECUTE format('SELECT count(*) FROM public.grid_inspection_records WHERE %s', v_spec.pred) INTO v_cnt;
+-        IF v_cnt > 0 THEN
+-          v_issues := v_issues || format('grid_inspection_records.%s(%s rows); ', v_spec.col, v_cnt);
+-        END IF;
+-      END IF;
+-    END LOOP;
++  -- 账本结构完整性校验
++  IF NOT EXISTS (
++    SELECT 1 FROM information_schema.columns
++     WHERE table_schema = 'public' AND table_name = 'migration_010_created_objects'
++       AND column_name = 'object_type'
++  ) OR NOT EXISTS (
++    SELECT 1 FROM information_schema.columns
++     WHERE table_schema = 'public' AND table_name = 'migration_010_created_objects'
++       AND column_name = 'object_name'
++  ) THEN
++    RAISE EXCEPTION '[010 rollback][UNKNOWN_ORIGIN] 010 对象来源账本结构不完整，无法确认对象来源，拒绝破坏性回滚（零 DDL）。';
+   END IF;
+ 
+-  -- (3) mobile_dispatch_tasks 行数检测（010 新建表；有任意业务行即拒绝删除）
+-  IF v_has_mdt THEN
+-    EXECUTE 'SELECT count(*) FROM public.mobile_dispatch_tasks' INTO v_cnt;
+-    IF v_cnt > 0 THEN
+-      v_issues := v_issues || format('mobile_dispatch_tasks(%s rows); ', v_cnt);
+-    END IF;
++  IF to_regclass('public.schema_migrations') IS NOT NULL THEN
++    SELECT EXISTS (SELECT 1 FROM public.schema_migrations WHERE version = '010') INTO v_has_ledger;
+   END IF;
+ 
+-  IF v_issues <> '' THEN
+-    RAISE EXCEPTION '[010 rollback][FAIL-CLOSED] 检测到 010 新增结构已被业务数据使用，拒绝破坏性回滚：%。本次未删除任何列/表/数据，schema_migrations 账本保留；请改用「保表保列补偿模式」（回退应用代码 + 保留增量 Schema）或经人工评审与备份后再处理。', v_issues;
++  SELECT count(*) INTO v_prov_count FROM public.migration_010_created_objects;
++
++  -- 账本为空：可能是 010 从未应用、或 010 的全部目标对象在应用前已存在、或上次已成功回滚 → 幂等空操作
++  IF v_prov_count = 0 THEN
++    RAISE NOTICE '[010 rollback][NOOP] 来源账本无 010 创建对象记录（ledger010=%），无需破坏性回滚；hazards/grid_inspection_records 表本体保持不动。', v_has_ledger;
++    RETURN;
+   END IF;
+-END $$;
+ 
+--- (4) 非破坏性撤销：删除 010 新增索引（若存在）
+-DROP INDEX IF EXISTS public.ux_hazards_client_request_id;
+-DROP INDEX IF EXISTS public.idx_hazards_township;
+-DROP INDEX IF EXISTS public.idx_hazards_submitter;
+-DROP INDEX IF EXISTS public.idx_hazards_assignee;
+-DROP INDEX IF EXISTS public.ux_gir_client_request_id;
+-DROP INDEX IF EXISTS public.idx_gir_submitter;
+-DROP INDEX IF EXISTS public.idx_gir_town;
++  -- (1) 逐条校验账本登记对象（先全量校验，后统一撤销；校验不通过则任何对象都不动）
++  FOR v_rec IN
++    SELECT object_type, object_name FROM public.migration_010_created_objects
++     ORDER BY object_type, object_name
++  LOOP
++    IF v_rec.object_type = 'column' THEN
++      -- 规范名 public.<table>.<column>
++      v_schema := split_part(v_rec.object_name, '.', 1);
++      v_tbl    := split_part(v_rec.object_name, '.', 2);
++      v_col    := split_part(v_rec.object_name, '.', 3);
++      IF v_schema <> 'public' OR v_tbl = '' OR v_col = '' OR split_part(v_rec.object_name, '.', 4) <> '' THEN
++        RAISE EXCEPTION '[010 rollback][UNKNOWN_ORIGIN] 来源账本列名不规范：%，拒绝破坏性回滚（零 DDL）。', v_rec.object_name;
++      END IF;
++      v_rel := to_regclass(format('%I.%I', v_schema, v_tbl));
++      CONTINUE WHEN v_rel IS NULL; -- 表不存在（异常/中断状态）：无对象可删，稍后清理账本记录
++      SELECT EXISTS (
++        SELECT 1 FROM pg_attribute
++         WHERE attrelid = v_rel AND attname = v_col AND attnum > 0 AND NOT attisdropped
++      ), (
++        SELECT pg_get_expr(ad.adbin, ad.adrelid)
++          FROM pg_attribute a
++          LEFT JOIN pg_attrdef ad ON ad.adrelid = a.attrelid AND ad.adnum = a.attnum
++         WHERE a.attrelid = v_rel AND a.attname = v_col AND a.attnum > 0 AND NOT a.attisdropped
++         LIMIT 1
++      ) INTO v_has_col, v_def;
++      CONTINUE WHEN NOT v_has_col; -- 列已不存在（中断恢复）：稍后清理账本记录
++      IF v_def IS NULL THEN
++        EXECUTE format('SELECT count(*) FROM %I.%I WHERE %I IS NOT NULL', v_schema, v_tbl, v_col) INTO v_cnt;
++      ELSE
++        -- 默认值（如 '[]'::jsonb / 'submitted'）不算业务数据；任何偏离默认值的写入才算
++        EXECUTE format('SELECT count(*) FROM %I.%I WHERE %I IS DISTINCT FROM (%s)', v_schema, v_tbl, v_col, v_def) INTO v_cnt;
++      END IF;
++      IF v_cnt > 0 THEN
++        v_issues := v_issues || format('column %s(%s rows); ', v_rec.object_name, v_cnt);
++      END IF;
+ 
+--- (5) 撤销 010 在既有表上新增的列（仅当表存在；已通过第 (1)(2) 步零数据校验）
+-DO $$
+-BEGIN
+-  IF to_regclass('public.hazards') IS NOT NULL THEN
+-    ALTER TABLE public.hazards
+-      DROP COLUMN IF EXISTS client_request_id,
+-      DROP COLUMN IF EXISTS source,
+-      DROP COLUMN IF EXISTS submitter_user_id,
+-      DROP COLUMN IF EXISTS submitter_employee_id,
+-      DROP COLUMN IF EXISTS submitter_name,
+-      DROP COLUMN IF EXISTS submitter_dept,
+-      DROP COLUMN IF EXISTS assigned_to_employee_id,
+-      DROP COLUMN IF EXISTS assigned_by_employee_id,
+-      DROP COLUMN IF EXISTS assign_note,
+-      DROP COLUMN IF EXISTS assigned_at,
+-      DROP COLUMN IF EXISTS rectify_note,
+-      DROP COLUMN IF EXISTS rectify_photos,
+-      DROP COLUMN IF EXISTS rectified_at,
+-      DROP COLUMN IF EXISTS review_note,
+-      DROP COLUMN IF EXISTS review_result,
+-      DROP COLUMN IF EXISTS reviewer_employee_id,
+-      DROP COLUMN IF EXISTS reviewed_at,
+-      DROP COLUMN IF EXISTS patrol_record_id,
+-      DROP COLUMN IF EXISTS ai_fill,
+-      DROP COLUMN IF EXISTS deleted_at;
+-  END IF;
++    ELSIF v_rec.object_type = 'table' THEN
++      v_schema := split_part(v_rec.object_name, '.', 1);
++      v_tbl    := split_part(v_rec.object_name, '.', 2);
++      IF v_schema <> 'public' OR v_tbl = '' OR split_part(v_rec.object_name, '.', 3) <> '' THEN
++        RAISE EXCEPTION '[010 rollback][UNKNOWN_ORIGIN] 来源账本表名不规范：%，拒绝破坏性回滚（零 DDL）。', v_rec.object_name;
++      END IF;
++      -- hazards / grid_inspection_records 表本体永不 DROP（即使由 010 创建）：不参与数据阻断，回滚时保留
++      IF v_tbl IN ('hazards', 'grid_inspection_records') THEN
++        CONTINUE;
++      END IF;
++      CONTINUE WHEN to_regclass(format('%I.%I', v_schema, v_tbl)) IS NULL;
++      EXECUTE format('SELECT count(*) FROM %I.%I', v_schema, v_tbl) INTO v_rows;
++      IF v_rows > 0 THEN
++        v_issues := v_issues || format('table %s(%s rows); ', v_rec.object_name, v_rows);
++      END IF;
++
++    ELSIF v_rec.object_type = 'index' THEN
++      v_schema := split_part(v_rec.object_name, '.', 1);
++      v_tbl    := split_part(v_rec.object_name, '.', 2);
++      IF v_schema <> 'public' OR v_tbl = '' OR split_part(v_rec.object_name, '.', 3) <> '' THEN
++        RAISE EXCEPTION '[010 rollback][UNKNOWN_ORIGIN] 来源账本索引名不规范：%，拒绝破坏性回滚（零 DDL）。', v_rec.object_name;
++      END IF;
++      -- 索引不阻断数据校验（由账本归属保证不误删历史同名索引）
++
++    ELSE
++      RAISE EXCEPTION '[010 rollback][UNKNOWN_ORIGIN] 来源账本存在未知 object_type：%，拒绝破坏性回滚（零 DDL）。', v_rec.object_type;
++    END IF;
++  END LOOP;
+ 
+-  IF to_regclass('public.grid_inspection_records') IS NOT NULL THEN
+-    ALTER TABLE public.grid_inspection_records
+-      DROP COLUMN IF EXISTS client_request_id,
+-      DROP COLUMN IF EXISTS submitter_user_id,
+-      DROP COLUMN IF EXISTS submitter_employee_id,
+-      DROP COLUMN IF EXISTS submitter_name,
+-      DROP COLUMN IF EXISTS town,
+-      DROP COLUMN IF EXISTS department,
+-      DROP COLUMN IF EXISTS status,
+-      DROP COLUMN IF EXISTS hazard_id,
+-      DROP COLUMN IF EXISTS photos,
+-      DROP COLUMN IF EXISTS payload,
+-      DROP COLUMN IF EXISTS deleted_at;
++  -- (2) 任一登记对象含业务数据 → 进入保表保列补偿模式：不删除任何对象/数据，账本与 schema_migrations 保留
++  IF v_issues <> '' THEN
++    RAISE EXCEPTION '[010 rollback][COMPENSATION_MODE] 010 创建的对象已被业务数据使用，拒绝破坏性回滚，进入「保表保列补偿模式」（保留增量 Schema + 回退应用代码 / 前滚修复）。检测到：%。本次未删除任何列/索引/表/数据，来源账本与 schema_migrations 账本保留。', v_issues;
+   END IF;
+-END $$;
+ 
+--- (6) 仅当 mobile_dispatch_tasks 为 010 新建且为空表（已通过第 (3) 步校验）时删除
+-DROP TABLE IF EXISTS public.mobile_dispatch_tasks;
++  -- (3) 非破坏性撤销：只撤销来源账本登记为 010 创建的对象（逐对象执行，缺失对象容忍）
++  -- 3.1 索引（先撤索引再撤列）
++  FOR v_rec IN
++    SELECT object_name FROM public.migration_010_created_objects
++     WHERE object_type = 'index' ORDER BY object_name
++  LOOP
++    v_schema := split_part(v_rec.object_name, '.', 1);
++    v_tbl    := split_part(v_rec.object_name, '.', 2);
++    IF to_regclass(format('%I.%I', v_schema, v_tbl)) IS NOT NULL THEN
++      EXECUTE format('DROP INDEX IF EXISTS %I.%I', v_schema, v_tbl);
++      v_dropped_idx := v_dropped_idx || v_tbl || ' ';
++    END IF;
++    DELETE FROM public.migration_010_created_objects
++     WHERE object_type = 'index' AND object_name = v_rec.object_name;
++  END LOOP;
++
++  -- 3.2 列（只撤账本登记的 010 新增列；表/列不存在则跳过）
++  FOR v_rec IN
++    SELECT object_name FROM public.migration_010_created_objects
++     WHERE object_type = 'column' ORDER BY object_name
++  LOOP
++    v_schema := split_part(v_rec.object_name, '.', 1);
++    v_tbl    := split_part(v_rec.object_name, '.', 2);
++    v_col    := split_part(v_rec.object_name, '.', 3);
++    v_rel := to_regclass(format('%I.%I', v_schema, v_tbl));
++    IF v_rel IS NOT NULL AND EXISTS (
++      SELECT 1 FROM pg_attribute
++       WHERE attrelid = v_rel AND attname = v_col AND attnum > 0 AND NOT attisdropped
++    ) THEN
++      EXECUTE format('ALTER TABLE %I.%I DROP COLUMN %I', v_schema, v_tbl, v_col);
++      v_dropped_col := v_dropped_col || v_tbl || '.' || v_col || ' ';
++    END IF;
++    DELETE FROM public.migration_010_created_objects
++     WHERE object_type = 'column' AND object_name = v_rec.object_name;
++  END LOOP;
++
++  -- 3.3 表（仅 mobile_dispatch_tasks 可删；hazards / grid_inspection_records 永远保留，账本记录保留）
++  FOR v_rec IN
++    SELECT object_name FROM public.migration_010_created_objects
++     WHERE object_type = 'table' ORDER BY object_name
++  LOOP
++    v_schema := split_part(v_rec.object_name, '.', 1);
++    v_tbl    := split_part(v_rec.object_name, '.', 2);
++    IF v_tbl IN ('hazards', 'grid_inspection_records') THEN
++      RAISE NOTICE '[010 rollback][KEEP] 保留表本体 %（永不在 010 回滚中 DROP）', v_rec.object_name;
++      CONTINUE;
++    END IF;
++    IF to_regclass(format('%I.%I', v_schema, v_tbl)) IS NOT NULL THEN
++      EXECUTE format('DROP TABLE %I.%I', v_schema, v_tbl);
++      v_dropped_tbl := v_dropped_tbl || v_tbl || ' ';
++    END IF;
++    DELETE FROM public.migration_010_created_objects
++     WHERE object_type = 'table' AND object_name = v_rec.object_name;
++  END LOOP;
+ 
+--- (7) 明确保留：hazards / grid_inspection_records 两张表本体（可能为生产既有旧 H5 表，永不在此脚本中 DROP）。
+\ No newline at end of file
++  RAISE NOTICE '[010 rollback][DONE] 已按来源账本撤销：index=[%] column=[%] table=[%]；hazards/grid_inspection_records 表本体保留；来源账本保留。', v_dropped_idx, v_dropped_col, v_dropped_tbl;
++END $rb$;
+\ No newline at end of file
+diff --git a/server/scripts/verify-cos-real-test-bucket.cjs b/server/scripts/verify-cos-real-test-bucket.cjs
+new file mode 100644
+index 0000000..4ff551d
+--- /dev/null
++++ b/server/scripts/verify-cos-real-test-bucket.cjs
+@@ -0,0 +1,116 @@
++#!/usr/bin/env node
++'use strict';
++/**
++ * HSE-DB-PRODUCTION-CLOSURE-SPRINT-07 · WP-B
++ * 真实 COS 测试桶验证脚本（仅在提供独立测试桶最小权限凭据时运行；本轮未运行 → EXTERNAL_BLOCKED）
++ *
++ * 用法：
++ *   ALLOW_REAL_COS_TEST=1 \
++ *   COS_TEST_BUCKET=hse-attach-test-xxxxx COS_TEST_REGION=ap-beijing \
++ *   COS_TEST_SECRET_ID=... COS_TEST_SECRET_KEY=... \
++ *   node verify-cos-real-test-bucket.cjs <repoRoot> <outJson>
++ *
++ * 安全约束（fail-closed）：
++ *   - 必须显式 ALLOW_REAL_COS_TEST=1；
++ *   - 只接受独立测试桶名（COS_TEST_BUCKET），拒绝与生产桶名相同或包含 prod/production 的桶；
++ *   - 不接受主账号密钥形态：凭据必须来自 COS_TEST_SECRET_ID/COS_TEST_SECRET_KEY（建议子账号仅授予该测试桶读写）；
++ *   - 脚本只操作随机前缀 sprint07-cos-probe/<uuid>/ 下的对象，并在结束前删除。
++ */
++const fs = require('fs');
++const path = require('path');
++const crypto = require('crypto');
++const http = require('http');
++const https = require('https');
++
++const repo = process.argv[2];
++const outFile = process.argv[3];
++if (!repo || !outFile) { console.error('usage: node verify-cos-real-test-bucket.cjs <repoRoot> <outJson>'); process.exit(2); }
++
++const env = process.env;
++const bucket = env.COS_TEST_BUCKET || '';
++const region = env.COS_TEST_REGION || '';
++const secretId = env.COS_TEST_SECRET_ID || '';
++const secretKey = env.COS_TEST_SECRET_KEY || '';
++const prodBucket = env.COS_BUCKET || '';
++
++function blocked(reason) {
++  const out = { status: 'EXTERNAL_BLOCKED', reason, ranAt: new Date().toISOString(), realCosVerified: false };
++  fs.writeFileSync(outFile, JSON.stringify(out, null, 2));
++  console.log(JSON.stringify(out, null, 2));
++  process.exit(3);
++}
++if (env.ALLOW_REAL_COS_TEST !== '1') blocked('未显式设置 ALLOW_REAL_COS_TEST=1，拒绝发起真实 COS 调用');
++if (!bucket || !region || !secretId || !secretKey) blocked('缺少独立测试桶凭据（COS_TEST_BUCKET / COS_TEST_REGION / COS_TEST_SECRET_ID / COS_TEST_SECRET_KEY）');
++if (/prod/i.test(bucket) || (prodBucket && bucket === prodBucket)) blocked('目标桶疑似生产桶，拒绝执行');
++if (bucket === 'test-private-bucket') blocked('目标桶为 Mock 占位桶名，拒绝执行');
++
++const { CosXmlStorage } = require(path.join(repo, 'server', 'services', 'attachmentStorage.js'));
++
++function httpRequest(url, method = 'GET') {
++  return new Promise((resolve, reject) => {
++    const u = new URL(url);
++    const mod = u.protocol === 'https:' ? https : http;
++    const req = mod.request({ hostname: u.hostname, port: u.port || (u.protocol === 'https:' ? 443 : 80), path: u.pathname + u.search, method, timeout: 15000 }, (res) => {
++      const chunks = [];
++      res.on('data', (c) => chunks.push(c));
++      res.on('end', () => resolve({ status: res.statusCode, body: Buffer.concat(chunks) }));
++    });
++    req.on('timeout', () => { req.destroy(new Error('timeout')); });
++    req.on('error', reject);
++    req.end();
++  });
++}
++
++(async () => {
++  const storage = new CosXmlStorage({ env: { COS_SECRET_ID: secretId, COS_SECRET_KEY: secretKey, COS_BUCKET: bucket, COS_REGION: region } });
++  const probeId = crypto.randomUUID();
++  const key = `sprint07-cos-probe/${probeId}/probe.png`;
++  const body = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), crypto.randomBytes(128)]);
++  const results = { status: 'RAN', realCosVerified: false, probeId, bucket, region, checks: {}, ranAt: new Date().toISOString() };
++  try {
++    // 1) 真实上传
++    const putRes = await storage.put({ bucket, key, body, contentType: 'image/png' });
++    results.checks.upload = { ok: true, putRes };
++    // 2) 回读内容一致
++    const got = await storage.get({ bucket, key });
++    const gotBuf = Buffer.isBuffer(got) ? got : (got && (got.body || got.buffer)) || Buffer.from(got || '');
++    results.checks.readBack = { ok: Buffer.compare(gotBuf, body) === 0, bytes: gotBuf.length };
++    // 3) 私有签名 URL 有效 + 过期控制（TTL 上限 600s；构造已过期 nowMs）
++    const signed = await storage.getSignedUrl({ bucket, key, expiresInSeconds: 60, nowMs: Date.now() - 3600 * 1000 });
++    const legacyProbe = await storage.getSignedUrl({ bucket, key, expiresInSeconds: 60, method: 'GET', nowMs: Date.now() - 3600 * 1000 });
++    const urlValidNow = await storage.getSignedUrl({ bucket, key, expiresInSeconds: 60 });
++    const r1 = await httpRequest(urlValidNow);
++    results.checks.signedUrlValid = { ok: r1.status === 200, httpStatus: r1.status, urlPreview: String(urlValidNow).split('?')[0] };
++    const r2 = await httpRequest(legacyProbe);
++    results.checks.signedUrlExpiredRejected = { ok: r2.status === 403 || r2.status === 401, httpStatus: r2.status };
++    void signed;
++    // 4) 错误对象 key / 跨桶访问
++    const rMissing = await httpRequest(await storage.getSignedUrl({ bucket, key: `sprint07-cos-probe/${probeId}/none.png`, expiresInSeconds: 30 }));
++    results.checks.missingKeyRejected = { ok: rMissing.status === 404 || rMissing.status === 403, httpStatus: rMissing.status };
++    try {
++      const otherBucketUrl = await storage.getSignedUrl({ bucket: `${bucket}-nonexistent-cross`, key, expiresInSeconds: 30 });
++      const rCross = await httpRequest(otherBucketUrl);
++      results.checks.crossBucketRejected = { ok: rCross.status === 403 || rCross.status === 404, httpStatus: rCross.status };
++    } catch (e) { results.checks.crossBucketRejected = { ok: true, error: String(e.message || e).slice(0, 160) }; }
++    // 5) 错误凭据（最小权限之外）
++    try {
++      const badStorage = new CosXmlStorage({ env: { COS_SECRET_ID: secretId, COS_SECRET_KEY: `${secretKey}-x`, COS_BUCKET: bucket, COS_REGION: region } });
++      const badUrl = await badStorage.getSignedUrl({ bucket, key, expiresInSeconds: 30 });
++      const rBad = await httpRequest(badUrl);
++      results.checks.badCredentialRejected = { ok: rBad.status === 403 || rBad.status === 401, httpStatus: rBad.status };
++    } catch (e) { results.checks.badCredentialRejected = { ok: true, error: String(e.message || e).slice(0, 160) }; }
++    // 6) 删除 + 删除后不可读
++    const del = await storage.delete({ bucket, key });
++    results.checks.delete = { ok: true, del };
++    const rAfterDel = await httpRequest(await storage.getSignedUrl({ bucket, key, expiresInSeconds: 30 }));
++    results.checks.readAfterDeleteRejected = { ok: rAfterDel.status === 404 || rAfterDel.status === 403, httpStatus: rAfterDel.status };
++  } catch (e) {
++    results.error = String(e && e.message ? e.message : e).slice(0, 500);
++  }
++  const allOk = results.status === 'RAN' && Object.values(results.checks).length >= 7 && Object.values(results.checks).every((c) => c && c.ok === true);
++  results.realCosVerified = allOk;
++  results.status = allOk ? 'PASS' : 'FAIL';
++  fs.writeFileSync(outFile, JSON.stringify(results, null, 2));
++  console.log(JSON.stringify({ status: results.status, realCosVerified: results.realCosVerified }, null, 2));
++  process.exit(allOk ? 0 : 1);
++})();

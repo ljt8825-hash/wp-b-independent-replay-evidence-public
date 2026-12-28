@@ -1,0 +1,81 @@
+{
+  "generatedAt": "2026-12-28T04:22:51.820Z",
+  "file": "server/db/audit/sprint07-prod-schema-readonly-check.sql",
+  "sha256": "5c162cd3414e0f8e15972255224ef7160c030f38b14cc01060a937dbc2ae017b",
+  "bytes": 19229,
+  "statementCount": 15,
+  "firstWords": [
+    "BEGIN",
+    "SELECT",
+    "WITH",
+    "SELECT",
+    "SELECT",
+    "SELECT",
+    "WITH",
+    "WITH",
+    "WITH",
+    "WITH",
+    "SELECT",
+    "SELECT",
+    "SELECT",
+    "SELECT",
+    "ROLLBACK"
+  ],
+  "totals": {
+    "total": 8,
+    "passed": 8,
+    "failed": 0
+  },
+  "checks": [
+    {
+      "id": "C01",
+      "name": "文件仅包含 BEGIN TRANSACTION READ ONLY / ROLLBACK / SELECT / WITH 语句",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "id": "C02",
+      "name": "不含任何 DDL/DML/配置修改/临时表/过程化关键字",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "id": "C03",
+      "name": "显式 BEGIN TRANSACTION READ ONLY",
+      "pass": true,
+      "detail": true
+    },
+    {
+      "id": "C04",
+      "name": "以 ROLLBACK 结束（不提交任何事务）",
+      "pass": true,
+      "detail": true
+    },
+    {
+      "id": "C05",
+      "name": "未出现 CREATE TEMP/TEMPORARY TABLE 或写入临时业务表",
+      "pass": true,
+      "detail": "none"
+    },
+    {
+      "id": "C06",
+      "name": "未出现 SELECT ... INTO 新建表",
+      "pass": true,
+      "detail": "none"
+    },
+    {
+      "id": "C07",
+      "name": "覆盖 001-010 迁移涉及表、关键字段、约束/索引、账本与 ensureTables 差异",
+      "pass": true,
+      "detail": "sections"
+    },
+    {
+      "id": "C08",
+      "name": "包含五类差异分类输出",
+      "pass": true,
+      "detail": "classification enum"
+    }
+  ],
+  "productionReadonlyExecution": "EXTERNAL_BLOCKED / NOT_VERIFIED（无生产只读账号，未连接生产库）",
+  "isolatedDryRun": "已在 F 盘隔离 PG 17 实例(127.0.0.1:5433, test_sprint07_wpc_01)只读 dry-run 通过（588 行输出，exit=0），见 readonly-sql-dryrun-isolated-db.log"
+}

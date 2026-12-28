@@ -1,0 +1,9 @@
+{"total":8,"passed":8,"failed":0}
+PASS C01 文件仅包含 BEGIN TRANSACTION READ ONLY / ROLLBACK / SELECT / WITH 语句
+PASS C02 不含任何 DDL/DML/配置修改/临时表/过程化关键字
+PASS C03 显式 BEGIN TRANSACTION READ ONLY
+PASS C04 以 ROLLBACK 结束（不提交任何事务）
+PASS C05 未出现 CREATE TEMP/TEMPORARY TABLE 或写入临时业务表
+PASS C06 未出现 SELECT ... INTO 新建表
+PASS C07 覆盖 001-010 迁移涉及表、关键字段、约束/索引、账本与 ensureTables 差异
+PASS C08 包含五类差异分类输出

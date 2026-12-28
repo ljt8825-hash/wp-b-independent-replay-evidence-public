@@ -1,0 +1,492 @@
+diff --git a/deploy/Dockerfile.backend b/deploy/Dockerfile.backend
+index 9d4ee33..1dbd226 100644
+--- a/deploy/Dockerfile.backend
++++ b/deploy/Dockerfile.backend
+@@ -35,8 +35,10 @@ USER nodejs
+ EXPOSE 3000
+ 
+ # 健康检查（每15秒检测一次，超时5秒，连续3次失败标记不健康）
+-HEALTHCHECK --interval=15s --timeout=5s --retries=3 \
+-    CMD curl -f http://localhost:3000/api/health || exit 1
++# Sprint-07 WP-B：node:24-slim 默认不包含 curl，改用镜像内必然存在的 Node.js 内置 fetch 探活，
++# 避免 HEALTHCHECK 恒失败导致容器 unhealthy 并阻塞 hse-frontend 的 depends_on: service_healthy。
++HEALTHCHECK --interval=15s --timeout=5s --retries=3 --start-period=20s \
++    CMD ["node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+ 
+ # 启动后端服务
+ CMD ["node", "app.js"]
+diff --git a/deploy/docker-compose.production.yml b/deploy/docker-compose.production.yml
+index 23943f2..0568d26 100644
+--- a/deploy/docker-compose.production.yml
++++ b/deploy/docker-compose.production.yml
+@@ -1,19 +1,58 @@
+ # ============================================================
+-# docker-compose.production.yml — HSE 安全管理系统 生产环境编排
++# docker-compose.production.yml — HSE 安全管理系统 生产环境编排（唯一权威生产编排入口）
+ # 宁津环卫 HSE 安全管理系统 v4.1
+ #
+-# 使用方式:
++# Sprint-07 WP-B 修复：
++#   1) 唯一权威生产 Compose = 本文件（deploy/docker-compose.production.yml）；
++#      仓库根目录的 docker-compose.production.yml 已明确废弃并改为指引桩文件；
++#      docker-compose.yml / docker-compose.vben.yml 仅用于本地开发，不得用于生产。
++#   2) 修复后端 HEALTHCHECK：不再依赖 node:24-slim 中不存在的 curl，
++#      改为镜像内 Node.js 内置 fetch 探活（与 deploy/Dockerfile.backend 一致）。
++#   3) 新增独立 Outbox Worker 服务 hse-outbox-worker：与 hse-backend 使用同一镜像、
++#      同一 env_file、同一数据库配置锚点 x-backend-env，仅以独立进程运行
++#      `node scripts/run-outbox-worker.cjs`，单副本（避免多副本重复消费；租约/幂等仍由 Outbox 保障）。
++#   4) 移除 PostgreSQL 弱默认密码：POSTGRES_PASSWORD / DB_PASSWORD / JWT_SECRET / JWT_REFRESH_SECRET
++#      全部使用 `${VAR:?错误提示}` 强制要求；缺少任一强制配置时 docker compose 配置解析即失败、拒绝启动。
++#   5) 健康依赖：hse-db healthy → hse-backend healthy → hse-frontend healthy；
++#      hse-db healthy → hse-outbox-worker 启动；全部 restart: unless-stopped + 资源限制 + 日志轮转。
++#
++# 使用方式（必须先准备独立的 deploy/.env.production，见 deploy/.env.production.example）:
+ #   cd deploy/
++#   docker compose -f docker-compose.production.yml --env-file ../.env.production config   # 静态校验（缺强制变量应失败）
+ #   docker compose -f docker-compose.production.yml --env-file ../.env.production up -d
++#   docker compose -f docker-compose.production.yml --env-file ../.env.production ps
+ #   docker compose -f docker-compose.production.yml --env-file ../.env.production logs -f
+-#   docker compose -f docker-compose.production.yml down
++#   docker compose -f docker-compose.production.yml --env-file ../.env.production down
+ #
+-# 注意事项:
+-#   1. 启动前请确保 .env.production 文件已正确配置
+-#   2. 首次启动需等待数据库初始化完成（约 10-30 秒）
+-#   3. 生产环境建议配合 Nginx 反向代理使用
++# 必需环境变量（缺一即拒绝启动）:
++#   POSTGRES_PASSWORD, DB_PASSWORD, JWT_SECRET, JWT_REFRESH_SECRET
++#   （hse-db 使用 POSTGRES_PASSWORD 初始化/认证数据库；API 与 Worker 使用 DB_PASSWORD 连接同一数据库，
++#     生产 .env.production 中二者必须保持一致）
++# Worker 额外必需（fail-closed，见 server/scripts/run-outbox-worker.cjs）:
++#   FEISHU_SYNC_ENABLED=true（或由运维显式开启）、FEISHU_SYNC_ALLOWED_TARGETS、FEISHU_OUTBOX_TARGET_MAP
++#   以及飞书应用凭据；未配置时 Worker 进程 fail-closed 退出并在重启策略下重试，不会写任何数据。
+ # ============================================================
+ 
++# 后端 API 与 Outbox Worker 共享的构建与数据库/运行时配置（保证两者使用同一数据库配置来源）
++x-backend-build: &backend-build
++  context: ..
++  dockerfile: deploy/Dockerfile.backend
++
++x-backend-env: &backend-env
++  NODE_ENV: production
++  PORT: "3000"
++  DB_HOST: hse-db            # Docker 内部网络使用服务名作为主机名（API 与 Worker 完全一致）
++  DB_PORT: "5432"
++  DB_NAME: ${DB_NAME:-safety_dashboard}
++  DB_USER: ${DB_USER:-hse_app}
++  DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD 未设置：请在 .env.production 中配置，且与 POSTGRES_PASSWORD 一致}
++
++x-backend-logging: &backend-logging
++  driver: json-file
++  options:
++    max-size: "50m"
++    max-file: "5"
++
+ services:
+ 
+   # ---- 前端服务 (Nginx 静态文件服务) ----
+@@ -31,7 +70,8 @@ services:
+       hse-db:
+         condition: service_healthy
+     healthcheck:
+-      test: ["CMD", "curl", "-f", "http://localhost/ || exit 1"]
++      # nginx:alpine 自带 busybox wget（不依赖 curl）
++      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/ || exit 1"]
+       interval: 30s              # 每 30 秒检查一次
+       timeout: 5s
+       retries: 3
+@@ -45,36 +85,33 @@ services:
+           memory: 64M             # 预留 64MB
+     networks:
+       - hse-network
+-    logging:
+-      driver: json-file
+-      options:
+-        max-size: "50m"
+-        max-file: "5"
++    logging: *backend-logging
++    security_opt:
++      - no-new-privileges:true
++    cap_drop:
++      - ALL
+ 
+   # ---- 后端服务 (Node.js API) ----
+   hse-backend:
+-    build:
+-      context: ..
+-      dockerfile: deploy/Dockerfile.backend
++    build: *backend-build
++    image: hse-backend:prod
+     container_name: hse-backend
+     restart: unless-stopped
++    stop_grace_period: 30s
+     ports:
+       - "127.0.0.1:3000:3000"    # 仅绑定本地回环地址，不暴露到宿主机外部
+     depends_on:
+       hse-db:
+         condition: service_healthy
+     env_file:
+-      - ../.env.production        # 从 .env.production 读取环境变量
+-    environment:
+-      - NODE_ENV=production
+-      - PORT=3000
+-      - DB_HOST=hse-db            # Docker 内部网络使用服务名作为主机名
+-      - DB_PORT=5432
++      - ../.env.production        # 从 .env.production 读取环境变量（含 JWT_SECRET 等）
++    environment: *backend-env
+     volumes:
+-      - uploads_data:/app/uploads  # 上传文件持久化
++      - uploads_data:/app/uploads  # 上传文件持久化（切 COS 后应改为只读/闲置）
+     healthcheck:
+-      test: ["CMD", "curl", "-f", "http://localhost:3000/api/health || exit 1"]
+-      interval: 15s                # 每 15 秒检查一次
++      # 使用 Node.js 内置 fetch（node:24-slim 无 curl）；与 Dockerfile.backend HEALTHCHECK 语义一致
++      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
++      interval: 15s
+       timeout: 5s
+       retries: 3
+       start_period: 20s
+@@ -82,16 +119,51 @@ services:
+       resources:
+         limits:
+           cpus: '1.0'             # 最多使用 1 个 CPU 核心
+-          memory: 512M            # 内存上限 512MB
++          memory: 512M           # 内存上限 512MB
+         reservations:
+-          memory: 128M            # 预留 128MB
++          memory: 128M           # 预留 128MB
+     networks:
+       - hse-network
+-    logging:
+-      driver: json-file
+-      options:
+-        max-size: "50m"
+-        max-file: "5"
++    logging: *backend-logging
++    security_opt:
++      - no-new-privileges:true
++    cap_drop:
++      - ALL
++
++  # ---- 独立 Outbox Worker（PG 业务库 → 飞书只读副本，唯一正式同步进程） ----
++  hse-outbox-worker:
++    build: *backend-build
++    image: hse-backend:prod
++    container_name: hse-outbox-worker
++    restart: unless-stopped
++    # 优雅停机：SIGTERM 后 runtime.stop 归还当前已领取租约；超时 docker 才强杀
++    stop_grace_period: 60s
++    command: ["node", "scripts/run-outbox-worker.cjs"]
++    depends_on:
++      hse-db:
++        condition: service_healthy
++    env_file:
++      - ../.env.production
++    environment: *backend-env
++    # Worker 不提供 HTTP、不写 uploads；只读根文件系统 + /tmp 临时目录
++    read_only: true
++    tmpfs:
++      - /tmp
++    deploy:
++      replicas: 1                 # 单副本：避免多副本重复消费；租约/幂等仍由 pg_sync_outbox 保障
++      resources:
++        limits:
++          cpus: '0.5'
++          memory: 256M
++        reservations:
++          memory: 64M
++    networks:
++      - hse-network
++    logging: *backend-logging
++    security_opt:
++      - no-new-privileges:true
++    cap_drop:
++      - ALL
+ 
+   # ---- PostgreSQL 数据库 ----
+   hse-db:
+@@ -101,9 +173,10 @@ services:
+     ports:
+       - "127.0.0.1:5432:5432"    # 仅本地访问，外部不可直接连接
+     environment:
+-      - POSTGRES_DB=safety_dashboard
+-      - POSTGRES_USER=hse_app
+-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-hse_prod_password_2024}
++      - POSTGRES_DB=${DB_NAME:-safety_dashboard}
++      - POSTGRES_USER=${DB_USER:-hse_app}
++      # 已移除弱默认值：未设置 POSTGRES_PASSWORD 时 compose 配置解析直接失败
++      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD 未设置：请在 .env.production 中配置强密码（不得使用默认口令）}
+       - POSTGRES_INITDB_ARGS=--encoding=UTF8 --locale=C.UTF-8
+       # PostgreSQL 性能调优参数
+       - POSTGRES_SHARED_BUFFERS=256MB
+@@ -114,7 +187,7 @@ services:
+       - postgres_data:/var/lib/postgresql/data          # 数据持久化
+       - ../scripts/import_schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro  # 初始化 SQL
+     healthcheck:
+-      test: ["CMD-SHELL", "pg_isready -U hse_app -d safety_dashboard"]
++      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-hse_app} -d ${DB_NAME:-safety_dashboard}"]
+       interval: 10s
+       timeout: 5s
+       retries: 5
+@@ -128,27 +201,9 @@ services:
+           memory: 512M            # 预留 512MB
+     networks:
+       - hse-network
+-    logging:
+-      driver: json-file
+-      options:
+-        max-size: "50m"
+-        max-file: "5"
+-
+-# ---- 持久化数据卷 ----
+-volumes:
+-  postgres_data:
+-    driver: local
+-    name: hse_postgres_data
+-  uploads_data:
+-    driver: local
+-    name: hse_uploads_data
++    logging: *backend-logging
+ 
+-  # ---- 数据库备份服务（一次性执行） ----
+-  # 使用方式:
+-  #   docker compose -f docker-compose.production.yml --profile backup run --rm backup
+-  #   或配合 crontab 定时执行:
+-  #   0 3 * * * cd /path/to/deploy && docker compose -f docker-compose.production.yml --profile backup run --rm backup
+-  # 生成的备份文件保存在 ./backups/ 目录下
++  # ---- 数据库备份服务（一次性执行，profile: backup） ----
+   backup:
+     image: postgres:17-alpine
+     container_name: hse-backup
+@@ -161,9 +216,9 @@ volumes:
+     environment:
+       - PGHOST=hse-db
+       - PGPORT=5432
+-      - PGDATABASE=safety_dashboard
+-      - PGUSER=hse_app
+-      - PGPASSWORD=${DB_PASSWORD}
++      - PGDATABASE=${DB_NAME:-safety_dashboard}
++      - PGUSER=${DB_USER:-hse_app}
++      - PGPASSWORD=${DB_PASSWORD:?DB_PASSWORD 未设置：请在 .env.production 中配置}
+     entrypoint: >
+       sh -c "
+         TIMESTAMP=$$(date +%Y%m%d_%H%M%S);
+@@ -188,14 +243,24 @@ volumes:
+       - backup
+     networks:
+       - hse-network
++    logging: *backend-logging
+     deploy:
+       resources:
+         limits:
+           cpus: '0.5'
+           memory: 256M
+ 
++# ---- 持久化数据卷 ----
++volumes:
++  postgres_data:
++    driver: local
++    name: hse_postgres_data
++  uploads_data:
++    driver: local
++    name: hse_uploads_data
++
+ # ---- 自定义桥接网络 ----
+ networks:
+   hse-network:
+     driver: bridge
+-    name: hse-network
++    name: hse-network
+\ No newline at end of file
+diff --git a/docker-compose.production.yml b/docker-compose.production.yml
+index a9377d2..f196d10 100644
+--- a/docker-compose.production.yml
++++ b/docker-compose.production.yml
+@@ -1,166 +1,25 @@
+ # ============================================================
+-# docker-compose.production.yml — 生产环境服务编排
+-# 新增: Nginx 反向代理、前端容器、资源限制、重启策略
++# DEPRECATED — 仓库根目录 docker-compose.production.yml 已废弃（Sprint-07 WP-B）
+ # ============================================================
+-# 使用方式:
+-#   docker compose -f docker-compose.yml -f docker-compose.production.yml up -d
++# 本文件原为与 deploy/docker-compose.production.yml 并存的第二套生产编排，缺少独立 Outbox Worker、
++# 使用不同的 Dockerfile/环境变量（DB_PASSWORD 等），两套入口并存会导致误用与配置漂移。
++# 自 Sprint-07 起：
++#   - 唯一权威生产编排文件 = deploy/docker-compose.production.yml
++#   - 唯一权威后端镜像 = deploy/Dockerfile.backend（内含 node fetch HEALTHCHECK）
++#   - 唯一权威前端镜像 = deploy/Dockerfile.frontend
++# 本文件不再包含任何可运行服务定义，保留仅为避免旧脚本误引用时静默失败并给出明确指引。
++# 如执行 `docker compose -f docker-compose.production.yml ...` 将直接报错并提示迁移到 deploy/ 目录。
++# 迁移策略：
++#   1) 运维脚本/CI 将 `-f docker-compose.production.yml` 替换为 `-f deploy/docker-compose.production.yml --env-file .env.production`
++#   2) 环境变量统一收敛到 .env.production（见 deploy/.env.production.example 与 deploy/docker-compose.production.yml 头部注释）
++#   3) 兼容窗口结束后可删除本文件；在此之前不得向本文件恢复服务定义。
+ # ============================================================
+ 
+ services:
+-  # ---- Nginx 反向代理（入口） ----
+-  nginx:
+-    image: nginx:1.27-alpine
+-    container_name: hse-nginx
+-    restart: always
+-    ports:
+-      - "80:80"
+-      - "443:443"
+-    volumes:
+-      - ./deploy/nginx/hse.conf:/etc/nginx/conf.d/default.conf:ro
+-      - ./ssl:/etc/nginx/ssl:ro                    # SSL 证书
+-      - frontend-dist:/usr/share/nginx/html:ro     # 前端静态文件
+-      - nginx-logs:/var/log/nginx
+-    depends_on:
+-      app:
+-        condition: service_healthy
+-      frontend:
+-        condition: service_healthy
+-    deploy:
+-      resources:
+-        limits:
+-          cpus: '0.5'
+-          memory: 256M
+-        reservations:
+-          memory: 128M
+-    networks:
+-      - hse-network
+-
+-  # ---- Vue 3 前端（Nginx 静态服务） ----
+-  frontend:
+-    build:
+-      context: .
+-      dockerfile: deploy/frontend/Dockerfile
+-    container_name: hse-frontend
+-    restart: always
+-    volumes:
+-      - frontend-dist:/usr/share/nginx/html        # 共享构建产物
+-    healthcheck:
+-      test: ["CMD", "wget", "-qO-", "http://localhost/"]
+-      interval: 30s
+-      timeout: 3s
+-      retries: 3
+-      start_period: 5s
+-    deploy:
+-      resources:
+-        limits:
+-          cpus: '0.25'
+-          memory: 128M
+-    networks:
+-      - hse-network
+-
+-  # ---- Node.js 后端（已有） ----
+-  app:
+-    build:
+-      context: .
+-      dockerfile: Dockerfile
+-    container_name: hse-app
+-    restart: always
+-    depends_on:
+-      postgres:
+-        condition: service_healthy
+-    environment:
+-      NODE_ENV: production
+-      PORT: 3000
+-      DB_HOST: postgres
+-      DB_PORT: 5432
+-      DB_USER: ${DB_USER:-hse_app}
+-      DB_PASSWORD: ${DB_PASSWORD:?请设置 DB_PASSWORD}
+-      DB_NAME: ${DB_NAME:-safety_dashboard}
+-      PYTHON_PATH: python3
+-      PYTHONIOENCODING: utf-8
+-      JWT_SECRET: ${JWT_SECRET:?请设置 JWT_SECRET}
+-      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?请设置 JWT_REFRESH_SECRET}
+-      OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-collector:4318"
+-      OTEL_SERVICE_NAME: "hse-backend"
+-      LOGSTASH_HOST: "logstash"
+-      LOGSTASH_PORT: "5001"
+-      UPLOAD_DIR: ./uploads
+-      RATE_LIMIT_WINDOW_MS: "900000"
+-      RATE_LIMIT_MAX_REQUESTS: "500"
+-    ports:
+-      - "127.0.0.1:3000:3000"   # 仅内部访问，由 Nginx 代理
+-    volumes:
+-      - uploads:/app/server/uploads
+-      - ./数据源:/app/数据源:ro
+-      - ./导出文件:/app/导出文件
+-    healthcheck:
+-      test: ["CMD", "curl", "-sf", "http://localhost:3000/api/health"]
+-      interval: 30s
+-      timeout: 5s
+-      retries: 3
+-      start_period: 20s
+-    deploy:
+-      resources:
+-        limits:
+-          cpus: '1.0'
+-          memory: 512M
+-        reservations:
+-          memory: 256M
+-    networks:
+-      - hse-network
+-
+-  # ---- PostgreSQL 数据库（已有，生产环境需调优） ----
+-  postgres:
+-    image: postgres:17-alpine
+-    container_name: hse-postgres
+-    restart: always
+-    environment:
+-      POSTGRES_USER: ${DB_USER:-hse_app}
+-      POSTGRES_PASSWORD: ${DB_PASSWORD:?请设置 DB_PASSWORD}
+-      POSTGRES_DB: ${DB_NAME:-safety_dashboard}
+-      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C.UTF-8"
+-      # 生产环境性能调优
+-      POSTGRES_SHARED_BUFFERS: "256MB"
+-      POSTGRES_EFFECTIVE_CACHE_SIZE: "768MB"
+-      POSTGRES_MAX_CONNECTIONS: "100"
+-    ports:
+-      - "127.0.0.1:5432:5432"   # 仅本地访问
+-    volumes:
+-      - pgdata:/var/lib/postgresql/data
+-      - ./scripts/import_schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+-    healthcheck:
+-      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-hse_app} -d ${DB_NAME:-safety_dashboard}"]
+-      interval: 10s
+-      timeout: 5s
+-      retries: 5
+-      start_period: 10s
+-    deploy:
+-      resources:
+-        limits:
+-          cpus: '1.0'
+-          memory: 1G
+-        reservations:
+-          memory: 512M
+-    networks:
+-      - hse-network
+-
+-# ---- 持久化卷 ----
+-volumes:
+-  pgdata:
+-    driver: local
+-    name: hse_pgdata
+-  uploads:
+-    driver: local
+-    name: hse_uploads
+-  frontend-dist:
+-    driver: local
+-    name: hse_frontend_dist
+-  nginx-logs:
+-    driver: local
+-    name: hse_nginx_logs
+-
+-# ---- 内部网络 ----
+-networks:
+-  hse-network:
+-    driver: bridge
+-    name: hse-network
++  deprecated-root-compose:
++    image: busybox:1.36
++    profiles: ["deprecated"]
++    command:
++      - "sh"
++      - "-c"
++      - "echo 'DEPRECATED: 请使用 deploy/docker-compose.production.yml（--env-file .env.production）；根目录 docker-compose.production.yml 已废弃'; exit 1"
+\ No newline at end of file

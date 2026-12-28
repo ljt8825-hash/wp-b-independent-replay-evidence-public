@@ -1,0 +1,33 @@
+{
+  "schema": "hse.feishu-test-tenant-verify.v1",
+  "generatedAt": "2026-12-28T04:26:14.793Z",
+  "status": "EXTERNAL_BLOCKED",
+  "networkCalls": 0,
+  "steps": [
+    {
+      "name": "credentials",
+      "status": "BLOCKED",
+      "detail": "缺少测试租户凭据: FEISHU_TEST_APP_ID, FEISHU_TEST_APP_SECRET, FEISHU_TEST_APP_TOKEN, FEISHU_TEST_TABLE_ID"
+    }
+  ],
+  "matrix": {
+    "normal_sync": "NOT_VERIFIED",
+    "duplicate_idempotency": "NOT_VERIFIED",
+    "rate_limit_429": "EXTERNAL_BLOCKED",
+    "network_timeout": "EXTERNAL_BLOCKED",
+    "permission_denied": "EXTERNAL_BLOCKED",
+    "token_expired": "EXTERNAL_BLOCKED",
+    "worker_interrupt": "NOT_VERIFIED",
+    "worker_recover": "NOT_VERIFIED",
+    "retry": "NOT_VERIFIED",
+    "dead_letter": "NOT_VERIFIED",
+    "reconciliation": "EXTERNAL_BLOCKED"
+  },
+  "note": "脚本仅做测试租户连通性/最小读写预检；完整矩阵需结合隔离 PG Outbox 运行时测试与人工场景注入，Mock 不能作为真实租户通过证据。",
+  "missing": [
+    "FEISHU_TEST_APP_ID",
+    "FEISHU_TEST_APP_SECRET",
+    "FEISHU_TEST_APP_TOKEN",
+    "FEISHU_TEST_TABLE_ID"
+  ]
+}
