@@ -1,0 +1,42 @@
+PASS __tests__/sprint07-fix05-miniprogram-contract-audit.unit.test.js
+  FIX05 WP-B 接口契约：动态路径/参数消费/业务语义/门禁
+    √ 动态路径：模板字符串 + encodeURIComponent + 函数参数 → 精确映射到 Express :id 与 Service (29 ms)
+    √ 动态路径：多段路径参数 + 对象属性来源 → 多段分别映射且全部消费 (31 ms)
+    √ 动态路径：路径参数名不一致（客户端 attachmentId / Express :id）→ path_param_name_mismatch 且阻断 (15 ms)
+    √ 路径参数未进入 Service（handler 不读取 req.params）→ path_param_not_consumed 且阻断 (17 ms)
+    √ handler 丢弃业务参数（对象字面量未转发 id）→ handler_parameter_dropped 且阻断 (17 ms)
+    √ 参数进入 Service 但未被实际业务消费（只读不用）→ service_parameter_not_consumed 且阻断 (19 ms)
+    √ handler 覆盖业务参数 → handler_parameter_overwritten 且阻断 (15 ms)
+    √ 客户端 action / 服务端 result 不一致 → action 未被消费，阻断 cutover_ready (17 ms)
+    √ 动态路径无法静态解析（函数调用表达式）→ DYNAMIC_UNRESOLVED，不默认 PASS (13 ms)
+    √ 真实仓库：56 个 v1 调用全部方法+路径+动态参数+业务参数消费匹配，cutover_ready=true 且无未解决业务问题 (205 ms)
+  FIX05 WP-B B3：hazard/review 业务语义与权限状态守卫（真实 Service）
+    √ action=pass 真实触发“通过”闭环更新（且优先于旧 result 字段） (3 ms)
+    √ action=reject 无原因 → 400 REJECT_REASON_REQUIRED，零 UPDATE (1 ms)
+    √ action=reject 带原因 → 退回待整改；action 优先于旧 result=通过 (1 ms)
+    √ 旧 result 字段保持向后兼容（result=通过） (1 ms)
+    √ 非待验收状态 → 409 INVALID_STATE，不能借 action 绕过状态守卫 (1 ms)
+    √ 无审核权限（非安环/非特权角色）→ 403 HAZARD_REVIEW_FORBIDDEN，不能借 action 绕过权限
+
+PASS __tests__/sprint07-fix04-miniprogram-contract-audit.unit.test.js
+  FIX04 WP-C 接口契约反例
+    √ 反例1：小程序 GET，Express 只有 POST → 必须判定 method_mismatch (19 ms)
+    √ 反例2：小程序 POST，Express 只有 GET → 必须判定 method_mismatch (15 ms)
+    √ 反例3a：POST 路径一致但参数位置不同（小程序 query 传参，Express 读 body）→ 必须识别 (13 ms)
+    √ 反例3b：GET 路径一致但发送 body（Express 读 query）→ 必须识别 body_on_get (17 ms)
+    √ 反例4：路由在子文件存在但未挂载到 app → 不得判定覆盖 (11 ms)
+    √ 反例5：路由存在且挂载，但 handler 没有真实业务处理 → 不得判定完整覆盖 (18 ms)
+    √ 反例6：未知动态路径不得被已有动态路由误判覆盖 (16 ms)
+    √ 反例7：同一路径多 HTTP 方法分别核对（GET+POST 均匹配），且缺失方法仍报 method_mismatch (24 ms)
+    √ 补充：认证挂载链缺失（未挂 mobileAuthGuard）→ 不得判定 cutover_ready (14 ms)
+    √ 补充：POST body 字段全部不匹配且非透传 → parameter_name_mismatch (11 ms)
+
+PASS __tests__/sprint07-integration-mobile-call-audit.unit.test.js
+  Sprint-07-FIX04：小程序移动端 API 真实契约审计（方法/路径/挂载/挂载链/参数位置/业务处理）
+    √ 真实仓库：全部小程序 v1 调用按方法+路径+挂载+业务处理+参数位置匹配，无旧非 v1 调用 (337 ms)
+
+Test Suites: 3 passed, 3 total
+Tests:       27 passed, 27 total
+Snapshots:   0 total
+Time:        1.748 s
+Ran all test suites matching __tests__\sprint07-fix05-miniprogram-contract-audit.unit.test.js|__tests__\sprint07-fix04-miniprogram-contract-audit.unit.test.js|__tests__\sprint07-integration-mobile-call-audit.unit.test.js.

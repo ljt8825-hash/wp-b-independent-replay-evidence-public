@@ -1,0 +1,2413 @@
+diff --git a/server/__tests__/sprint07-fix05-miniprogram-contract-audit.unit.test.js b/server/__tests__/sprint07-fix05-miniprogram-contract-audit.unit.test.js
+new file mode 100644
+index 0000000..b7656c4
+--- /dev/null
++++ b/server/__tests__/sprint07-fix05-miniprogram-contract-audit.unit.test.js
+@@ -0,0 +1,292 @@
++'use strict';
++
++const fs = require('fs');
++const os = require('os');
++const path = require('path');
++const { audit } = require('../scripts/audit-miniprogram-mobile-calls.cjs');
++const svc = require('../services/mobileV1OpsService');
++
++const tmpRoots = [];
++afterAll(() => {
++  for (const dir of tmpRoots) {
++    try { fs.rmSync(dir, { recursive: true, force: true }); } catch (_) { /* ignore */ }
++  }
++});
++
++function writeFile(root, rel, content) {
++  const full = path.join(root, rel);
++  fs.mkdirSync(path.dirname(full), { recursive: true });
++  fs.writeFileSync(full, content, 'utf8');
++}
++
++function makeFixture(opts = {}) {
++  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hse-fix05-wpb-'));
++  tmpRoots.push(root);
++  const mountPrefix = opts.mountPrefix || '/legacy';
++  writeFile(root, 'server/app.js', "const app = require('express')();\napp.use('/api', authMiddleware);\napp.use('/api/mobile/v1', require('./routes/mobileV1'));\nmodule.exports = app;\n");
++  writeFile(root, 'server/routes/mobileV1.js', "const express = require('express');\nconst router = express.Router();\nrouter.use(mobileAuthGuard);\nrouter.use('/legacy', require('./mobileV1Legacy'));\nmodule.exports = router;\n");
++  const routeLines = [
++    "const express = require('express');",
++    "const router = express.Router();",
++    "const svc = require('../services/mobileV1OpsService');",
++    "function wrap(fn) { return (req, res) => { const out = fn(req); res.json(out); }; }",
++    "function getDb() { throw new Error('db-stub'); }",
++    "function actor(req) { return req.actor || req.user || {}; }",
++  ];
++  for (const r of opts.routes || []) {
++    routeLines.push(`router.${r.method.toLowerCase()}('${r.routePath}', ${r.handler});`);
++  }
++  routeLines.push('module.exports = router;');
++  writeFile(root, 'server/routes/mobileV1Legacy.js', routeLines.join('\n'));
++  const serviceLines = [];
++  for (const [name, body] of Object.entries(opts.services || {})) {
++    serviceLines.push(`async function ${name}(db, actor, payload = {}) { ${body} }`);
++  }
++  writeFile(root, 'server/services/mobileV1OpsService.js', serviceLines.join('\n'));
++  writeFile(root, 'miniprogram/miniprogram/pages/test/test.ts', opts.mini || 'export const x = 1;\n');
++  return root;
++}
++
++const wrapPass = (svcName, arg = 'q', method = 'GET') => `wrap((req, ${method === 'GET' ? 'q' : 'body'}) => svc.${svcName}(getDb(), actor(req), ${arg}))`;
++
++describe('FIX05 WP-B 接口契约：动态路径/参数消费/业务语义/门禁', () => {
++  test('动态路径：模板字符串 + encodeURIComponent + 函数参数 → 精确映射到 Express :id 与 Service', () => {
++    const root = makeFixture({
++      routes: [{
++        method: 'GET', routePath: '/files/:id/url',
++        handler: 'wrap((req, q) => svc.getFile(getDb(), actor(req), req.params.id))',
++      }],
++      services: {
++        getFile: "const rid = toId(payload); const r = await db.query('select * from t where id=$1', [rid]); return { ok: true, r };",
++      },
++      mini: "export async function f(id: string){ return apiGet(`/api/mobile/v1/legacy/files/${encodeURIComponent(id)}/url`); }\n",
++    });
++    const report = audit(root);
++    const c = report.call_mappings[0];
++    expect(c.pathname).toBe('/api/mobile/v1/legacy/files/:id/url');
++    expect(c.dynamic_unresolved).toBe(false);
++    expect(c.dynamic_params).toEqual([expect.objectContaining({ name: 'id', status: 'RESOLVED', expression: 'encodeURIComponent(id)' })]);
++    expect(c.dynamic_param_mapping[0]).toEqual(expect.objectContaining({
++      client_expression: 'encodeURIComponent(id)', client_param_name: 'id', express_param: ':id',
++      handler_read: true, service_consumed: true, service_function: 'getFile',
++    }));
++    expect(c.matched).toBe(true);
++    expect(report.cutover_ready).toBe(true);
++  });
++
++  test('动态路径：多段路径参数 + 对象属性来源 → 多段分别映射且全部消费', () => {
++    const root = makeFixture({
++      routes: [{
++        method: 'GET', routePath: '/items/:itemId/sub/:subId',
++        handler: 'wrap((req, q) => svc.getItem(getDb(), actor(req), { itemId: req.params.itemId, subId: req.params.subId }))',
++      }],
++      services: {
++        getItem: "const itemId = payload.itemId; const subId = payload.subId; const r = await db.query('select * from t where item_id=$1 and sub_id=$2', [itemId, subId]); return { ok: true, r };",
++      },
++      mini: "export async function f(ctx: any){ return apiGet('/api/mobile/v1/legacy/items/' + encodeURIComponent(ctx.itemId) + '/sub/' + ctx.subId); }\n",
++    });
++    const report = audit(root);
++    const c = report.call_mappings[0];
++    expect(c.pathname).toBe('/api/mobile/v1/legacy/items/:itemId/sub/:subId');
++    expect(c.dynamic_params.map((d) => d.name)).toEqual(['itemId', 'subId']);
++    expect(c.mismatches).toEqual([]);
++    expect(c.matched).toBe(true);
++    expect(report.cutover_ready).toBe(true);
++  });
++
++  test('动态路径：路径参数名不一致（客户端 attachmentId / Express :id）→ path_param_name_mismatch 且阻断', () => {
++    const root = makeFixture({
++      routes: [{ method: 'GET', routePath: '/files/:id/url', handler: 'wrap((req, q) => svc.getFile(getDb(), actor(req), req.params.id))' }],
++      services: { getFile: "const r = await db.query('select 1 where id=$1', [payload]); return { ok: true, r };" },
++      mini: "export async function f(attachmentId: string){ return apiGet('/api/mobile/v1/legacy/files/' + encodeURIComponent(attachmentId) + '/url'); }\n",
++    });
++    const report = audit(root);
++    const c = report.call_mappings[0];
++    expect(c.mismatches).toContain('path_param_name_mismatch:id');
++    expect(c.mismatches).toContain('path_param_name_mismatch:client:attachmentId');
++    expect(c.matched).toBe(false);
++    expect(report.cutover_ready).toBe(false);
++  });
++
++  test('路径参数未进入 Service（handler 不读取 req.params）→ path_param_not_consumed 且阻断', () => {
++    const root = makeFixture({
++      routes: [{ method: 'GET', routePath: '/files/:id/url', handler: 'wrap((req, q) => svc.getFile(getDb(), actor(req), {}))' }],
++      services: { getFile: "const r = await db.query('select 1 where id=$1', [payload.id]); return { ok: true, r };" },
++      mini: "export async function f(id: string){ return apiGet('/api/mobile/v1/legacy/files/' + encodeURIComponent(id) + '/url'); }\n",
++    });
++    const report = audit(root);
++    const c = report.call_mappings[0];
++    expect(c.mismatches).toContain('path_param_not_consumed:id');
++    expect(c.matched).toBe(false);
++    expect(report.cutover_ready).toBe(false);
++  });
++
++  test('handler 丢弃业务参数（对象字面量未转发 id）→ handler_parameter_dropped 且阻断', () => {
++    const root = makeFixture({
++      routes: [{
++        method: 'POST', routePath: '/thing',
++        handler: 'wrap((req, body) => svc.postThing(getDb(), actor(req), { other: body.id }))',
++      }],
++      services: { postThing: "const id = payload.id; const r = await db.query('insert into t(id) values($1)', [id]); return { ok: true, r };" },
++      mini: "export async function f(){ return apiPost('/api/mobile/v1/legacy/thing', { id: 1 }); }\n",
++    });
++    const report = audit(root);
++    const c = report.call_mappings[0];
++    expect(c.mismatches).toContain('handler_parameter_dropped:id');
++    expect(c.matched).toBe(false);
++    expect(report.cutover_ready).toBe(false);
++    expect(report.unresolved_business_issues.some((x) => x.issue === 'handler_parameter_dropped:id')).toBe(true);
++  });
++
++  test('参数进入 Service 但未被实际业务消费（只读不用）→ service_parameter_not_consumed 且阻断', () => {
++    const root = makeFixture({
++      routes: [{
++        method: 'POST', routePath: '/thing',
++        handler: 'wrap((req, body) => svc.postThing(getDb(), actor(req), body))',
++      }],
++      services: { postThing: "const ignored = payload.id; return { ok: true };" },
++      mini: "export async function f(){ return apiPost('/api/mobile/v1/legacy/thing', { id: 1 }); }\n",
++    });
++    const report = audit(root);
++    const c = report.call_mappings[0];
++    expect(c.mismatches).toContain('service_parameter_not_consumed:id');
++    expect(c.matched).toBe(false);
++    expect(report.cutover_ready).toBe(false);
++    expect(report.unresolved_business_issues.some((x) => x.issue === 'service_parameter_not_consumed:id')).toBe(true);
++  });
++
++  test('handler 覆盖业务参数 → handler_parameter_overwritten 且阻断', () => {
++    const root = makeFixture({
++      routes: [{
++        method: 'POST', routePath: '/thing',
++        handler: "wrap((req, body) => { body.id = 'fixed'; return svc.postThing(getDb(), actor(req), body); })",
++      }],
++      services: { postThing: "const id = payload.id; const r = await db.query('insert into t(id) values($1)', [id]); return { ok: true, r };" },
++      mini: "export async function f(){ return apiPost('/api/mobile/v1/legacy/thing', { id: 1 }); }\n",
++    });
++    const report = audit(root);
++    const c = report.call_mappings[0];
++    expect(c.mismatches).toContain('handler_parameter_overwritten:id');
++    expect(c.matched).toBe(false);
++    expect(report.cutover_ready).toBe(false);
++  });
++
++  test('客户端 action / 服务端 result 不一致 → action 未被消费，阻断 cutover_ready', () => {
++    const root = makeFixture({
++      routes: [{
++        method: 'POST', routePath: '/hazard/review',
++        handler: 'wrap((req, body) => svc.reviewHazard(getDb(), actor(req), body))',
++      }],
++      services: { reviewHazard: "const result = payload.result; if (!result) return { ok: false }; await db.query('update hazards set review_result=$1 where id=$2', [result, payload.record_id]); return { ok: true };" },
++      mini: "export async function f(){ return apiPost('/api/mobile/v1/legacy/hazard/review', { record_id: '1', action: 'pass', comment: 'ok' }); }\n",
++    });
++    const report = audit(root);
++    const c = report.call_mappings[0];
++    expect(c.mismatches).toContain('unused_body_parameter:action');
++    expect(c.matched).toBe(false);
++    expect(report.cutover_ready).toBe(false);
++  });
++
++  test('动态路径无法静态解析（函数调用表达式）→ DYNAMIC_UNRESOLVED，不默认 PASS', () => {
++    const root = makeFixture({
++      routes: [{ method: 'GET', routePath: '/files/:id/url', handler: 'wrap((req, q) => svc.getFile(getDb(), actor(req), req.params.id))' }],
++      services: { getFile: "const r = await db.query('select 1 where id=$1', [payload]); return { ok: true, r };" },
++      mini: "export async function f(){ return apiGet('/api/mobile/v1/legacy/files/' + getPath() + '/url'); }\n",
++    });
++    const report = audit(root);
++    const c = report.call_mappings[0];
++    expect(c.dynamic_unresolved).toBe(true);
++    expect(c.mismatches.some((m) => m.startsWith('DYNAMIC_UNRESOLVED'))).toBe(true);
++    expect(c.matched).toBe(false);
++    expect(report.cutover_ready).toBe(false);
++  });
++
++  test('真实仓库：56 个 v1 调用全部方法+路径+动态参数+业务参数消费匹配，cutover_ready=true 且无未解决业务问题', () => {
++    const repoRoot = path.resolve(__dirname, '..', '..');
++    const report = audit(repoRoot);
++    expect(report.schema).toBe('hse.miniprogram-mobile-contract-audit.v4');
++    expect(report.v1_call_lines).toBeGreaterThanOrEqual(56);
++    expect(report.contract_violations).toEqual([]);
++    expect(report.parameter_warnings).toEqual([]);
++    expect(report.unresolved_business_issues).toEqual([]);
++    expect(report.cutover_ready).toBe(true);
++    const att = report.call_mappings.find((c) => c.method === 'GET' && c.pathname === '/api/mobile/v1/attachments/:id/url');
++    expect(att).toBeTruthy();
++    expect(att.dynamic_unresolved).toBe(false);
++    expect(att.dynamic_param_mapping[0]).toEqual(expect.objectContaining({ client_param_name: 'id', express_param: ':id', handler_read: true, service_consumed: true, service_function: 'getAttachmentDownloadUrl' }));
++    const review = report.call_mappings.find((c) => c.method === 'POST' && c.pathname === '/api/mobile/v1/hazard/review');
++    expect(review).toBeTruthy();
++    expect(review.service_fields_consumed).toContain('action');
++    expect(review.parameter_warnings).toEqual([]);
++    expect(review.matched).toBe(true);
++  });
++});
++
++describe('FIX05 WP-B B3：hazard/review 业务语义与权限状态守卫（真实 Service）', () => {
++  function mockReviewDb(state = '待验收') {
++    const updates = [];
++    let current = { id: 7, status: state, is_deleted: false, review_result: '', reject_count: 0 };
++    const db = {
++      query: jest.fn(async (sql, params) => {
++        if (/SELECT department FROM public.users/.test(sql)) return { rows: [{ department: '安环管理部' }] };
++        if (/SELECT \* FROM public\.hazards WHERE id=\$1 AND is_deleted=false/.test(sql)) return { rows: [{ ...current }] };
++        if (/^UPDATE public\.hazards SET/.test(sql.trim())) {
++          updates.push({ sql, params });
++          if (/status='已闭环'/.test(sql)) { current = { ...current, status: '已闭环', review_result: '通过', review_note: params[1], verify_user: params[3] }; }
++          if (/status='待整改'/.test(sql)) { current = { ...current, status: '待整改', review_result: '不通过', review_note: params[1], verify_user: params[3] }; }
++          return { rows: [{ ...current }] };
++        }
++        if (/SELECT h\.\*/.test(sql)) return { rows: [{ ...current }] };
++        return { rows: [] };
++      }),
++    };
++    return { db, updates, getCurrent: () => current };
++  }
++
++  test('action=pass 真实触发“通过”闭环更新（且优先于旧 result 字段）', async () => {
++    const { db, updates, getCurrent } = mockReviewDb('待验收');
++    const out = await svc.reviewHazard(db, { userId: 1, employeeId: 2, employeeName: '审核员', role: 'admin' }, { record_id: 7, action: 'pass', result: 'reject', comment: '照片清晰，验收通过' });
++    expect(out.ok).toBe(true);
++    expect(updates.length).toBe(1);
++    expect(updates[0].sql).toContain("status='已闭环'");
++    expect(updates[0].sql).toContain("review_result='通过'");
++    expect(updates[0].params[1]).toBe('照片清晰，验收通过');
++    expect(getCurrent().status).toBe('已闭环');
++  });
++
++  test('action=reject 无原因 → 400 REJECT_REASON_REQUIRED，零 UPDATE', async () => {
++    const { db, updates } = mockReviewDb('待验收');
++    const out = await svc.reviewHazard(db, { userId: 1, employeeId: 2, employeeName: '审核员', role: 'admin' }, { record_id: 7, action: 'reject', comment: '' });
++    expect(out).toEqual(expect.objectContaining({ ok: false, status: 400, code: 'REJECT_REASON_REQUIRED' }));
++    expect(updates.length).toBe(0);
++  });
++
++  test('action=reject 带原因 → 退回待整改；action 优先于旧 result=通过', async () => {
++    const { db, updates, getCurrent } = mockReviewDb('待验收');
++    const out = await svc.reviewHazard(db, { userId: 1, employeeId: 2, employeeName: '审核员', role: 'admin' }, { record_id: 7, action: 'reject', result: '通过', comment: '照片不清晰' });
++    expect(out.ok).toBe(true);
++    expect(updates[0].sql).toContain("status='待整改'");
++    expect(updates[0].sql).toContain("review_result='不通过'");
++    expect(getCurrent().status).toBe('待整改');
++  });
++
++  test('旧 result 字段保持向后兼容（result=通过）', async () => {
++    const { db, updates } = mockReviewDb('待验收');
++    const out = await svc.reviewHazard(db, { userId: 1, employeeId: 2, employeeName: '审核员', role: 'admin' }, { record_id: 7, result: '通过', comment: '兼容旧契约' });
++    expect(out.ok).toBe(true);
++    expect(updates[0].sql).toContain("status='已闭环'");
++  });
++
++  test('非待验收状态 → 409 INVALID_STATE，不能借 action 绕过状态守卫', async () => {
++    const { db, updates } = mockReviewDb('待整改');
++    const out = await svc.reviewHazard(db, { userId: 1, employeeId: 2, employeeName: '审核员', role: 'admin' }, { record_id: 7, action: 'pass', comment: '跳过整改' });
++    expect(out).toEqual(expect.objectContaining({ ok: false, status: 409, code: 'INVALID_STATE' }));
++    expect(updates.length).toBe(0);
++  });
++
++  test('无审核权限（非安环/非特权角色）→ 403 HAZARD_REVIEW_FORBIDDEN，不能借 action 绕过权限', async () => {
++    const db = { query: jest.fn(async (sql) => (/SELECT department/.test(sql) ? { rows: [{ department: '作业班组' }] } : { rows: [] })) };
++    const out = await svc.reviewHazard(db, { userId: 9, employeeId: 10, employeeName: '普通员工', role: 'worker' }, { record_id: 7, action: 'pass', comment: '越权' });
++    expect(out).toEqual(expect.objectContaining({ ok: false, status: 403, code: 'HAZARD_REVIEW_FORBIDDEN' }));
++  });
++});
+diff --git a/server/__tests__/sprint07-integration-mobile-call-audit.unit.test.js b/server/__tests__/sprint07-integration-mobile-call-audit.unit.test.js
+index 3be267d..fc696e7 100644
+--- a/server/__tests__/sprint07-integration-mobile-call-audit.unit.test.js
++++ b/server/__tests__/sprint07-integration-mobile-call-audit.unit.test.js
+@@ -15,7 +15,7 @@ describe('Sprint-07-FIX04：小程序移动端 API 真实契约审计（方法/
+     expect(routes.some((r) => r.method === 'GET' && r.path === '/api/mobile/v1/attachments/:id/url')).toBe(true);
+ 
+     const report = audit(repoRoot);
+-    expect(report.schema).toBe('hse.miniprogram-mobile-contract-audit.v3');
++    expect(report.schema).toBe('hse.miniprogram-mobile-contract-audit.v4');
+     expect(report.non_v1_call_lines).toBe(0);
+     expect(report.distinct_non_v1_paths).toBe(0);
+     expect(report.v1_call_lines).toBeGreaterThanOrEqual(50);
+@@ -26,8 +26,14 @@ describe('Sprint-07-FIX04：小程序移动端 API 真实契约审计（方法/
+     expect(report.call_mappings.every((c) => c.matched === true && c.mismatches.length === 0)).toBe(true);
+     expect(report.call_mappings.some((c) => c.method === 'POST' && c.pathname === '/api/mobile/v1/attachments' && c.multipart === true && c.body_keys.includes('file'))).toBe(true);
+     expect(report.call_mappings.some((c) => c.method === 'GET' && c.pathname === '/api/mobile/v1/attachments/:id/url')).toBe(true);
+-    // 完整核对请求体：小程序发送但 Express Service 未读取的字段必须显式记录为告警，而不是静默忽略
+-    expect(report.parameter_warnings.some((w) => w.pathname === '/api/mobile/v1/hazard/review' && w.warnings.includes('unused_body_parameter:action'))).toBe(true);
++    // FIX05 强化：hazard/review 客户端 action 已被服务端真实消费，不再有未消费业务参数告警；
++    // 全部业务参数消费与动态路径参数映射必须无告警/无未解决业务问题。
++    const reviewCall = report.call_mappings.find((c) => c.method === 'POST' && c.pathname === '/api/mobile/v1/hazard/review');
++    expect(reviewCall).toBeTruthy();
++    expect(reviewCall.service_fields_consumed).toContain('action');
++    expect(reviewCall.mismatches).toEqual([]);
++    expect(report.parameter_warnings).toEqual([]);
++    expect(report.unresolved_business_issues).toEqual([]);
+     expect(report.cutover_ready).toBe(true);
+   });
+ });
+\ No newline at end of file
+diff --git a/server/db/audit/t3-schema-compat-audit.json b/server/db/audit/t3-schema-compat-audit.json
+index caf04b9..801cca8 100644
+--- a/server/db/audit/t3-schema-compat-audit.json
++++ b/server/db/audit/t3-schema-compat-audit.json
+@@ -66,7 +66,7 @@
+     ]
+   },
+   "summary": {
+-    "scannedJsFiles": 1089,
++    "scannedJsFiles": 1090,
+     "scannedSqlSourceFiles": 189,
+     "totalOccurrences": 3417,
+     "distinctTargetTablesWithReferences": [
+@@ -6524,7 +6524,7 @@
+       "table": "employee",
+       "column": null,
+       "file": "server/services/mobileV1OpsService.js",
+-      "line": 326,
++      "line": 329,
+       "refType": "table",
+       "codeCategory": "runtime-static",
+       "attribution": "explicit-qualified",
+@@ -6537,7 +6537,7 @@
+       "table": "employee",
+       "column": null,
+       "file": "server/services/mobileV1OpsService.js",
+-      "line": 498,
++      "line": 501,
+       "refType": "join",
+       "codeCategory": "runtime-static",
+       "attribution": "explicit-qualified",
+@@ -6550,7 +6550,7 @@
+       "table": "employee",
+       "column": null,
+       "file": "server/services/mobileV1OpsService.js",
+-      "line": 499,
++      "line": 502,
+       "refType": "join",
+       "codeCategory": "runtime-static",
+       "attribution": "explicit-qualified",
+@@ -6563,7 +6563,7 @@
+       "table": "employee",
+       "column": null,
+       "file": "server/services/mobileV1OpsService.js",
+-      "line": 500,
++      "line": 503,
+       "refType": "join",
+       "codeCategory": "runtime-static",
+       "attribution": "explicit-qualified",
+@@ -6576,7 +6576,7 @@
+       "table": "employee",
+       "column": null,
+       "file": "server/services/mobileV1OpsService.js",
+-      "line": 528,
++      "line": 531,
+       "refType": "table",
+       "codeCategory": "runtime-static",
+       "attribution": "explicit-qualified",
+@@ -6589,7 +6589,7 @@
+       "table": "employee",
+       "column": null,
+       "file": "server/services/mobileV1OpsService.js",
+-      "line": 595,
++      "line": 599,
+       "refType": "column",
+       "codeCategory": "runtime-dynamic",
+       "attribution": "single-table-unqualified",
+@@ -6603,7 +6603,7 @@
+       "table": "employee",
+       "column": null,
+       "file": "server/services/mobileV1OpsService.js",
+-      "line": 595,
++      "line": 599,
+       "refType": "table",
+       "codeCategory": "runtime-static",
+       "attribution": "explicit-qualified",
+@@ -6616,7 +6616,7 @@
+       "table": "employee",
+       "column": null,
+       "file": "server/services/mobileV1OpsService.js",
+-      "line": 724,
++      "line": 735,
+       "refType": "table",
+       "codeCategory": "runtime-static",
+       "attribution": "explicit-qualified",
+@@ -6629,7 +6629,7 @@
+       "table": "employee",
+       "column": null,
+       "file": "server/services/mobileV1OpsService.js",
+-      "line": 777,
++      "line": 788,
+       "refType": "table",
+       "codeCategory": "runtime-static",
+       "attribution": "explicit-qualified",
+@@ -6642,7 +6642,7 @@
+       "table": "employee",
+       "column": null,
+       "file": "server/services/mobileV1OpsService.js",
+-      "line": 909,
++      "line": 950,
+       "refType": "table",
+       "codeCategory": "runtime-static",
+       "attribution": "explicit-qualified",
+@@ -6655,7 +6655,7 @@
+       "table": "employee",
+       "column": null,
+       "file": "server/services/mobileV1OpsService.js",
+-      "line": 924,
++      "line": 965,
+       "refType": "table",
+       "codeCategory": "runtime-static",
+       "attribution": "explicit-qualified",
+@@ -9414,7 +9414,7 @@
+       "table": "employee",
+       "column": "department",
+       "file": "server/services/mobileV1OpsService.js",
+-      "line": 326,
++      "line": 329,
+       "refType": "column",
+       "codeCategory": "runtime-static",
+       "attribution": "single-table-unqualified",
+@@ -9427,7 +9427,7 @@
+       "table": "employee",
+       "column": "department",
+       "file": "server/services/mobileV1OpsService.js",
+-      "line": 528,
++      "line": 531,
+       "refType": "column",
+       "codeCategory": "runtime-static",
+       "attribution": "single-table-unqualified",
+@@ -9440,7 +9440,7 @@
+       "table": "employee",
+       "column": "department",
+       "file": "server/services/mobileV1OpsService.js",
+-      "line": 595,
++      "line": 599,
+       "refType": "column",
+       "codeCategory": "runtime-static",
+       "attribution": "single-table-unqualified",
+@@ -9453,7 +9453,7 @@
+       "table": "employee",
+       "column": "department",
+       "file": "server/services/mobileV1OpsService.js",
+-      "line": 724,
++      "line": 735,
+       "refType": "column",
+       "codeCategory": "runtime-static",
+       "attribution": "single-table-unqualified",
+@@ -9466,7 +9466,7 @@
+       "table": "employee",
+       "column": "department",
+       "file": "server/services/mobileV1OpsService.js",
+-      "line": 777,
++      "line": 788,
+       "refType": "column",
+       "codeCategory": "runtime-static",
+       "attribution": "single-table-unqualified",
+@@ -9479,7 +9479,7 @@
+       "table": "employee",
+       "column": "department",
+       "file": "server/services/mobileV1OpsService.js",
+-      "line": 909,
++      "line": 950,
+       "refType": "column",
+       "codeCategory": "runtime-static",
+       "attribution": "single-table-unqualified",
+@@ -9492,7 +9492,7 @@
+       "table": "employee",
+       "column": "department",
+       "file": "server/services/mobileV1OpsService.js",
+-      "line": 909,
++      "line": 950,
+       "refType": "column",
+       "codeCategory": "runtime-static",
+       "attribution": "single-table-unqualified",
+@@ -9505,7 +9505,7 @@
+       "table": "employee",
+       "column": "department",
+       "file": "server/services/mobileV1OpsService.js",
+-      "line": 924,
++      "line": 965,
+       "refType": "column",
+       "codeCategory": "runtime-static",
+       "attribution": "single-table-unqualified",
+@@ -40443,7 +40443,7 @@
+       "table": "training_activity_records",
+       "column": null,
+       "file": "server/services/mobileV1OpsService.js",
+-      "line": 816,
++      "line": 849,
+       "refType": "column",
+       "codeCategory": "runtime-dynamic",
+       "attribution": "single-table-unqualified",
+@@ -40457,7 +40457,7 @@
+       "table": "training_activity_records",
+       "column": null,
+       "file": "server/services/mobileV1OpsService.js",
+-      "line": 875,
++      "line": 916,
+       "refType": "column",
+       "codeCategory": "runtime-dynamic",
+       "attribution": "single-table-unqualified",
+@@ -40471,7 +40471,7 @@
+       "table": "training_activity_records",
+       "column": null,
+       "file": "server/services/mobileV1OpsService.js",
+-      "line": 898,
++      "line": 939,
+       "refType": "column",
+       "codeCategory": "runtime-dynamic",
+       "attribution": "single-table-unqualified",
+@@ -45539,7 +45539,7 @@
+       "objectName": "e",
+       "property": "department",
+       "file": "server/services/mobileV1OpsService.js",
+-      "line": 596,
++      "line": 600,
+       "kind": "js-property-access",
+       "codeCategory": "runtime-static",
+       "note": "JS 属性读取（非直接 SQL 列名）；可能来自 SQL 输出别名、SELECT 子查询别名或内存对象，需结合对应 SQL 判定物理列。",
+@@ -45549,7 +45549,7 @@
+       "objectName": "emp",
+       "property": "department",
+       "file": "server/services/mobileV1OpsService.js",
+-      "line": 725,
++      "line": 736,
+       "kind": "js-property-access",
+       "codeCategory": "runtime-static",
+       "note": "JS 属性读取（非直接 SQL 列名）；可能来自 SQL 输出别名、SELECT 子查询别名或内存对象，需结合对应 SQL 判定物理列。",
+@@ -45559,7 +45559,7 @@
+       "objectName": "emp",
+       "property": "department",
+       "file": "server/services/mobileV1OpsService.js",
+-      "line": 790,
++      "line": 801,
+       "kind": "js-property-access",
+       "codeCategory": "runtime-static",
+       "note": "JS 属性读取（非直接 SQL 列名）；可能来自 SQL 输出别名、SELECT 子查询别名或内存对象，需结合对应 SQL 判定物理列。",
+@@ -45569,7 +45569,7 @@
+       "objectName": "e",
+       "property": "department",
+       "file": "server/services/mobileV1OpsService.js",
+-      "line": 914,
++      "line": 955,
+       "kind": "js-property-access",
+       "codeCategory": "runtime-static",
+       "note": "JS 属性读取（非直接 SQL 列名）；可能来自 SQL 输出别名、SELECT 子查询别名或内存对象，需结合对应 SQL 判定物理列。",
+@@ -45579,7 +45579,7 @@
+       "objectName": "e",
+       "property": "department",
+       "file": "server/services/mobileV1OpsService.js",
+-      "line": 929,
++      "line": 970,
+       "kind": "js-property-access",
+       "codeCategory": "runtime-static",
+       "note": "JS 属性读取（非直接 SQL 列名）；可能来自 SQL 输出别名、SELECT 子查询别名或内存对象，需结合对应 SQL 判定物理列。",
+diff --git a/server/db/migrations/010_r04_mobile_v1_operations.sql b/server/db/migrations/010_r04_mobile_v1_operations.sql
+index 3e2c540..e81732e 100644
+--- a/server/db/migrations/010_r04_mobile_v1_operations.sql
++++ b/server/db/migrations/010_r04_mobile_v1_operations.sql
+@@ -204,6 +204,9 @@ DECLARE
+   v_exp_class oid[];
+   v_exp_class_ns text[];
+   v_exp_coll oid[];
++  v_exp_key_atttypid oid[];
++  v_exp_key_atttypmod int4[];
++  v_exp_key_attcollation oid[];
+   v_exp_option int2[];
+   v_indclass oid[];
+   v_indclass_ns text[];
+@@ -217,6 +220,18 @@ DECLARE
+   v_opclass_options_present boolean;
+   v_created boolean := false;
+   v_fingerprint text;
++  v_idx_schema text;
++  v_idx_name text;
++  v_tbl_schema text;
++  v_tbl_name text;
++  v_index_owner text;
++  v_indkey int2[];
++  v_key_atttypid oid[];
++  v_key_atttypmod int4[];
++  v_key_attcollation oid[];
++  v_include_attnames text[];
++  v_expr_text text;
++  v_reloptions text[];
+   v_key_ord integer;
+   v_key_attnum int2;
+   v_col_type oid;
+@@ -285,6 +300,15 @@ BEGIN
+         v_spec.idx_name, v_spec.tbl, v_missing_cols;
+     END IF;
+ 
++    -- 创建/核对前从目标表捕获预期键列的实际类型 OID、typmod 与列级 collation（用于创建后复核和既有索引核验）
++    SELECT ARRAY(SELECT a.atttypid::oid FROM unnest(v_exp_key_attnums) WITH ORDINALITY AS k(attnum, ord)
++                   JOIN pg_attribute a ON a.attrelid = v_target_oid AND a.attnum = k.attnum ORDER BY k.ord),
++           ARRAY(SELECT a.atttypmod::int4 FROM unnest(v_exp_key_attnums) WITH ORDINALITY AS k(attnum, ord)
++                   JOIN pg_attribute a ON a.attrelid = v_target_oid AND a.attnum = k.attnum ORDER BY k.ord),
++           ARRAY(SELECT a.attcollation::oid FROM unnest(v_exp_key_attnums) WITH ORDINALITY AS k(attnum, ord)
++                   JOIN pg_attribute a ON a.attrelid = v_target_oid AND a.attnum = k.attnum ORDER BY k.ord)
++      INTO v_exp_key_atttypid, v_exp_key_atttypmod, v_exp_key_attcollation;
++
+     -- 按每个键列实际数据类型解析默认 btree opclass 与预期 collation：
+     --   domain 递归取基础类型；精确 opcintype 优先；否则仅接受 PostgreSQL IsBinaryCoercible 语义的隐式二进制兼容候选
+     --   （pg_cast method='b' AND context='i'，以及 anyarray/anyenum/anyrange/record 等伪类型）；
+@@ -323,22 +347,22 @@ BEGIN
+         SELECT o.oid, o.opcintype, o.opcname, ns.nspname,
+                (o.opcintype = b.oid) AS is_exact,
+                CASE WHEN o.opcintype = b.oid THEN false ELSE (
+-                 o.opcintype IN (SELECT pt.oid FROM pg_type pt WHERE pt.typname IN ('any', 'anyelement', 'anycompatible'))
+-                 OR (o.opcintype IN (SELECT pt.oid FROM pg_type pt WHERE pt.typname IN ('anyarray', 'anycompatiblearray'))
++                 o.opcintype IN (SELECT pt.oid FROM pg_type pt WHERE pt.typnamespace = 'pg_catalog'::regnamespace AND pt.typname IN ('any', 'anyelement', 'anycompatible'))
++                 OR (o.opcintype IN (SELECT pt.oid FROM pg_type pt WHERE pt.typnamespace = 'pg_catalog'::regnamespace AND pt.typname IN ('anyarray', 'anycompatiblearray'))
+                      AND b.typelem <> 0 AND b.typlen = -1)
+-                 OR (o.opcintype IN (SELECT pt.oid FROM pg_type pt WHERE pt.typname IN ('anynonarray', 'anycompatiblenonarray'))
++                 OR (o.opcintype IN (SELECT pt.oid FROM pg_type pt WHERE pt.typnamespace = 'pg_catalog'::regnamespace AND pt.typname IN ('anynonarray', 'anycompatiblenonarray'))
+                      AND NOT (b.typelem <> 0 AND b.typlen = -1))
+-                 OR (o.opcintype IN (SELECT pt.oid FROM pg_type pt WHERE pt.typname = 'anyenum')
++                 OR (o.opcintype IN (SELECT pt.oid FROM pg_type pt WHERE pt.typnamespace = 'pg_catalog'::regnamespace AND pt.typname = 'anyenum')
+                      AND b.base_typtype = 'e')
+-                 OR (o.opcintype IN (SELECT pt.oid FROM pg_type pt WHERE pt.typname IN ('anyrange', 'anycompatiblerange'))
++                 OR (o.opcintype IN (SELECT pt.oid FROM pg_type pt WHERE pt.typnamespace = 'pg_catalog'::regnamespace AND pt.typname IN ('anyrange', 'anycompatiblerange'))
+                      AND b.base_typtype = 'r')
+-                 OR (o.opcintype IN (SELECT pt.oid FROM pg_type pt WHERE pt.typname IN ('anymultirange', 'anycompatiblemultirange'))
++                 OR (o.opcintype IN (SELECT pt.oid FROM pg_type pt WHERE pt.typnamespace = 'pg_catalog'::regnamespace AND pt.typname IN ('anymultirange', 'anycompatiblemultirange'))
+                      AND b.base_typtype = 'm')
+-                 OR (o.opcintype IN (SELECT pt.oid FROM pg_type pt WHERE pt.typname = 'record')
++                 OR (o.opcintype IN (SELECT pt.oid FROM pg_type pt WHERE pt.typnamespace = 'pg_catalog'::regnamespace AND pt.typname = 'record')
+                      AND b.base_typtype = 'c')
+-                 OR (o.opcintype IN (SELECT pt.oid FROM pg_type pt WHERE pt.typname = '_record')
++                 OR (o.opcintype IN (SELECT pt.oid FROM pg_type pt WHERE pt.typnamespace = 'pg_catalog'::regnamespace AND pt.typname = '_record')
+                      AND b.typelem <> 0 AND b.typlen = -1
+-                     AND EXISTS (SELECT 1 FROM pg_type et WHERE et.oid = b.typelem AND et.typtype = 'c'))
++                     AND EXISTS (SELECT 1 FROM pg_type et WHERE et.oid = b.typelem AND et.typnamespace = 'pg_catalog'::regnamespace AND et.typtype = 'c'))
+                  OR EXISTS (
+                    SELECT 1 FROM pg_cast ca
+                     WHERE ca.castsource = b.oid
+@@ -437,6 +461,7 @@ BEGIN
+            i.indisvalid, i.indisready, i.indislive,
+            (i.indexprs IS NOT NULL),
+            i.indnatts, i.indnkeyatts,
++           ARRAY(SELECT k.attnum::int2 FROM unnest(i.indkey::int2[]) WITH ORDINALITY AS k(attnum, ord) ORDER BY k.ord),
+            ARRAY(
+              SELECT k.attnum::int2 FROM unnest(i.indkey::int2[]) WITH ORDINALITY AS k(attnum, ord)
+               WHERE k.ord <= i.indnkeyatts ORDER BY k.ord
+@@ -462,6 +487,37 @@ BEGIN
+            ARRAY(SELECT o.opt::int2 FROM unnest(i.indoption::int2[]) WITH ORDINALITY AS o(opt, ord) ORDER BY o.ord),
+            COALESCE(btrim(regexp_replace(pg_get_expr(i.indpred, i.indrelid), '\s+', ' ', 'g')), ''),
+            am.amname,
++           ic.relnamespace::regnamespace::text,
++           ic.relname::text,
++           tc.relnamespace::regnamespace::text,
++           tc.relname::text,
++           pg_get_userbyid(ic.relowner)::text,
++           ARRAY(
++             SELECT CASE WHEN k.attnum = 0 THEN 0::oid ELSE a.atttypid END
++               FROM unnest(i.indkey::int2[]) WITH ORDINALITY AS k(attnum, ord)
++               LEFT JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = k.attnum AND k.attnum > 0
++              WHERE k.ord <= i.indnkeyatts ORDER BY k.ord
++           )::oid[],
++           ARRAY(
++             SELECT CASE WHEN k.attnum = 0 THEN NULL::int4 ELSE a.atttypmod END
++               FROM unnest(i.indkey::int2[]) WITH ORDINALITY AS k(attnum, ord)
++               LEFT JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = k.attnum AND k.attnum > 0
++              WHERE k.ord <= i.indnkeyatts ORDER BY k.ord
++           )::int4[],
++           ARRAY(
++             SELECT CASE WHEN k.attnum = 0 THEN 0::oid ELSE a.attcollation END
++               FROM unnest(i.indkey::int2[]) WITH ORDINALITY AS k(attnum, ord)
++               LEFT JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = k.attnum AND k.attnum > 0
++              WHERE k.ord <= i.indnkeyatts ORDER BY k.ord
++           )::oid[],
++           ARRAY(
++             SELECT COALESCE(a.attname::text, '')
++               FROM unnest(i.indkey::int2[]) WITH ORDINALITY AS k(attnum, ord)
++               LEFT JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = k.attnum
++              WHERE k.ord > i.indnkeyatts ORDER BY k.ord
++           ),
++           COALESCE(btrim(regexp_replace(pg_get_expr(i.indexprs, i.indrelid), '\s+', ' ', 'g')), ''),
++           COALESCE((SELECT array_agg(x ORDER BY x) FROM unnest(ic.reloptions) AS x), ARRAY[]::text[]),
+            EXISTS (
+              SELECT 1 FROM pg_attribute ia
+               WHERE ia.attrelid = i.indexrelid AND ia.attnum > 0 AND ia.attnum <= i.indnkeyatts
+@@ -469,11 +525,15 @@ BEGIN
+            )
+       INTO v_indrelid, v_unique, v_primary, v_exclusion, v_clustered, v_replident,
+            v_nullsnotdistinct, v_immediate, v_indisvalid, v_indisready, v_indislive, v_has_expr,
+-           v_natts, v_nkeyattrs, v_key_attnums, v_include_attnums,
++           v_natts, v_nkeyattrs, v_indkey, v_key_attnums, v_include_attnums,
+            v_indclass, v_indclass_ns, v_indclass_names,
+-           v_indcollation, v_indcollation_names, v_indoption, v_pred, v_am, v_opclass_options_present
++           v_indcollation, v_indcollation_names, v_indoption, v_pred, v_am,
++           v_idx_schema, v_idx_name, v_tbl_schema, v_tbl_name, v_index_owner,
++           v_key_atttypid, v_key_atttypmod, v_key_attcollation, v_include_attnames,
++           v_expr_text, v_reloptions, v_opclass_options_present
+         FROM pg_index i
+         JOIN pg_class ic ON ic.oid = i.indexrelid
++        JOIN pg_class tc ON tc.oid = i.indrelid
+         JOIN pg_am am ON am.oid = ic.relam
+        WHERE i.indexrelid = v_oid;
+ 
+@@ -486,6 +546,18 @@ BEGIN
+         v_spec.idx_name, v_indrelid::regclass, v_spec.tbl;
+     END IF;
+ 
++    IF v_idx_schema IS DISTINCT FROM 'public'
++       OR v_idx_name IS DISTINCT FROM v_spec.idx_name
++       OR v_tbl_schema IS DISTINCT FROM 'public'
++       OR v_tbl_name IS DISTINCT FROM v_spec.tbl THEN
++      IF v_created THEN
++        RAISE EXCEPTION '[010][INDEX_POST_CREATE_MISMATCH] 预期索引 % 创建后归属（index_schema=% index_name=% table_schema=% table_name=%）与预期 public.% / public.% 不一致，拒绝登记来源账本并整笔事务回滚。',
++          v_spec.idx_name, v_idx_schema, v_idx_name, v_tbl_schema, v_tbl_name, v_spec.idx_name, v_spec.tbl;
++      END IF;
++      RAISE EXCEPTION '[010][INDEX_DEFINITION_MISMATCH] 目标索引 % 实际归属（index_schema=% index_name=% table_schema=% table_name=%）与预期 public.% / public.% 不一致，拒绝继续迁移并整笔事务回滚。',
++        v_spec.idx_name, v_idx_schema, v_idx_name, v_tbl_schema, v_tbl_name, v_spec.idx_name, v_spec.tbl;
++    END IF;
++
+     IF v_unique IS DISTINCT FROM v_spec.is_unique
+        OR v_primary IS DISTINCT FROM false
+        OR v_exclusion IS DISTINCT FROM false
+@@ -502,11 +574,15 @@ BEGIN
+        OR v_natts IS DISTINCT FROM cardinality(v_spec.cols)
+        OR v_include_attnums IS DISTINCT FROM ARRAY[]::int2[]
+        OR v_key_attnums IS DISTINCT FROM v_exp_key_attnums
++       OR v_key_atttypid IS DISTINCT FROM v_exp_key_atttypid
++       OR v_key_atttypmod IS DISTINCT FROM v_exp_key_atttypmod
++       OR v_key_attcollation IS DISTINCT FROM v_exp_key_attcollation
+        OR v_indclass IS DISTINCT FROM v_exp_class
+        OR v_indclass_ns IS DISTINCT FROM v_exp_class_ns
+        OR v_indcollation IS DISTINCT FROM v_exp_coll
+        OR v_indoption IS DISTINCT FROM v_exp_option
+        OR v_pred IS DISTINCT FROM v_exp_pred
++       OR v_reloptions IS DISTINCT FROM ARRAY[]::text[]
+        OR v_opclass_options_present IS DISTINCT FROM false THEN
+       IF v_created THEN
+         RAISE EXCEPTION '[010][INDEX_POST_CREATE_MISMATCH] 索引 % 创建后系统目录完整定义复核失败（实际 table=% unique=% primary=% exclusion=% clustered=% replident=% nnd=% immediate=% valid=% ready=% live=% expr=% am=% key_attnums=% nkeys=% natts=% include_attnums=% opclass=% opclass_ns=% collation=% indoption=% options=% pred=[%]；预期 table=public.% unique=% key_attnums=% include=[] opclass=% opclass_ns=% collation=% indoption=% pred=[%]）：拒绝写入来源账本并整笔事务回滚。',
+@@ -526,7 +602,12 @@ BEGIN
+     IF v_created THEN
+       -- 创建并复核通过后，登记来源账本（附规范化定义指纹；任何列类型/排序规则变化都会使后续回滚指纹不一致）
+       v_fingerprint := jsonb_build_object(
+-        'table', format('public.%I', v_spec.tbl),
++        'fingerprint_version', 2,
++        'index_schema', v_idx_schema,
++        'index_name', v_idx_name,
++        'table_schema', v_tbl_schema,
++        'table_name', v_tbl_name,
++        'index_owner', v_index_owner,
+         'unique', v_unique,
+         'primary', v_primary,
+         'exclusion', v_exclusion,
+@@ -537,17 +618,26 @@ BEGIN
+         'valid', v_indisvalid,
+         'ready', v_indisready,
+         'live', v_indislive,
+-        'expr', v_has_expr,
+         'am', v_am,
+         'nkeyattrs', v_nkeyattrs,
+         'natts', v_natts,
++        'indkey', to_jsonb(v_indkey),
+         'key_attnums', to_jsonb(v_key_attnums),
+         'include_attnums', to_jsonb(v_include_attnums),
+-        'opclass', to_jsonb(v_indclass_names),
++        'include_attnames', to_jsonb(v_include_attnames),
++        'key_atttypid', to_jsonb(v_key_atttypid),
++        'key_atttypmod', to_jsonb(v_key_atttypmod),
++        'key_attcollation', to_jsonb(v_key_attcollation),
++        'opclass_oid', to_jsonb(v_indclass),
++        'opclass_names', to_jsonb(v_indclass_names),
+         'opclass_ns', to_jsonb(v_indclass_ns),
+-        'collation', to_jsonb(v_indcollation_names),
++        'indcollation_oid', to_jsonb(v_indcollation),
++        'collation_names', to_jsonb(v_indcollation_names),
+         'indoption', to_jsonb(v_indoption),
++        'has_expr', v_has_expr,
++        'expr_text', v_expr_text,
+         'pred', v_pred,
++        'reloptions', to_jsonb(v_reloptions),
+         'opclass_options_present', v_opclass_options_present
+       )::text;
+       INSERT INTO public.migration_010_created_objects (object_type, object_name, definition_fingerprint)
+diff --git a/server/db/migrations/rollback/010_r04_mobile_v1_operations_down.sql b/server/db/migrations/rollback/010_r04_mobile_v1_operations_down.sql
+index 1d018c6..9be6eaa 100644
+--- a/server/db/migrations/rollback/010_r04_mobile_v1_operations_down.sql
++++ b/server/db/migrations/rollback/010_r04_mobile_v1_operations_down.sql
+@@ -76,6 +76,18 @@ DECLARE
+   v_idx_opclass_options_present boolean;
+   v_idx_coll_names text[];
+   v_idx_fingerprint text;
++  v_idx_schema text;
++  v_idx_name text;
++  v_idx_tbl_schema text;
++  v_idx_tbl_name text;
++  v_idx_owner text;
++  v_idx_indkey int2[];
++  v_idx_key_atttypid oid[];
++  v_idx_key_atttypmod int4[];
++  v_idx_key_attcollation oid[];
++  v_idx_inc_names text[];
++  v_idx_expr_text text;
++  v_idx_reloptions text[];
+   v_key_ord integer;
+   v_key_attnum int2;
+   v_col_type oid;
+@@ -271,22 +283,22 @@ BEGIN
+           SELECT o.oid, o.opcintype, o.opcname, ns.nspname,
+                  (o.opcintype = b.oid) AS is_exact,
+                  CASE WHEN o.opcintype = b.oid THEN false ELSE (
+-                   o.opcintype IN (SELECT pt.oid FROM pg_type pt WHERE pt.typname IN ('any', 'anyelement', 'anycompatible'))
+-                   OR (o.opcintype IN (SELECT pt.oid FROM pg_type pt WHERE pt.typname IN ('anyarray', 'anycompatiblearray'))
++                   o.opcintype IN (SELECT pt.oid FROM pg_type pt WHERE pt.typnamespace = 'pg_catalog'::regnamespace AND pt.typname IN ('any', 'anyelement', 'anycompatible'))
++                   OR (o.opcintype IN (SELECT pt.oid FROM pg_type pt WHERE pt.typnamespace = 'pg_catalog'::regnamespace AND pt.typname IN ('anyarray', 'anycompatiblearray'))
+                        AND b.typelem <> 0 AND b.typlen = -1)
+-                   OR (o.opcintype IN (SELECT pt.oid FROM pg_type pt WHERE pt.typname IN ('anynonarray', 'anycompatiblenonarray'))
++                   OR (o.opcintype IN (SELECT pt.oid FROM pg_type pt WHERE pt.typnamespace = 'pg_catalog'::regnamespace AND pt.typname IN ('anynonarray', 'anycompatiblenonarray'))
+                        AND NOT (b.typelem <> 0 AND b.typlen = -1))
+-                   OR (o.opcintype IN (SELECT pt.oid FROM pg_type pt WHERE pt.typname = 'anyenum')
++                   OR (o.opcintype IN (SELECT pt.oid FROM pg_type pt WHERE pt.typnamespace = 'pg_catalog'::regnamespace AND pt.typname = 'anyenum')
+                        AND b.base_typtype = 'e')
+-                   OR (o.opcintype IN (SELECT pt.oid FROM pg_type pt WHERE pt.typname IN ('anyrange', 'anycompatiblerange'))
++                   OR (o.opcintype IN (SELECT pt.oid FROM pg_type pt WHERE pt.typnamespace = 'pg_catalog'::regnamespace AND pt.typname IN ('anyrange', 'anycompatiblerange'))
+                        AND b.base_typtype = 'r')
+-                   OR (o.opcintype IN (SELECT pt.oid FROM pg_type pt WHERE pt.typname IN ('anymultirange', 'anycompatiblemultirange'))
++                   OR (o.opcintype IN (SELECT pt.oid FROM pg_type pt WHERE pt.typnamespace = 'pg_catalog'::regnamespace AND pt.typname IN ('anymultirange', 'anycompatiblemultirange'))
+                        AND b.base_typtype = 'm')
+-                   OR (o.opcintype IN (SELECT pt.oid FROM pg_type pt WHERE pt.typname = 'record')
++                   OR (o.opcintype IN (SELECT pt.oid FROM pg_type pt WHERE pt.typnamespace = 'pg_catalog'::regnamespace AND pt.typname = 'record')
+                        AND b.base_typtype = 'c')
+-                   OR (o.opcintype IN (SELECT pt.oid FROM pg_type pt WHERE pt.typname = '_record')
++                   OR (o.opcintype IN (SELECT pt.oid FROM pg_type pt WHERE pt.typnamespace = 'pg_catalog'::regnamespace AND pt.typname = '_record')
+                        AND b.typelem <> 0 AND b.typlen = -1
+-                       AND EXISTS (SELECT 1 FROM pg_type et WHERE et.oid = b.typelem AND et.typtype = 'c'))
++                       AND EXISTS (SELECT 1 FROM pg_type et WHERE et.oid = b.typelem AND et.typnamespace = 'pg_catalog'::regnamespace AND et.typtype = 'c'))
+                    OR EXISTS (
+                      SELECT 1 FROM pg_cast ca
+                       WHERE ca.castsource = b.oid
+@@ -355,6 +367,7 @@ BEGIN
+                i.indisvalid, i.indisready, i.indislive,
+                (i.indexprs IS NOT NULL),
+                i.indnatts, i.indnkeyatts,
++               ARRAY(SELECT k.attnum::int2 FROM unnest(i.indkey::int2[]) WITH ORDINALITY AS k(attnum, ord) ORDER BY k.ord),
+                ARRAY(
+                  SELECT k.attnum::int2 FROM unnest(i.indkey::int2[]) WITH ORDINALITY AS k(attnum, ord)
+                   WHERE k.ord <= i.indnkeyatts ORDER BY k.ord
+@@ -380,6 +393,37 @@ BEGIN
+                ARRAY(SELECT o.opt::int2 FROM unnest(i.indoption::int2[]) WITH ORDINALITY AS o(opt, ord) ORDER BY o.ord),
+                COALESCE(btrim(regexp_replace(pg_get_expr(i.indpred, i.indrelid), '\s+', ' ', 'g')), ''),
+                am.amname,
++               ic.relnamespace::regnamespace::text,
++               ic.relname::text,
++               tc.relnamespace::regnamespace::text,
++               tc.relname::text,
++               pg_get_userbyid(ic.relowner)::text,
++               ARRAY(
++                 SELECT CASE WHEN k.attnum = 0 THEN 0::oid ELSE a.atttypid END
++                   FROM unnest(i.indkey::int2[]) WITH ORDINALITY AS k(attnum, ord)
++                   LEFT JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = k.attnum AND k.attnum > 0
++                  WHERE k.ord <= i.indnkeyatts ORDER BY k.ord
++               )::oid[],
++               ARRAY(
++                 SELECT CASE WHEN k.attnum = 0 THEN NULL::int4 ELSE a.atttypmod END
++                   FROM unnest(i.indkey::int2[]) WITH ORDINALITY AS k(attnum, ord)
++                   LEFT JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = k.attnum AND k.attnum > 0
++                  WHERE k.ord <= i.indnkeyatts ORDER BY k.ord
++               )::int4[],
++               ARRAY(
++                 SELECT CASE WHEN k.attnum = 0 THEN 0::oid ELSE a.attcollation END
++                   FROM unnest(i.indkey::int2[]) WITH ORDINALITY AS k(attnum, ord)
++                   LEFT JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = k.attnum AND k.attnum > 0
++                  WHERE k.ord <= i.indnkeyatts ORDER BY k.ord
++               )::oid[],
++               ARRAY(
++                 SELECT COALESCE(a.attname::text, '')
++                   FROM unnest(i.indkey::int2[]) WITH ORDINALITY AS k(attnum, ord)
++                   LEFT JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = k.attnum
++                  WHERE k.ord > i.indnkeyatts ORDER BY k.ord
++               ),
++               COALESCE(btrim(regexp_replace(pg_get_expr(i.indexprs, i.indrelid), '\s+', ' ', 'g')), ''),
++               COALESCE((SELECT array_agg(x ORDER BY x) FROM unnest(ic.reloptions) AS x), ARRAY[]::text[]),
+                EXISTS (
+                  SELECT 1 FROM pg_attribute ia
+                   WHERE ia.attrelid = i.indexrelid AND ia.attnum > 0 AND ia.attnum <= i.indnkeyatts
+@@ -387,15 +431,23 @@ BEGIN
+                )
+           INTO v_idx_indrelid, v_idx_unique, v_idx_primary, v_idx_exclusion, v_idx_clustered, v_idx_replident,
+                v_idx_nullsnotdistinct, v_idx_immediate, v_idx_valid, v_idx_ready, v_idx_live, v_idx_expr,
+-               v_idx_natts, v_idx_nkey, v_idx_key_attnums, v_idx_inc_attnums,
++               v_idx_natts, v_idx_nkey, v_idx_indkey, v_idx_key_attnums, v_idx_inc_attnums,
+                v_idx_class, v_idx_class_ns, v_idx_class_names,
+-               v_idx_coll, v_idx_coll_names, v_idx_opt, v_idx_pred, v_idx_am, v_idx_opclass_options_present
++               v_idx_coll, v_idx_coll_names, v_idx_opt, v_idx_pred, v_idx_am,
++               v_idx_schema, v_idx_name, v_idx_tbl_schema, v_idx_tbl_name, v_idx_owner,
++               v_idx_key_atttypid, v_idx_key_atttypmod, v_idx_key_attcollation, v_idx_inc_names,
++               v_idx_expr_text, v_idx_reloptions, v_idx_opclass_options_present
+           FROM pg_index i
+           JOIN pg_class ic ON ic.oid = i.indexrelid
++          JOIN pg_class tc ON tc.oid = i.indrelid
+           JOIN pg_am am ON am.oid = ic.relam
+          WHERE i.indexrelid = v_idx_oid;
+       v_idx_exp_pred := COALESCE(btrim(regexp_replace(v_idx_spec.pred, '\s+', ' ', 'g')), '');
+       IF v_idx_indrelid IS DISTINCT FROM v_idx_target_oid
++         OR v_idx_schema IS DISTINCT FROM 'public'
++         OR v_idx_name IS DISTINCT FROM v_idx_spec.idx_name
++         OR v_idx_tbl_schema IS DISTINCT FROM 'public'
++         OR v_idx_tbl_name IS DISTINCT FROM v_idx_spec.tbl
+          OR v_idx_unique IS DISTINCT FROM v_idx_spec.is_unique
+          OR v_idx_primary IS DISTINCT FROM false
+          OR v_idx_exclusion IS DISTINCT FROM false
+@@ -417,18 +469,25 @@ BEGIN
+          OR v_idx_coll IS DISTINCT FROM v_idx_exp_coll
+          OR v_idx_opt IS DISTINCT FROM v_idx_exp_opt
+          OR v_idx_pred IS DISTINCT FROM v_idx_exp_pred
++         OR v_idx_reloptions IS DISTINCT FROM ARRAY[]::text[]
+          OR v_idx_opclass_options_present IS DISTINCT FROM false THEN
+-        RAISE EXCEPTION '[010 rollback][UNKNOWN_ORIGIN] 来源账本登记的索引 % 当前完整定义或归属已与 010 预期不一致（实际 table=% unique=% primary=% exclusion=% clustered=% replident=% nnd=% immediate=% valid=% ready=% live=% expr=% am=% key_attnums=% nkeys=% natts=% include_attnums=% opclass=% opclass_ns=% collation=% indoption=% options=% pred=[%]；预期 table=public.% unique=% key_attnums=% include=[] opclass=% opclass_ns=% collation=% indoption=% pred=[%]），无法确认仍为 010 创建，拒绝删除（零 DDL）。',
+-          v_rec.object_name, COALESCE(v_idx_indrelid::regclass::text, '(null)'), v_idx_unique, v_idx_primary, v_idx_exclusion, v_idx_clustered, v_idx_replident, v_idx_nullsnotdistinct, v_idx_immediate,
++        RAISE EXCEPTION '[010 rollback][UNKNOWN_ORIGIN] 来源账本登记的索引 % 当前完整定义或归属已与 010 预期不一致（实际 index_schema=% index_name=% table_schema=% table_name=% unique=% primary=% exclusion=% clustered=% replident=% nnd=% immediate=% valid=% ready=% live=% expr=% am=% key_attnums=% nkeys=% natts=% include_attnums=% opclass=% opclass_ns=% collation=% indoption=% options=% reloptions=% pred=[%]；预期 index_schema=public index_name=% table_schema=public table_name=% unique=% key_attnums=% include=[] opclass=% opclass_ns=% collation=% indoption=% pred=[%]），无法确认仍为 010 创建，拒绝删除（零 DDL）。',
++          v_rec.object_name, v_idx_schema, v_idx_name, v_idx_tbl_schema, v_idx_tbl_name,
++          v_idx_unique, v_idx_primary, v_idx_exclusion, v_idx_clustered, v_idx_replident, v_idx_nullsnotdistinct, v_idx_immediate,
+           v_idx_valid, v_idx_ready, v_idx_live, v_idx_expr, v_idx_am,
+           v_idx_key_attnums, v_idx_nkey, v_idx_natts, v_idx_inc_attnums,
+-          v_idx_class_names, v_idx_class_ns, v_idx_coll, v_idx_opt, v_idx_opclass_options_present, v_idx_pred,
+-          v_idx_spec.tbl, v_idx_spec.is_unique, v_idx_exp_keys, v_idx_exp_class, v_idx_exp_class_ns, v_idx_exp_coll, v_idx_exp_opt, v_idx_exp_pred;
++          v_idx_class_names, v_idx_class_ns, v_idx_coll, v_idx_opt, v_idx_opclass_options_present, v_idx_reloptions, v_idx_pred,
++          v_idx_spec.idx_name, v_idx_spec.tbl, v_idx_spec.is_unique, v_idx_exp_keys, v_idx_exp_class, v_idx_exp_class_ns, v_idx_exp_coll, v_idx_exp_opt, v_idx_exp_pred;
+       END IF;
+ 
+       -- 将当前系统目录完整定义与 010 创建时登记的定义指纹比较：列类型/排序规则/opclass/排序选项等任一变化 → 拒绝删除
+       v_idx_fingerprint := jsonb_build_object(
+-        'table', format('public.%I', v_idx_spec.tbl),
++        'fingerprint_version', 2,
++        'index_schema', v_idx_schema,
++        'index_name', v_idx_name,
++        'table_schema', v_idx_tbl_schema,
++        'table_name', v_idx_tbl_name,
++        'index_owner', v_idx_owner,
+         'unique', v_idx_unique,
+         'primary', v_idx_primary,
+         'exclusion', v_idx_exclusion,
+@@ -439,17 +498,26 @@ BEGIN
+         'valid', v_idx_valid,
+         'ready', v_idx_ready,
+         'live', v_idx_live,
+-        'expr', v_idx_expr,
+         'am', v_idx_am,
+         'nkeyattrs', v_idx_nkey,
+         'natts', v_idx_natts,
++        'indkey', to_jsonb(v_idx_indkey),
+         'key_attnums', to_jsonb(v_idx_key_attnums),
+         'include_attnums', to_jsonb(v_idx_inc_attnums),
+-        'opclass', to_jsonb(v_idx_class_names),
++        'include_attnames', to_jsonb(v_idx_inc_names),
++        'key_atttypid', to_jsonb(v_idx_key_atttypid),
++        'key_atttypmod', to_jsonb(v_idx_key_atttypmod),
++        'key_attcollation', to_jsonb(v_idx_key_attcollation),
++        'opclass_oid', to_jsonb(v_idx_class),
++        'opclass_names', to_jsonb(v_idx_class_names),
+         'opclass_ns', to_jsonb(v_idx_class_ns),
+-        'collation', to_jsonb(v_idx_coll_names),
++        'indcollation_oid', to_jsonb(v_idx_coll),
++        'collation_names', to_jsonb(v_idx_coll_names),
+         'indoption', to_jsonb(v_idx_opt),
++        'has_expr', v_idx_expr,
++        'expr_text', v_idx_expr_text,
+         'pred', v_idx_pred,
++        'reloptions', to_jsonb(v_idx_reloptions),
+         'opclass_options_present', v_idx_opclass_options_present
+       )::text;
+       IF v_rec.definition_fingerprint IS NULL THEN
+diff --git a/server/scripts/audit-miniprogram-mobile-calls.cjs b/server/scripts/audit-miniprogram-mobile-calls.cjs
+index c7fc9f4..f80e99d 100644
+--- a/server/scripts/audit-miniprogram-mobile-calls.cjs
++++ b/server/scripts/audit-miniprogram-mobile-calls.cjs
+@@ -2,11 +2,12 @@
+ 'use strict';
+ 
+ /**
+- * Sprint-07-FIX04 小程序移动端 API 真实契约审计（只读，不修改小程序）。
+- * - 解析 miniprogram 实际调用：HTTP 方法、路径、query/body/path/multipart 参数位置与名称、请求体结构。
+- * - 解析 Express app 挂载 + mobileV1 子路由挂载 + 路由 handler / 业务 Service / 认证与权限检查。
+- * - 逐调核对 method + path + mount + business handler + 参数位置/名称；任一不匹配不得 cutover_ready=true。
+- * - 同时继续拦截旧 `/api/mobile/*`（非 v1）调用。
++ * Sprint-07-FIX05 小程序移动端 API 真实契约审计（只读，不修改小程序）。
++ * 变更点（相对 FIX04 v3）：
++ * - 真正解析字符串拼接 / 模板字符串 / encodeURIComponent / 标识符 / 对象属性 / 多段动态路径，生成动态参数映射；
++ * - 无法静态确定的动态路径标 DYNAMIC_UNRESOLVED，绝不默认 PASS；
++ * - 追踪 req.params / body / query -> handler -> Service 参数转发、丢弃、覆盖、Service 实际消费；
++ * - 业务参数未消费、路径参数不一致等全部阻断 cutover_ready。
+  */
+ const fs = require('fs');
+ const path = require('path');
+@@ -144,27 +145,241 @@ function resolveIdentifierExpr(fileText, ident, position) {
+   return last;
+ }
+ 
++/* ------------------------------------------------------------------ */
++/* 动态路径表达式解析                                                   */
++/* ------------------------------------------------------------------ */
++
++function splitTopLevelConcat(expr) {
++  const parts = [];
++  let start = 0;
++  let depth = 0;
++  let state = 'code';
++  for (let i = 0; i < expr.length; i += 1) {
++    const c = expr[i];
++    if (state !== 'code') {
++      if (c === '\\') { i += 1; continue; }
++      if (state === 'single' && c === "'") state = 'code';
++      else if (state === 'double' && c === '"') state = 'code';
++      else if (state === 'template' && c === '`') state = 'code';
++      continue;
++    }
++    if (c === "'") { state = 'single'; continue; }
++    if (c === '"') { state = 'double'; continue; }
++    if (c === '`') { state = 'template'; continue; }
++    if ('([{'.includes(c)) depth += 1;
++    else if (')]}'.includes(c)) depth -= 1;
++    else if (c === '+' && depth === 0) { parts.push(expr.slice(start, i).trim()); start = i + 1; }
++  }
++  const tail = expr.slice(start).trim();
++  if (tail) parts.push(tail);
++  return parts.filter((p) => p.length > 0);
++}
++
++function parseTemplateLiteral(tpl) {
++  // tpl includes surrounding backticks
++  const inner = tpl.slice(1, -1);
++  const tokens = [];
++  let cur = '';
++  for (let i = 0; i < inner.length; i += 1) {
++    const c = inner[i];
++    if (c === '\\') { cur += inner[i + 1] || ''; i += 1; continue; }
++    if (c === '$' && inner[i + 1] === '{') {
++      if (cur) { tokens.push({ type: 'literal', value: cur }); cur = ''; }
++      let depth = 1;
++      let j = i + 2;
++      let st = 'code';
++      for (; j < inner.length; j += 1) {
++        const cc = inner[j];
++        if (st !== 'code') {
++          if (cc === '\\') { j += 1; continue; }
++          if (st === 'single' && cc === "'") st = 'code';
++          else if (st === 'double' && cc === '"') st = 'code';
++          else if (st === 'template' && cc === '`') st = 'code';
++          continue;
++        }
++        if (cc === "'") { st = 'single'; continue; }
++        if (cc === '"') { st = 'double'; continue; }
++        if (cc === '`') { st = 'template'; continue; }
++        if (cc === '{') depth += 1;
++        else if (cc === '}') { depth -= 1; if (depth === 0) break; }
++      }
++      const dynExpr = inner.slice(i + 2, j).trim();
++      tokens.push({ type: 'dynamic', expr: dynExpr });
++      i = j;
++      continue;
++    }
++    cur += c;
++  }
++  if (cur) tokens.push({ type: 'literal', value: cur });
++  return tokens;
++}
++
++function tokenizePathExpr(expr) {
++  const tokens = [];
++  for (const chunk of splitTopLevelConcat(expr)) {
++    const t = chunk.trim();
++    if (!t) continue;
++    if ((t.startsWith("'") && t.endsWith("'")) || (t.startsWith('"') && t.endsWith('"'))) {
++      tokens.push({ type: 'literal', value: unquoteLiteral(t) });
++    } else if (t.startsWith('`') && t.endsWith('`')) {
++      for (const tok of parseTemplateLiteral(t)) tokens.push(tok);
++    } else {
++      tokens.push({ type: 'dynamic', expr: t });
++    }
++  }
++  return tokens;
++}
++
++function stripOuterParens(expr) {
++  let t = String(expr || '').trim();
++  while (t.startsWith('(') && t.endsWith(')')) {
++    const close = findMatching(t, 0, '(', ')');
++    if (close !== t.length - 1) break;
++    t = t.slice(1, -1).trim();
++  }
++  return t;
++}
++
++function normalizeDynamicExpr(raw) {
++  let e = stripOuterParens(raw);
++  let status = 'RESOLVED';
++  let guard = 0;
++  while (guard < 6) {
++    guard += 1;
++    const wrap = /^(encodeURIComponent|encodeURI|String|Number|Boolean)\s*\(([\s\S]*)\)$/.exec(e);
++    if (wrap) {
++      const open = e.indexOf('(');
++      const close = findMatching(e, open, '(', ')');
++      if (close === e.length - 1) { e = stripOuterParens(wrap[2]); continue; }
++    }
++    const trim = /^([\s\S]+?)\s*\.\s*trim\s*\(\s*\)$/.exec(e);
++    if (trim) { e = stripOuterParens(trim[1]); continue; }
++    break;
++  }
++  const original = String(raw || '').trim();
++  if (/^[A-Za-z_$][\w$]*$/.test(e)) {
++    return { status, name: e, expression: original, normalized: e };
++  }
++  let m = /^([A-Za-z_$][\w$]*)(?:\?\.|\.)([A-Za-z_$][\w$]*)$/.exec(e);
++  if (m) return { status, name: m[2], expression: original, normalized: e };
++  m = /^([A-Za-z_$][\w$]*(?:(?:\?\.|\.)[A-Za-z_$][\w$]*)*)\[\s*['"]([A-Za-z_$][\w$]*)['"]\s*\]$/.exec(e);
++  if (m) return { status, name: m[2], expression: original, normalized: e };
++  // 多级对象属性 a.b.id → 最后一段属性名作为参数名
++  m = /^[A-Za-z_$][\w$]*(?:(?:\?\.|\.)[A-Za-z_$][\w$]*)+$/.exec(e);
++  if (m) {
++    const parts = e.split(/\?\.|\./).filter(Boolean);
++    return { status, name: parts[parts.length - 1], expression: original, normalized: e };
++  }
++  return { status: 'UNRESOLVED', name: null, expression: original, normalized: e };
++}
++
+ function pathInfoFromExpr(expr, fileText, position) {
+-  const literals = collectStringLiterals(expr);
+-  let pathname = '';
++  const tokens = tokenizePathExpr(expr);
+   const queryKeys = new Set();
+-  const queryVariable = /\b([A-Za-z_]\w*)\.join\(/.exec(expr);
+-  if (/\/api\/mobile\/v1\/attachments\//.test(expr) && /\/url/.test(expr)) pathname = '/api/mobile/v1/attachments/:id/url';
+-  for (const lit of literals) {
++  const dynamicParams = [];
++  const unresolvedExpressions = [];
++  let pathname = '';
++  let inQuery = false;
++  let queryTail = '';
++
++  // 1) query 键：先从字符串字面量中收集；兼容 `?a=1` / `&b=` 与三元条件内的 query 片段
++  for (const lit of collectStringLiterals(expr)) {
+     const qIdx = lit.indexOf('?');
+-    const beforeQ = qIdx >= 0 ? lit.slice(0, qIdx) : lit;
+-    if (!pathname && beforeQ.includes('/api/mobile/v1')) pathname = beforeQ;
+-    else if (pathname && qIdx < 0 && beforeQ.startsWith('/') && !pathname.includes(':id/url')) {
+-      if (pathname.endsWith('/') && beforeQ === '/url') pathname += ':id/url';
+-      else pathname += beforeQ;
+-    }
+     const qSource = qIdx >= 0 ? lit.slice(qIdx) : lit;
+     for (const km of qSource.matchAll(/[?&]([A-Za-z_]\w*)=/g)) queryKeys.add(km[1]);
+   }
+-  if (pathname.endsWith('/:id/url')) pathname = pathname.replace(/\/+$/, '');
++
++  const appendPathLiteral = (val) => {
++    if (!val) return;
++    if (!pathname) {
++      const idx = val.indexOf('/api/mobile/v1');
++      if (idx >= 0) pathname += val.slice(idx);
++      else if (val.startsWith('/')) pathname += val;
++      return;
++    }
++    if (!pathname.includes('/api/mobile/v1')) {
++      const idx = val.indexOf('/api/mobile/v1');
++      if (idx >= 0) pathname += val.slice(idx);
++      return;
++    }
++    pathname += val;
++  };
++
++  for (let i = 0; i < tokens.length; i += 1) {
++    const tok = tokens[i];
++    if (tok.type === 'literal') {
++      let val = tok.value;
++      if (!inQuery) {
++        const qIdx = val.indexOf('?');
++        if (qIdx >= 0) {
++          appendPathLiteral(val.slice(0, qIdx));
++          inQuery = true;
++          queryTail += val.slice(qIdx + 1);
++        } else {
++          appendPathLiteral(val);
++        }
++      } else {
++        queryTail += val;
++      }
++      continue;
++    }
++    const raw = tok.expr;
++    // 2) 可选 query 三元表达式：如 (q ? '?q=' + encodeURIComponent(q) : '')
++    if (!inQuery && /['"`][?&][A-Za-z_]\w*=/.test(raw)) {
++      // query 键已由字面量扫描收集；不把条件分支拼进路径
++      continue;
++    }
++    if (inQuery) { queryTail += ':dynamic'; continue; }
++    const norm = normalizeDynamicExpr(raw);
++    // 路径尚未开始时，简单基准变量（API_BASE / BASE_URL）不是路径参数
++    if (!pathname.includes('/api/mobile/v1')) {
++      if (norm.status === 'RESOLVED' && /^[A-Za-z_$][\w$]*$/.test(norm.normalized) && !/^(id|ID)$/.test(norm.normalized)) {
++        // 可能是 base 前缀变量；保留动态信息但不视为路径参数
++        continue;
++      }
++      // 若后面还有 /api/mobile/v1 字面量，则前面的未知动态仅当作 base 前缀
++      const restHasApi = tokens.slice(i + 1).some((t) => t.type === 'literal' && t.value.includes('/api/mobile/v1'));
++      if (restHasApi) continue;
++    }
++    const prevChar = pathname.slice(-1);
++    let nextStartsSlashOrEnd = true;
++    const nextTok = tokens[i + 1];
++    if (nextTok && nextTok.type === 'literal') {
++      nextStartsSlashOrEnd = nextTok.value.startsWith('/') || nextTok.value === '';
++    }
++    const atSegmentStart = pathname === '' || prevChar === '/';
++    if (norm.status === 'RESOLVED' && atSegmentStart && nextStartsSlashOrEnd) {
++      pathname += ':' + norm.name;
++      dynamicParams.push({
++        name: norm.name,
++        expression: raw.trim(),
++        normalized_expression: norm.normalized,
++        status: 'RESOLVED',
++        kind: /^[A-Za-z_$][\w$]*$/.test(norm.normalized) ? 'identifier' : 'member_expression',
++        route_segment_index: pathname.split('/').length - 1,
++      });
++    } else {
++      const idx = dynamicParams.length;
++      pathname += `:__UNRESOLVED_${idx}`;
++      dynamicParams.push({
++        name: norm.name || null,
++        expression: raw.trim(),
++        normalized_expression: norm.normalized,
++        status: 'UNRESOLVED',
++        kind: 'unresolved_expression',
++        route_segment_index: pathname.split('/').length - 1,
++      });
++      unresolvedExpressions.push(raw.trim());
++    }
++  }
++
+   if (!pathname) return null;
++  if (!pathname.includes('/api/mobile/v1')) return null;
+   pathname = pathname.replace(/\/+$/, '') || '/';
+-  // query 变量（params.push('mine=1') / const params = ['offset=', ...]）在调用前邻近源码中收集键名
++  if (pathname.endsWith('/:id/url')) pathname = pathname; // 保留真实拼出的 /:id/url
++
++  // 3) query 变量（params.push('mine=1') / const params = ['offset=', ...]）邻近源码收集键名
++  const queryVariable = /\b([A-Za-z_]\w*)\.join\(/.exec(expr);
+   if (queryVariable) {
+     const v = queryVariable[1];
+     const start = Math.max(0, position - 2500);
+@@ -175,11 +390,22 @@ function pathInfoFromExpr(expr, fileText, position) {
+     let am;
+     let lastArr = null;
+     while ((am = arrRe.exec(nearby))) lastArr = am[1];
+-    if (lastArr) for (const km of lastArr.matchAll(/['"]([A-Za-z_]\w*)=/g)) queryKeys.add(km[1]);
++    if (lastArr) for (const km of lastArr.matchAll(/['"]([A-Za-z_]\\w*)=/g)) queryKeys.add(km[1]);
+   }
+-  return { pathname, query_keys: [...queryKeys].sort() };
++
++  return {
++    pathname,
++    query_keys: [...queryKeys].sort(),
++    dynamic_params: dynamicParams,
++    unresolved_expressions: unresolvedExpressions,
++    dynamic_unresolved: unresolvedExpressions.length > 0,
++  };
+ }
+ 
++/* ------------------------------------------------------------------ */
++/* 基础 AST-lite 解析                                                   */
++/* ------------------------------------------------------------------ */
++
+ function shapeOfValue(expr) {
+   const t = String(expr || '').trim();
+   if (!t) return 'empty';
+@@ -305,18 +531,17 @@ function collectMiniProgramCalls(rootDir) {
+   const legacy = [];
+   for (const full of walk(miniRoot)) {
+     const rel = path.relative(rootDir, full).replace(/\\/g, '/');
+-    if (rel.endsWith('/api/client.ts')) continue; // 安全守卫常量，不是网络调用
++    if (rel.endsWith('/api/client.ts')) continue;
+     const raw = fs.readFileSync(full, 'utf8');
+     const text = stripComments(raw);
+     const lineForPos = (pos) => text.slice(0, pos).split('\n').length;
+ 
+-    // legacy 非 v1 路径守卫（排除注释与 api/client.ts 常量）
+     for (const lm of text.matchAll(/['"`](\/api\/mobile\/(?!v1)[^'"`]*)['"`]/g)) {
+       const rawPath = lm[1];
+       legacy.push({ file: rel, line: lineForPos(lm.index), pathname: rawPath.split('?')[0], raw_path: rawPath });
+     }
+ 
+-    // wx.uploadFile / wx.request 实际调用（附件上传与授权下载）
++    // wx.uploadFile / wx.request
+     for (const wm of text.matchAll(/\bwx\.(uploadFile|request)\s*\(/g)) {
+       const open = wm.index + wm[0].length - 1;
+       const split = splitTopLevelArgs(text, open);
+@@ -325,9 +550,12 @@ function collectMiniProgramCalls(rootDir) {
+       if (!obj) continue;
+       const props = parseObjectProps(obj);
+       const prop = (name) => (props.find((p) => p.name === name) || {}).value || '';
+-      const urlExpr = prop('url');
+-      if (!urlExpr.includes('/api/mobile/v1')) continue;
+-      let info = pathInfoFromExpr(urlExpr, text, wm.index);
++      let urlExpr = prop('url');
++      if (/^[A-Za-z_$][\w$]*$/.test(urlExpr.trim())) {
++        const resolvedUrl = resolveIdentifierExpr(text, urlExpr.trim(), wm.index);
++        if (resolvedUrl) urlExpr = resolvedUrl;
++      }
++      const info = pathInfoFromExpr(urlExpr, text, wm.index);
+       if (!info) continue;
+       const isUpload = wm[1] === 'uploadFile';
+       const method = isUpload ? 'POST' : String(prop('method') || 'GET').replace(/['"]/g, '').toUpperCase();
+@@ -344,20 +572,25 @@ function collectMiniProgramCalls(rootDir) {
+           if (fdObj) for (const p of parseObjectProps(fdObj)) { bodyKeys.push(p.name); bodyShape[p.name] = p.kind; }
+         }
+       }
++      const resolvedPathParams = info.dynamic_params.filter((d) => d.status === 'RESOLVED').map((d) => d.name);
+       calls.push({
+         file: rel, line: lineForPos(wm.index), method, pathname: info.pathname,
+         query_keys: info.query_keys, body_keys: bodyKeys, body_shape: bodyShape,
+-        path_params: info.pathname.includes(':id') ? ['id'] : [],
++        path_params: resolvedPathParams,
++        dynamic_params: info.dynamic_params,
++        dynamic_unresolved: info.dynamic_unresolved,
++        unresolved_expressions: info.unresolved_expressions,
++        raw_path_expr: urlExpr.trim(),
+         multipart: isUpload, call_kind: isUpload ? 'wx.uploadFile' : 'wx.request',
+       });
+     }
+ 
+-    // apiGet/apiPost/mobileApiGet/mobileApiPost/request 调用
+-    const callRe = /\b(apiGet|apiPost|mobileApiGet|mobileApiPost|request)\s*(?:<[^<>()]*>)?\s*\(/g;
++    // apiGet/apiPost/mobileApiGet/mobileApiPost/request/mobileApiRequest
++    const callRe = /\b(apiGet|apiPost|mobileApiGet|mobileApiPost|mobileApiRequest|request)\s*(?:<[^<>()]*>)?\s*\(/g;
+     let cm;
+     while ((cm = callRe.exec(text))) {
+       const before = text.slice(Math.max(0, cm.index - 30), cm.index);
+-      if (/(?:function\s+|\.\s*)$/.test(before)) continue; // 跳过函数定义
++      if (/(?:function\s+|\.\s*)$/.test(before)) continue;
+       const open = cm.index + cm[0].length - 1;
+       const split = splitTopLevelArgs(text, open);
+       if (!split.args.length) continue;
+@@ -367,7 +600,6 @@ function collectMiniProgramCalls(rootDir) {
+         const resolved = resolveIdentifierExpr(text, first.trim(), cm.index);
+         if (resolved) expr = resolved;
+       }
+-      if (!expr.includes('/api/mobile/v1') && !(first.trim() && resolveIdentifierExpr(text, first.trim(), cm.index) || '').includes('/api/mobile/v1')) continue;
+       const info = pathInfoFromExpr(expr, text, cm.index);
+       if (!info) continue;
+       const name = cm[1];
+@@ -384,17 +616,24 @@ function collectMiniProgramCalls(rootDir) {
+           const dp = props.find((p) => p.name === 'data');
+           if (dp) bodyExpr = dp.value;
+         }
++      } else if (name === 'mobileApiGet') {
++        const opts = objectLiteralAt(split.args[1] || '');
++        // mobileApiGet(path, opts)
+       }
+       const body = bodyFromExpr(bodyExpr, text, cm.index);
++      const resolvedPathParams = info.dynamic_params.filter((d) => d.status === 'RESOLVED').map((d) => d.name);
+       calls.push({
+         file: rel, line: lineForPos(cm.index), method, pathname: info.pathname,
+         query_keys: info.query_keys, body_keys: body.keys, body_shape: body.shape,
+-        path_params: info.pathname.includes(':id') ? ['id'] : [],
++        path_params: resolvedPathParams,
++        dynamic_params: info.dynamic_params,
++        dynamic_unresolved: info.dynamic_unresolved,
++        unresolved_expressions: info.unresolved_expressions,
++        raw_path_expr: expr.trim(),
+         multipart: false, call_kind: name,
+       });
+     }
+   }
+-  // 去重同文件同位置重复识别（同一调用可能同时被 wx.* 与通用扫描匹配时避免）
+   const seen = new Set();
+   const deduped = calls.filter((c) => {
+     const k = `${c.file}:${c.line}:${c.method}:${c.pathname}:${c.call_kind}`;
+@@ -405,6 +644,10 @@ function collectMiniProgramCalls(rootDir) {
+   return { calls: deduped.sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line), legacy };
+ }
+ 
++/* ------------------------------------------------------------------ */
++/* Service 参数消费 / handler 转发分析                                   */
++/* ------------------------------------------------------------------ */
++
+ function joinRoute(...parts) {
+   let out = '';
+   for (const p of parts) {
+@@ -422,24 +665,191 @@ function extractFunctionBody(source, fnName) {
+   const open = m.index + m[0].length - 1;
+   const close = findMatching(source, open, '{', '}');
+   if (close < 0) return null;
+-  return { params: m[1].split(',').map((s) => s.trim()).filter(Boolean), body: source.slice(open, close + 1) };
++  return { params: splitParamsList(m[1]), paramsRaw: m[1], body: source.slice(open, close + 1), start: m.index };
++}
++
++function splitParamsList(raw) {
++  const s = String(raw || '').trim();
++  if (!s) return [];
++  const out = [];
++  let start = 0;
++  let depth = 0;
++  let state = 'code';
++  for (let i = 0; i < s.length; i += 1) {
++    const c = s[i];
++    if (state !== 'code') {
++      if (c === '\\') { i += 1; continue; }
++      if (state === 'single' && c === "'") state = 'code';
++      else if (state === 'double' && c === '"') state = 'code';
++      else if (state === 'template' && c === '`') state = 'code';
++      continue;
++    }
++    if (c === "'") { state = 'single'; continue; }
++    if (c === '"') { state = 'double'; continue; }
++    if (c === '`') { state = 'template'; continue; }
++    if ('([{'.includes(c)) depth += 1;
++    else if (')]}'.includes(c)) depth -= 1;
++    else if (c === ',' && depth === 0) { out.push(s.slice(start, i).trim()); start = i + 1; }
++  }
++  const tail = s.slice(start).trim();
++  if (tail) out.push(tail);
++  return out;
++}
++
++function parseDestructuredParams(paramText) {
++  const t = String(paramText || '').trim();
++  if (!t.startsWith('{')) return null;
++  const close = findMatching(t, 0, '{', '}');
++  const inner = t.slice(1, close < 0 ? t.length : close);
++  const fields = [];
++  for (const part of splitParamsList(inner)) {
++    if (!part) continue;
++    const cleaned = part.split('=')[0].trim();
++    const m = /^([A-Za-z_$][\w$]*)(?:\s*:\s*([A-Za-z_$][\w$]*))?$/.exec(cleaned);
++    if (!m) continue;
++    fields.push({ field: m[1], varName: m[2] || m[1] });
++  }
++  return fields;
++}
++
++const MEANINGFUL_RE = /\b(?:return|throw|if|switch|while|for|await)\b|\.query\s*\(|JSON\.stringify\s*\(|\.push\s*\(|\.includes\s*\(|\b(?:INSERT|UPDATE|DELETE|SELECT|WHERE|COALESCE)\b/;
++
++function meaningfulAround(text, index, keywordRe) {
++  // 以分号作为语句边界，避免把后续 return/query 误归到当前参数（尤其是单行 fixture/service）
++  const prevSemi = text.lastIndexOf(';', index);
++  let start = prevSemi >= 0 ? prevSemi + 1 : Math.max(0, index - 320);
++  const nextSemi = text.indexOf(';', index);
++  let end = nextSemi >= 0 ? nextSemi : Math.min(text.length, index + 320);
++  // 若当前位于括号/花括号内且跨行（SQL 多行语句），扩展到语句边界仍由分号限定
++  const stmt = text.slice(start, end);
++  if (keywordRe.test(stmt)) return true;
++  const near = text.slice(Math.max(start, index - 80), Math.min(end, index + 80));
++  return /(?:\|\||&&|\?(?![.?]))/.test(near);
++}
++
++function findWordOccurrences(text, word) {
++  const re = new RegExp(`\\b${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'g');
++  const out = [];
++  let m;
++  while ((m = re.exec(text))) out.push(m.index);
++  return out;
++}
++
++function collectAliasesForVar(body, varName, aliasSet) {
++  let changed = true;
++  while (changed) {
++    changed = false;
++    const re = /(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*(?::[^=;]+)?=\s*([^;\n]+)/g;
++    let m;
++    while ((m = re.exec(body))) {
++      const lhs = m[1];
++      const rhs = m[2];
++      if (aliasSet.has(lhs)) continue;
++      for (const a of aliasSet) {
++        if (new RegExp(`\\b${a.replace(/[.$]/g, '\\$&')}\\b`).test(rhs)) { aliasSet.add(lhs); changed = true; break; }
++      }
++    }
++  }
++}
++
++function analyzeNamedVarConsumption(body, varName) {
++  if (!body || !varName || !/^[A-Za-z_$][\w$]*$/.test(varName)) return { consumed: false, evidence: [] };
++  const aliases = new Set([varName]);
++  collectAliasesForVar(body, varName, aliases);
++  const evidence = [];
++  for (const a of aliases) {
++    for (const idx of findWordOccurrences(body, a)) {
++      // 跳过形如 const a = ... 的声明左值
++      const before = body.slice(Math.max(0, idx - 24), idx);
++      if (/(?:const|let|var)\s*$/.test(before)) continue;
++      // 跳过声明行本身作为 RHS 的简单别名赋值（alias 传播已处理）
++      const lineStart = body.lastIndexOf('\n', idx) + 1;
++      const lineEndRaw = body.indexOf('\n', idx);
++      const lineEnd = lineEndRaw < 0 ? body.length : lineEndRaw;
++      const line = body.slice(lineStart, lineEnd);
++      const rhsAliasDecl = new RegExp(`^\\s*(?:const|let|var)\\s+[A-Za-z_$][\\w$]*\\s*(?::[^=]+)?=\\s*[^=]*\\b${a}\\b`).test(line);
++      const isDeclarationOfAlias = /^\s*(?:const|let|var)\s+[A-Za-z_$][\w$]*/.test(line) && rhsAliasDecl;
++      if (isDeclarationOfAlias) continue;
++      if (meaningfulAround(body, idx, MEANINGFUL_RE)) {
++        evidence.push(line.trim().slice(0, 160));
++      }
++    }
++  }
++  return { consumed: evidence.length > 0, evidence: [...new Set(evidence)] };
+ }
+ 
+-function extractFieldsFromService(body, paramName) {
+-  const fields = new Set();
+-  if (!body || !paramName) return [];
+-  const p = paramName.replace(/[^A-Za-z0-9_$]/g, '');
+-  if (!p) return [];
+-  const directRe = new RegExp(`\\b${p}(?:\\?\\.|\\.)([A-Za-z_]\\w*)`, 'g');
+-  for (const m of body.matchAll(directRe)) fields.add(m[1]);
++function analyzePayloadFields(body, p) {
++  const fields = new Map();
++  const ensure = (name) => {
++    if (!fields.has(name)) fields.set(name, { name, read: true, consumed: false, aliases: new Set([name]), evidence: [] });
++    return fields.get(name);
++  };
++  if (!body || !p || !/^[A-Za-z_$][\w$]*$/.test(p)) return [];
++  const accessRe = new RegExp(`\\b${p}(?:\\?\\.|\\.)([A-Za-z_]\\w*)`, 'g');
++  let m;
++  while ((m = accessRe.exec(body))) ensure(m[1]);
++  // 解构 const { a, b: c } = payload
+   const destructRe = new RegExp(`(?:const|let|var)\\s*\\{([^}]*)\\}\\s*=\\s*${p}\\b`, 'g');
+-  for (const m of body.matchAll(destructRe)) {
+-    for (const part of m[1].split(',')) {
+-      const name = part.split(':')[0].trim().split('=')[0].trim();
+-      if (/^[A-Za-z_]\w*$/.test(name)) fields.add(name);
++  while ((m = destructRe.exec(body))) {
++    for (const part of splitParamsList(m[1])) {
++      const cleaned = part.split('=')[0].trim();
++      const dm = /^([A-Za-z_$][\w$]*)(?:\s*:\s*([A-Za-z_$][\w$]*))?$/.exec(cleaned);
++      if (!dm) continue;
++      const f = ensure(dm[1]);
++      f.aliases.add(dm[2] || dm[1]);
++    }
++  }
++  // 别名传播：const x = toId(payload.id) / const stored = { a: payload.a }
++  for (const f of fields.values()) {
++    const accessWord = `${p}.${f.name}`;
++    let changed = true;
++    while (changed) {
++      changed = false;
++      const re = /(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*(?::[^=;]+)?=\s*([^;\n]+)/g;
++      let dm;
++      while ((dm = re.exec(body))) {
++        const lhs = dm[1];
++        const rhs = dm[2];
++        if (f.aliases.has(lhs)) continue;
++        const usesField = new RegExp(`\\b${p}(?:\\?\\.|\\.)${f.name}\\b`).test(rhs)
++          || [...f.aliases].some((a) => new RegExp(`\\b${a}\\b`).test(rhs));
++        if (usesField) { f.aliases.add(lhs); changed = true; }
++      }
++    }
++  }
++  // 判定实际消费：直接访问或别名在业务语境（return / db.query / if / JSON.stringify / SQL）中出现
++  for (const f of fields.values()) {
++    const accessRe2 = new RegExp(`\\b${p}(?:\\?\\.|\\.)${f.name}\\b`, 'g');
++    const evidence = [];
++    const occurrences = [];
++    let am;
++    while ((am = accessRe2.exec(body))) occurrences.push({ idx: am.index, word: `${p}.${f.name}` });
++    for (const a of f.aliases) {
++      const reA = new RegExp(`\\b${a}\\b`, 'g');
++      let mm;
++      while ((mm = reA.exec(body))) occurrences.push({ idx: mm.index, word: a });
++    }
++    for (const occ of occurrences) {
++      const lineStart = body.lastIndexOf('\n', occ.idx) + 1;
++      const lineEndRaw = body.indexOf('\n', occ.idx);
++      const lineEnd = lineEndRaw < 0 ? body.length : lineEndRaw;
++      const line = body.slice(lineStart, lineEnd);
++      // 跳过 `const x = ...payload.field...` 的纯别名声明行（下一行/后续使用才作数）
++      const isAliasDecl = /^\s*(?:const|let|var)\s+[A-Za-z_$][\w$]*\s*(?::[^=]+)?=\s*/.test(line)
++        && [...f.aliases].some((a) => new RegExp(`\\b${a}\\b`).test(line.split('=').slice(1).join('=')))
++        && !/\.query\s*\(|return\b|throw\b/.test(line);
++      if (isAliasDecl) continue;
++      if (meaningfulAround(body, occ.idx, MEANINGFUL_RE) || /\.query\s*\(|JSON\.stringify\s*\(|\breturn\b/.test(body.slice(Math.max(0, occ.idx - 500), Math.min(body.length, occ.idx + 500)))) {
++        if (meaningfulAround(body, occ.idx, MEANINGFUL_RE)) {
++          evidence.push(line.trim().slice(0, 160));
++          break;
++        }
++      }
+     }
++    if (evidence.length) { f.consumed = true; f.evidence = [...new Set(evidence)]; }
++    delete f.aliases;
+   }
+-  return [...fields].sort();
++  return [...fields.values()].sort((a, b) => a.name.localeCompare(b.name));
+ }
+ 
+ function extractHandlerParams(handlerText, method, serviceFields) {
+@@ -452,12 +862,11 @@ function extractHandlerParams(handlerText, method, serviceFields) {
+   add(pathParams, handlerText, /\b(?:req\.params|params)(?:\?\.|\.)([A-Za-z_]\w*)/g);
+   for (const m of handlerText.matchAll(/const\s*\{([^}]*)\}\s*=\s*(req\.query|req\.body|req\.params|query|body|payload)\b/g)) {
+     const target = /query/.test(m[2]) ? query : /params/.test(m[2]) ? pathParams : body;
+-    for (const p of m[1].split(',')) {
++    for (const p of splitParamsList(m[1])) {
+       const n = p.split(':')[0].trim().split('=')[0].trim();
+       if (/^[A-Za-z_]\w*$/.test(n)) target.add(n);
+     }
+   }
+-  // multipart 中间件 .single('file') / .array('files') / .fields([...])
+   const multipart = new Set();
+   for (const m of handlerText.matchAll(/\.(?:single|array)\(\s*['"]([A-Za-z_]\w*)['"]\s*\)/g)) multipart.add(m[1]);
+   if (/req\.file\b/.test(handlerText) && multipart.size === 0) multipart.add('file');
+@@ -465,6 +874,150 @@ function extractHandlerParams(handlerText, method, serviceFields) {
+   return { query: [...query].sort(), body: [...body].sort(), path: [...pathParams].sort(), multipart: [...multipart].sort() };
+ }
+ 
++function findServiceFunction(rootDir, fnName) {
++  const svcDir = path.join(rootDir, 'server', 'services');
++  if (!fs.existsSync(svcDir)) return null;
++  for (const f of fs.readdirSync(svcDir)) {
++    if (!f.endsWith('.js')) continue;
++    const full = path.join(svcDir, f);
++    let src = '';
++    try { src = fs.readFileSync(full, 'utf8'); } catch (_) { continue; }
++    if (!new RegExp(`(?:async\\s+)?function\\s+${fnName}\\s*\\(`).test(src)) continue;
++    const fn = extractFunctionBody(src, fnName);
++    if (fn) return { file: `server/services/${f}`, source: src, fn };
++  }
++  return null;
++}
++
++function analyzeServiceCallUsage(rootDir, svcPath, fnName, handlerText, callIndex, callOpen) {
++  let svcSource = '';
++  try { svcSource = fs.readFileSync(svcPath, 'utf8'); } catch (_) { return null; }
++  const fn = extractFunctionBody(svcSource, fnName);
++  if (!fn) return { function: fnName, found: false, payload_param: null, declared_fields: [], consumed_fields: [], unconsumed_fields: [], forwarding: null, scalar_consumption: {} };
++  const split = splitTopLevelArgs(handlerText, callOpen);
++  const args = split.args || [];
++  const lastParamRaw = fn.params.length ? fn.params[fn.params.length - 1] : '';
++  const lastParamNameRaw = lastParamRaw.split('=')[0].trim();
++  const isDestructured = lastParamNameRaw.startsWith('{');
++  const payloadArg = args.length ? args[args.length - 1] : '';
++  const payloadArgStrip = stripOuterParens(payloadArg);
++  const result = {
++    function: fnName,
++    found: true,
++    raw_args: args,
++    payload_param: lastParamNameRaw,
++    payload_arg: payloadArgStrip,
++    declared_fields: [],
++    consumed_fields: [],
++    unconsumed_fields: [],
++    forwarding: { mode: 'unknown', passthrough: false, forwarded_keys: [], source_map: {}, overwritten: [], dropped: [] },
++    scalar_consumption: {},
++    arg_bindings: [],
++  };
++
++  // 绑定所有 handler 实参到 service 形参：记录 body/query 字段直接作为实参传入的情况
++  for (let i = 0; i < fn.params.length; i += 1) {
++    const prm = fn.params[i].split('=')[0].trim();
++    const arg = args[i] || '';
++    const refs = [];
++    for (const rm of arg.matchAll(/\b(?:req\.body|req\.query|body|q|payload)(?:\?\.|\.)([A-Za-z_]\w*)/g)) refs.push(rm[1]);
++    const binding = { index: i, param: prm, arg: arg.trim(), referenced_fields: [...new Set(refs)], consumed: false, param_name: null };
++    if (/^[A-Za-z_$][\w$]*$/.test(prm)) {
++      binding.param_name = prm;
++      if (refs.length) {
++        const c = analyzeNamedVarConsumption(fn.body, prm);
++        binding.consumed = c.consumed;
++        binding.evidence = c.evidence;
++        result.scalar_consumption[prm] = binding;
++      }
++    } else if (prm.startsWith('{')) {
++      const dfields = parseDestructuredParams(prm) || [];
++      binding.param_name = dfields.map((d) => d.field).join(',');
++      binding.destructured_fields = dfields;
++      // handler 对象属性映射到 service 解构参数
++      const obj = objectLiteralAt(arg);
++      if (obj) {
++        const props = parseObjectProps(obj);
++        for (const d of dfields) {
++          const prop = props.find((p) => p.name === d.field);
++          if (prop) {
++            const srcFields = [...prop.value.matchAll(/\b(?:req\.body|req\.query|body|q|payload)(?:\?\.|\.)([A-Za-z_]\w*)/g)].map((x) => x[1]);
++            const c = analyzeNamedVarConsumption(fn.body, d.varName);
++            result.arg_bindings.push({ param_field: d.field, arg_prop: prop.name, source_fields: srcFields, consumed: c.consumed, evidence: c.evidence });
++          }
++        }
++      }
++    }
++    result.arg_bindings.push(binding);
++  }
++
++  // 解析 payload 形参（最后一个形参）
++  if (isDestructured) {
++    const dfields = parseDestructuredParams(lastParamRaw) || [];
++    for (const d of dfields) {
++      const c = analyzeNamedVarConsumption(fn.body, d.varName);
++      result.declared_fields.push({ name: d.field, read: true, consumed: c.consumed, evidence: c.evidence });
++    }
++  } else if (/^[A-Za-z_$][\w$]*$/.test(lastParamNameRaw)) {
++    const pName = lastParamNameRaw;
++    const payloadFields = analyzePayloadFields(fn.body, pName);
++    // 若 handler 实参是标量（非透传对象/对象字面量），按标量变量分析消费
++    const argObj = objectLiteralAt(payloadArgStrip);
++    const isWholeObjectPass = /^(?:[A-Za-z_$][\w$]*|req\.(?:body|query)|\{\})$/.test(payloadArgStrip) || !!argObj;
++    if (!isWholeObjectPass || /^(?:id|record_id|q\.id|q\.record_id)$/.test(payloadArgStrip)) {
++      const cVar = analyzeNamedVarConsumption(fn.body, pName);
++      result.scalar_consumption[pName] = { param: pName, arg: payloadArgStrip, consumed: cVar.consumed, evidence: cVar.evidence };
++    }
++    for (const f of payloadFields) result.declared_fields.push(f);
++  }
++
++  // Handler 转发分析（仅针对最后一个 payload 实参）
++  const bodyAliases = /\b(?:body|q|payload)\b/.test(handlerText);
++  const argObj = objectLiteralAt(payloadArgStrip);
++  if (argObj) {
++    const props = parseObjectProps(argObj);
++    result.forwarding.mode = 'object_literal';
++    result.forwarding.forwarded_keys = props.map((p) => p.name);
++    for (const p of props) {
++      const srcRefs = [...p.value.matchAll(/\b(?:req\.body|req\.query|body|q|payload)(?:\?\.|\.)([A-Za-z_]\w*)/g)].map((x) => x[1]);
++      result.forwarding.source_map[p.name] = srcRefs;
++      if (srcRefs.length === 0) result.forwarding.overwritten.push(p.name);
++      if (srcRefs.length > 0 && !srcRefs.includes(p.name)) result.forwarding.mapping_mismatch = result.forwarding.mapping_mismatch || {};
++      if (srcRefs.length > 0 && !srcRefs.includes(p.name)) result.forwarding.mapping_mismatch[p.name] = srcRefs;
++    }
++  } else if (/^(?:body|q|payload|req\.body|req\.query)$/.test(payloadArgStrip) || /^(?:q|body)$/.test(payloadArgStrip)) {
++    result.forwarding.mode = 'passthrough';
++    result.forwarding.passthrough = true;
++  } else {
++    result.forwarding.mode = 'expression';
++    result.forwarding.expression = payloadArgStrip;
++  }
++  // 检测 handler 对 body/q 字段覆盖赋值：body.x = ...（排除 ===/=> 与简单重命名）
++  const overwriteRe = /\b(?:body|q|payload|req\.body|req\.query)(?:\?\.|\.)([A-Za-z_]\w*)\s*=(?!=)/g;
++  let om;
++  while ((om = overwriteRe.exec(handlerText))) {
++    const field = om[1];
++    // 若赋值右侧不是同一字段（例如 body.x = body.x 归一化）则记为覆盖
++    const lineStart = handlerText.lastIndexOf('\n', om.index) + 1;
++    const lineEndRaw = handlerText.indexOf('\n', om.index);
++    const line = handlerText.slice(lineStart, lineEndRaw < 0 ? handlerText.length : lineEndRaw);
++    const rhs = line.slice(line.indexOf(om[0]) + om[0].length);
++    if (!new RegExp(`\\b(?:body|q|payload|req\\.body|req\\.query)(?:\\?\\.|\\.)${field}\\b`).test(rhs)) {
++      if (!result.forwarding.overwritten.includes(field)) result.forwarding.overwritten.push(field);
++    }
++  }
++
++  result.declared_fields = [...new Map(result.declared_fields.map((f) => [f.name, f])).values()];
++  result.consumed_fields = result.declared_fields.filter((f) => f.consumed).map((f) => f.name);
++  result.unconsumed_fields = result.declared_fields.filter((f) => !f.consumed).map((f) => f.name);
++  result.declared_field_names = result.declared_fields.map((f) => f.name);
++  return result;
++}
++
++/* ------------------------------------------------------------------ */
++/* Express 路由解析                                                     */
++/* ------------------------------------------------------------------ */
++
+ function collectExpressV1Routes(rootDir) {
+   const routesDir = path.join(rootDir, 'server', 'routes');
+   const entryPath = path.join(routesDir, 'mobileV1.js');
+@@ -490,7 +1043,6 @@ function collectExpressV1Routes(rootDir) {
+     ],
+   };
+ 
+-  // 解析 service alias -> 文件
+   const serviceAliases = {};
+   for (const m of entry.matchAll(/(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*require\(\s*['"](\.\.\/services\/[^'"]+)['"]\s*\)/g)) serviceAliases[m[1]] = m[2];
+ 
+@@ -508,7 +1060,6 @@ function collectExpressV1Routes(rootDir) {
+     const routeRe = /router\.(get|post|put|patch|delete)\s*\(\s*['"]([^'"]+)['"]\s*,/g;
+     let rm;
+     while ((rm = routeRe.exec(text))) routeDefs.push({ method: rm[1].toUpperCase(), routePath: rm[2], start: rm.index, bodyStart: rm.index + rm[0].length });
+-    // 本文件 service alias（如 const svc = require('../services/mobileV1OpsService')）
+     const localAliases = { ...serviceAliases };
+     for (const am of text.matchAll(/(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*require\(\s*['"](\.\.\/services\/[^'"]+)['"]\s*\)/g)) localAliases[am[1]] = am[2];
+     for (let i = 0; i < routeDefs.length; i += 1) {
+@@ -517,41 +1068,131 @@ function collectExpressV1Routes(rootDir) {
+       const fullPath = joinRoute('/api/mobile/v1', mountPrefix, def.routePath);
+       const pathParams = [...def.routePath.matchAll(/:([A-Za-z_]\w*)/g)].map((x) => x[1]);
+       const serviceCalls = [];
++      const serviceAnalyses = [];
+       const serviceFields = { query: [], body: [], path: [] };
+-      for (const sm of handlerText.matchAll(/\b([A-Za-z_$][\w$]*)\.([A-Za-z_$][\w$]*)\s*\(/g)) {
++      const directPathParamLinks = [];
++
++      // 1) svcAlias.fn(...) 形式
++      const smRe = /\b([A-Za-z_$][\w$]*)\.([A-Za-z_$][\w$]*)\s*\(/g;
++      let sm;
++      while ((sm = smRe.exec(handlerText))) {
+         const alias = sm[1];
+         if (!localAliases[alias]) continue;
+         const mod = localAliases[alias];
+         const svcPath = path.resolve(routesDir, mod.endsWith('.js') ? mod : mod + '.js');
+         const fnName = sm[2];
++        const callOpen = sm.index + sm[0].length - 1;
+         serviceCalls.push(`${path.basename(svcPath, '.js')}.${fnName}`);
+         try {
+-          const svcSource = fs.readFileSync(svcPath, 'utf8');
+-          const fn = extractFunctionBody(svcSource, fnName);
+-          if (fn && fn.params.length) {
+-            const p = fn.params[fn.params.length - 1];
+-            const fields = extractFieldsFromService(fn.body, p);
+-            const allowedQuery = new Set([...pathParams, ...handlerText.matchAll(/\bq\.([A-Za-z_]\w*)/g)].map((x) => x[1]));
+-            for (const f of fields) {
+-              if (def.method === 'GET') serviceFields.query.push(f);
+-              else serviceFields.body.push(f);
+-            }
+-            // 若 handler 显式把 q.id/record_id 作为参数传入（getHazardDetail），也归入 query
+-            if (def.method === 'GET') for (const qm of handlerText.matchAll(/\bq\.([A-Za-z_]\w*)/g)) serviceFields.query.push(qm[1]);
+-          }
++          const usage = analyzeServiceCallUsage(rootDir, svcPath, fnName, handlerText, sm.index, callOpen);
++          if (usage) serviceAnalyses.push(usage);
+         } catch (_) { /* service 源不可读时保留调用名，参数核验将 fail-closed */ }
+       }
+-      // 直接业务函数调用（profile/attachments/activities）
+-      for (const dm of handlerText.matchAll(/\b(createActivityWithOutbox|uploadAttachment|getAttachmentDownloadUrl|resolveMobileCapabilities|changePassword|getPermissionsForRole|hasAnyPermission)\s*\(/g)) {
+-        serviceCalls.push(dm[1]);
++
++      // 2) 直接业务函数调用（profile/attachments/activities）
++      const directFnRe = /\b(createActivityWithOutbox|uploadAttachment|getAttachmentDownloadUrl|resolveMobileCapabilities|changePassword|getPermissionsForRole|hasAnyPermission)\s*\(/g;
++      let dm;
++      while ((dm = directFnRe.exec(handlerText))) {
++        const fnName = dm[1];
++        serviceCalls.push(fnName);
++        const callOpen = dm.index + dm[0].length - 1;
++        const found = findServiceFunction(rootDir, fnName);
++        if (!found) continue;
++        const args = splitTopLevelArgs(handlerText, callOpen).args || [];
++        const firstArg = args[0] || '';
++        const obj = objectLiteralAt(firstArg);
++        const analysis = {
++          function: fnName, found: true, direct_call: true, declared_fields: [], consumed_fields: [], unconsumed_fields: [],
++          forwarding: { mode: obj ? 'object_literal' : 'expression', forwarded_keys: [], source_map: {}, overwritten: [], dropped: [] },
++          arg_bindings: [],
++        };
++        const dfields = parseDestructuredParams(found.fn.params[0] || '') || [];
++        if (obj && dfields.length) {
++          const props = parseObjectProps(obj);
++          for (const d of dfields) {
++            const prop = props.find((p) => p.name === d.field);
++            if (!prop) {
++              analysis.declared_fields.push({ name: d.field, read: true, consumed: false, evidence: [] });
++              continue;
++            }
++            analysis.forwarding.forwarded_keys.push(prop.name);
++            const srcRefs = [...prop.value.matchAll(/\b(?:req\.body|req\.query|req\.params|body|q|params|payload)(?:\?\.|\.)([A-Za-z_]\w*)/g)].map((x) => x[1]);
++            analysis.forwarding.source_map[prop.name] = srcRefs;
++            const c = analyzeNamedVarConsumption(found.fn.body, d.varName);
++            analysis.declared_fields.push({ name: d.field, read: true, consumed: c.consumed, evidence: c.evidence });
++            if (srcRefs.length) directPathParamLinks.push({ service: fnName, service_param: d.field, service_var: d.varName, source_fields: srcRefs, consumed: c.consumed, evidence: c.evidence, arg_value: prop.value });
++          }
++        } else if (!obj && /^[A-Za-z_$][\w$]*$/.test(firstArg.trim())) {
++          // 直接标量传参
++          const c = analyzeNamedVarConsumption(found.fn.body, found.fn.params[0]);
++          analysis.declared_fields.push({ name: found.fn.params[0], read: true, consumed: c.consumed, evidence: c.evidence });
++        }
++        analysis.declared_field_names = analysis.declared_fields.map((f) => f.name);
++        analysis.consumed_fields = analysis.declared_fields.filter((f) => f.consumed).map((f) => f.name);
++        analysis.unconsumed_fields = analysis.declared_fields.filter((f) => !f.consumed).map((f) => f.name);
++        serviceAnalyses.push(analysis);
+       }
++
+       const uniqueCalls = [...new Set(serviceCalls)];
+       const parsed = extractHandlerParams(handlerText, def.method, serviceFields);
+       const bodyParams = new Set(parsed.body);
+       const queryParams = new Set(parsed.query);
++
++      // 合并 service 声明/消费字段
++      const declared = new Map();
++      for (const an of serviceAnalyses) {
++        for (const f of (an.declared_fields || [])) {
++          if (!declared.has(f.name)) declared.set(f.name, { name: f.name, consumed: false, evidence: [] });
++          const d = declared.get(f.name);
++          d.consumed = d.consumed || !!f.consumed;
++          d.evidence = [...new Set([...(d.evidence || []), ...(f.evidence || [])])];
++        }
++      }
++      const serviceDeclaredNames = [...declared.keys()];
++      const serviceConsumedNames = [...declared.values()].filter((f) => f.consumed).map((f) => f.name);
++      for (const f of serviceDeclaredNames) {
++        if (def.method === 'GET') serviceFields.query.push(f);
++        else serviceFields.body.push(f);
++      }
++      if (def.method === 'GET') for (const qm of handlerText.matchAll(/\bq\.([A-Za-z_]\w*)/g)) serviceFields.query.push(qm[1]);
++
++      // Handler 直接作为 service 标量实参传递的字段：已由 arg_bindings 判定 consumed
++      const handlerArgEvaluated = new Map(); // field -> consumed
++      let forwardedPassthrough = false;
++      const forwardedObjectKeys = new Set();
++      const overwrittenFields = new Set();
++      let droppedFromObjectLiteral = false;
++      for (const an of serviceAnalyses) {
++        if (an.forwarding) {
++          if (an.forwarding.passthrough) forwardedPassthrough = true;
++          if (an.forwarding.mode === 'object_literal') droppedFromObjectLiteral = true;
++          for (const k of an.forwarding.forwarded_keys || []) forwardedObjectKeys.add(k);
++          for (const k of an.forwarding.overwritten || []) overwrittenFields.add(k);
++        }
++        for (const b of an.arg_bindings || []) {
++          if (b.param_field) {
++            for (const sf of b.source_fields || []) handlerArgEvaluated.set(sf, (handlerArgEvaluated.get(sf) || false) || !!b.consumed);
++          } else if (b.param_name) {
++            for (const sf of b.referenced_fields || []) handlerArgEvaluated.set(sf, (handlerArgEvaluated.get(sf) || false) || !!b.consumed);
++          }
++        }
++      }
++      // 直接函数调用对象属性中引用的 body/query 字段
++      for (const an of serviceAnalyses) {
++        if (!an.direct_call) continue;
++        for (const link of directPathParamLinks) {
++          if (link.service !== an.function) continue;
++          for (const sf of link.source_fields) {
++            if (link.arg_value && /\breq\.(?:body|query|params)\b/.test(link.arg_value)) {
++              handlerArgEvaluated.set(sf, (handlerArgEvaluated.get(sf) || false) || !!link.consumed);
++            }
++          }
++        }
++      }
++
+       const bodyAcceptsAny = def.method !== 'GET' && /\b(?:req\.body|body|payload)\b/.test(handlerText);
+-      if (def.method === 'GET') for (const f of bodyParams) { queryParams.add(f); } // 理论上 GET 不应读 body；若读则视作异常保留
+-      // 业务处理证据：业务 Service 调用或 DB 查询；空 handler / 仅 res.json 不算业务处理
++      if (def.method === 'GET') for (const f of bodyParams) queryParams.add(f);
++
+       const hasServiceCall = uniqueCalls.some((c) => !c.startsWith('getPermissionsForRole') && !c.startsWith('hasAnyPermission'));
+       const hasBusinessHandler = hasServiceCall || /\b(?:db|pool)\.query\s*\(/.test(handlerText);
+       const authIndicators = [];
+@@ -559,6 +1200,48 @@ function collectExpressV1Routes(rootDir) {
+         if (pat.test(handlerText)) authIndicators.push(pat.source);
+       }
+       const permissionCodes = [...new Set([...handlerText.matchAll(/['"](hse:[a-z0-9:_-]+)['"]/g)].map((m) => m[1]))];
++
++      // 路径参数 -> handler -> Service 追踪
++      const pathParamTrace = pathParams.map((p) => {
++        const escaped = p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
++        const destructuredParams = new RegExp(`\\{[^}]*\\b${escaped}\\b[^}]*\\}\\s*=\\s*req\\.params\\b`).test(handlerText);
++        const directRead = new RegExp(`(?:req\\.params|params)(?:\\?\\.|\\.)${escaped}\\b`).test(handlerText);
++        const handlerRead = destructuredParams || directRead;
++        const passedInSvcArgs = serviceAnalyses.some((an) => (an.raw_args || []).some((arg) => new RegExp(`(?:req\\.params|params)(?:\\?\\.|\\.)${escaped}\\b`).test(arg)))
++          || new RegExp(`(?:svc|service|[A-Za-z_$][\\w$]*)\\.[A-Za-z_$][\\w$]*\\s*\\([^)]*(?:req\\.params|params)(?:\\?\\.|\\.)${escaped}\\b`).test(handlerText)
++          || new RegExp(`(?:uploadAttachment|getAttachmentDownloadUrl|createActivityWithOutbox|changePassword)\\s*\\([^)]*(?:req\\.params|params)(?:\\?\\.|\\.)${escaped}\\b`).test(handlerText)
++          || new RegExp(`(?:svc|service|[A-Za-z_$][\\w$]*)\\.[A-Za-z_$][\\w$]*\\s*\\([^)]*(?:req\\.params|params)\\b(?!\\s*\\?)`).test(handlerText);
++        // 从 directPathParamLinks 查找具体服务消费
++        let serviceConsumed = false;
++        let serviceFunction = null;
++        let serviceParam = null;
++        for (const link of directPathParamLinks) {
++          if ((link.source_fields || []).includes(p) && link.consumed) {
++            serviceConsumed = true; serviceFunction = link.service; serviceParam = link.service_param; break;
++          }
++        }
++        if (!serviceConsumed) {
++          // 通用 svc.fn 调用：若实参包含 req.params.p，检查该 service 最后一个形参的消费
++          for (let k = 0; k < serviceAnalyses.length; k += 1) {
++            const an = serviceAnalyses[k];
++            if (an.direct_call || !an.found) continue;
++            if (new RegExp(`(?:req\\.params|params)(?:\\?\\.|\\.)${escaped}\\b`).test(an.payload_arg || '') || /^(?:req\.params|params)$/.test(String(an.payload_arg || '').trim())) {
++              const consumed = an.scalar_consumption && Object.values(an.scalar_consumption).some((x) => x.consumed)
++                || an.consumed_fields.length > 0;
++              if (consumed) { serviceConsumed = true; serviceFunction = an.function; serviceParam = an.payload_param; break; }
++            }
++          }
++        }
++        return {
++          param: p,
++          handler_read: handlerRead,
++          passed_to_service: passedInSvcArgs || directPathParamLinks.some((l) => (l.source_fields || []).includes(p)),
++          service_consumed: serviceConsumed,
++          service_function: serviceFunction,
++          service_param: serviceParam,
++        };
++      });
++
+       routes.push({
+         method: def.method,
+         path: fullPath,
+@@ -577,11 +1260,34 @@ function collectExpressV1Routes(rootDir) {
+         auth_ok: rootMounted && globalAuthBeforeMount && routerGuard,
+         auth_indicators: [...new Set(authIndicators)],
+         permission_codes: permissionCodes,
++        // FIX05: 参数消费证据
++        service_fields_declared: serviceDeclaredNames.sort(),
++        service_fields_consumed: serviceConsumedNames.sort(),
++        service_fields_unconsumed: serviceDeclaredNames.filter((f) => !serviceConsumedNames.includes(f)).sort(),
++        handler_forwarding: {
++          passthrough: forwardedPassthrough,
++          object_literal: droppedFromObjectLiteral,
++          forwarded_keys: [...forwardedObjectKeys].sort(),
++          overwritten: [...overwrittenFields].sort(),
++          handler_arg_evaluated: Object.fromEntries(handlerArgEvaluated),
++        },
++        path_param_trace: pathParamTrace,
++        service_analyses: serviceAnalyses.map((a) => ({
++          function: a.function,
++          found: a.found,
++          payload_param: a.payload_param,
++          payload_arg: a.payload_arg,
++          declared_fields: a.declared_fields,
++          consumed_fields: a.consumed_fields,
++          unconsumed_fields: a.unconsumed_fields,
++          forwarding: a.forwarding,
++          scalar_consumption: a.scalar_consumption,
++          arg_bindings: a.arg_bindings,
++        })),
+       });
+     }
+   };
+   for (const mnt of mounts) parseRouteFile(mnt.mod, mnt.prefix);
+-  // 若 mobileV1.js 直接定义路由（无子路由挂载）也纳入
+   if (mounts.length === 0) parseRouteFile('mobileV1.js', '');
+   return routes;
+ }
+@@ -594,6 +1300,10 @@ function routePatternToRegex(routePath) {
+   return new RegExp(`^${escaped}$`);
+ }
+ 
++/* ------------------------------------------------------------------ */
++/* 契约审计主逻辑                                                       */
++/* ------------------------------------------------------------------ */
++
+ function audit(rootDir) {
+   const expressRoutes = collectExpressV1Routes(rootDir);
+   const routeMatchers = expressRoutes.map((r) => ({ ...r, re: routePatternToRegex(r.path) }));
+@@ -606,56 +1316,165 @@ function audit(rootDir) {
+     const methodMatches = pathMatches.filter((r) => r.method === c.method);
+     const mismatches = [];
+     const parameterWarnings = [];
++    const parameterClassifications = [];
+     let matchedRoute = methodMatches[0] || null;
++
++    if (c.dynamic_unresolved) mismatches.push(`DYNAMIC_UNRESOLVED:${(c.unresolved_expressions || []).join('|')}`);
+     if (pathMatches.length === 0) mismatches.push('path_not_registered');
+     else if (methodMatches.length === 0) mismatches.push(`method_mismatch(available=${[...new Set(pathMatches.map((r) => r.method))].join(',')})`);
++
+     if (matchedRoute) {
+       if (!matchedRoute.mounted) mismatches.push('route_not_mounted');
+       if (!matchedRoute.business_handler) mismatches.push('no_business_handler');
+       if (!matchedRoute.auth_ok) mismatches.push('auth_chain_missing');
+-      const routePathParams = new Set(matchedRoute.path_params);
+-      const callPathParams = new Set(c.pathname.match(/\/:([A-Za-z_]\w*)/g)?.map((s) => s.slice(2)) || []);
+-      for (const p of routePathParams) if (callPathParams.size && !callPathParams.has(p)) mismatches.push(`path_param_name_mismatch:${p}`);
++
++      // 路径参数映射与消费核验
++      const routePathParams = matchedRoute.path_params || [];
++      const routeParamSet = new Set(routePathParams);
++      const callDyn = c.dynamic_params || [];
++      const callPathParamNames = new Set(c.dynamic_params.filter((d) => d.status === 'RESOLVED').map((d) => d.name));
++      if (callDyn.length > 0) {
++        // 动态参数与 Express 路由按 segment 顺序匹配
++        for (const p of routePathParams) {
++          if (!callPathParamNames.has(p)) mismatches.push(`path_param_name_mismatch:${p}`);
++        }
++        for (const d of callDyn) {
++          if (d.status !== 'RESOLVED') continue;
++          if (!routeParamSet.has(d.name)) mismatches.push(`path_param_name_mismatch:client:${d.name}`);
++        }
++        const traceMap = new Map((matchedRoute.path_param_trace || []).map((t) => [t.param, t]));
++        for (const p of routePathParams) {
++          if (!callPathParamNames.has(p)) continue;
++          const tr = traceMap.get(p);
++          if (!tr || !tr.handler_read) mismatches.push(`path_param_not_consumed:${p}`);
++          else if (!tr.passed_to_service) mismatches.push(`path_param_not_passed_to_service:${p}`);
++          else if (!tr.service_consumed) mismatches.push(`path_param_service_not_consumed:${p}`);
++        }
++      } else if (callPathParamNames.size > 0) {
++        // 正常不会走到：pathname 动态标记已放入 dynamic_params
++        for (const name of callPathParamNames) if (!routeParamSet.has(name)) mismatches.push(`path_param_name_mismatch:${name}`);
++      }
++
+       // 参数位置与名称
+       if (c.method === 'GET' && c.body_keys.length > 0) mismatches.push('parameter_location_mismatch:body_on_get');
+       if (c.method === 'POST' && c.query_keys.length > 0 && matchedRoute.query_params.length === 0) mismatches.push('parameter_location_mismatch:query_on_post');
+-      const rq = new Set(matchedRoute.query_params);
+-      const rb = new Set(matchedRoute.body_params);
+-      if (c.query_keys.length > 0 && rq.size > 0) {
+-        for (const k of c.query_keys) if (!rq.has(k)) parameterWarnings.push(`unused_query_parameter:${k}`);
+-        if (c.query_keys.every((k) => !rq.has(k))) mismatches.push('parameter_name_mismatch:query');
++
++      const routeQuery = new Set(matchedRoute.query_params || []);
++      const routeBody = new Set(matchedRoute.body_params || []);
++      const declared = new Set(matchedRoute.service_fields_declared || []);
++      const consumed = new Set(matchedRoute.service_fields_consumed || []);
++      const forwarding = matchedRoute.handler_forwarding || {};
++      const argEval = forwarding.handler_arg_evaluated || {};
++
++      const evaluateParam = (loc, key) => {
++        const declaredSet = loc === 'query' ? routeQuery : routeBody;
++        if (!declaredSet.has(key)) {
++          parameterWarnings.push(`unused_${loc}_parameter:${key}`);
++          return { consumed: false, mismatch: `unused_${loc}_parameter:${key}` };
++        }
++        const isServiceDeclared = declared.has(key);
++        const isServiceConsumed = consumed.has(key);
++        const isArgConsumed = argEval[key] === true;
++        // handler 对象字面量转发检查
++        if (forwarding.object_literal) {
++          if ((forwarding.overwritten || []).includes(key)) return { consumed: false, mismatch: `handler_parameter_overwritten:${key}` };
++          if (!(forwarding.forwarded_keys || []).includes(key) && isServiceDeclared) {
++            return { consumed: false, mismatch: `handler_parameter_dropped:${key}` };
++          }
++          if ((forwarding.forwarded_keys || []).includes(key) && isServiceDeclared && !isServiceConsumed) {
++            return { consumed: false, mismatch: `service_parameter_not_consumed:${key}` };
++          }
++        }
++        if ((forwarding.overwritten || []).includes(key)) return { consumed: false, mismatch: `handler_parameter_overwritten:${key}` };
++        if (isServiceDeclared) {
++          if (isServiceConsumed || isArgConsumed) return { consumed: true, mismatch: null };
++          return { consumed: false, mismatch: `service_parameter_not_consumed:${key}` };
++        }
++        if (isArgConsumed) return { consumed: true, mismatch: null };
++        // 只有 handler 读取/声明，既不在 service 声明中，也没有作为实参传递并消费
++        parameterWarnings.push(`handler_read_but_not_forwarded:${loc}:${key}`);
++        return { consumed: false, mismatch: `handler_parameter_dropped:${key}` };
++      };
++
++      // query 参数核验
++      for (const k of c.query_keys || []) {
++        const r = evaluateParam('query', k);
++        if (r.mismatch) {
++          if (c.query_keys.every((x) => !routeQuery.has(x))) {
++            if (!mismatches.includes(`parameter_name_mismatch:query`)) mismatches.push(`parameter_name_mismatch:query`);
++          } else {
++            mismatches.push(r.mismatch);
++          }
++          if (r.mismatch.startsWith('unused_query_parameter:')) parameterWarnings.push(r.mismatch);
++          else parameterWarnings.push(r.mismatch);
++        }
+       }
+-      if (c.body_keys.length > 0 && rb.size > 0) {
+-        for (const k of c.body_keys) if (!rb.has(k)) parameterWarnings.push(`unused_body_parameter:${k}`);
+-        if (c.body_keys.every((k) => !rb.has(k))) mismatches.push('parameter_name_mismatch:body');
++      // body 参数核验
++      for (const k of c.body_keys || []) {
++        const r = evaluateParam('body', k);
++        if (r.mismatch) {
++          if (c.body_keys.every((x) => !routeBody.has(x))) {
++            if (!mismatches.includes(`parameter_name_mismatch:body`)) mismatches.push(`parameter_name_mismatch:body`);
++            parameterWarnings.push(`unused_body_parameter:${k}`);
++          } else {
++            mismatches.push(r.mismatch);
++            if (r.mismatch.startsWith('unused_')) parameterWarnings.push(r.mismatch);
++          }
++        }
+       }
+-      if (c.body_keys.length > 0 && rb.size === 0 && !c.multipart && !matchedRoute.body_accepts_any) mismatches.push('parameter_location_mismatch:body_not_read_by_handler');
++      if (c.body_keys.length > 0 && routeBody.size === 0 && !c.multipart && !matchedRoute.body_accepts_any) mismatches.push('parameter_location_mismatch:body_not_read_by_handler');
+       if (matchedRoute.multipart_fields.length > 0 && matchedRoute.multipart_fields.includes('file') && !c.body_keys.includes('file') && !c.multipart) mismatches.push('parameter_location_mismatch:multipart_file_required');
++
++      // 未解决业务参数：Service 声明但未消费的字段（即使客户端本次未传，也说明契约存在业务参数缺口）
++      // 只有当客户端确实传了该字段时才阻断；客户端未传的字段单独保留风险提示。
+     }
++
+     const uniqueMismatches = [...new Set(mismatches)];
+     const uniqueWarnings = [...new Set(parameterWarnings)];
++    // 完整动态参数 -> Express 路由参数 -> service 映射
++    const routeTraceMap = new Map(((matchedRoute && matchedRoute.path_param_trace) || []).map((t) => [t.param, t]));
++    const dynamicParamMapping = (c.dynamic_params || []).map((d) => {
++      const tr = d.name ? routeTraceMap.get(d.name) : null;
++      return {
++        client_expression: d.expression,
++        client_param_name: d.name,
++        status: d.status,
++        http_path: c.pathname,
++        express_param: d.name && matchedRoute && (matchedRoute.path_params || []).includes(d.name) ? `:${d.name}` : null,
++        handler_read: tr ? !!tr.handler_read : false,
++        service_function: tr ? tr.service_function : null,
++        service_param: tr ? tr.service_param : null,
++        service_consumed: tr ? !!tr.service_consumed : false,
++      };
++    });
+     callMappings.push({
+       file: c.file,
+       line: c.line,
+       method: c.method,
+       pathname: c.pathname,
++      raw_path_expr: c.raw_path_expr,
+       call_kind: c.call_kind,
+       query_keys: c.query_keys,
+       body_keys: c.body_keys,
+       body_shape: c.body_shape,
+       path_params: c.path_params,
++      dynamic_params: c.dynamic_params || [],
++      dynamic_param_mapping: dynamicParamMapping,
++      dynamic_unresolved: !!c.dynamic_unresolved,
+       multipart: c.multipart,
+       matched_route: matchedRoute ? { method: matchedRoute.method, path: matchedRoute.path, file: matchedRoute.file } : null,
+       service_calls: matchedRoute ? matchedRoute.service_calls : [],
++      service_fields_declared: matchedRoute ? (matchedRoute.service_fields_declared || []) : [],
++      service_fields_consumed: matchedRoute ? (matchedRoute.service_fields_consumed || []) : [],
+       auth_chain: matchedRoute ? matchedRoute.auth_chain : [],
+       matched: uniqueMismatches.length === 0 && !!matchedRoute,
+       mismatches: uniqueMismatches,
+       parameter_warnings: uniqueWarnings,
++      parameter_classifications: parameterClassifications,
+     });
+   }
+ 
+-  const v1Paths = [...new Set(v1Customers(v1Calls))].sort();
+-  function v1Customers(list) { return list.map((c) => c.pathname); }
++  const v1Paths = [...new Set(v1Calls.map((c) => c.pathname))].sort();
+   const unmatchedPaths = [...new Set(callMappings.filter((m) => !m.matched).map((m) => m.pathname))].sort();
+   const interfaceMapping = expressRoutes.map((r) => {
+     const calls = callMappings.filter((m) => m.matched_route && m.matched_route.method === r.method && m.matched_route.path === r.path);
+@@ -671,6 +1490,11 @@ function audit(rootDir) {
+       body_accepts_any: r.body_accepts_any,
+       multipart_fields: r.multipart_fields,
+       service_calls: r.service_calls,
++      service_fields_declared: r.service_fields_declared,
++      service_fields_consumed: r.service_fields_consumed,
++      service_fields_unconsumed: r.service_fields_unconsumed,
++      handler_forwarding: r.handler_forwarding,
++      path_param_trace: r.path_param_trace,
+       auth_chain: r.auth_chain,
+       auth_indicators: r.auth_indicators,
+       permission_codes: r.permission_codes,
+@@ -679,8 +1503,21 @@ function audit(rootDir) {
+     };
+   }).sort((a, b) => a.path.localeCompare(b.path) || a.method.localeCompare(b.method));
+ 
++  const unresolvedBusinessIssues = [];
++  for (const m of callMappings) {
++    for (const mm of m.mismatches) unresolvedBusinessIssues.push({ file: m.file, line: m.line, method: m.method, pathname: m.pathname, issue: mm });
++  }
++  for (const r of expressRoutes) {
++    for (const f of (r.service_fields_unconsumed || [])) {
++      // 客户端未传、但服务声明未消费字段：作为风险列出，不阻断；若客户端有传，上方 mismatch 已阻断
++      const passedByClient = callMappings.some((m) => m.matched_route && m.matched_route.method === r.method && m.matched_route.path === r.path
++        && ((m.body_keys || []).includes(f) || (m.query_keys || []).includes(f)));
++      if (passedByClient) unresolvedBusinessIssues.push({ route: `${r.method} ${r.path}`, issue: `service_parameter_not_consumed:${f}`, blocking: true });
++    }
++  }
++
+   return {
+-    schema: 'hse.miniprogram-mobile-contract-audit.v3',
++    schema: 'hse.miniprogram-mobile-contract-audit.v4',
+     existing_express_v1_routes: expressRoutes.map((r) => `${r.method} ${r.path}`),
+     express_v1_route_count: expressRoutes.length,
+     express_v1_routes: expressRoutes,
+@@ -697,7 +1534,8 @@ function audit(rootDir) {
+     unmatched_calls: callMappings.filter((m) => !m.matched),
+     contract_violations: callMappings.filter((m) => !m.matched).map((m) => ({ file: m.file, line: m.line, method: m.method, pathname: m.pathname, mismatches: m.mismatches })),
+     parameter_warnings: callMappings.filter((m) => m.parameter_warnings.length > 0).map((m) => ({ file: m.file, line: m.line, method: m.method, pathname: m.pathname, warnings: m.parameter_warnings })),
+-    cutover_ready: legacy.length === 0 && v1Calls.length > 0 && callMappings.every((m) => m.matched),
++    unresolved_business_issues: unresolvedBusinessIssues,
++    cutover_ready: legacy.length === 0 && v1Calls.length > 0 && callMappings.every((m) => m.matched) && unresolvedBusinessIssues.length === 0,
+   };
+ }
+ 
+@@ -715,4 +1553,4 @@ if (require.main === module) {
+   process.stdout.write(text);
+   process.exit(report.cutover_ready ? 0 : 1);
+ }
+-module.exports = { audit, collectExpressV1Routes, collectMiniProgramCalls };
+\ No newline at end of file
++module.exports = { audit, collectExpressV1Routes, collectMiniProgramCalls };
+diff --git a/server/services/mobileV1OpsService.js b/server/services/mobileV1OpsService.js
+index 8cf2808..7e6a81e 100644
+--- a/server/services/mobileV1OpsService.js
++++ b/server/services/mobileV1OpsService.js
+@@ -211,6 +211,9 @@ async function submitPatrol(db, actor, payload = {}) {
+     is_violation: isVio ? '是' : '否',
+     violation_desc: String(payload.violation_desc || payload.violation || ''),
+     violation_people: String(payload.violation_people || payload.person_name || ''),
++    violation_sex: String(payload.violation_sex || '').slice(0, 16),
++    violation_age: String(payload.violation_age == null ? '' : payload.violation_age).slice(0, 16),
++    violation_job: String(payload.violation_job || '').slice(0, 100),
+     inspection_time: String(payload.inspection_time || payload.inspection_time_local || now),
+     source: String(payload.source || '上报'),
+     photo_taken: payload.photo_taken === true || photos.length > 0,
+@@ -535,6 +538,7 @@ async function submitHazard(db, actor, payload = {}) {
+     risk_level: String(payload.risk_level || '').slice(0, 100),
+     latitude: payload.latitude != null ? String(payload.latitude) : '',
+     longitude: payload.longitude != null ? String(payload.longitude) : '',
++    ai_raw: String(payload.ai_raw || '').slice(0, 4000),
+     photo_tokens: tokens,
+   };
+   const ins = await db.query(
+@@ -544,7 +548,7 @@ async function submitHazard(db, actor, payload = {}) {
+        checker, responsible_dept, ai_fill, created_at, updated_at)
+      VALUES ($1, COALESCE($2::date, CURRENT_DATE), $3, $4, $5, $6, $7, '待整改', $8, $9, $10, $11, $12, $11, $12, $13::jsonb, NOW(), NOW())
+      RETURNING id`,
+-    [clientRequestId, normDate(payload.hazard_date), String(payload.township || payload.town || dept || '').slice(0, 64), String(payload.category || '').slice(0, 64),
++    [clientRequestId, normDate(payload.hazard_date || payload.find_time), String(payload.township || payload.town || dept || '').slice(0, 64), String(payload.category || '').slice(0, 64),
+       String(payload.level || '一般隐患').slice(0, 16), description.slice(0, 5000), String(payload.location || '').slice(0, 128),
+       String(payload.source || '小程序上报').slice(0, 24), actor.userId, actor.employeeId, String(emp.name || actor.employeeName || '').slice(0, 100), String(dept).slice(0, 100), JSON.stringify(ai)]
+   );
+@@ -638,9 +642,11 @@ async function reviewHazard(db, actor, payload = {}) {
+   if (!ctx.hse && !ctx.privileged) return { ok: false, status: 403, code: 'HAZARD_REVIEW_FORBIDDEN', message: '仅\u5b89\u73af管理部可复核隐患' };
+   const rid = toId(payload.record_id || payload.id);
+   if (!rid) return { ok: false, status: 400, code: 'INVALID_RECORD_ID', message: '缺少隐患 ID' };
+-  const result = String(payload.result || payload.review_result || '').trim();
+-  const passed = result === '通过' || result === 'pass' || result === 'approved';
+-  const rejected = result === '不通过' || result === '退回' || result === 'reject' || result === 'rejected';
++  // FIX05 B3：统一以客户端 action（pass/reject）为首选契约，同时保留旧 result/review_result 兼容；
++  // 审核动作语义、权限（HAZARD_REVIEW_FORBIDDEN）、状态（仅待验收）与退回原因校验保持不变。
++  const action = String(payload.action || payload.result || payload.review_result || '').trim();
++  const passed = action === '通过' || action === 'pass' || action === 'approved';
++  const rejected = action === '不通过' || action === '退回' || action === 'reject' || action === 'rejected';
+   if (!passed && !rejected) return { ok: false, status: 400, code: 'INVALID_REVIEW_RESULT', message: '请选择通过或不通过' };
+   const h = (await db.query('SELECT * FROM public.hazards WHERE id=$1 AND is_deleted=false', [rid])).rows[0];
+   if (!h) return { ok: false, status: 404, code: 'HAZARD_NOT_FOUND', message: '隐患不存在' };
+@@ -668,7 +674,12 @@ async function hazardTodos(db, actor) {
+   return { ok: true, data: { items, pending, review, pendingCount: pending.length, reviewCount: review.length, total: items.length, success: true } };
+ }
+ 
+-async function hazardAiFill() {
++async function hazardAiFill(db, actor, payload = {}) {
++  // FIX05 B2：AI 识图当前未配置（503），但对客户端上传的 image 做真实参数校验/长度限制，不再静默忽略。
++  const image = String((payload && payload.image) || '');
++  if (image.length > 8 * 1024 * 1024) {
++    return { ok: false, status: 413, code: 'IMAGE_TOO_LARGE', message: '图片过大，请缩小后重试' };
++  }
+   return { ok: false, status: 503, code: 'AI_PROVIDER_NOT_CONFIGURED', message: 'AI 识图服务未配置；请人工填写隐患字段，AI 仅作辅助建议' };
+ }
+ 
+@@ -800,9 +811,29 @@ async function submitOnboard(db, actor, payload = {}) {
+   }
+ }
+ 
++function normalizeTrainingKind(kind) {
++  const k = String(kind || '').trim();
++  if (!k || k === 'all') return '';
++  const map = {
++    daily: ['daily_training'],
++    weekly: ['weekly_meeting'],
++    inspect: ['monthly_training', 'driver_three_check'],
++    onboard: ['onboarding'],
++  };
++  return map[k] || null;
++}
++
++const TRAINING_STATUS_MAP = { '待审核': 'pending', pending: 'pending', '已通过': 'approved', approved: 'approved', '未通过': 'rejected', rejected: 'rejected' };
++
+ async function listTraining(db, actor, payload = {}) {
+   const ctx = await trainingActorCtx(db, actor);
+   const month = /^\d{4}-\d{2}$/.test(String(payload.month || '')) ? String(payload.month) : null;
++  const rawKind = String(payload.kind || '').trim();
++  const kindKinds = normalizeTrainingKind(rawKind);
++  if (rawKind && kindKinds === null) return { ok: false, status: 400, code: 'INVALID_KIND_FILTER', message: '不支持的培训类型筛选' };
++  const rawStatus = String(payload.status || '').trim();
++  const statusFilter = rawStatus ? TRAINING_STATUS_MAP[rawStatus] : null;
++  if (rawStatus && !statusFilter) return { ok: false, status: 400, code: 'INVALID_STATUS_FILTER', message: '不支持的审核状态筛选' };
+   const params = [];
+   const where = ["record_status='active'"];
+   if (!ctx.canReview) {
+@@ -813,6 +844,8 @@ async function listTraining(db, actor, payload = {}) {
+     where.push(`town = $${params.length}`);
+   }
+   if (month) { params.push(month); where.push(`month = $${params.length}`); }
++  if (kindKinds && kindKinds.length) { params.push(kindKinds); where.push(`activity_kind = ANY($${params.length}::text[])`); }
++  if (statusFilter) { params.push(statusFilter); where.push(`review_status = $${params.length}`); }
+   const r = await db.query(`SELECT * FROM public.training_activity_records WHERE ${where.join(' AND ')} ORDER BY created_at DESC, id DESC LIMIT 300`, params);
+   const items = r.rows.map(mapTrainingRow);
+   const groupsMap = new Map();
+@@ -828,14 +861,18 @@ async function listTraining(db, actor, payload = {}) {
+ async function trainingDetail(db, actor, payload = {}) {
+   const id = toId(payload.recordId || payload.record_id || payload.id);
+   if (!id) return { ok: false, status: 400, code: 'INVALID_RECORD_ID', message: '缺少培训记录 ID' };
++  const rawKind = String(payload.kind || '').trim();
++  const requestedKind = normalizeTrainingKind(rawKind);
++  if (rawKind && requestedKind === null) return { ok: false, status: 400, code: 'INVALID_KIND_FILTER', message: '不支持的培训类型' };
+   const r = await db.query('SELECT * FROM public.training_activity_records WHERE id=$1', [id]);
+   const row = r.rows[0];
+   if (!row) return { ok: false, status: 404, code: 'TRAINING_NOT_FOUND', message: '培训记录不存在' };
++  const item = mapTrainingRow(row);
++  if (requestedKind && !requestedKind.includes(row.activity_kind)) return { ok: false, status: 400, code: 'TRAINING_KIND_MISMATCH', message: '培训记录类型不匹配' };
+   const ctx = await trainingActorCtx(db, actor);
+   if (!ctx.canReview && Number(row.submitter_employee_id) !== Number(actor.employeeId) && Number(row.subject_employee_id || 0) !== Number(actor.employeeId)) {
+     return { ok: false, status: 403, code: 'TRAINING_FORBIDDEN', message: '无权查看该培训记录' };
+   }
+-  const item = mapTrainingRow(row);
+   const history = [item];
+   return { ok: true, data: { record: item, item, history, sections: [], canReview: ctx.canReview, success: true } };
+ }
+@@ -845,12 +882,16 @@ async function reviewTraining(db, actor, payload = {}) {
+   if (!ctx.canReview) return { ok: false, status: 403, code: 'TRAINING_REVIEW_FORBIDDEN', message: '仅培训审核人可审核' };
+   const id = toId(payload.recordId || payload.record_id || payload.id);
+   if (!id) return { ok: false, status: 400, code: 'INVALID_RECORD_ID', message: '缺少培训记录 ID' };
++  const rawKind = String(payload.kind || '').trim();
++  const requestedKind = normalizeTrainingKind(rawKind);
++  if (rawKind && requestedKind === null) return { ok: false, status: 400, code: 'INVALID_KIND_FILTER', message: '不支持的培训类型' };
+   const action = String(payload.action || payload.result || '').trim();
+   const passed = ['approve', 'approved', 'pass', '通过'].includes(action);
+   const rejected = ['reject', 'rejected', '不通过', '退回'].includes(action);
+   if (!passed && !rejected) return { ok: false, status: 400, code: 'INVALID_REVIEW_ACTION', message: '请选择通过或退回' };
+   const row = (await db.query('SELECT * FROM public.training_activity_records WHERE id=$1', [id])).rows[0];
+   if (!row) return { ok: false, status: 404, code: 'TRAINING_NOT_FOUND', message: '培训记录不存在' };
++  if (requestedKind && !requestedKind.includes(row.activity_kind)) return { ok: false, status: 400, code: 'TRAINING_KIND_MISMATCH', message: '培训记录类型不匹配' };
+   if (row.review_status !== 'pending') return { ok: false, status: 409, code: 'INVALID_STATE', message: '仅待审核记录可审核' };
+   const reason = String(payload.reason || payload.rejectReason || payload.note || '').slice(0, 200);
+   if (rejected && !reason) return { ok: false, status: 400, code: 'REJECT_REASON_REQUIRED', message: '退回必须填写原因' };

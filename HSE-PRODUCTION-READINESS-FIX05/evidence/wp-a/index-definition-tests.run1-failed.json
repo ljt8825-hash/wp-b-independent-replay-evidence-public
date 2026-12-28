@@ -1,0 +1,535 @@
+{
+  "executedAt": "2026-12-28T12:51:47.810Z",
+  "node": "v22.23.2",
+  "pgHost": "127.0.0.1",
+  "total": 63,
+  "passed": 62,
+  "failed": 1,
+  "results": [
+    {
+      "id": "T01",
+      "title": "010执行前已存在同名空列 + 同名索引：不登记来源，回滚不删除历史结构",
+      "pass": true,
+      "details": {
+        "legacyColDefault": 80
+      }
+    },
+    {
+      "id": "T02",
+      "title": "010执行前已存在同名非空列 + 同名约束：保留列与数据与约束",
+      "pass": true,
+      "details": {}
+    },
+    {
+      "id": "T03",
+      "title": "010执行前已存在同名索引（含唯一索引）：不登记、不删除",
+      "pass": true,
+      "details": {}
+    },
+    {
+      "id": "T04",
+      "title": "010新增列已写入业务数据：拒绝破坏性回滚并进入保表保列补偿模式",
+      "pass": true,
+      "details": {}
+    },
+    {
+      "id": "T05",
+      "title": "010新增表 mobile_dispatch_tasks 已有数据：进入保表保列补偿模式不删表",
+      "pass": true,
+      "details": {}
+    },
+    {
+      "id": "T06",
+      "title": "旧 hazards 缺少 township：010 失败且整事务原子回滚（无部分对象/无账本/无来源残留）",
+      "pass": true,
+      "details": {}
+    },
+    {
+      "id": "T07",
+      "title": "空壳结构正常回滚并重新应用（结构一致、幂等）",
+      "pass": true,
+      "details": {}
+    },
+    {
+      "id": "T08",
+      "title": "回滚中断后的重复执行：部分对象已被移除/账本部分清理时仍可安全完成，且重复执行幂等",
+      "pass": true,
+      "details": {}
+    },
+    {
+      "id": "T09",
+      "title": "无法确认对象来源（来源账本缺失）时拒绝破坏性回滚，零 DDL",
+      "pass": true,
+      "details": {}
+    },
+    {
+      "id": "T10",
+      "title": "T10修正：010执行前同名索引位于其它表→明确报错并整笔迁移回滚（不再“跳过创建”判通过）",
+      "pass": true,
+      "details": {
+        "error": "[010][INDEX_NAME_CONFLICT_OTHER_TABLE] 同名索引 public.idx_hazards_submitter 属于 legacy_other，但 010 预期归属 public.hazards：拒绝跳过并整笔迁移回滚。"
+      }
+    },
+    {
+      "id": "T11",
+      "title": "010 在已应用库重复 --up：返回空列表（账本幂等）",
+      "pass": true,
+      "details": {}
+    },
+    {
+      "id": "T12",
+      "title": "目标表存在同名索引但字段不同：明确报错并整笔迁移回滚",
+      "pass": true,
+      "details": {
+        "error": "[010][INDEX_DEFINITION_MISMATCH] 目标表 public.hazards 已存在同名索引 idx_hazards_submitter，但完整定义与 010 预期不一致（实际 unique=f primary=f exclusion=f clustered=f replident=f nnd=f immediate=t valid=t ready=t live=t expr=f am=btree key_attnums={4} nkeys=1 natts=1 include_attnums={} opclass={pg_catalog.text_ops} opclass_ns={pg_catalog} collation={100} indoption={0} options=f pred=[]；预期 unique=f key_attnums={25} include=[] opclass={3124} opclass_ns={pg_catalog} collation={0} indoption={0} pred=[]）：拒绝继续迁移并整笔事务回滚。"
+      }
+    },
+    {
+      "id": "T13",
+      "title": "目标表同名索引唯一性不一致：明确报错并整笔迁移回滚",
+      "pass": true,
+      "details": {
+        "error": "[010][INDEX_DEFINITION_MISMATCH] 目标表 public.hazards 已存在同名索引 ux_hazards_client_request_id，但完整定义与 010 预期不一致（实际 unique=f primary=f exclusion=f clustered=f replident=f nnd=f immediate=t valid=t ready=t live=t expr=f am=btree key_attnums={22} nkeys=1 natts=1 include_attnums={} opclass={pg_catalog.text_ops} opclass_ns={pg_catalog} collation={100} indoption={0} options=f pred=[(client_request_id IS NOT NULL)]；预期 unique=t key_attnums={22} include=[] opclass={3126} opclass_ns={pg_catalog} collation={100} indoption={0} pred=[(client_request_id IS NOT NULL)]）：拒绝继续迁移并整笔事务回滚。"
+      }
+    },
+    {
+      "id": "T14",
+      "title": "目标表同名部分索引谓词不一致：明确报错并整笔迁移回滚",
+      "pass": true,
+      "details": {
+        "error": "[010][INDEX_DEFINITION_MISMATCH] 目标表 public.hazards 已存在同名索引 ux_hazards_client_request_id，但完整定义与 010 预期不一致（实际 unique=t primary=f exclusion=f clustered=f replident=f nnd=f immediate=t valid=t ready=t live=t expr=f am=btree key_attnums={22} nkeys=1 natts=1 include_attnums={} opclass={pg_catalog.text_ops} opclass_ns={pg_catalog} collation={100} indoption={0} options=f pred=[]；预期 unique=t key_attnums={22} include=[] opclass={3126} opclass_ns={pg_catalog} collation={100} indoption={0} pred=[(client_request_id IS NOT NULL)]）：拒绝继续迁移并整笔事务回滚。"
+      }
+    },
+    {
+      "id": "T15",
+      "title": "010创建索引后被人为替换为同名不同定义：回滚拒绝删除且零 DDL（全部对象/账本保留）",
+      "pass": true,
+      "details": {
+        "error": "[010 rollback][UNKNOWN_ORIGIN] 来源账本登记的索引 public.idx_hazards_township 当前完整定义或归属已与 010 预期不一致（实际 index_schema=public index_name=idx_hazards_township table_schema=public table_name=hazards unique=f primary=f exclusion=f clustered=f replident=f nnd=f immediate=t valid=t ready=t live=t expr=f am=btree key_attnums={5} nkeys=1 natts=1 include_attnums={} opclass={pg_catalog.text_ops} opclass_ns={pg_catalog} collation={100} indoption={0} options=f reloptions={} pred=[]；预期 index_schema=public index_name=idx_hazards_township table_schema=public table_name=hazards unique=f key_attnums={4} include=[] opclass={3126} opclass_ns={pg_catalog} collation={100} indoption={0} pred=[]），无法确认仍为 010 创建，拒绝删除（零 DDL）。"
+      }
+    },
+    {
+      "id": "T16",
+      "title": "来源账本含010预期清单外的索引名：无法确认来源，回滚拒绝删除且零 DDL",
+      "pass": true,
+      "details": {
+        "error": "[010 rollback][UNKNOWN_ORIGIN] 来源账本登记的索引 public.idx_manual_unknown 不在 010 预期索引清单内，无法确认其来源与定义，拒绝删除（零 DDL）。"
+      }
+    },
+    {
+      "id": "T17",
+      "title": "010创建索引后同名索引被迁移到其它表：归属变化，回滚拒绝删除且零 DDL",
+      "pass": true,
+      "details": {
+        "error": "[010 rollback][UNKNOWN_ORIGIN] 来源账本登记的索引 public.idx_gir_town 当前完整定义或归属已与 010 预期不一致（实际 index_schema=public index_name=idx_gir_town table_schema=public table_name=legacy_other unique=f primary=f exclusion=f clustered=f replident=f nnd=f immediate=t valid=t ready=t live=t expr=f am=btree key_attnums={1} nkeys=1 natts=1 include_attnums={} opclass={pg_catalog.text_ops} opclass_ns={pg_catalog} collation={100} indoption={0} options=f reloptions={} pred=[]；预期 index_schema=public index_name=idx_gir_town table_schema=public table_name=grid_inspection_records unique=f key_attnums={27} include=[] opclass={3126} opclass_ns={pg_catalog} collation={100} indoption={0} pred=[]），无法确认仍为 010 创建，拒绝删除（零 DDL）。"
+      }
+    },
+    {
+      "id": "T18",
+      "title": "索引冲突发生在循环末尾（此前已创建表/列/前序索引）：整笔事务回滚，无任何部分残留",
+      "pass": true,
+      "details": {
+        "error": "[010][INDEX_NAME_CONFLICT_OTHER_TABLE] 同名索引 public.idx_mobile_dispatch_record 属于 legacy_other，但 010 预期归属 public.mobile_dispatch_tasks：拒绝跳过并整笔迁移回滚。"
+      }
+    },
+    {
+      "id": "T19",
+      "title": "正常创建：来源账本精确登记11个010索引，目标表/定义全部正确",
+      "pass": true,
+      "details": {}
+    },
+    {
+      "id": "T20",
+      "title": "同名同字段但操作符类不同（text_pattern_ops）：明确报 INDEX_DEFINITION_MISMATCH 并整笔回滚",
+      "pass": true,
+      "details": {
+        "error": "[010][INDEX_DEFINITION_MISMATCH] 目标表 public.hazards 已存在同名索引 idx_hazards_township，但完整定义与 010 预期不一致（实际 unique=f primary=f exclusion=f clustered=f replident=f nnd=f immediate=t valid=t ready=t live=t expr=f am=btree key_attnums={4} nkeys=1 natts=1 include_attnums={} opclass={pg_catalog.text_pattern_ops} opclass_ns={pg_catalog} collation={100} indoption={0} options=f pred=[]；预期 unique=f key_attnums={4} include=[] opclass={3126} opclass_ns={pg_catalog} collation={100} indoption={0} pred=[]）：拒绝继续迁移并整笔事务回滚。",
+        "expectRe": "/INDEX_DEFINITION_MISMATCH/"
+      }
+    },
+    {
+      "id": "T21",
+      "title": "同名同字段但排序规则不同（COLLATE \"C\"）：明确报 INDEX_DEFINITION_MISMATCH 并整笔回滚",
+      "pass": true,
+      "details": {
+        "error": "[010][INDEX_DEFINITION_MISMATCH] 目标表 public.hazards 已存在同名索引 idx_hazards_township，但完整定义与 010 预期不一致（实际 unique=f primary=f exclusion=f clustered=f replident=f nnd=f immediate=t valid=t ready=t live=t expr=f am=btree key_attnums={4} nkeys=1 natts=1 include_attnums={} opclass={pg_catalog.text_ops} opclass_ns={pg_catalog} collation={950} indoption={0} options=f pred=[]；预期 unique=f key_attnums={4} include=[] opclass={3126} opclass_ns={pg_catalog} collation={100} indoption={0} pred=[]）：拒绝继续迁移并整笔事务回滚。",
+        "expectRe": "/INDEX_DEFINITION_MISMATCH/"
+      }
+    },
+    {
+      "id": "T22",
+      "title": "同名同字段但排序选项 DESC 不同（indoption 非 0）：明确报 INDEX_DEFINITION_MISMATCH 并整笔回滚",
+      "pass": true,
+      "details": {
+        "error": "[010][INDEX_DEFINITION_MISMATCH] 目标表 public.hazards 已存在同名索引 idx_hazards_township，但完整定义与 010 预期不一致（实际 unique=f primary=f exclusion=f clustered=f replident=f nnd=f immediate=t valid=t ready=t live=t expr=f am=btree key_attnums={4} nkeys=1 natts=1 include_attnums={} opclass={pg_catalog.text_ops} opclass_ns={pg_catalog} collation={100} indoption={3} options=f pred=[]；预期 unique=f key_attnums={4} include=[] opclass={3126} opclass_ns={pg_catalog} collation={100} indoption={0} pred=[]）：拒绝继续迁移并整笔事务回滚。",
+        "expectRe": "/INDEX_DEFINITION_MISMATCH/"
+      }
+    },
+    {
+      "id": "T23",
+      "title": "同名同字段但排序选项 NULLS FIRST 不同（ASC NULLS FIRST，indoption=2）：明确报错并整笔回滚",
+      "pass": true,
+      "details": {
+        "error": "[010][INDEX_DEFINITION_MISMATCH] 目标表 public.hazards 已存在同名索引 idx_hazards_township，但完整定义与 010 预期不一致（实际 unique=f primary=f exclusion=f clustered=f replident=f nnd=f immediate=t valid=t ready=t live=t expr=f am=btree key_attnums={4} nkeys=1 natts=1 include_attnums={} opclass={pg_catalog.text_ops} opclass_ns={pg_catalog} collation={100} indoption={2} options=f pred=[]；预期 unique=f key_attnums={4} include=[] opclass={3126} opclass_ns={pg_catalog} collation={100} indoption={0} pred=[]）：拒绝继续迁移并整笔事务回滚。",
+        "expectRe": "/INDEX_DEFINITION_MISMATCH/"
+      }
+    },
+    {
+      "id": "T24",
+      "title": "回滚安全：010索引被人工替换为同字段但 opclass 不同（text_pattern_ops）→ UNKNOWN_ORIGIN 零 DDL",
+      "pass": true,
+      "details": {
+        "error": "[010 rollback][UNKNOWN_ORIGIN] 来源账本登记的索引 public.idx_hazards_township 当前完整定义或归属已与 010 预期不一致（实际 index_schema=public index_name=idx_hazards_township table_schema=public table_name=hazards unique=f primary=f exclusion=f clustered=f replident=f nnd=f immediate=t valid=t ready=t live=t expr=f am=btree key_attnums={4} nkeys=1 natts=1 include_attnums={} opclass={pg_catalog.text_pattern_ops} opclass_ns={pg_catalog} collation={100} indoption={0} options=f reloptions={} pred=[]；预期 index_schema=public index_name=idx_hazards_township table_schema=public table_name=hazards unique=f key_attnums={4} include=[] opclass={3126} opclass_ns={pg_catalog} collation={100} indoption={0} pred=[]），无法确认仍为 010 创建，拒绝删除（零 DDL）。",
+        "expectRe": "/UNKNOWN_ORIGIN/",
+        "index": "idx_hazards_township"
+      }
+    },
+    {
+      "id": "T25",
+      "title": "回滚安全：010索引被人工改变 collation（COLLATE \"C\"）→ UNKNOWN_ORIGIN 零 DDL",
+      "pass": true,
+      "details": {
+        "error": "[010 rollback][UNKNOWN_ORIGIN] 来源账本登记的索引 public.idx_hazards_township 当前完整定义或归属已与 010 预期不一致（实际 index_schema=public index_name=idx_hazards_township table_schema=public table_name=hazards unique=f primary=f exclusion=f clustered=f replident=f nnd=f immediate=t valid=t ready=t live=t expr=f am=btree key_attnums={4} nkeys=1 natts=1 include_attnums={} opclass={pg_catalog.text_ops} opclass_ns={pg_catalog} collation={950} indoption={0} options=f reloptions={} pred=[]；预期 index_schema=public index_name=idx_hazards_township table_schema=public table_name=hazards unique=f key_attnums={4} include=[] opclass={3126} opclass_ns={pg_catalog} collation={100} indoption={0} pred=[]），无法确认仍为 010 创建，拒绝删除（零 DDL）。",
+        "expectRe": "/UNKNOWN_ORIGIN/",
+        "index": "idx_hazards_township"
+      }
+    },
+    {
+      "id": "T26",
+      "title": "回滚安全：010索引被人工改为 DESC（indoption=3）→ UNKNOWN_ORIGIN 零 DDL",
+      "pass": true,
+      "details": {
+        "error": "[010 rollback][UNKNOWN_ORIGIN] 来源账本登记的索引 public.idx_hazards_township 当前完整定义或归属已与 010 预期不一致（实际 index_schema=public index_name=idx_hazards_township table_schema=public table_name=hazards unique=f primary=f exclusion=f clustered=f replident=f nnd=f immediate=t valid=t ready=t live=t expr=f am=btree key_attnums={4} nkeys=1 natts=1 include_attnums={} opclass={pg_catalog.text_ops} opclass_ns={pg_catalog} collation={100} indoption={3} options=f reloptions={} pred=[]；预期 index_schema=public index_name=idx_hazards_township table_schema=public table_name=hazards unique=f key_attnums={4} include=[] opclass={3126} opclass_ns={pg_catalog} collation={100} indoption={0} pred=[]），无法确认仍为 010 创建，拒绝删除（零 DDL）。",
+        "expectRe": "/UNKNOWN_ORIGIN/",
+        "index": "idx_hazards_township"
+      }
+    },
+    {
+      "id": "T27",
+      "title": "回滚安全：010索引被人工改为 NULLS FIRST（indoption=2）→ UNKNOWN_ORIGIN 零 DDL",
+      "pass": true,
+      "details": {
+        "error": "[010 rollback][UNKNOWN_ORIGIN] 来源账本登记的索引 public.idx_hazards_township 当前完整定义或归属已与 010 预期不一致（实际 index_schema=public index_name=idx_hazards_township table_schema=public table_name=hazards unique=f primary=f exclusion=f clustered=f replident=f nnd=f immediate=t valid=t ready=t live=t expr=f am=btree key_attnums={4} nkeys=1 natts=1 include_attnums={} opclass={pg_catalog.text_ops} opclass_ns={pg_catalog} collation={100} indoption={2} options=f reloptions={} pred=[]；预期 index_schema=public index_name=idx_hazards_township table_schema=public table_name=hazards unique=f key_attnums={4} include=[] opclass={3126} opclass_ns={pg_catalog} collation={100} indoption={0} pred=[]），无法确认仍为 010 创建，拒绝删除（零 DDL）。",
+        "expectRe": "/UNKNOWN_ORIGIN/",
+        "index": "idx_hazards_township"
+      }
+    },
+    {
+      "id": "T28",
+      "title": "表达式索引不能绕过核验：同名索引建为 (lower(township)) → INDEX_DEFINITION_MISMATCH 并整笔回滚",
+      "pass": true,
+      "details": {
+        "error": "[010][INDEX_DEFINITION_MISMATCH] 目标表 public.hazards 已存在同名索引 idx_hazards_township，但完整定义与 010 预期不一致（实际 unique=f primary=f exclusion=f clustered=f replident=f nnd=f immediate=t valid=t ready=t live=t expr=t am=btree key_attnums={0} nkeys=1 natts=1 include_attnums={} opclass={pg_catalog.text_ops} opclass_ns={pg_catalog} collation={100} indoption={0} options=f pred=[]；预期 unique=f key_attnums={4} include=[] opclass={3126} opclass_ns={pg_catalog} collation={100} indoption={0} pred=[]）：拒绝继续迁移并整笔事务回滚。",
+        "expectRe": "/INDEX_DEFINITION_MISMATCH/"
+      }
+    },
+    {
+      "id": "T29",
+      "title": "INCLUDE 列不能绕过核验：同名索引增加 INCLUDE (category) → INDEX_DEFINITION_MISMATCH 并整笔回滚",
+      "pass": true,
+      "details": {
+        "error": "[010][INDEX_DEFINITION_MISMATCH] 目标表 public.hazards 已存在同名索引 idx_hazards_township，但完整定义与 010 预期不一致（实际 unique=f primary=f exclusion=f clustered=f replident=f nnd=f immediate=t valid=t ready=t live=t expr=f am=btree key_attnums={4} nkeys=1 natts=2 include_attnums={5} opclass={pg_catalog.text_ops} opclass_ns={pg_catalog} collation={100} indoption={0} options=f pred=[]；预期 unique=f key_attnums={4} include=[] opclass={3126} opclass_ns={pg_catalog} collation={100} indoption={0} pred=[]）：拒绝继续迁移并整笔事务回滚。",
+        "expectRe": "/INDEX_DEFINITION_MISMATCH/"
+      }
+    },
+    {
+      "id": "T30",
+      "title": "回滚安全：010索引被人工替换为表达式索引 → UNKNOWN_ORIGIN 零 DDL",
+      "pass": true,
+      "details": {
+        "error": "[010 rollback][UNKNOWN_ORIGIN] 来源账本登记的索引 public.idx_hazards_township 当前完整定义或归属已与 010 预期不一致（实际 index_schema=public index_name=idx_hazards_township table_schema=public table_name=hazards unique=f primary=f exclusion=f clustered=f replident=f nnd=f immediate=t valid=t ready=t live=t expr=t am=btree key_attnums={0} nkeys=1 natts=1 include_attnums={} opclass={pg_catalog.text_ops} opclass_ns={pg_catalog} collation={100} indoption={0} options=f reloptions={} pred=[]；预期 index_schema=public index_name=idx_hazards_township table_schema=public table_name=hazards unique=f key_attnums={4} include=[] opclass={3126} opclass_ns={pg_catalog} collation={100} indoption={0} pred=[]），无法确认仍为 010 创建，拒绝删除（零 DDL）。",
+        "expectRe": "/UNKNOWN_ORIGIN/",
+        "index": "idx_hazards_township"
+      }
+    },
+    {
+      "id": "T31",
+      "title": "回滚安全：010索引被人工替换为带 INCLUDE 列索引 → UNKNOWN_ORIGIN 零 DDL",
+      "pass": true,
+      "details": {
+        "error": "[010 rollback][UNKNOWN_ORIGIN] 来源账本登记的索引 public.idx_hazards_township 当前完整定义或归属已与 010 预期不一致（实际 index_schema=public index_name=idx_hazards_township table_schema=public table_name=hazards unique=f primary=f exclusion=f clustered=f replident=f nnd=f immediate=t valid=t ready=t live=t expr=f am=btree key_attnums={4} nkeys=1 natts=2 include_attnums={5} opclass={pg_catalog.text_ops} opclass_ns={pg_catalog} collation={100} indoption={0} options=f reloptions={} pred=[]；预期 index_schema=public index_name=idx_hazards_township table_schema=public table_name=hazards unique=f key_attnums={4} include=[] opclass={3126} opclass_ns={pg_catalog} collation={100} indoption={0} pred=[]），无法确认仍为 010 创建，拒绝删除（零 DDL）。",
+        "expectRe": "/UNKNOWN_ORIGIN/",
+        "index": "idx_hazards_township"
+      }
+    },
+    {
+      "id": "T32",
+      "title": "正常创建全部11索引：按列数据类型解析默认 opclass（varchar→text_ops / bigint→int8_ops）、collation、indoption、状态、无表达式/INCLUDE",
+      "pass": true,
+      "details": {}
+    },
+    {
+      "id": "T33",
+      "title": "目标表同名同字段索引 indisvalid=false：不得视为定义一致 → INDEX_DEFINITION_MISMATCH 并整笔回滚",
+      "pass": true,
+      "details": {
+        "error": "[010][INDEX_DEFINITION_MISMATCH] 目标表 public.hazards 已存在同名索引 idx_hazards_township，但完整定义与 010 预期不一致（实际 unique=f primary=f exclusion=f clustered=f replident=f nnd=f immediate=t valid=f ready=t live=t expr=f am=btree key_attnums={4} nkeys=1 natts=1 include_attnums={} opclass={pg_catalog.text_ops} opclass_ns={pg_catalog} collation={100} indoption={0} options=f pred=[]；预期 unique=f key_attnums={4} include=[] opclass={3126} opclass_ns={pg_catalog} collation={100} indoption={0} pred=[]）：拒绝继续迁移并整笔事务回滚。",
+        "flag": "indisvalid"
+      }
+    },
+    {
+      "id": "T34",
+      "title": "目标表同名同字段索引 indisready=false：不得视为定义一致 → INDEX_DEFINITION_MISMATCH 并整笔回滚",
+      "pass": true,
+      "details": {
+        "error": "[010][INDEX_DEFINITION_MISMATCH] 目标表 public.hazards 已存在同名索引 idx_hazards_township，但完整定义与 010 预期不一致（实际 unique=f primary=f exclusion=f clustered=f replident=f nnd=f immediate=t valid=t ready=f live=t expr=f am=btree key_attnums={4} nkeys=1 natts=1 include_attnums={} opclass={pg_catalog.text_ops} opclass_ns={pg_catalog} collation={100} indoption={0} options=f pred=[]；预期 unique=f key_attnums={4} include=[] opclass={3126} opclass_ns={pg_catalog} collation={100} indoption={0} pred=[]）：拒绝继续迁移并整笔事务回滚。",
+        "flag": "indisready"
+      }
+    },
+    {
+      "id": "T35",
+      "title": "目标表同名同字段索引 indislive=false：不得视为定义一致 → INDEX_DEFINITION_MISMATCH 并整笔回滚",
+      "pass": true,
+      "details": {
+        "error": "[010][INDEX_DEFINITION_MISMATCH] 目标表 public.hazards 已存在同名索引 idx_hazards_township，但完整定义与 010 预期不一致（实际 unique=f primary=f exclusion=f clustered=f replident=f nnd=f immediate=t valid=t ready=t live=f expr=f am=btree key_attnums={4} nkeys=1 natts=1 include_attnums={} opclass={pg_catalog.text_ops} opclass_ns={pg_catalog} collation={100} indoption={0} options=f pred=[]；预期 unique=f key_attnums={4} include=[] opclass={3126} opclass_ns={pg_catalog} collation={100} indoption={0} pred=[]）：拒绝继续迁移并整笔事务回滚。",
+        "flag": "indislive"
+      }
+    },
+    {
+      "id": "T36",
+      "title": "回滚安全：010创建索引被人工改为 indisvalid=false → 完整定义不一致，UNKNOWN_ORIGIN 拒绝删除且零 DDL",
+      "pass": true,
+      "details": {
+        "error": "[010 rollback][UNKNOWN_ORIGIN] 来源账本登记的索引 public.idx_hazards_township 当前完整定义或归属已与 010 预期不一致（实际 index_schema=public index_name=idx_hazards_township table_schema=public table_name=hazards unique=f primary=f exclusion=f clustered=f replident=f nnd=f immediate=t valid=f ready=t live=t expr=f am=btree key_attnums={4} nkeys=1 natts=1 include_attnums={} opclass={pg_catalog.text_ops} opclass_ns={pg_catalog} collation={100} indoption={0} options=f reloptions={} pred=[]；预期 index_schema=public index_name=idx_hazards_township table_schema=public table_name=hazards unique=f key_attnums={4} include=[] opclass={3126} opclass_ns={pg_catalog} collation={100} indoption={0} pred=[]），无法确认仍为 010 创建，拒绝删除（零 DDL）。",
+        "flag": "indisvalid"
+      }
+    },
+    {
+      "id": "T37",
+      "title": "回滚安全：010创建索引被人工改为 indisready=false → 完整定义不一致，UNKNOWN_ORIGIN 拒绝删除且零 DDL",
+      "pass": true,
+      "details": {
+        "error": "[010 rollback][UNKNOWN_ORIGIN] 来源账本登记的索引 public.idx_hazards_township 当前完整定义或归属已与 010 预期不一致（实际 index_schema=public index_name=idx_hazards_township table_schema=public table_name=hazards unique=f primary=f exclusion=f clustered=f replident=f nnd=f immediate=t valid=t ready=f live=t expr=f am=btree key_attnums={4} nkeys=1 natts=1 include_attnums={} opclass={pg_catalog.text_ops} opclass_ns={pg_catalog} collation={100} indoption={0} options=f reloptions={} pred=[]；预期 index_schema=public index_name=idx_hazards_township table_schema=public table_name=hazards unique=f key_attnums={4} include=[] opclass={3126} opclass_ns={pg_catalog} collation={100} indoption={0} pred=[]），无法确认仍为 010 创建，拒绝删除（零 DDL）。",
+        "flag": "indisready"
+      }
+    },
+    {
+      "id": "T38",
+      "title": "回滚安全：010创建索引被人工改为 indislive=false → 完整定义不一致，UNKNOWN_ORIGIN 拒绝删除且零 DDL",
+      "pass": true,
+      "details": {
+        "error": "[010 rollback][UNKNOWN_ORIGIN] 来源账本登记的索引 public.idx_hazards_township 当前完整定义或归属已与 010 预期不一致（实际 index_schema=public index_name=idx_hazards_township table_schema=public table_name=hazards unique=f primary=f exclusion=f clustered=f replident=f nnd=f immediate=t valid=t ready=t live=f expr=f am=btree key_attnums={4} nkeys=1 natts=1 include_attnums={} opclass={pg_catalog.text_ops} opclass_ns={pg_catalog} collation={100} indoption={0} options=f reloptions={} pred=[]；预期 index_schema=public index_name=idx_hazards_township table_schema=public table_name=hazards unique=f key_attnums={4} include=[] opclass={3126} opclass_ns={pg_catalog} collation={100} indoption={0} pred=[]），无法确认仍为 010 创建，拒绝删除（零 DDL）。",
+        "flag": "indislive"
+      }
+    },
+    {
+      "id": "T39",
+      "title": "domain 类型基础类型解析：varchar domain 列默认 text_ops，既有同定义索引不登记来源",
+      "pass": true,
+      "details": {
+        "opclass": "pg_catalog.text_ops",
+        "base_type_used": true
+      }
+    },
+    {
+      "id": "T40",
+      "title": "隐式二进制兼容非字符串：cidr 列解析 pg_catalog.inet_ops，创建后复核并精确登记来源",
+      "pass": true,
+      "details": {
+        "opclass": "pg_catalog.inet_ops"
+      }
+    },
+    {
+      "id": "T41",
+      "title": "assignment-only 转换拒绝：xml 列仅有 assignment-only 转换，010 报 INDEX_DEFAULT_OPCLASS_UNRESOLVED 且整笔回滚",
+      "pass": true,
+      "details": {
+        "error": "[010][INDEX_DEFAULT_OPCLASS_UNRESOLVED] 无法为预期索引 idx_hazards_township 的目标列 4 类型 xml（基础类型 xml，类别 U）解析默认 btree 操作符类：无精确匹配，且无隐式二进制兼容候选（assignment-only 转换不计入；候选=(none)），拒绝继续迁移（整笔事务回滚）。"
+      }
+    },
+    {
+      "id": "T42",
+      "title": "preferred type 优先：varchar 既有同名索引使用非 preferred bpchar_ops → INDEX_DEFINITION_MISMATCH 整笔回滚",
+      "pass": true,
+      "details": {
+        "error": "[010][INDEX_DEFINITION_MISMATCH] 目标表 public.hazards 已存在同名索引 idx_hazards_township，但完整定义与 010 预期不一致（实际 unique=f primary=f exclusion=f clustered=f replident=f nnd=f immediate=t valid=t ready=t live=t expr=f am=btree key_attnums={4} nkeys=1 natts=1 include_attnums={} opclass={pg_catalog.bpchar_ops} opclass_ns={pg_catalog} collation={100} indoption={0} options=f pred=[]；预期 unique=f key_attnums={4} include=[] opclass={3126} opclass_ns={pg_catalog} collation={100} indoption={0} pred=[]）：拒绝继续迁移并整笔事务回滚。",
+        "expectRe": "/INDEX_DEFINITION_MISMATCH/"
+      }
+    },
+    {
+      "id": "T43",
+      "title": "多候选歧义：inet 列存在 2 个默认 btree opclass 时 INDEX_DEFAULT_OPCLASS_AMBIGUOUS，不得按 OID 任选，整笔回滚",
+      "pass": true,
+      "details": {
+        "error": "[010][INDEX_DEFAULT_OPCLASS_AMBIGUOUS] 预期索引 idx_hazards_township 的目标列 4 类型 inet（基础类型 inet，类别 I）存在 2 个精确默认 btree opclass 候选（pg_catalog.cidr_ops, pg_catalog.inet_ops），无法唯一确定；拒绝按 OID 任选，整笔事务回滚。"
+      }
+    },
+    {
+      "id": "T44",
+      "title": "不同 schema 同名 opclass：同名索引使用 alt_ops.text_ops（与 pg_catalog.text_ops 同 opcname 不同 namespace）→ 迁移拒绝并整笔回滚",
+      "pass": true,
+      "details": {
+        "error": "[010][INDEX_DEFINITION_MISMATCH] 目标表 public.hazards 已存在同名索引 idx_hazards_township，但完整定义与 010 预期不一致（实际 unique=f primary=f exclusion=f clustered=f replident=f nnd=f immediate=t valid=t ready=t live=t expr=f am=btree key_attnums={4} nkeys=1 natts=1 include_attnums={} opclass={alt_ops.text_ops} opclass_ns={alt_ops} collation={100} indoption={0} options=f pred=[]；预期 unique=f key_attnums={4} include=[] opclass={3126} opclass_ns={pg_catalog} collation={100} indoption={0} pred=[]）：拒绝继续迁移并整笔事务回滚。",
+        "opclass": "alt_ops.text_ops"
+      }
+    },
+    {
+      "id": "T45",
+      "title": "回滚安全：010 创建索引被人工替换为 alt_ops.text_ops（同 schema 同 opcname 不同 namespace）→ UNKNOWN_ORIGIN 零 DDL",
+      "pass": true,
+      "details": {
+        "error": "[010 rollback][UNKNOWN_ORIGIN] 来源账本登记的索引 public.idx_hazards_township 当前完整定义或归属已与 010 预期不一致（实际 index_schema=public index_name=idx_hazards_township table_schema=public table_name=hazards unique=f primary=f exclusion=f clustered=f replident=f nnd=f immediate=t valid=t ready=t live=t expr=f am=btree key_attnums={4} nkeys=1 natts=1 include_attnums={} opclass={alt_ops.text_ops} opclass_ns={alt_ops} collation={100} indoption={0} options=f reloptions={} pred=[]；预期 index_schema=public index_name=idx_hazards_township table_schema=public table_name=hazards unique=f key_attnums={4} include=[] opclass={3126} opclass_ns={pg_catalog} collation={100} indoption={0} pred=[]），无法确认仍为 010 创建，拒绝删除（零 DDL）。"
+      }
+    },
+    {
+      "id": "T46",
+      "title": "创建后目录复核：CREATE INDEX 后系统目录被篡改 indisvalid=false → INDEX_POST_CREATE_MISMATCH，不登记来源并整笔回滚",
+      "pass": true,
+      "details": {
+        "error": "[010][INDEX_POST_CREATE_MISMATCH] 索引 idx_hazards_township 创建后系统目录完整定义复核失败（实际 table=hazards unique=f primary=f exclusion=f clustered=f replident=f nnd=f immediate=t valid=f ready=t live=t expr=f am=btree key_attnums={4} nkeys=1 natts=1 include_attnums={} opclass={pg_catalog.text_ops} opclass_ns={pg_catalog} collation={100} indoption={0} options=f pred=[]；预期 table=public.hazards unique=f key_attnums={4} include=[] opclass={3126} opclass_ns={pg_catalog} collation={100} indoption={0} pred=[]）：拒绝写入来源账本并整笔事务回滚。"
+      }
+    },
+    {
+      "id": "T47",
+      "title": "类型变化安全处理：010 创建后目标列 township 改为 integer（索引被 PG 重建为 int4_ops）→ 回滚指纹不一致拒绝删除，零 DDL",
+      "pass": true,
+      "details": {
+        "error": "[010 rollback][UNKNOWN_ORIGIN] 来源账本登记的索引 public.idx_hazards_township 当前完整定义与 010 创建时定义指纹不一致（目标列类型/排序规则、opclass、排序选项、谓词或索引状态可能已变化/被人工替换），拒绝删除（零 DDL）。实际指纹={\"am\": \"btree\", \"live\": true, \"pred\": \"\", \"natts\": 1, \"ready\": true, \"valid\": true, \"indkey\": [4], \"unique\": false, \"primary\": false, \"has_expr\": false, \"clustered\": false, \"exclusion\": false, \"expr_text\": \"\", \"immediate\": true, \"indoption\": [0], \"nkeyattrs\": 1, \"replident\": false, \"index_name\": \"idx_hazards_township\", \"opclass_ns\": [\"pg_catalog\"], \"reloptions\": [], \"table_name\": \"hazards\", \"index_owner\": \"postgres\", \"key_attnums\": [4], \"opclass_oid\": [\"1978\"], \"index_schema\": \"public\", \"key_atttypid\": [\"23\"], \"table_schema\": \"public\", \"key_atttypmod\": [-1], \"opclass_names\": [\"pg_catalog.int4_ops\"], \"collation_names\": [\"0\"], \"include_attnums\": [], \"include_attnames\": [], \"indcollation_oid\": [\"0\"], \"key_attcollation\": [\"0\"], \"nulls_not_distinct\": false, \"fingerprint_version\": 2, \"opclass_options_present\": false}；登记指纹={\"am\": \"btree\", \"live\": true, \"pred\": \"\", \"natts\": 1, \"ready\": true, \"valid\": true, \"indkey\": [4], \"unique\": false, \"primary\": false, \"has_expr\": false, \"clustered\": false, \"exclusion\": false, \"expr_text\": \"\", \"immediate\": true, \"indoption\": [0], \"nkeyattrs\": 1, \"replident\": false, \"index_name\": \"idx_hazards_township\", \"opclass_ns\": [\"pg_catalog\"], \"reloptions\": [], \"table_name\": \"hazards\", \"index_owner\": \"postgres\", \"key_attnums\": [4], \"opclass_oid\": [\"3126\"], \"index_schema\": \"public\", \"key_atttypid\": [\"1043\"], \"table_schema\": \"public\", \"key_atttypmod\": [68], \"opclass_names\": [\"pg_catalog.text_ops\"], \"collation_names\": [\"pg_catalog.default\"], \"include_attnums\": [], \"include_attnames\": [], \"indcollation_oid\": [\"100\"], \"key_attcollation\": [\"100\"], \"nulls_not_distinct\": false, \"fingerprint_version\": 2, \"opclass_options_present\": false}"
+      }
+    },
+    {
+      "id": "T48",
+      "title": "collation 变化安全处理：010 创建后目标列 township 改为 COLLATE \"C\" → 回滚指纹不一致拒绝删除，零 DDL",
+      "pass": true,
+      "details": {
+        "error": "[010 rollback][UNKNOWN_ORIGIN] 来源账本登记的索引 public.idx_hazards_township 当前完整定义与 010 创建时定义指纹不一致（目标列类型/排序规则、opclass、排序选项、谓词或索引状态可能已变化/被人工替换），拒绝删除（零 DDL）。实际指纹={\"am\": \"btree\", \"live\": true, \"pred\": \"\", \"natts\": 1, \"ready\": true, \"valid\": true, \"indkey\": [4], \"unique\": false, \"primary\": false, \"has_expr\": false, \"clustered\": false, \"exclusion\": false, \"expr_text\": \"\", \"immediate\": true, \"indoption\": [0], \"nkeyattrs\": 1, \"replident\": false, \"index_name\": \"idx_hazards_township\", \"opclass_ns\": [\"pg_catalog\"], \"reloptions\": [], \"table_name\": \"hazards\", \"index_owner\": \"postgres\", \"key_attnums\": [4], \"opclass_oid\": [\"3126\"], \"index_schema\": \"public\", \"key_atttypid\": [\"1043\"], \"table_schema\": \"public\", \"key_atttypmod\": [68], \"opclass_names\": [\"pg_catalog.text_ops\"], \"collation_names\": [\"pg_catalog.C\"], \"include_attnums\": [], \"include_attnames\": [], \"indcollation_oid\": [\"950\"], \"key_attcollation\": [\"950\"], \"nulls_not_distinct\": false, \"fingerprint_version\": 2, \"opclass_options_present\": false}；登记指纹={\"am\": \"btree\", \"live\": true, \"pred\": \"\", \"natts\": 1, \"ready\": true, \"valid\": true, \"indkey\": [4], \"unique\": false, \"primary\": false, \"has_expr\": false, \"clustered\": false, \"exclusion\": false, \"expr_text\": \"\", \"immediate\": true, \"indoption\": [0], \"nkeyattrs\": 1, \"replident\": false, \"index_name\": \"idx_hazards_township\", \"opclass_ns\": [\"pg_catalog\"], \"reloptions\": [], \"table_name\": \"hazards\", \"index_owner\": \"postgres\", \"key_attnums\": [4], \"opclass_oid\": [\"3126\"], \"index_schema\": \"public\", \"key_atttypid\": [\"1043\"], \"table_schema\": \"public\", \"key_atttypmod\": [68], \"opclass_names\": [\"pg_catalog.text_ops\"], \"collation_names\": [\"pg_catalog.default\"], \"include_attnums\": [], \"include_attnames\": [], \"indcollation_oid\": [\"100\"], \"key_attcollation\": [\"100\"], \"nulls_not_distinct\": false, \"fingerprint_version\": 2, \"opclass_options_present\": false}"
+      }
+    },
+    {
+      "id": "T49",
+      "title": "账本缺少定义指纹：010创建索引的 definition_fingerprint 为空 → UNKNOWN_ORIGIN 拒绝删除，零 DDL",
+      "pass": true,
+      "details": {
+        "error": "[010 rollback][UNKNOWN_ORIGIN] 来源账本登记的索引 public.idx_hazards_township 缺少 010 创建时完整定义指纹，无法确认当前定义仍与 010 预期一致（可能为旧候选账本或来源不明），拒绝删除（零 DDL）。"
+      }
+    },
+    {
+      "id": "T50",
+      "title": "11 个正常创建索引均登记非空定义指纹；重复迁移幂等、重复回滚幂等",
+      "pass": true,
+      "details": {
+        "fingerprints": {
+          "total": 11,
+          "with_fp": 11,
+          "distinct_fp": 11
+        }
+      }
+    },
+    {
+      "id": "T51",
+      "title": "伪类型识别严格限定 pg_catalog：自定义schema同名 anyenum/record 存在时，enum 列正常解析 pg_catalog.enum_ops",
+      "pass": true,
+      "details": {
+        "opclass": {
+          "opcname": "enum_ops",
+          "nspname": "pg_catalog",
+          "intype": "anyenum"
+        },
+        "anyenumTypes": {
+          "pgcat": 1,
+          "custom": 1
+        }
+      }
+    },
+    {
+      "id": "T52",
+      "title": "自定义schema同名 record 类型存在时，varchar 目标列解析 pg_catalog.text_ops 且成功创建",
+      "pass": true,
+      "details": {
+        "opclass": {
+          "opcname": "text_ops",
+          "nspname": "pg_catalog"
+        },
+        "customRecord": 1
+      }
+    },
+    {
+      "id": "T53",
+      "title": "迁移前核验 reloptions：已存在同名索引 fillfactor=70 → INDEX_DEFINITION_MISMATCH 且整笔回滚",
+      "pass": true,
+      "details": {
+        "error": "[010][INDEX_DEFINITION_MISMATCH] 目标表 public.hazards 已存在同名索引 idx_hazards_township，但完整定义与 010 预期不一致（实际 unique=f primary=f exclusion=f clustered=f replident=f nnd=f immediate=t valid=t ready=t live=t expr=f am=btree key_attnums={4} nkeys=1 natts=1 include_attnums={} opclass={pg_catalog.text_ops} opclass_ns={pg_catalog} collation={100} indoption={0} options=f pred=[]；预期 unique=f key_attnums={4} include=[] opclass={3126} opclass_ns={pg_catalog} collation={100} indoption={0} pred=[]）：拒绝继续迁移并整笔事务回滚。"
+      }
+    },
+    {
+      "id": "T54",
+      "title": "回滚安全：010创建索引被人工设置 reloptions(fillfactor=70) → UNKNOWN_ORIGIN 零 DDL 拒删",
+      "pass": true,
+      "details": {
+        "error": "[010 rollback][UNKNOWN_ORIGIN] 来源账本登记的索引 public.idx_hazards_township 当前完整定义或归属已与 010 预期不一致（实际 index_schema=public index_name=idx_hazards_township table_schema=public table_name=hazards unique=f primary=f exclusion=f clustered=f replident=f nnd=f immediate=t valid=t ready=t live=t expr=f am=btree key_attnums={4} nkeys=1 natts=1 include_attnums={} opclass={pg_catalog.text_ops} opclass_ns={pg_catalog} collation={100} indoption={0} options=f reloptions={fillfactor=70} pred=[]；预期 index_schema=public index_name=idx_hazards_township table_schema=public table_name=hazards unique=f key_attnums={4} include=[] opclass={3126} opclass_ns={pg_catalog} collation={100} indoption={0} pred=[]），无法确认仍为 010 创建，拒绝删除（零 DDL）。"
+      }
+    },
+    {
+      "id": "T55",
+      "title": "回滚安全：列 atttypmod 变化（township varchar(64)→varchar(128)）opclass 仍为 text_ops → 指纹不一致 UNKNOWN_ORIGIN 零 DDL",
+      "pass": false,
+      "details": {},
+      "error": "ASSERT: opclass unchanged and typmod changed: {\"opc\":\"3126\",\"atttypmod\":132}",
+      "stack": "Error: ASSERT: opclass unchanged and typmod changed: {\"opc\":\"3126\",\"atttypmod\":132} |     at assert (F:\\hse-production-readiness-fix05\\tools\\wp-a-opclass-index-tests.cjs:96:47) |     at F:\\hse-production-readiness-fix05\\tools\\wp-a-opclass-index-tests.cjs:940:7 |     at process.processTicksAndRejections (node:internal/process/task_queues:103:5) |     at async runCase (F:\\hse-production-readiness-fix05\\tools\\wp-a-opclass-index-tests.cjs:87:5) |     at async F:\\hse-production-readiness-fix05\\tools\\wp-a-opclass-index-tests.cjs:936:5"
+    },
+    {
+      "id": "T56",
+      "title": "回滚安全：键列顺序变化（DROP/重建 idx_mobile_dispatch_assignee 为 status,assignee_employee_id）→ UNKNOWN_ORIGIN 零 DDL",
+      "pass": true,
+      "details": {
+        "error": "[010 rollback][UNKNOWN_ORIGIN] 来源账本登记的索引 public.idx_mobile_dispatch_assignee 当前完整定义或归属已与 010 预期不一致（实际 index_schema=public index_name=idx_mobile_dispatch_assignee table_schema=public table_name=mobile_dispatch_tasks unique=f primary=f exclusion=f clustered=f replident=f nnd=f immediate=t valid=t ready=t live=t expr=f am=btree key_attnums={11,8} nkeys=2 natts=2 include_attnums={} opclass={pg_catalog.text_ops,pg_catalog.int8_ops} opclass_ns={pg_catalog,pg_catalog} collation={100,0} indoption={0,0} options=f reloptions={} pred=[]；预期 index_schema=public index_name=idx_mobile_dispatch_assignee table_schema=public table_name=mobile_dispatch_tasks unique=f key_attnums={8,11} include=[] opclass={3124,3126} opclass_ns={pg_catalog,pg_catalog} collation={0,100} indoption={0,0} pred=[]），无法确认仍为 010 创建，拒绝删除（零 DDL）。"
+      }
+    },
+    {
+      "id": "T57",
+      "title": "回滚安全：同名索引增加 INCLUDE(category) → UNKNOWN_ORIGIN 零 DDL 拒删",
+      "pass": true,
+      "details": {
+        "error": "[010 rollback][UNKNOWN_ORIGIN] 来源账本登记的索引 public.idx_hazards_township 当前完整定义或归属已与 010 预期不一致（实际 index_schema=public index_name=idx_hazards_township table_schema=public table_name=hazards unique=f primary=f exclusion=f clustered=f replident=f nnd=f immediate=t valid=t ready=t live=t expr=f am=btree key_attnums={4} nkeys=1 natts=2 include_attnums={5} opclass={pg_catalog.text_ops} opclass_ns={pg_catalog} collation={100} indoption={0} options=f reloptions={} pred=[]；预期 index_schema=public index_name=idx_hazards_township table_schema=public table_name=hazards unique=f key_attnums={4} include=[] opclass={3126} opclass_ns={pg_catalog} collation={100} indoption={0} pred=[]），无法确认仍为 010 创建，拒绝删除（零 DDL）。"
+      }
+    },
+    {
+      "id": "T58",
+      "title": "回滚安全：部分索引谓词变化（增加 AND is_deleted = false）→ UNKNOWN_ORIGIN 零 DDL 拒删",
+      "pass": true,
+      "details": {
+        "error": "[010 rollback][UNKNOWN_ORIGIN] 来源账本登记的索引 public.ux_hazards_client_request_id 当前完整定义或归属已与 010 预期不一致（实际 index_schema=public index_name=ux_hazards_client_request_id table_schema=public table_name=hazards unique=t primary=f exclusion=f clustered=f replident=f nnd=f immediate=t valid=t ready=t live=t expr=f am=btree key_attnums={22} nkeys=1 natts=1 include_attnums={} opclass={pg_catalog.text_ops} opclass_ns={pg_catalog} collation={100} indoption={0} options=f reloptions={} pred=[((client_request_id IS NOT NULL) AND (is_deleted = false))]；预期 index_schema=public index_name=ux_hazards_client_request_id table_schema=public table_name=hazards unique=t key_attnums={22} include=[] opclass={3126} opclass_ns={pg_catalog} collation={100} indoption={0} pred=[(client_request_id IS NOT NULL)]），无法确认仍为 010 创建，拒绝删除（零 DDL）。"
+      }
+    },
+    {
+      "id": "T59",
+      "title": "回滚安全：同名索引替换为表达式索引 lower(township) → UNKNOWN_ORIGIN 零 DDL 拒删",
+      "pass": true,
+      "details": {
+        "error": "[010 rollback][UNKNOWN_ORIGIN] 来源账本登记的索引 public.idx_hazards_township 当前完整定义或归属已与 010 预期不一致（实际 index_schema=public index_name=idx_hazards_township table_schema=public table_name=hazards unique=f primary=f exclusion=f clustered=f replident=f nnd=f immediate=t valid=t ready=t live=t expr=t am=btree key_attnums={0} nkeys=1 natts=1 include_attnums={} opclass={pg_catalog.text_ops} opclass_ns={pg_catalog} collation={100} indoption={0} options=f reloptions={} pred=[]；预期 index_schema=public index_name=idx_hazards_township table_schema=public table_name=hazards unique=f key_attnums={4} include=[] opclass={3126} opclass_ns={pg_catalog} collation={100} indoption={0} pred=[]），无法确认仍为 010 创建，拒绝删除（零 DDL）。"
+      }
+    },
+    {
+      "id": "T60",
+      "title": "回滚安全：同名索引被重建到另一张表（hazards→grid_inspection_records）→ UNKNOWN_ORIGIN 零 DDL 拒删",
+      "pass": true,
+      "details": {
+        "error": "[010 rollback][UNKNOWN_ORIGIN] 来源账本登记的索引 public.idx_hazards_township 当前完整定义或归属已与 010 预期不一致（实际 index_schema=public index_name=idx_hazards_township table_schema=public table_name=grid_inspection_records unique=f primary=f exclusion=f clustered=f replident=f nnd=f immediate=t valid=t ready=t live=t expr=f am=btree key_attnums={27} nkeys=1 natts=1 include_attnums={} opclass={pg_catalog.text_ops} opclass_ns={pg_catalog} collation={100} indoption={0} options=f reloptions={} pred=[]；预期 index_schema=public index_name=idx_hazards_township table_schema=public table_name=hazards unique=f key_attnums={4} include=[] opclass={3126} opclass_ns={pg_catalog} collation={100} indoption={0} pred=[]），无法确认仍为 010 创建，拒绝删除（零 DDL）。"
+      }
+    },
+    {
+      "id": "T61",
+      "title": "回滚安全：账本为旧版/不匹配指纹结构（缺 fingerprint_version=2 规范字段）→ UNKNOWN_ORIGIN 零 DDL 拒删",
+      "pass": true,
+      "details": {
+        "error": "[010 rollback][UNKNOWN_ORIGIN] 来源账本登记的索引 public.idx_hazards_township 当前完整定义与 010 创建时定义指纹不一致（目标列类型/排序规则、opclass、排序选项、谓词或索引状态可能已变化/被人工替换），拒绝删除（零 DDL）。实际指纹={\"am\": \"btree\", \"live\": true, \"pred\": \"\", \"natts\": 1, \"ready\": true, \"valid\": true, \"indkey\": [4], \"unique\": false, \"primary\": false, \"has_expr\": false, \"clustered\": false, \"exclusion\": false, \"expr_text\": \"\", \"immediate\": true, \"indoption\": [0], \"nkeyattrs\": 1, \"replident\": false, \"index_name\": \"idx_hazards_township\", \"opclass_ns\": [\"pg_catalog\"], \"reloptions\": [], \"table_name\": \"hazards\", \"index_owner\": \"postgres\", \"key_attnums\": [4], \"opclass_oid\": [\"3126\"], \"index_schema\": \"public\", \"key_atttypid\": [\"1043\"], \"table_schema\": \"public\", \"key_atttypmod\": [68], \"opclass_names\": [\"pg_catalog.text_ops\"], \"collation_names\": [\"pg_catalog.default\"], \"include_attnums\": [], \"include_attnames\": [], \"indcollation_oid\": [\"100\"], \"key_attcollation\": [\"100\"], \"nulls_not_distinct\": false, \"fingerprint_version\": 2, \"opclass_options_present\": false}；登记指纹={\"table\":\"public.\\\"hazards\\\"\",\"unique\":false,\"primary\":false,\"exclusion\":false,\"clustered\":false,\"replident\":false,\"nulls_not_distinct\":false,\"immediate\":true,\"valid\":true,\"ready\":true,\"live\":true,\"expr\":false,\"am\":\"btree\",\"nkeyattrs\":1,\"natts\":1,\"key_attnums\":[4],\"include_attnums\":[],\"opclass\":[\"pg_catalog.text_ops\"],\"opclass_ns\":[\"pg_catalog\"],\"collation\":[\"pg_catalog.default\"],\"indoption\":[0],\"pred\":\"\",\"opclass_options_present\":false}"
+      }
+    },
+    {
+      "id": "T62",
+      "title": "创建后目录复核：CREATE INDEX 后 reloptions 被篡改为 fillfactor=70 → INDEX_POST_CREATE_MISMATCH 不登记来源并整笔回滚",
+      "pass": true,
+      "details": {
+        "error": "[010][INDEX_POST_CREATE_MISMATCH] 索引 idx_hazards_township 创建后系统目录完整定义复核失败（实际 table=hazards unique=f primary=f exclusion=f clustered=f replident=f nnd=f immediate=t valid=t ready=t live=t expr=f am=btree key_attnums={4} nkeys=1 natts=1 include_attnums={} opclass={pg_catalog.text_ops} opclass_ns={pg_catalog} collation={100} indoption={0} options=f pred=[]；预期 table=public.hazards unique=f key_attnums={4} include=[] opclass={3126} opclass_ns={pg_catalog} collation={100} indoption={0} pred=[]）：拒绝写入来源账本并整笔事务回滚。"
+      }
+    },
+    {
+      "id": "T63",
+      "title": "创建后目录复核：CREATE INDEX 后目标列 atttypmod 被篡改 → INDEX_POST_CREATE_MISMATCH 不登记来源并整笔回滚",
+      "pass": true,
+      "details": {
+        "error": "[010][INDEX_POST_CREATE_MISMATCH] 索引 idx_hazards_township 创建后系统目录完整定义复核失败（实际 table=hazards unique=f primary=f exclusion=f clustered=f replident=f nnd=f immediate=t valid=t ready=t live=t expr=f am=btree key_attnums={4} nkeys=1 natts=1 include_attnums={} opclass={pg_catalog.text_ops} opclass_ns={pg_catalog} collation={100} indoption={0} options=f pred=[]；预期 table=public.hazards unique=f key_attnums={4} include=[] opclass={3126} opclass_ns={pg_catalog} collation={100} indoption={0} pred=[]）：拒绝写入来源账本并整笔事务回滚。"
+      }
+    }
+  ]
+}

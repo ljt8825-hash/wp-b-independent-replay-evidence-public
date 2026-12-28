@@ -1,0 +1,12 @@
+{
+  "generatedAt": "2026-12-28",
+  "status": "EXTERNAL_BLOCKED",
+  "items": [
+    {"id":"D1-DOCKER","status":"EXTERNAL_BLOCKED","reason":"local and Tencent Cloud hosts have no docker/podman/nerdctl and no running docker/containerd service","evidence":["evidence/wp-d/local-runtime-check.log","evidence/wp-d/tencent-readonly-check.log"],"materialsReady":["reference/WP-D-DOCKER-VALIDATION.sh","reference/WP-D-DOCKER-VALIDATION.README.md"]},
+    {"id":"WP-C-PROD-PG-READONLY","status":"EXTERNAL_BLOCKED","reason":"no production read-only PG account/connection provided; SQL only dry-run on isolated PG17","evidence":["evidence/wp-c/prod-readonly-precheck-isolated-dryrun.log"],"materialsReady":["reference/WP-C-PRODUCTION-PG-PRECHECK.sql","reference/WP-C-PRODUCTION-PG-PRECHECK.README.md"]},
+    {"id":"WP-C-BACKUP-RESTORE","status":"EXTERNAL_APPROVAL_REQUIRED","reason":"no backup/restore execution on production or production-like independent host authorized in this round","materialsReady":["reference/WP-C-BACKUP-RESTORE-RUNBOOK.md"]},
+    {"id":"D2-FEISHU","status":"EXTERNAL_BLOCKED","reason":"no Feishu test tenant credentials; production permissions/worker not touched; legacy Cloudflare Worker direct-write feishuAdapter still present on host (read-only finding)","evidence":["evidence/wp-d/tencent-readonly-check.log"],"materialsReady":["reference/WP-D-FEISHU-CUTOVER-AND-ROLLBACK.md"]},
+    {"id":"D3-COS","status":"EXTERNAL_BLOCKED","reason":"no real test bucket and CAM credentials","materialsReady":["reference/WP-D-COS-VALIDATION-CHECKLIST.md"]},
+    {"id":"D4-WECHAT","status":"EXTERNAL_BLOCKED","reason":"no real test accounts/AppID/Secret/device developer environment; original D drive project untouched (157 files, 1329792 bytes)","evidence":["evidence/wp-d/wechat-original-files.txt"],"materialsReady":["reference/WP-D-WECHAT-MINIPROGRAM-VALIDATION.md"]}
+  ]
+}

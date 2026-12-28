@@ -1,0 +1,28 @@
+=== tencent readonly check 2026-12-28T20:59:18.6419845+08:00 exit=0 ===
+== host ==
+VM-0-17-ubuntu
+== runtime ==
+docker=NOT_FOUND
+podman=NOT_FOUND
+nerdctl=NOT_FOUND
+psql=NOT_FOUND
+postgres=NOT_FOUND
+== docker services ==
+inactive
+inactive
+== node/psql ==
+v20.20.2
+bash: line 1: psql: command not found
+== app services ==
+active
+active
+== readonly git ==
+fatal: detected dubious ownership in repository at '/opt/hse-readonly'
+To add an exception for this directory, call:
+
+	git config --global --add safe.directory /opt/hse-readonly
+== old feishu direct write evidence ==
+      9 bitable/v1
+      3 createRecord
+      1 open.feishu.cn
+
