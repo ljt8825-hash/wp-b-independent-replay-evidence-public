@@ -1,0 +1,131 @@
+PASS __tests__/fix01-attachment-authz.unit.test.js
+  FIX01 WP-A 附件授权闭环（A4-1 ~ A4-10）
+    √ A4-1 合法巡查审核权限+本乡镇归属读 patrol bound 附件允许（含同乡镇隐患审核正向对照） (26 ms)
+    √ A4-2 只有巡查审核权限读取隐患附件拒绝（非上传者与上传者本人、真实角色权限与 JWT 声明注入防护） (19 ms)
+    √ A4-3 只有隐患审核权限读取巡查附件拒绝（含 uploader 本人与 admin 受限权限仍类型隔离） (15 ms)
+    √ A4-4 绑定业务记录不存在拒绝（含 uploader/admin、42P01 undefined_table 与无 code 连接异常 fail-closed） (39 ms)
+    √ A4-5 有正确模块权限但不属于授权乡镇或记录范围拒绝（含归属字段缺失、软删与 department 查询异常） (42 ms)
+    √ A4-6 未识别业务类型一律拒绝（含 __proto__/constructor/大小写/空值，uploader 与 admin 均 403） (45 ms)
+    √ A4-7 staging 本人可预览且不构成跨业务旁路（他人 403、不可绑定、bound 后按业务权限判定） (31 ms)
+    √ A4-8 普通有效 JWT 用户直接访问隐患静态图片不得放行（孤儿/有归属未绑业务/viewer 有归属有引用仍 403） (26 ms)
+    √ A4-9 静态图片未绑定业务记录/查不到归属/业务记录不存在或 42P01 表不存在默认 403 (26 ms)
+    √ A4-10 合法归属与权限、同乡镇非上传审核者、st 能力令牌保留，/uploads/insurance 前置 401/403/410 不回归 (45 ms)
+    √ 补充：employee_induction 与 training_activity 参与者/全局角色边界、townOfDept 口径自检 (16 ms)
+
+  console.warn
+    [mobileV1Attachments] 附件接口内部异常: Error
+
+      29 |   }
+      30 |   // 内部异常仅记录服务端诊断元信息（不输出 SQL/密钥原文，不向前端泄露内部细节）
+    > 31 |   console.warn('[mobileV1Attachments] 附件接口内部异常:', err && err.name ? err.name : 'Error', err && err.code ? err.code : '');
+         |           ^
+      32 |   return res.status(500).json({
+      33 |     ...error(500, '服务器内部错误'),
+      34 |     errorCode: 'INTERNAL_SERVER_ERROR',
+
+      at warn (routes/mobileV1Attachments.js:31:11)
+      at sendRouteError (routes/mobileV1Attachments.js:80:14)
+
+PASS __tests__/r03-attachments.unit.test.js
+  attachmentStorage — MockAttachmentStorage
+    √ put/get/delete 语义正确，delete 幂等 (1 ms)
+    √ getSignedUrl 生成带 Expires/Signature 的 URL，不含 secret，TTL 封顶 600 秒且记录到 calls
+    √ failNext 仅让下一次指定方法抛错一次 (28 ms)
+  attachmentStorage — COS XML 签名 / 配置 / 工厂
+    √ signCosAuthorization 固定 nowSec 可复现、40 位 hex、不同 method/key 不同签名、不含 secretKey (1 ms)
+    √ 缺 COS 凭证时构造不崩、首次调用 fail-closed 抛错（不回退 mock、不泄露密钥） (6 ms)
+    √ 对象键拒绝路径穿越（/ 开头、..、反斜杠） (7 ms)
+    √ CosXmlStorage.getSignedUrl 生成正确域名路径与签名参数，不含 SecretKey 且有效期 ≤600s
+    √ CosXmlStorage 通过 https.request 完成 put/get/delete（mock https，零网络） (2 ms)
+    √ CosXmlStorage 非 2xx 响应脱敏拒绝（不泄露 secretKey） (1 ms)
+    √ createStorageFromEnv 驱动选择：生产禁 mock，默认 cos 且惰性校验 (2 ms)
+  validateImageBuffer / buildObjectKey
+    √ 合法 JPG（.jpg/.jpeg）与 PNG 通过并返回规范元数据
+    √ 空文件 / 非 Buffer 拒绝 400 ATTACHMENT_INVALID_TYPE (1 ms)
+    √ 超 5MB 抛 413 ATTACHMENT_TOO_LARGE (1 ms)
+    √ 伪造扩展名（MZ/脚本伪装 .jpg）与三重不一致全部拒绝 (1 ms)
+    √ buildObjectKey 格式规范且不包含用户输入，env 非法拒绝 (7 ms)
+  uploadAttachment — 上传、staging 元数据与补偿删除
+    √ 上传 JPG/PNG 成功进入 staging，object_key 不含原文件名，返回字符串 ID 与 600s 预览签名 URL (3 ms)
+    √ 非法文件（伪造扩展名、魔数不符、超 5MB、空文件、非法槽位）在 storage.put 之前即拒绝 (2 ms)
+    √ DB INSERT 失败 → 补偿 storage.delete 删除对象，原错误上抛并挂 orphanObjectKey
+    √ DB INSERT 失败且补偿删除也失败 → 记录 console.error 但仍抛原 DB 错误并保留 orphanObjectKey (1 ms)
+  bindAttachments / getAttachmentDownloadUrl — 绑定与越权防护
+    √ staging 仅上传者本人可见/可绑定，他人读取与绑定均 403 (1 ms)
+    √ 绑定参数校验：重复 ID / 非法 ID / 非法业务类型 / 不存在附件 / 非法槽位 (1 ms)
+    √ 绑定到 training_activity 成功（仅在传入 client 上 query、不 COMMIT），绑定后按业务关系与权限放行 (12 ms)
+    √ 无效/不存在 ID 与 deleted/orphan 状态返回 400/404 且响应中无 url 字段 (5 ms)
+    √ employee_induction / patrol / hazard 默认可见性收敛与 visibilityChecker 优先级 (2 ms)
+  路由 mobileV1Attachments — POST / 与默认导出安全性
+    √ 模块加载/默认导出 router 不因缺 COS 环境变量崩溃，也不触库
+    √ POST / 上传 JPG/PNG 成功返回 201，multipart 表单 slot 生效 (15 ms)
+    √ POST / 超 5MB 经 multer 或 buffer 校验返回 413 且绝不 put；伪造图片返回 400 且不 put (26 ms)
+    √ POST / 非 ContractError 内部错误返回 500 通用文案，不回传 SQL/堆栈/密钥 (23 ms)
+  cleanupOrphanAttachments — 孤立附件清理
+    √ 仅清理超期 staging（删 COS + 标记 orphan），不动新 staging 与 bound，单行失败继续 (2 ms)
+
+PASS __tests__/r03-closure-wechat-auth.unit.test.js
+  HSE-R03-CLOSURE-01 WP-B 微信绑定身份与移动端认证闭环（纯内存）
+    √ 1. 未绑定微信的 Vben PC JWT / H5 同构 JWT 访问 /me、/menus、/activities、/attachments 全部 401 WECHAT_BINDING_REQUIRED，不冒用他人绑定 (133 ms)
+    √ 2. 精确公开白名单不扩大：匿名 unbind/admin/unbind/非白名单方法与路径 401，精确 3 条白名单可匿名到达路由 (32 ms)
+    √ 3. 合法绑定可访问 /me、/menus，/activities 与 /attachments 通过身份守卫；/login 只刷 last_login_at 不刷 bound_at (102 ms)
+    √ 4. 解绑后旧 access/refresh 立即失效：未主动拉黑 refresh jti 时仍因非 active 绑定 401 WECHAT_BINDING_REVOKED (153 ms)
+    √ 5. 解绑后重绑刷新 bound_at：旧 access/refresh（jti 未拉黑）仍 401，新 token 可用且 refresh 可正常轮换 (181 ms)
+    √ 6. 秒级精度边界与缺失 iat：与 bound_at 同秒 token 放行，早于整秒 1 秒及无 iat token 一律 401 (93 ms)
+    √ 7. users.is_active=false 员工/账号停用：/mobile/v1 403、/wechat-auth/login 403、/refresh 403 (90 ms)
+    √ 8. 员工软删（is_deleted=true）与 users.employee_id 置空：移动端与登录/刷新均 fail-closed 拒绝 (88 ms)
+    √ 9. 账号锁定：近 15 分钟失败 ≥5 时 /mobile/v1、/login、/refresh 全 423 ACCOUNT_LOCKED；窗口过后自动恢复；guard 兼容无 req.user.username (442 ms)
+    √ 10. 绑定员工快照与 users.employee_id 不一致：/mobile/v1、/login、/refresh 拒绝（409 EMPLOYEE_MISMATCH）并写安全审计 (83 ms)
+    √ 11. 管理员解绑（/admin/unbind）与重绑（/bind）写审计记录：含操作者、目标、原因与 OpenID 脱敏哈希，不泄露密码/token (173 ms)
+
+PASS __tests__/r03-wechat-binding.unit.test.js
+  R03 WP2 微信身份绑定与移动端权限（纯内存单元测试）
+    √ 1. 未绑定 OpenID 登录只发 5 分钟 bindTicket，绝不发 access token，bindTicket 不能访问受保护接口 (31 ms)
+    √ 2. 密码绑定成功签发标准 JWT（与 PC 一致），/me 与 /menus 返回正确权限与身份 (87 ms)
+    √ 3. 同一 user 绑定第二个微信 → 409 WECHAT_USER_ALREADY_BOUND (146 ms)
+    √ 4. 同一 OpenID 绑定第二个 user → 409 WECHAT_OPENID_ALREADY_BOUND (146 ms)
+    √ 5. 密码连续错误 5 次锁定（423 ACCOUNT_LOCKED），错误提示不泄露账号是否存在；解绑后重绑可激活旧行 (588 ms)
+    √ 6. 解绑后旧 access token 访问 /api/mobile/v1/me 返回 401，refresh 也返回 401（双 jti 拉黑 + 绑定撤销） (225 ms)
+    √ 7. users.is_active=false 时：绑定登录 403、已登录访问 /me 403、refresh 403 (90 ms)
+    √ 8. refresh 旋转成功签发新 token，旧 refresh 重放返回 401 (92 ms)
+    √ 9. /admin/unbind 权限守卫与管理员解绑语义（不改 users.is_active，写审计，旧 token 访问 /me 401） (158 ms)
+    √ 10. mobilePermissionService 角色映射与权限交集正确 (1 ms)
+    √ 11. 默认 wxCode2Session：缺密钥 503、errcode 401、网络异常 502，且丢弃 session_key (2 ms)
+
+  console.error
+    [FATAL] import.js: PYTHON_PATH 环境变量未设置，智能导入功能不可用
+
+      17 | const PYTHON_PATH = process.env.PYTHON_PATH;
+      18 | if (!PYTHON_PATH) {
+    > 19 |   console.error('[FATAL] import.js: PYTHON_PATH 环境变量未设置，智能导入功能不可用');
+         |           ^
+      20 | }
+      21 | // 解析脚本路径
+      22 | const PARSER_SCRIPT = path.join(__dirname, '..', '..', 'scripts', 'import_parser.py');
+
+      at Object.error (services/importShared.js:19:11)
+      at requireActual (__tests__/identity-no-name-inference.unit.test.js:18:23)
+      at Object.require (services/importExcelService.js:18:16)
+      at Object.require (__tests__/identity-no-name-inference.unit.test.js:54:33)
+
+PASS __tests__/identity-no-name-inference.unit.test.js
+  授权文件静态护栏：不存在姓名推断员工 ID 的 SQL
+    √ currentEmployeeContext / trainingShared / employeeService / importExcelService 均无姓名匹配员工 SQL (4 ms)
+  importExcelService：纯姓名拒绝 + 显式身份解析 + 同名不误匹配
+    √ f1: 纯姓名行被拒绝并返回带行号错误（第1行/第2行），零 INSERT (9 ms)
+    √ f2: 显式 employee_id 存在时正常解析落键（同名另一员工 101 不被误选），伪造姓名/不存在 ID 拒绝并带行号 (4 ms)
+    √ f3: 工号路径解析同名员工 202；身份证 hash 唯一命中可落键；hash 撞库（2 行）拒绝猜测 (2 ms)
+    √ f4: 同名不同人的冲突判定以人员 ID 区分，不因姓名相同被吞并 (2 ms)
+    √ f5: 三违 Excel 纯 violator_name 拒绝（不写 violator_id），显式员工ID 行落键 violator_id 且不查 name (2 ms)
+  insurancePersonnelService：未绑定/纯姓名 fail-closed 不回退姓名
+    √ g1: 纯姓名保单行经 schema 拒绝（missing_employee_id + 行号）；绕过 schema 直传时服务内层仍拒绝 missing_employee_id (4 ms)
+    √ g2: 显式 employeeId=202 + personName 不一致时拒绝 name_mismatch，绝不强行关联；一致时正常写 202 (24 ms)
+  gridInspectionRepository：巡查人员身份不可由前端伪造
+    √ 同名未绑定用户被拒绝且零 WPS 写入；已绑定用户强制使用后端 employeeId（覆盖前端伪造 inspectorEmployeeId） (2 ms)
+
+Test Suites: 5 passed, 5 total
+Tests:       71 passed, 71 total
+Snapshots:   0 total
+Time:        6.259 s
+Ran all test suites matching __tests__/fix01-attachment-authz.unit.test.js|__tests__/r03-attachments.unit.test.js|__tests__/identity-no-name-inference.unit.test.js|__tests__/r03-closure-wechat-auth.unit.test.js|__tests__/r03-wechat-binding.unit.test.js.
+Test results written to: ..\..\..\evidence\final\unit-attachment-identity-auth.json

@@ -1,0 +1,175 @@
+FAIL services/ai/aiCapabilityLayer.unit.test.js (10.065 s)
+  统一错误模型（errors）
+    √ AiError 应携带 code/message/provider/retryable (3 ms)
+    √ 不可重试错误码 retryable 应为 false (1 ms)
+    √ toJSON 应输出统一对外结构 (1 ms)
+    √ toErrorResponse：AiError 透传并附加 requestId
+    √ toErrorResponse：普通 Error 兜底为 AI_INTERNAL_ERROR (1 ms)
+  AI Request Context
+    √ 应生成 requestId/traceId 并透传来源元数据 (2 ms)
+    √ 非整数 userId/employeeId 应规范化为 null，sourceRecordId=0 保留 (1 ms)
+  Evidence Chain（aiEvidenceService）
+    √ createEvidence 应生成统一证据结构 (2 ms)
+    √ 非法参数应抛错 (28 ms)
+    √ attachEvidence 应返回新对象并复制证据数组 (1 ms)
+    √ validateEvidenceList 应区分合法/非法结构 (1 ms)
+  Prompt Registry（aiPromptRegistry）
+    √ 基础 Prompt hse.general.analysis v1.0 应已注册且 ACTIVE (1 ms)
+    × aiService 9 个模板引用应已注册 (3 ms)
+    √ get 不传 version 应返回 ACTIVE 版本，未知 key 返回 null
+    √ register 支持 camelCase 与 snake_case 两种入参 (3 ms)
+    √ render 应替换 {data}/{custom_instructions} 占位符
+    √ render 无 customInstructions 应使用默认文本 (1 ms)
+    √ render 委托 aiService 模板引用（不复制文本） (1 ms)
+    √ render rca 引用应委托 buildRCAPrompt (1 ms)
+    √ render 空条目应抛错 (3 ms)
+  Provider 健康状态（aiHealthService + Provider healthCheck）
+    √ isAiDisabled 应读取 AI_ENABLE
+    √ mapProbeStatus 应完整映射各状态 (1 ms)
+    √ GrokProvider 无 API Key 应报 NOT_CONFIGURED（不模拟成功） (1 ms)
+    √ AI_ENABLE=false 时所有 Provider 应报 DISABLED (1 ms)
+    √ GrokProvider 有 Key 但服务不可达应报 UNREACHABLE (1 ms)
+    √ OllamaProvider 本机无服务应报 UNREACHABLE (1 ms)
+    √ OpenAICompatibleProvider 未配置应报 NOT_CONFIGURED 且 chat 抛统一错误 (1 ms)
+    √ OpenAICompatibleProvider 配置后 chat 应解析 OpenAI 协议响应 (2 ms)
+    √ OpenAICompatibleProvider HTTP 401 应报 AI_AUTH_ERROR (1 ms)
+    √ checkProviderHealth 应输出归一化健康结构 (1 ms)
+  Provider 注册表（aiProviderRegistry）
+    √ 内置 Provider 应注册：grok / ollama / openai_compatible (1 ms)
+    √ getDefaultProviderName / getActiveProvider 应遵循 AI_PROVIDER
+    √ selectProviderByCapability：visionInput 当前无 Provider 支持，textGeneration 可选到 grok (1 ms)
+    √ registerProvider 应可注册并覆盖自定义 Provider (4 ms)
+    √ classifyProviderError 应映射各类底层错误为统一错误码 (1 ms)
+    × GrokProvider 统一接口契约：name/type/capabilities/getMetadata/chat 委托 aiService (3 ms)
+  AI Gateway（aiGateway.generate）
+    √ 直接 prompt 生成应返回统一结果结构（含 requestId/traceId） (1 ms)
+    √ promptKey 应经 Prompt Registry 渲染并返回版本 (1 ms)
+    √ 未提供 prompt 与 promptKey 应抛 AI_INVALID_REQUEST (1 ms)
+    √ AI_ENABLE=false 应抛 AI_NOT_ENABLED
+    √ Provider 未注册应抛 AI_PROVIDER_NOT_FOUND
+    √ 健康检查未通过（NOT_CONFIGURED）应抛对应统一错误码 (1 ms)
+    √ 证据链应附加到结果 (1 ms)
+    √ 非法证据结构应抛 AI_INVALID_REQUEST (1 ms)
+    √ 请求 record 落库应写入 ai_generation_records 并返回 recordId (2 ms)
+    √ 落库失败不应阻断 AI 结果（recordSaved=false + recordError）
+  AI Gateway（aiGateway.stream / SSE）
+    √ 流式生成应透传 SSE 帧到 res (1 ms)
+    √ 流式生成缺失 res 应抛 AI_INVALID_REQUEST (1 ms)
+    √ 流式应委托已选 Provider 的 chatStream (1 ms)
+    √ 统一 SSE 信封：先写 event:start（含 requestId/traceId）再透传 chunk 后写 event:end (1 ms)
+    √ 统一 SSE 信封：Provider 流中错误应写 event:error 并结束响应 (1 ms)
+  AI Gateway（aiGateway.analyze）
+    √ 合法 JSON 输出应解析为 data 并提取 confidence (1 ms)
+    √ 非 JSON 输出应标记 parseError 且 data=null
+  AI Gateway（aiGateway.getHealthSummary）
+    √ 应聚合全部 Provider 健康状态并给出活动 Provider (1 ms)
+  AI Gateway 底层引用
+    √ _internal 应暴露 promptRegistry 与 providerRegistry
+
+  ● Prompt Registry（aiPromptRegistry） › aiService 9 个模板引用应已注册
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 10
+    Received: 18
+
+      317 |     expect(promptRegistry.has('hse.standard.evaluation')).toBe(true);
+      318 |     const groups = promptRegistry.list();
+    > 319 |     expect(groups.length).toBe(10); // 基础 1 + aiService 引用 9
+          |                           ^
+      320 |   });
+      321 |
+      322 |   test('get 不传 version 应返回 ACTIVE 版本，未知 key 返回 null', () => {
+
+      at Object.toBe (services/ai/aiCapabilityLayer.unit.test.js:319:27)
+
+  ● Provider 注册表（aiProviderRegistry） › GrokProvider 统一接口契约：name/type/capabilities/getMetadata/chat 委托 aiService
+
+    expect(jest.fn()).toHaveBeenCalledWith(...expected)
+
+    Expected: "hi", undefined
+    Received: "hi", {"provider": "grok"}
+
+    Number of calls: 1
+
+      529 |     const result = await gp.chat({ prompt: 'hi' });
+      530 |     expect(result.content).toBe('委托结果');
+    > 531 |     expect(aiService.chat).toHaveBeenCalledWith('hi', undefined);
+          |                            ^
+      532 |     await gp.chatStream({ prompt: 'hi' }, {});
+      533 |     expect(aiService.chatStream).toHaveBeenCalledWith('hi', {}, undefined);
+      534 |   });
+
+      at Object.toHaveBeenCalledWith (services/ai/aiCapabilityLayer.unit.test.js:531:28)
+
+FAIL services/ruleEngine/__tests__/violationAdapter.unit.test.js
+  violationAdapter · 纯函数
+    √ buildDeductKey = violation:{cycleId}:{sourceId}:{employeeId|-"-"} (1 ms)
+    √ buildItem：公司查处带括号标注，其余仅「三违1次」 (1 ms)
+    √ buildDetail 含 kind/sourceId/violationDate/checkSource/cap/cappedScore (1 ms)
+    √ buildReportDetail：deduct / revoke / capped-out 三种形态（E-08-04 增 isTransmission） (1 ms)
+  violationAdapter · ensureMetric
+    √ 规则配的 metric_code 已存在 → 直接复用
+    √ 指标不存在 → 补建 HSE-KPI-SAF-001 并返回新 id (1 ms)
+  violationAdapter · scan 计分口径
+    × 公司查处 5 分 / 乡镇查处 1 分 / 未标注 1 分；非考核对象与无日期跳过；口径 scanned=2 assessed=1 (1 ms)
+    √ 撤销：既有自动扣分 source_id 不在本月有效集 → 产出 revocation (1 ms)
+    √ 换人撤销（A2 修复）：violator_id 由 A 改挂 B → A 的旧扣分 revoke，B 产出新 intent (1 ms)
+    √ 未换人不误撤销：记录仍在同人名下 → 不产出 revocation (1 ms)
+    √ 历史行无 employeeId → 跳过换人判定，不误撤销 (1 ms)
+    √ buildDetail 落 employeeId / targetId（换人撤销判定依据） (1 ms)
+
+  ● violationAdapter · scan 计分口径 › 公司查处 5 分 / 乡镇查处 1 分 / 未标注 1 分；非考核对象与无日期跳过；口径 scanned=2 assessed=1
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 5
+    Received: 1
+
+      141 |     // 公司查处 5 分
+      142 |     const company = res.intents.find((i) => i.sourceId === '901');
+    > 143 |     expect(company.rawScore).toBe(5);
+          |                              ^
+      144 |     expect(company.checkSourceText).toBe('公司查处');
+      145 |     // 乡镇查处 1 分
+      146 |     const township = res.intents.find((i) => i.sourceId === '902');
+
+      at Object.toBe (services/ruleEngine/__tests__/violationAdapter.unit.test.js:143:30)
+
+FAIL __tests__/hazard-edit-delete-boundary.unit.test.js
+  WP-04 普通编辑边界
+    √ 1. 普通更新不能修改 status（显式 -3，零 SQL） (2 ms)
+    √ 2. 普通更新不能修改复查字段（reviewerId / reviewResult / reviewDate / isResolved） (1 ms)
+    √ 2b. 整改结果字段不得夹带进普通编辑（rectification / rectifyDate / correctorId） (1 ms)
+    √ 3. discovered 普通编辑放行且 UPDATE 不含状态/复查列 (1 ms)
+    √ 4. processing 普通编辑仍放行 (1 ms)
+    √ 5. pending_review 禁止敏感写入且无部分更新
+    √ 6. closed 禁止敏感写入且无部分更新
+    √ 8. null / 空串 / 未知状态一律只读 (1 ms)
+  WP-04 状态流转与删除边界
+    √ 3b. discovered 可提交整改；其它状态拒绝（事务回滚） (1 ms)
+    √ 4b. processing 可提交复查；discovered 拒绝（事务回滚） (1 ms)
+    √ 7. 删除仅 discovered；pending_review / closed / 异常状态拒绝 (1 ms)
+    × 9. review / close 仍为 fail-closed（零写入） (1 ms)
+
+  ● WP-04 状态流转与删除边界 › 9. review / close 仍为 fail-closed（零写入）
+
+    TypeError: Cannot read properties of undefined (reading 'release')
+
+      1429 |     throw e;
+      1430 |   } finally {
+    > 1431 |     client.release();
+           |            ^
+      1432 |   }
+      1433 | }
+      1434 |
+
+      at Object.release [as review] (services/hazardService.js:1431:12)
+      at Object.<anonymous> (__tests__/hazard-edit-delete-boundary.unit.test.js:202:15)
+
+Test Suites: 3 failed, 3 total
+Tests:       4 failed, 75 passed, 79 total
+Snapshots:   0 total
+Time:        13.372 s
+Ran all test suites within paths "services/ai/aiCapabilityLayer.unit.test.js", "services/ruleEngine/__tests__/violationAdapter.unit.test.js", "__tests__/hazard-edit-delete-boundary.unit.test.js".
+Test results written to: ..\..\..\evidence\wp-e\baseline\baseline-targeted.json

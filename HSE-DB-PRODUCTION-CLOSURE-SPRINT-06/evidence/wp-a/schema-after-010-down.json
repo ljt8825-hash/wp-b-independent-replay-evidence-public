@@ -1,0 +1,63 @@
+{
+    "indexes": [
+        "grid_inspection_records_pkey",
+        "hazards_pkey"
+    ],
+    "captured_at": "2026-12-28T08:42:30.401842+08:00",
+    "gir_columns": [
+        "id",
+        "area_team",
+        "upload_time",
+        "inspection_date",
+        "personnel_name",
+        "grid_level",
+        "position",
+        "violator_name",
+        "violator_gender",
+        "violator_age",
+        "vehicle_type",
+        "report_status",
+        "image_content",
+        "violation_behavior",
+        "violation_type_result",
+        "need_rectification",
+        "rectifier",
+        "rectified_photo",
+        "schematic",
+        "created_at",
+        "updated_at",
+        "is_deleted"
+    ],
+    "hazards_columns": [
+        "id",
+        "no",
+        "hazard_date",
+        "township",
+        "category",
+        "level",
+        "description",
+        "location",
+        "measure",
+        "deadline",
+        "checker",
+        "responsible_dept",
+        "fixer",
+        "fix_date",
+        "status",
+        "verify_user",
+        "verify_date",
+        "remark",
+        "created_at",
+        "updated_at",
+        "is_deleted"
+    ],
+    "ledger_versions": [
+        "001",
+        "005",
+        "006",
+        "007",
+        "008",
+        "009"
+    ],
+    "mobile_dispatch_tasks_exists": false
+}

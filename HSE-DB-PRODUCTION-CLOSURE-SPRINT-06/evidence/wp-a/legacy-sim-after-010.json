@@ -1,0 +1,8 @@
+{
+    "gir_rows": 1,
+    "mdt_exists": true,
+    "hazards_rows": 1,
+    "gir_has_payload": true,
+    "hazards_has_legacy_col": true,
+    "hazards_has_client_request_id": true
+}

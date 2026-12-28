@@ -1,0 +1,1 @@
+[010 rollback][FAIL-CLOSED] 检测到 010 新增结构已被业务数据使用，拒绝破坏性回滚：hazards.client_request_id(1 rows); 。本次未删除任何列/表/数据，schema_migrations 账本保留；请改用「保表保列补偿模式」（回退应用代码 + 保留增量 Schema）或经人工评审与备份后再处理。

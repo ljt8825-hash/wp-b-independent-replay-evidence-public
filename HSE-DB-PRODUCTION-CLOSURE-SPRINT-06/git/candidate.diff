@@ -1,0 +1,438 @@
+diff --git a/server/__tests__/hazard-edit-delete-boundary.unit.test.js b/server/__tests__/hazard-edit-delete-boundary.unit.test.js
+index f71fdf4..8609e8f 100644
+--- a/server/__tests__/hazard-edit-delete-boundary.unit.test.js
++++ b/server/__tests__/hazard-edit-delete-boundary.unit.test.js
+@@ -197,12 +197,41 @@ describe('WP-04 状态流转与删除边界', () => {
+     }
+   });
+ 
+-  test('9. review / close 仍为 fail-closed（零写入）', async () => {
++  test('9. review / close 为受控事务入口（FIX-09）：非法入参与越界状态均拒绝且零写入', async () => {
++    // 契约更新说明（Sprint-06 WP-E）：本用例写于 4bdb532，当时 review/close 为永久禁用桩函数；
++    // 9330308（FIX-09）已恢复受权限控制的复查/正式关闭入口。fail-closed 边界仍须成立：
++    // 参数/身份不合法时不取连接、零 SQL；状态不满足时仅 BEGIN/SELECT FOR UPDATE/ROLLBACK，零写入。
+     pool.query.mockClear();
+-    const a = await service.review({ id: '9' }, { reviewResult: 'pass' }, REQ);
+-    const b = await service.close({ id: '9' }, {}, REQ);
+-    expect(a.error?.code).toBe(-3);
+-    expect(b.error?.code).toBe(-3);
++    pool.connect.mockReset();
++
++    // ① 复查结果不是 pass/fail → 参数边界拒绝（零连接、零 SQL）
++    const badReview = await service.review({ id: '9' }, { reviewResult: 'maybe' }, REQ);
++    expect(badReview.error?.code).toBe(-3);
++    // ② 请求体冒用他人复查人 ID → 身份边界拒绝（零连接、零 SQL）
++    const forged = await service.review({ id: '9' }, { reviewResult: 'pass', reviewerId: 999 }, REQ);
++    expect(forged.error?.code).toBe(-3);
++    expect(String(forged.error.message)).toContain('冒用');
++    expect(pool.connect).not.toHaveBeenCalled();
+     expect(pool.query).not.toHaveBeenCalled();
++
++    // ③ close：discovered 状态 → 事务内锁行校验后 ROLLBACK 拒绝，零 UPDATE/COMMIT
++    const c1 = lockedClient('discovered');
++    const closeRejected = await service.close({ id: '9' }, {}, REQ);
++    expect(closeRejected.error?.code).toBe(-3);
++    expect(c1.release).toHaveBeenCalledTimes(1);
++    const closeSql = c1.query.mock.calls.map(([s]) => String(s)).join('\n');
++    expect(closeSql).toContain('ROLLBACK');
++    expect(closeSql).not.toMatch(/UPDATE hazards/i);
++    expect(closeSql).not.toContain('COMMIT');
++
++    // ④ review：discovered 状态 → 状态机边界拒绝（仅 BEGIN / SELECT FOR UPDATE / ROLLBACK）
++    const c2 = lockedClient('discovered');
++    const reviewRejected = await service.review({ id: '9' }, { reviewResult: 'pass' }, REQ);
++    expect(reviewRejected.error?.code).toBe(-3);
++    expect(c2.release).toHaveBeenCalledTimes(1);
++    const reviewSql = c2.query.mock.calls.map(([s]) => String(s)).join('\n');
++    expect(reviewSql).toContain('ROLLBACK');
++    expect(reviewSql).not.toMatch(/UPDATE hazards/i);
++    expect(reviewSql).not.toContain('COMMIT');
+   });
+ });
+diff --git a/server/db/audit/t3-schema-compat-audit.json b/server/db/audit/t3-schema-compat-audit.json
+index d1792d7..e7c6429 100644
+--- a/server/db/audit/t3-schema-compat-audit.json
++++ b/server/db/audit/t3-schema-compat-audit.json
+@@ -67,7 +67,7 @@
+   },
+   "summary": {
+     "scannedJsFiles": 1082,
+-    "scannedSqlSourceFiles": 187,
++    "scannedSqlSourceFiles": 188,
+     "totalOccurrences": 3417,
+     "distinctTargetTablesWithReferences": [
+       "employee",
+@@ -45832,7 +45832,7 @@
+       "server/sql",
+       "sql"
+     ],
+-    "scannedSqlFileCount": 159,
++    "scannedSqlFileCount": 160,
+     "scannedSqlFiles": [
+       "server/db/migrations/001_r03_core_tables.sql",
+       "server/db/migrations/005_r04_t0b_pkg4_attachment_gc.sql",
+@@ -45847,6 +45847,7 @@
+       "server/db/migrations/rollback/007_r04_legacy_migration_ledger_down.sql",
+       "server/db/migrations/rollback/008_r04_legacy_batch_partial_status_down.sql",
+       "server/db/migrations/rollback/009_r04_legacy_batch_status_width_down.sql",
++      "server/db/migrations/rollback/010_r04_mobile_v1_operations_down.sql",
+       "server/sql/2026-12-05_document_files_org_scope_EXTERNAL_APPROVAL_REQUIRED.sql",
+       "server/sql/2026-12-05_emergency_org_scope_EXTERNAL_APPROVAL_REQUIRED.sql",
+       "server/sql/20260831_transfer_station_check_migration.sql",
+diff --git a/server/db/migrations/rollback/010_r04_mobile_v1_operations_down.sql b/server/db/migrations/rollback/010_r04_mobile_v1_operations_down.sql
+new file mode 100644
+index 0000000..b2af54c
+--- /dev/null
++++ b/server/db/migrations/rollback/010_r04_mobile_v1_operations_down.sql
+@@ -0,0 +1,171 @@
++-- HSE-DB-PRODUCTION-CLOSURE-SPRINT-06 · WP-A
++-- 回滚 / 补偿脚本 for 010_r04_mobile_v1_operations.sql
++-- （预期由 run-migrations.cjs --down 010 在单事务内执行；失败即整体 ROLLBACK 且账本保留）
++--
++-- 010 做了什么（纯增量）：
++--   * hazards                 : CREATE TABLE IF NOT EXISTS + ADD COLUMN IF NOT EXISTS ×20 + 4 个索引
++--   * grid_inspection_records : CREATE TABLE IF NOT EXISTS + ADD COLUMN IF NOT EXISTS ×11 + 3 个索引
++--   * mobile_dispatch_tasks   : CREATE TABLE IF NOT EXISTS + 4 个索引
++--   * 全文件无 DROP / TRUNCATE / DELETE / UPDATE / RENAME，不删除、不覆盖既有数据。
++--
++-- 本脚本的安全设计（fail-closed，不伪造回滚能力）：
++--   1) hazards / grid_inspection_records 可能在生产先于 010 存在（旧 H5 / 历史隐患数据），
++--      本脚本【永不 DROP 这两张表】，只撤销 010 新增的索引与列；
++--   2) 仅当 010 新增列 / 新增表【不含任何业务数据】时才执行结构撤销；
++--      只要检测到任意一行用到 010 新增列（hazards / grid_inspection_records）
++--      或 mobile_dispatch_tasks 存在任意行，立即 RAISE EXCEPTION 整体中止：
++--      —— 不删除任何结构、不删除任何数据，schema_migrations 账本行由调用方回滚保留；
++--      —— 此时唯一安全的补偿是「保留增量结构（保表保列）+ 回退应用代码 / 前滚修复」。
++--   3) 不可逆说明：DROP COLUMN / DROP TABLE 本身不可逆；本脚本只对「空壳结构」执行，
++--      因此不存在需要事后恢复的业务数据；若需保留空结构以外的任何数据，必须走人工评审与备份恢复。
++--   4) 生产执行前提：先完成只读元数据比对（见 WP-A Schema 差异报告）与受控窗口审批；
++--      禁止在未确认生产 hazards / grid_inspection_records 既有列定义前直接执行。
++
++DO $$
++DECLARE
++  v_spec record;
++  v_has boolean;
++  v_cnt bigint;
++  v_issues text := '';
++  v_has_hazards boolean := to_regclass('public.hazards') IS NOT NULL;
++  v_has_gir boolean := to_regclass('public.grid_inspection_records') IS NOT NULL;
++  v_has_mdt boolean := to_regclass('public.mobile_dispatch_tasks') IS NOT NULL;
++BEGIN
++  -- (1) hazards 中 010 新增列的业务数据检测
++  IF v_has_hazards THEN
++    FOR v_spec IN
++      SELECT * FROM (VALUES
++        ('client_request_id',        'client_request_id IS NOT NULL'),
++        ('source',                   'source IS NOT NULL'),
++        ('submitter_user_id',        'submitter_user_id IS NOT NULL'),
++        ('submitter_employee_id',    'submitter_employee_id IS NOT NULL'),
++        ('submitter_name',           'submitter_name IS NOT NULL'),
++        ('submitter_dept',           'submitter_dept IS NOT NULL'),
++        ('assigned_to_employee_id',  'assigned_to_employee_id IS NOT NULL'),
++        ('assigned_by_employee_id',  'assigned_by_employee_id IS NOT NULL'),
++        ('assign_note',              'assign_note IS NOT NULL'),
++        ('assigned_at',              'assigned_at IS NOT NULL'),
++        ('rectify_note',             'rectify_note IS NOT NULL'),
++        ('rectify_photos',           'rectify_photos IS DISTINCT FROM ''[]''::jsonb'),
++        ('rectified_at',             'rectified_at IS NOT NULL'),
++        ('review_note',              'review_note IS NOT NULL'),
++        ('review_result',            'review_result IS NOT NULL'),
++        ('reviewer_employee_id',     'reviewer_employee_id IS NOT NULL'),
++        ('reviewed_at',              'reviewed_at IS NOT NULL'),
++        ('patrol_record_id',         'patrol_record_id IS NOT NULL'),
++        ('ai_fill',                  'ai_fill IS DISTINCT FROM ''{}''::jsonb'),
++        ('deleted_at',               'deleted_at IS NOT NULL')
++      ) AS t(col, pred)
++    LOOP
++      SELECT EXISTS (
++        SELECT 1 FROM information_schema.columns
++         WHERE table_schema = 'public' AND table_name = 'hazards' AND column_name = v_spec.col
++      ) INTO v_has;
++      IF v_has THEN
++        EXECUTE format('SELECT count(*) FROM public.hazards WHERE %s', v_spec.pred) INTO v_cnt;
++        IF v_cnt > 0 THEN
++          v_issues := v_issues || format('hazards.%s(%s rows); ', v_spec.col, v_cnt);
++        END IF;
++      END IF;
++    END LOOP;
++  END IF;
++
++  -- (2) grid_inspection_records 中 010 新增列的业务数据检测
++  IF v_has_gir THEN
++    FOR v_spec IN
++      SELECT * FROM (VALUES
++        ('client_request_id',        'client_request_id IS NOT NULL'),
++        ('submitter_user_id',        'submitter_user_id IS NOT NULL'),
++        ('submitter_employee_id',    'submitter_employee_id IS NOT NULL'),
++        ('submitter_name',           'submitter_name IS NOT NULL'),
++        ('town',                     'town IS NOT NULL'),
++        ('department',               'department IS NOT NULL'),
++        ('status',                   'status IS DISTINCT FROM ''submitted'''),
++        ('hazard_id',                'hazard_id IS NOT NULL'),
++        ('photos',                   'photos IS DISTINCT FROM ''[]''::jsonb'),
++        ('payload',                  'payload IS DISTINCT FROM ''{}''::jsonb'),
++        ('deleted_at',               'deleted_at IS NOT NULL')
++      ) AS t(col, pred)
++    LOOP
++      SELECT EXISTS (
++        SELECT 1 FROM information_schema.columns
++         WHERE table_schema = 'public' AND table_name = 'grid_inspection_records' AND column_name = v_spec.col
++      ) INTO v_has;
++      IF v_has THEN
++        EXECUTE format('SELECT count(*) FROM public.grid_inspection_records WHERE %s', v_spec.pred) INTO v_cnt;
++        IF v_cnt > 0 THEN
++          v_issues := v_issues || format('grid_inspection_records.%s(%s rows); ', v_spec.col, v_cnt);
++        END IF;
++      END IF;
++    END LOOP;
++  END IF;
++
++  -- (3) mobile_dispatch_tasks 行数检测（010 新建表；有任意业务行即拒绝删除）
++  IF v_has_mdt THEN
++    EXECUTE 'SELECT count(*) FROM public.mobile_dispatch_tasks' INTO v_cnt;
++    IF v_cnt > 0 THEN
++      v_issues := v_issues || format('mobile_dispatch_tasks(%s rows); ', v_cnt);
++    END IF;
++  END IF;
++
++  IF v_issues <> '' THEN
++    RAISE EXCEPTION '[010 rollback][FAIL-CLOSED] 检测到 010 新增结构已被业务数据使用，拒绝破坏性回滚：%。本次未删除任何列/表/数据，schema_migrations 账本保留；请改用「保表保列补偿模式」（回退应用代码 + 保留增量 Schema）或经人工评审与备份后再处理。', v_issues;
++  END IF;
++END $$;
++
++-- (4) 非破坏性撤销：删除 010 新增索引（若存在）
++DROP INDEX IF EXISTS public.ux_hazards_client_request_id;
++DROP INDEX IF EXISTS public.idx_hazards_township;
++DROP INDEX IF EXISTS public.idx_hazards_submitter;
++DROP INDEX IF EXISTS public.idx_hazards_assignee;
++DROP INDEX IF EXISTS public.ux_gir_client_request_id;
++DROP INDEX IF EXISTS public.idx_gir_submitter;
++DROP INDEX IF EXISTS public.idx_gir_town;
++
++-- (5) 撤销 010 在既有表上新增的列（仅当表存在；已通过第 (1)(2) 步零数据校验）
++DO $$
++BEGIN
++  IF to_regclass('public.hazards') IS NOT NULL THEN
++    ALTER TABLE public.hazards
++      DROP COLUMN IF EXISTS client_request_id,
++      DROP COLUMN IF EXISTS source,
++      DROP COLUMN IF EXISTS submitter_user_id,
++      DROP COLUMN IF EXISTS submitter_employee_id,
++      DROP COLUMN IF EXISTS submitter_name,
++      DROP COLUMN IF EXISTS submitter_dept,
++      DROP COLUMN IF EXISTS assigned_to_employee_id,
++      DROP COLUMN IF EXISTS assigned_by_employee_id,
++      DROP COLUMN IF EXISTS assign_note,
++      DROP COLUMN IF EXISTS assigned_at,
++      DROP COLUMN IF EXISTS rectify_note,
++      DROP COLUMN IF EXISTS rectify_photos,
++      DROP COLUMN IF EXISTS rectified_at,
++      DROP COLUMN IF EXISTS review_note,
++      DROP COLUMN IF EXISTS review_result,
++      DROP COLUMN IF EXISTS reviewer_employee_id,
++      DROP COLUMN IF EXISTS reviewed_at,
++      DROP COLUMN IF EXISTS patrol_record_id,
++      DROP COLUMN IF EXISTS ai_fill,
++      DROP COLUMN IF EXISTS deleted_at;
++  END IF;
++
++  IF to_regclass('public.grid_inspection_records') IS NOT NULL THEN
++    ALTER TABLE public.grid_inspection_records
++      DROP COLUMN IF EXISTS client_request_id,
++      DROP COLUMN IF EXISTS submitter_user_id,
++      DROP COLUMN IF EXISTS submitter_employee_id,
++      DROP COLUMN IF EXISTS submitter_name,
++      DROP COLUMN IF EXISTS town,
++      DROP COLUMN IF EXISTS department,
++      DROP COLUMN IF EXISTS status,
++      DROP COLUMN IF EXISTS hazard_id,
++      DROP COLUMN IF EXISTS photos,
++      DROP COLUMN IF EXISTS payload,
++      DROP COLUMN IF EXISTS deleted_at;
++  END IF;
++END $$;
++
++-- (6) 仅当 mobile_dispatch_tasks 为 010 新建且为空表（已通过第 (3) 步校验）时删除
++DROP TABLE IF EXISTS public.mobile_dispatch_tasks;
++
++-- (7) 明确保留：hazards / grid_inspection_records 两张表本体（可能为生产既有旧 H5 表，永不在此脚本中 DROP）。
+\ No newline at end of file
+diff --git a/server/services/ai/aiCapabilityLayer.unit.test.js b/server/services/ai/aiCapabilityLayer.unit.test.js
+index d83a466..7f3f458 100644
+--- a/server/services/ai/aiCapabilityLayer.unit.test.js
++++ b/server/services/ai/aiCapabilityLayer.unit.test.js
+@@ -305,7 +305,7 @@ describe('Prompt Registry（aiPromptRegistry）', () => {
+     expect(entry.system_prompt).toContain('宁津环卫');
+   });
+ 
+-  test('aiService 9 个模板引用应已注册', () => {
++  test('aiService 9 个模板引用应已注册（注册表共 18 个唯一 key，无重复注册）', () => {
+     expect(promptRegistry.has('hse.risk.hazard')).toBe(true);
+     expect(promptRegistry.has('hse.risk.accident')).toBe(true);
+     expect(promptRegistry.has('hse.training.analysis')).toBe(true);
+@@ -316,7 +316,31 @@ describe('Prompt Registry（aiPromptRegistry）', () => {
+     expect(promptRegistry.has('hse.report.group')).toBe(true);
+     expect(promptRegistry.has('hse.standard.evaluation')).toBe(true);
+     const groups = promptRegistry.list();
+-    expect(groups.length).toBe(10); // 基础 1 + aiService 引用 9
++    const keys = groups.map((g) => g.prompt_key);
++    // 契约更新说明（Sprint-06 WP-E）：原断言 groups.length === 10（基础 1 + aiService 引用 9）
++    // 是 AI-02 初版规模；aiPromptRegistry.js 启动预注册区此后按已登记需求扩展为
++    // 9 个独立注册 Prompt（hse.general.analysis / hse.rag.answer / hse.data.analysis /
++    // hse.management.suggestion / company.* 5 个）+ 9 个 aiService 模板引用 = 18 个唯一 key。
++    // 断言改为校验「完整组成 + 无重复 key + 每个模板引用恰有 1 个版本」，比原计数断言更严格。
++    expect(new Set(keys).size).toBe(keys.length); // 无重复注册
++    expect(keys).toHaveLength(18);
++    for (const ref of promptRegistry.AISERVICE_TEMPLATE_REFS) {
++      expect(keys).toContain(ref.prompt_key);
++      expect(groups.find((g) => g.prompt_key === ref.prompt_key).versions).toHaveLength(1);
++    }
++    for (const k of [
++      'hse.general.analysis',
++      'hse.rag.answer',
++      'hse.data.analysis',
++      'hse.management.suggestion',
++      'company.knowledge.answer',
++      'company.excel.analysis',
++      'company.document.parse',
++      'company.inspection.analysis',
++      'company.report.generate',
++    ]) {
++      expect(keys).toContain(k);
++    }
+   });
+ 
+   test('get 不传 version 应返回 ACTIVE 版本，未知 key 返回 null', () => {
+@@ -528,9 +552,14 @@ describe('Provider 注册表（aiProviderRegistry）', () => {
+     aiService.chat.mockResolvedValue({ content: '委托结果' });
+     const result = await gp.chat({ prompt: 'hi' });
+     expect(result.content).toBe('委托结果');
+-    expect(aiService.chat).toHaveBeenCalledWith('hi', undefined);
++    // 契约更新说明（Sprint-06 WP-E）：AI-09 起 aiService.chat/chatStream 以 options.provider
++    // 显式路由到调用方 Provider（见 aiService.js「AI-09：允许调用方显式指定 provider」），
++    // GrokProvider 委托时必须携带 provider:'grok'，并透传 request.options。
++    expect(aiService.chat).toHaveBeenCalledWith('hi', { provider: 'grok' });
++    await gp.chat({ prompt: 'hi', options: { temperature: 0.2 } });
++    expect(aiService.chat).toHaveBeenLastCalledWith('hi', { temperature: 0.2, provider: 'grok' });
+     await gp.chatStream({ prompt: 'hi' }, {});
+-    expect(aiService.chatStream).toHaveBeenCalledWith('hi', {}, undefined);
++    expect(aiService.chatStream).toHaveBeenCalledWith('hi', {}, { provider: 'grok' });
+   });
+ });
+ 
+diff --git a/server/services/hazardService.js b/server/services/hazardService.js
+index dcca73a..bfe4a27 100644
+--- a/server/services/hazardService.js
++++ b/server/services/hazardService.js
+@@ -1425,10 +1425,13 @@ async function review(params, body, req) {
+       reviewResult === REVIEW_PASS ? '复查合格，待正式关闭' : '复查不合格，已回退整改'
+     );
+   } catch (e) {
+-    try { await client.query('ROLLBACK'); } catch (_e) { /* 连接失效时忽略二次回滚错误 */ }
++    if (client) {
++      try { await client.query('ROLLBACK'); } catch (_e) { /* 连接失效时忽略二次回滚错误 */ }
++    }
+     throw e;
+   } finally {
+-    client.release();
++    // Sprint-06 WP-E：连接句柄缺失时不得在 finally 抛出二次 TypeError 掩盖原始异常
++    if (client && typeof client.release === 'function') client.release();
+   }
+ }
+ 
+@@ -1524,10 +1527,13 @@ async function close(params, body, req) {
+     await client.query('COMMIT');
+     return ok(formatRow(result.rows[0]), '隐患正式关闭成功（复查合格后关闭）');
+   } catch (e) {
+-    try { await client.query('ROLLBACK'); } catch (_e) { /* 连接失效时忽略二次回滚错误 */ }
++    if (client) {
++      try { await client.query('ROLLBACK'); } catch (_e) { /* 连接失效时忽略二次回滚错误 */ }
++    }
+     throw e;
+   } finally {
+-    client.release();
++    // Sprint-06 WP-E：连接句柄缺失时不得在 finally 抛出二次 TypeError 掩盖原始异常
++    if (client && typeof client.release === 'function') client.release();
+   }
+ }
+ 
+diff --git a/server/services/ruleEngine/__tests__/violationAdapter.unit.test.js b/server/services/ruleEngine/__tests__/violationAdapter.unit.test.js
+index 52134ec..dfd27b5 100644
+--- a/server/services/ruleEngine/__tests__/violationAdapter.unit.test.js
++++ b/server/services/ruleEngine/__tests__/violationAdapter.unit.test.js
+@@ -112,7 +112,10 @@ describe('violationAdapter · ensureMetric', () => {
+ });
+ 
+ describe('violationAdapter · scan 计分口径', () => {
+-  it('公司查处 5 分 / 乡镇查处 1 分 / 未标注 1 分；非考核对象与无日期跳过；口径 scanned=2 assessed=1', async () => {
++  it('公司查处普通三违 1 分 / 乡镇查处 1 分；非考核对象与无日期跳过；口径 scanned=2 assessed=1', async () => {
++    // 口径依据（Sprint-06 WP-E 核对）：P2-B1-E-08-08 起「公司检查全部扣 5 分」作废，
++    // 普通 company 三违 = scope_config.company_score（未配置兜底 1 分）；头盔等特殊项目按
++    // company_item_scores 配置取 5 分（E-08-11 业务负责人确认：普通 company 三违每责任目标 1 分）。
+     // findAssessmentTarget：7643 是考核对象，8888 不是
+     engine.findAssessmentTarget.mockImplementation(async (cycleId, employeeId) =>
+       employeeId === 7643 ? { id: 55, employee_name: '张三' } : null
+@@ -138,9 +141,10 @@ describe('violationAdapter · scan 计分口径', () => {
+ 
+     const res = await adapter.scan({ cycle: makeCycle(), year: 2026, month: 8, rule: RULE, dryRun: false });
+ 
+-    // 公司查处 5 分
++    // 公司查处·普通三违 1 分（规则库未配置 → 兜底 1，原「一律 5 分」已作废）
+     const company = res.intents.find((i) => i.sourceId === '901');
+-    expect(company.rawScore).toBe(5);
++    expect(company.rawScore).toBe(1);
++    expect(company.specialItem).toBeNull();
+     expect(company.checkSourceText).toBe('公司查处');
+     // 乡镇查处 1 分
+     const township = res.intents.find((i) => i.sourceId === '902');
+@@ -158,6 +162,50 @@ describe('violationAdapter · scan 计分口径', () => {
+     expect(res.metric).toEqual({ code: 'HSE-KPI-SAF-001', id: 12 });
+   });
+ 
++  it('规则库 scope_config 驱动：company_score=5；命中「不戴安全头盔」特殊项目 5 分、普通项目仍 1 分', async () => {
++    engine.findAssessmentTarget.mockResolvedValue({ id: 55, employee_name: '张三' });
++
++    const mockScanQueries = (rows) => {
++      pool.query.mockImplementation(async (sql) => {
++        const s = String(sql);
++        if (s.includes('information_schema.columns')) return { rows: [{ present: true }] };
++        if (/violation_date IS NULL/.test(s)) return { rows: [] };
++        if (/FROM violation_records/.test(s)) return { rows };
++        return { rows: [] }; // 既有扣分查询
++      });
++    };
++
++    // ① 特殊项目配置：不戴安全头盔 5 分；普通行为回落 company_score=1
++    mockScanQueries([
++      { id: 911, violator_id: 7643, violator_name: '张三', check_source: 'company', violation_date: utcDate('2026-08-10'), violation_behavior: '不戴安全头盔', description: '' },
++      { id: 912, violator_id: 7643, violator_name: '张三', check_source: 'company', violation_date: utcDate('2026-08-11'), violation_behavior: '迟到', description: '' },
++    ]);
++    const ruleWithItems = {
++      ...RULE,
++      scopeConfig: {
++        company_score: 1,
++        company_item_scores: { '不戴安全头盔': { score: 5, match_keywords: ['不戴安全头盔'] } },
++      },
++    };
++    const res = await adapter.scan({ cycle: makeCycle(), year: 2026, month: 8, rule: ruleWithItems, dryRun: false });
++    const helmet = res.intents.find((i) => i.sourceId === '911');
++    expect(helmet.rawScore).toBe(5);
++    expect(helmet.specialItem).toBe('不戴安全头盔');
++    const normal = res.intents.find((i) => i.sourceId === '912');
++    expect(normal.rawScore).toBe(1);
++    expect(normal.specialItem).toBeNull();
++
++    // ② company_score 为普通 company 三违分值的唯一权威：规则库配置 5 → 普通三违 5 分
++    mockScanQueries([
++      { id: 913, violator_id: 7643, violator_name: '张三', check_source: 'company', violation_date: utcDate('2026-08-10'), violation_behavior: '迟到', description: '' },
++    ]);
++    const res2 = await adapter.scan({
++      cycle: makeCycle(), year: 2026, month: 8,
++      rule: { ...RULE, scopeConfig: { company_score: 5 } }, dryRun: false,
++    });
++    expect(res2.intents.find((i) => i.sourceId === '913').rawScore).toBe(5);
++  });
++
+   it('撤销：既有自动扣分 source_id 不在本月有效集 → 产出 revocation', async () => {
+     engine.findAssessmentTarget.mockResolvedValue({ id: 55, employee_name: '张三' });
+     pool.query

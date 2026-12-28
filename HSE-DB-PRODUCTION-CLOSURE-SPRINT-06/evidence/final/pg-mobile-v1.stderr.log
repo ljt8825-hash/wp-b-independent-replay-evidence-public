@@ -1,0 +1,27 @@
+[integration-gate] OK: 数据库门控通过
+PASS __tests__/sprint04-mobile-v1.pg.integration.test.js
+  Sprint-04 v1 身份/组织/密码
+    √ 未登录请求返回 401，不泄露数据 (22 ms)
+    √ GET /me 同时提供标准 data 与页面顶层 employee 契约 (24 ms)
+    √ roster/subordinates 按部门范围过滤，管理员可见全部，跨部门不可见 (32 ms)
+    √ 改密：原密码错误/确认不一致/弱密码拒绝，成功后可新密码登录校验 (334 ms)
+  Sprint-04 v1 巡查/任务/汇总
+    √ meta 与巡查提交（幂等、真实 PG 落库） (41 ms)
+    √ 记录列表/详情/巡查附件权限与跨部门拒绝 (55 ms)
+    √ 任务派发、接收人/越权完成、幂等、inbox/dispatched/summary (102 ms)
+  Sprint-04 v1 隐患全流程
+    √ 发现提交 + 幂等 + AI 未配置明确 503，不伪造结果 (30 ms)
+    √ 列表/详情数据范围、候选与指派越权校验 (65 ms)
+    √ 整改/复核状态机：非整改人拒绝、复核退回必填原因、闭环与待办 (89 ms)
+  Sprint-04 v1 培训全流程
+    √ 培训提交幂等与员工工号精确映射（禁止姓名猜测） (76 ms)
+    √ 培训列表/详情权限、待办、汇总、候选与审核状态机 (138 ms)
+  Sprint-04 v1 附件上传与授权访问
+    √ 上传必须登录且真实写入 biz_attachments；上传者可取签名 URL，其他人被拒 (50 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       13 passed, 13 total
+Snapshots:   0 total
+Time:        2.486 s
+Ran all test suites matching __tests__/sprint04-mobile-v1.pg.integration.test.js.
+Test results written to: ..\..\..\evidence\final\pg-mobile-v1.json

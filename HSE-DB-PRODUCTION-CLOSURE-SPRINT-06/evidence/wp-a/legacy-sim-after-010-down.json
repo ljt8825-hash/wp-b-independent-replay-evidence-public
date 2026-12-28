@@ -1,0 +1,23 @@
+{
+    "indexes": [
+        "grid_inspection_records_pkey",
+        "hazards_pkey"
+    ],
+    "gir_rows": 1,
+    "gir_columns": [
+        "id",
+        "area_team",
+        "legacy_feishu_record_id",
+        "created_at"
+    ],
+    "hazards_rows": 1,
+    "hazards_columns": [
+        "id",
+        "township",
+        "description",
+        "status",
+        "legacy_township_code",
+        "legacy_feishu_record_id",
+        "created_at"
+    ]
+}

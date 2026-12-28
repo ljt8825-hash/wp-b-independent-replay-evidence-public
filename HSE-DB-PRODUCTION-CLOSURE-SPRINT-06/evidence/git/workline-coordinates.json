@@ -1,0 +1,86 @@
+{
+  "generatedAt": "2026-12-28T09:00:00.1153385+08:00",
+  "repo": "ljt8825-hash/HSE (local bare: D:\\hse-temp-cache\\wave2-impl\\repo.git; 未推送)",
+  "baseline": "3ba17632539205bb09517b0c79554f28a8521f77",
+  "integrationBranch": "local/prod-closure-sprint06",
+  "worklines": [
+    {
+      "branch": "sprint06/wp-a",
+      "purpose": "WP-A 生产PG Schema只读兼容性+010回滚/补偿脚本",
+      "head": "0355cb8eafc42429d971f5325968cca86679caba",
+      "tree": "9b6fa10890e73f26fd9084469ea3157747b44966",
+      "parent": "10640838e7a0a0a187ccddc3de6463dec4beabdd",
+      "commitsAboveBaseline": 2
+    },
+    {
+      "branch": "sprint06/wp-b",
+      "purpose": "WP-B COS真实附件接入（无代码改动，脚本+静态）",
+      "head": "3ba17632539205bb09517b0c79554f28a8521f77",
+      "tree": "5530082cc071c3e29f92ac9c5f4984a023e5b1ff",
+      "parent": "58a8aed087236fc92229b7de63a34e8a17a14cd9",
+      "commitsAboveBaseline": 0
+    },
+    {
+      "branch": "sprint06/wp-c",
+      "purpose": "WP-C Docker预生产构建与运行（无代码改动，静态+探测）",
+      "head": "3ba17632539205bb09517b0c79554f28a8521f77",
+      "tree": "5530082cc071c3e29f92ac9c5f4984a023e5b1ff",
+      "parent": "58a8aed087236fc92229b7de63a34e8a17a14cd9",
+      "commitsAboveBaseline": 0
+    },
+    {
+      "branch": "sprint06/wp-d",
+      "purpose": "WP-D 微信真实登录与小程序E2E（无代码改动，清单+静态）",
+      "head": "3ba17632539205bb09517b0c79554f28a8521f77",
+      "tree": "5530082cc071c3e29f92ac9c5f4984a023e5b1ff",
+      "parent": "58a8aed087236fc92229b7de63a34e8a17a14cd9",
+      "commitsAboveBaseline": 0
+    },
+    {
+      "branch": "sprint06/wp-e",
+      "purpose": "WP-E Jest历史失败清理与回归（4项修复）",
+      "head": "dbb91c4c40455b3201c44773ba5b383b4a31ec75",
+      "tree": "d832c38a23f20c2c3b24cfa0824f107decf98612",
+      "parent": "3ba17632539205bb09517b0c79554f28a8521f77",
+      "commitsAboveBaseline": 1
+    },
+    {
+      "branch": "sprint06/wp-f",
+      "purpose": "WP-F 飞书测试租户与单向同步契约（无代码改动，审计+收口计划）",
+      "head": "3ba17632539205bb09517b0c79554f28a8521f77",
+      "tree": "5530082cc071c3e29f92ac9c5f4984a023e5b1ff",
+      "parent": "58a8aed087236fc92229b7de63a34e8a17a14cd9",
+      "commitsAboveBaseline": 0
+    }
+  ],
+  "mergeOrder": [
+    {
+      "commit": "5a2e55e59798984683a725945e1dc66f579b784d",
+      "tree": "1c69abfe12903652d097f1452026f99935f88392",
+      "parents": "3ba17632539205bb09517b0c79554f28a8521f77 10640838e7a0a0a187ccddc3de6463dec4beabdd",
+      "subject": "merge(wp-a): migration 010 rollback/compensation script"
+    },
+    {
+      "commit": "48c0efd0678a43c75be77a9e864e6e472f38a331",
+      "tree": "be38bdc978a214bdfa80e06f1412a1621a586d2f",
+      "parents": "5a2e55e59798984683a725945e1dc66f579b784d dbb91c4c40455b3201c44773ba5b383b4a31ec75",
+      "subject": "merge(wp-e): align four stale Jest contracts and harden hazard review/close release"
+    },
+    {
+      "commit": "f3582167f8daf4f4f637c12f7bfb8a39e6d6eafd",
+      "tree": "c595c1eb17126161f6c37763e32f185c67a7ccda",
+      "parents": "48c0efd0678a43c75be77a9e864e6e472f38a331 0355cb8eafc42429d971f5325968cca86679caba",
+      "subject": "merge: sprint06/wp-a (010 rollback + t3 audit snapshot) into local/prod-closure-sprint06"
+    }
+  ],
+  "conflicts": "none",
+  "finalCandidate": {
+    "branch": "local/prod-closure-sprint06",
+    "head": "f3582167f8daf4f4f637c12f7bfb8a39e6d6eafd",
+    "tree": "c595c1eb17126161f6c37763e32f185c67a7ccda",
+    "parents": [
+      "48c0efd0678a43c75be77a9e864e6e472f38a331",
+      "0355cb8eafc42429d971f5325968cca86679caba"
+    ]
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "probedAt": "2026-12-28T08:50:56.7861010+08:00",
+  "host": "DESKTOP-FOO62V3",
+  "os": "Windows",
+  "containerRuntimes": [
+    {
+      "tool": "docker",
+      "found": false,
+      "path": null
+    },
+    {
+      "tool": "podman",
+      "found": false,
+      "path": null
+    },
+    {
+      "tool": "nerdctl",
+      "found": false,
+      "path": null
+    },
+    {
+      "tool": "buildah",
+      "found": false,
+      "path": null
+    },
+    {
+      "tool": "docker-compose",
+      "found": false,
+      "path": null
+    },
+    {
+      "tool": "podman-compose",
+      "found": false,
+      "path": null
+    }
+  ],
+  "containerServices": [],
+  "dockerVerified": false,
+  "status": "EXTERNAL_BLOCKED",
+  "reason": "本机无 docker/podman/nerdctl/buildah 可执行文件与容器服务；未安装/未修改主机配置"
+}

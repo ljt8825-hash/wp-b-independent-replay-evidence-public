@@ -1,0 +1,1003 @@
+{
+  "generatedAt": "2026-12-28T00:44:15.907Z",
+  "repoRoot": "F:\\hse-sprint06\\worktrees\\wt-wpa",
+  "migrations": [
+    {
+      "version": "001",
+      "file": "001_r03_core_tables.sql",
+      "bytes": 12064,
+      "creates": [
+        "training_activity_records",
+        "employee_induction_records",
+        "wechat_user_bindings",
+        "biz_attachments",
+        "pg_sync_outbox",
+        "external_record_map"
+      ],
+      "adds": [],
+      "indexes": [
+        {
+          "name": "idx_tar_kind_month",
+          "table": "training_activity_records",
+          "unique": false,
+          "columns": "activity_kind, month",
+          "predicate": null
+        },
+        {
+          "name": "idx_tar_town_month",
+          "table": "training_activity_records",
+          "unique": false,
+          "columns": "town, month",
+          "predicate": null
+        },
+        {
+          "name": "idx_tar_review_status",
+          "table": "training_activity_records",
+          "unique": false,
+          "columns": "review_status, record_status",
+          "predicate": null
+        },
+        {
+          "name": "idx_tar_submitter",
+          "table": "training_activity_records",
+          "unique": false,
+          "columns": "submitter_employee_id, created_at DESC",
+          "predicate": null
+        },
+        {
+          "name": "idx_tar_batch_no",
+          "table": "training_activity_records",
+          "unique": false,
+          "columns": "batch_no",
+          "predicate": null
+        },
+        {
+          "name": "idx_eir_town",
+          "table": "employee_induction_records",
+          "unique": false,
+          "columns": "town",
+          "predicate": null
+        },
+        {
+          "name": "idx_eir_source_activity",
+          "table": "employee_induction_records",
+          "unique": false,
+          "columns": "source_activity_id",
+          "predicate": null
+        },
+        {
+          "name": "ux_wx_binding_app_user_active",
+          "table": "wechat_user_bindings",
+          "unique": true,
+          "columns": "appid, user_id",
+          "predicate": "WHERE bind_status = 'active'"
+        },
+        {
+          "name": "idx_wx_binding_employee",
+          "table": "wechat_user_bindings",
+          "unique": false,
+          "columns": "employee_id",
+          "predicate": null
+        },
+        {
+          "name": "ux_biz_attachments_object_key",
+          "table": "biz_attachments",
+          "unique": true,
+          "columns": "object_key",
+          "predicate": null
+        },
+        {
+          "name": "idx_biz_attachments_biz",
+          "table": "biz_attachments",
+          "unique": false,
+          "columns": "biz_type, biz_id",
+          "predicate": "WHERE status = 'bound'"
+        },
+        {
+          "name": "idx_biz_attachments_uploader",
+          "table": "biz_attachments",
+          "unique": false,
+          "columns": "uploader_user_id, status",
+          "predicate": null
+        },
+        {
+          "name": "idx_biz_attachments_orphan_scan",
+          "table": "biz_attachments",
+          "unique": false,
+          "columns": "status, created_at",
+          "predicate": "WHERE status = 'staging'"
+        },
+        {
+          "name": "ux_pg_sync_outbox_active_dedup",
+          "table": "pg_sync_outbox",
+          "unique": true,
+          "columns": "aggregate_type, aggregate_id, sync_revision, event_type",
+          "predicate": "WHERE status IN ('pending', 'processing', 'retry_wait')"
+        },
+        {
+          "name": "idx_pg_sync_outbox_status_retry",
+          "table": "pg_sync_outbox",
+          "unique": false,
+          "columns": "status, next_retry_at",
+          "predicate": null
+        },
+        {
+          "name": "idx_pg_sync_outbox_agg_rev",
+          "table": "pg_sync_outbox",
+          "unique": false,
+          "columns": "aggregate_type, aggregate_id, sync_revision DESC",
+          "predicate": null
+        },
+        {
+          "name": "idx_pg_sync_outbox_lease",
+          "table": "pg_sync_outbox",
+          "unique": false,
+          "columns": "status, locked_at",
+          "predicate": "WHERE status = 'processing'"
+        },
+        {
+          "name": "ux_external_record_map_feishu_rec",
+          "table": "external_record_map",
+          "unique": true,
+          "columns": "biz_type, feishu_app_token, feishu_table_id, feishu_record_id",
+          "predicate": "WHERE feishu_record_id IS NOT NULL"
+        },
+        {
+          "name": "idx_external_record_map_batch",
+          "table": "external_record_map",
+          "unique": false,
+          "columns": "migration_batch_id",
+          "predicate": null
+        },
+        {
+          "name": "idx_external_record_map_pg",
+          "table": "external_record_map",
+          "unique": false,
+          "columns": "pg_table, pg_id",
+          "predicate": null
+        }
+      ],
+      "alters": [],
+      "dangers": []
+    },
+    {
+      "version": "005",
+      "file": "005_r04_t0b_pkg4_attachment_gc.sql",
+      "bytes": 2354,
+      "creates": [
+        "attachment_storage_gc_tasks"
+      ],
+      "adds": [],
+      "indexes": [
+        {
+          "name": "ux_attachment_storage_gc_tasks_active_object",
+          "table": "attachment_storage_gc_tasks",
+          "unique": true,
+          "columns": "bucket, object_key",
+          "predicate": "WHERE status IN ('pending', 'processing')"
+        },
+        {
+          "name": "idx_attachment_storage_gc_tasks_due",
+          "table": "attachment_storage_gc_tasks",
+          "unique": false,
+          "columns": "status, next_retry_at, id",
+          "predicate": null
+        },
+        {
+          "name": "idx_attachment_storage_gc_tasks_lease",
+          "table": "attachment_storage_gc_tasks",
+          "unique": false,
+          "columns": "status, locked_at",
+          "predicate": "WHERE status = 'processing'"
+        },
+        {
+          "name": "idx_attachment_storage_gc_tasks_attachment_id",
+          "table": "attachment_storage_gc_tasks",
+          "unique": false,
+          "columns": "attachment_id",
+          "predicate": "WHERE attachment_id IS NOT NULL"
+        }
+      ],
+      "alters": [],
+      "dangers": []
+    },
+    {
+      "version": "006",
+      "file": "006_r04_dual_deploy_audit_table.sql",
+      "bytes": 1162,
+      "creates": [
+        "sys_operation_log"
+      ],
+      "adds": [],
+      "indexes": [
+        {
+          "name": "idx_operation_log_user_id",
+          "table": "sys_operation_log",
+          "unique": false,
+          "columns": "user_id",
+          "predicate": null
+        },
+        {
+          "name": "idx_operation_log_module",
+          "table": "sys_operation_log",
+          "unique": false,
+          "columns": "module",
+          "predicate": null
+        },
+        {
+          "name": "idx_operation_log_action",
+          "table": "sys_operation_log",
+          "unique": false,
+          "columns": "action",
+          "predicate": null
+        },
+        {
+          "name": "idx_operation_log_created_at",
+          "table": "sys_operation_log",
+          "unique": false,
+          "columns": "created_at DESC",
+          "predicate": null
+        },
+        {
+          "name": "idx_operation_log_user_action",
+          "table": "sys_operation_log",
+          "unique": false,
+          "columns": "user_id, action",
+          "predicate": null
+        }
+      ],
+      "alters": [],
+      "dangers": []
+    },
+    {
+      "version": "007",
+      "file": "007_r04_legacy_migration_ledger.sql",
+      "bytes": 2798,
+      "creates": [
+        "legacy_migration_batches",
+        "legacy_migration_records",
+        "legacy_migration_failures"
+      ],
+      "adds": [],
+      "indexes": [
+        {
+          "name": "idx_legacy_migration_records_batch",
+          "table": "legacy_migration_records",
+          "unique": false,
+          "columns": "batch_id",
+          "predicate": null
+        },
+        {
+          "name": "idx_legacy_migration_records_entity_status",
+          "table": "legacy_migration_records",
+          "unique": false,
+          "columns": "source, entity, status",
+          "predicate": null
+        },
+        {
+          "name": "idx_legacy_migration_records_parent",
+          "table": "legacy_migration_records",
+          "unique": false,
+          "columns": "source, legacy_parent_id",
+          "predicate": "WHERE legacy_parent_id IS NOT NULL"
+        },
+        {
+          "name": "idx_legacy_migration_failures_code",
+          "table": "legacy_migration_failures",
+          "unique": false,
+          "columns": "error_code",
+          "predicate": null
+        }
+      ],
+      "alters": [],
+      "dangers": []
+    },
+    {
+      "version": "008",
+      "file": "008_r04_legacy_batch_partial_status.sql",
+      "bytes": 335,
+      "creates": [],
+      "adds": [],
+      "indexes": [],
+      "alters": [
+        "legacy_migration_batches: DROP CONSTRAINT IF EXISTS legacy_migration_batches_status_check",
+        "legacy_migration_batches: ADD CONSTRAINT legacy_migration_batches_status_check CHECK (status IN ('running', 'completed', 'completed_with_errors', 'failed'))"
+      ],
+      "dangers": [
+        "DROP\\s+CONSTRAINT"
+      ]
+    },
+    {
+      "version": "009",
+      "file": "009_r04_legacy_batch_status_width.sql",
+      "bytes": 201,
+      "creates": [],
+      "adds": [],
+      "indexes": [],
+      "alters": [
+        "legacy_migration_batches: ALTER COLUMN status TYPE character varying(24) USING status::character varying(24)"
+      ],
+      "dangers": [
+        "ALTER\\s+COLUMN\\s+\\w+\\s+TYPE"
+      ]
+    },
+    {
+      "version": "010",
+      "file": "010_r04_mobile_v1_operations.sql",
+      "bytes": 6869,
+      "creates": [
+        "hazards",
+        "grid_inspection_records",
+        "mobile_dispatch_tasks"
+      ],
+      "adds": [
+        "hazards.client_request_id",
+        "hazards.source",
+        "hazards.submitter_user_id",
+        "hazards.submitter_employee_id",
+        "hazards.submitter_name",
+        "hazards.submitter_dept",
+        "hazards.assigned_to_employee_id",
+        "hazards.assigned_by_employee_id",
+        "hazards.assign_note",
+        "hazards.assigned_at",
+        "hazards.rectify_note",
+        "hazards.rectify_photos",
+        "hazards.rectified_at",
+        "hazards.review_note",
+        "hazards.review_result",
+        "hazards.reviewer_employee_id",
+        "hazards.reviewed_at",
+        "hazards.patrol_record_id",
+        "hazards.ai_fill",
+        "hazards.deleted_at",
+        "grid_inspection_records.client_request_id",
+        "grid_inspection_records.submitter_user_id",
+        "grid_inspection_records.submitter_employee_id",
+        "grid_inspection_records.submitter_name",
+        "grid_inspection_records.town",
+        "grid_inspection_records.department",
+        "grid_inspection_records.status",
+        "grid_inspection_records.hazard_id",
+        "grid_inspection_records.photos",
+        "grid_inspection_records.payload",
+        "grid_inspection_records.deleted_at"
+      ],
+      "indexes": [
+        {
+          "name": "ux_hazards_client_request_id",
+          "table": "hazards",
+          "unique": true,
+          "columns": "client_request_id",
+          "predicate": "WHERE client_request_id IS NOT NULL"
+        },
+        {
+          "name": "idx_hazards_township",
+          "table": "hazards",
+          "unique": false,
+          "columns": "township",
+          "predicate": null
+        },
+        {
+          "name": "idx_hazards_submitter",
+          "table": "hazards",
+          "unique": false,
+          "columns": "submitter_employee_id",
+          "predicate": null
+        },
+        {
+          "name": "idx_hazards_assignee",
+          "table": "hazards",
+          "unique": false,
+          "columns": "assigned_to_employee_id",
+          "predicate": null
+        },
+        {
+          "name": "ux_gir_client_request_id",
+          "table": "grid_inspection_records",
+          "unique": true,
+          "columns": "client_request_id",
+          "predicate": "WHERE client_request_id IS NOT NULL"
+        },
+        {
+          "name": "idx_gir_submitter",
+          "table": "grid_inspection_records",
+          "unique": false,
+          "columns": "submitter_employee_id",
+          "predicate": null
+        },
+        {
+          "name": "idx_gir_town",
+          "table": "grid_inspection_records",
+          "unique": false,
+          "columns": "town",
+          "predicate": null
+        },
+        {
+          "name": "ux_mobile_dispatch_client_request_id",
+          "table": "mobile_dispatch_tasks",
+          "unique": true,
+          "columns": "client_request_id",
+          "predicate": "WHERE client_request_id IS NOT NULL"
+        },
+        {
+          "name": "idx_mobile_dispatch_assignee",
+          "table": "mobile_dispatch_tasks",
+          "unique": false,
+          "columns": "assignee_employee_id, status",
+          "predicate": null
+        },
+        {
+          "name": "idx_mobile_dispatch_assigner",
+          "table": "mobile_dispatch_tasks",
+          "unique": false,
+          "columns": "assigner_employee_id, status",
+          "predicate": null
+        },
+        {
+          "name": "idx_mobile_dispatch_record",
+          "table": "mobile_dispatch_tasks",
+          "unique": false,
+          "columns": "record_type, record_id",
+          "predicate": null
+        }
+      ],
+      "alters": [],
+      "dangers": []
+    }
+  ],
+  "migrationTables": {
+    "training_activity_records": {
+      "createdBy": "001",
+      "definedColumnCount": 37,
+      "codeFilesReferencing": 3,
+      "codeTableRefs": 22,
+      "sampleFiles": [
+        "server/services/activityService.js",
+        "server/services/attachmentService.js",
+        "server/services/mobileV1OpsService.js"
+      ],
+      "insertColumnsSeen": [
+        "activity_kind",
+        "batch_no",
+        "client_request_id",
+        "month",
+        "no_reason",
+        "origin_activity_id",
+        "record_no",
+        "record_status",
+        "remark",
+        "review_status",
+        "state_code",
+        "subject_code_snapshot",
+        "subject_employee_id",
+        "subject_name_snapshot",
+        "submitter_dept",
+        "submitter_employee_id",
+        "submitter_name",
+        "submitter_role_label",
+        "submitter_user_id",
+        "town",
+        "train_date",
+        "training_category",
+        "version"
+      ],
+      "aliasQualifiedColumnsSeen": [],
+      "codeReferencedColumnsNotDefinedInMigrations": []
+    },
+    "employee_induction_records": {
+      "createdBy": "001",
+      "definedColumnCount": 21,
+      "codeFilesReferencing": 1,
+      "codeTableRefs": 5,
+      "sampleFiles": [
+        "server/services/inductionLedgerService.js"
+      ],
+      "insertColumnsSeen": [
+        "completed_date",
+        "completion_method",
+        "completion_method_label",
+        "completion_state",
+        "dept_snapshot",
+        "employee_code_snapshot",
+        "employee_id",
+        "employee_name_snapshot",
+        "job_snapshot",
+        "manual_at",
+        "manual_operator_name",
+        "manual_operator_user_id",
+        "record_status",
+        "remark",
+        "source_activity_id",
+        "sync_revision",
+        "team_snapshot",
+        "town"
+      ],
+      "aliasQualifiedColumnsSeen": [],
+      "codeReferencedColumnsNotDefinedInMigrations": []
+    },
+    "wechat_user_bindings": {
+      "createdBy": "001",
+      "definedColumnCount": 16,
+      "codeFilesReferencing": 4,
+      "codeTableRefs": 11,
+      "sampleFiles": [
+        "server/middleware/mobileAuth.js",
+        "server/routes/mobileV1Profile.js",
+        "server/routes/wechatAuth.js",
+        "server/services/wechatBindingService.js"
+      ],
+      "insertColumnsSeen": [
+        "appid",
+        "bind_method",
+        "bind_status",
+        "bound_at",
+        "created_at",
+        "employee_id",
+        "last_login_at",
+        "openid",
+        "unionid",
+        "updated_at",
+        "user_id"
+      ],
+      "aliasQualifiedColumnsSeen": [
+        "appid",
+        "bind_status",
+        "employee_id",
+        "id",
+        "openid",
+        "user_id"
+      ],
+      "codeReferencedColumnsNotDefinedInMigrations": []
+    },
+    "biz_attachments": {
+      "createdBy": "001",
+      "definedColumnCount": 23,
+      "codeFilesReferencing": 3,
+      "codeTableRefs": 13,
+      "sampleFiles": [
+        "server/services/activityService.js",
+        "server/services/attachmentGcService.js",
+        "server/services/attachmentService.js"
+      ],
+      "insertColumnsSeen": [
+        "biz_id",
+        "biz_type",
+        "bucket",
+        "mime_type",
+        "object_key",
+        "original_name",
+        "sha256",
+        "size_bytes",
+        "slot",
+        "status",
+        "storage_provider",
+        "uploader_employee_id",
+        "uploader_user_id"
+      ],
+      "aliasQualifiedColumnsSeen": [
+        "biz_id",
+        "bucket",
+        "id",
+        "object_key",
+        "status"
+      ],
+      "codeReferencedColumnsNotDefinedInMigrations": []
+    },
+    "pg_sync_outbox": {
+      "createdBy": "001",
+      "definedColumnCount": 15,
+      "codeFilesReferencing": 4,
+      "codeTableRefs": 28,
+      "sampleFiles": [
+        "server/routes/outboxAdmin.js",
+        "server/services/outboxReconciliationService.js",
+        "server/services/syncOutboxService.js",
+        "server/workers/feishuOutboxWorker.js"
+      ],
+      "insertColumnsSeen": [
+        "aggregate_id",
+        "aggregate_type",
+        "event_type",
+        "payload",
+        "sync_revision"
+      ],
+      "aliasQualifiedColumnsSeen": [
+        "aggregate_id",
+        "aggregate_type",
+        "attempts",
+        "created_at",
+        "event_type",
+        "id",
+        "processed_at",
+        "reclaim_count",
+        "status",
+        "sync_revision"
+      ],
+      "codeReferencedColumnsNotDefinedInMigrations": []
+    },
+    "external_record_map": {
+      "createdBy": "001",
+      "definedColumnCount": 15,
+      "codeFilesReferencing": 5,
+      "codeTableRefs": 21,
+      "sampleFiles": [
+        "server/routes/outboxAdmin.js",
+        "server/services/externalRecordMapService.js",
+        "server/services/outboxReconciliationService.js",
+        "server/services/syncOutboxService.js",
+        "server/workers/feishuOutboxWorker.js"
+      ],
+      "insertColumnsSeen": [
+        "attachment_sync_state",
+        "biz_type",
+        "feishu_app_token",
+        "feishu_record_id",
+        "feishu_table_id",
+        "last_error",
+        "last_synced_sync_revision",
+        "migration_batch_id",
+        "pg_id",
+        "pg_table",
+        "sync_hash",
+        "sync_status",
+        "updated_at"
+      ],
+      "aliasQualifiedColumnsSeen": [
+        "biz_type",
+        "created_at",
+        "feishu_app_token",
+        "feishu_record_id",
+        "feishu_table_id",
+        "id",
+        "last_error",
+        "last_synced_sync_revision",
+        "pg_id",
+        "pg_table",
+        "sync_status",
+        "updated_at"
+      ],
+      "codeReferencedColumnsNotDefinedInMigrations": []
+    },
+    "attachment_storage_gc_tasks": {
+      "createdBy": "005",
+      "definedColumnCount": 14,
+      "codeFilesReferencing": 1,
+      "codeTableRefs": 8,
+      "sampleFiles": [
+        "server/services/attachmentGcService.js"
+      ],
+      "insertColumnsSeen": [
+        "attachment_id",
+        "attempts",
+        "bucket",
+        "last_error",
+        "next_retry_at",
+        "object_key",
+        "reason",
+        "status",
+        "task_type"
+      ],
+      "aliasQualifiedColumnsSeen": [
+        "attachment_id",
+        "attempts",
+        "bucket",
+        "id",
+        "object_key",
+        "reason",
+        "task_type"
+      ],
+      "codeReferencedColumnsNotDefinedInMigrations": []
+    },
+    "sys_operation_log": {
+      "createdBy": "006",
+      "definedColumnCount": 11,
+      "codeFilesReferencing": 9,
+      "codeTableRefs": 20,
+      "sampleFiles": [
+        "server/middleware/upload.js",
+        "server/routes/audit.js",
+        "server/services/batchImportService.js",
+        "server/services/hazardService.js",
+        "server/services/syncOutboxService.js",
+        "server/services/trainingShared.js",
+        "server/services/wechatBindingService.js",
+        "server/test/sprint5-batch-import-test.js"
+      ],
+      "insertColumnsSeen": [
+        "action",
+        "created_at",
+        "description",
+        "detail",
+        "ip_address",
+        "module",
+        "status_code",
+        "user_agent",
+        "user_id",
+        "username"
+      ],
+      "aliasQualifiedColumnsSeen": [],
+      "codeReferencedColumnsNotDefinedInMigrations": []
+    },
+    "legacy_migration_batches": {
+      "createdBy": "007",
+      "definedColumnCount": 15,
+      "codeFilesReferencing": 0,
+      "codeTableRefs": 0,
+      "sampleFiles": [],
+      "insertColumnsSeen": [],
+      "aliasQualifiedColumnsSeen": [],
+      "codeReferencedColumnsNotDefinedInMigrations": []
+    },
+    "legacy_migration_records": {
+      "createdBy": "007",
+      "definedColumnCount": 14,
+      "codeFilesReferencing": 0,
+      "codeTableRefs": 0,
+      "sampleFiles": [],
+      "insertColumnsSeen": [],
+      "aliasQualifiedColumnsSeen": [],
+      "codeReferencedColumnsNotDefinedInMigrations": []
+    },
+    "legacy_migration_failures": {
+      "createdBy": "007",
+      "definedColumnCount": 9,
+      "codeFilesReferencing": 0,
+      "codeTableRefs": 0,
+      "sampleFiles": [],
+      "insertColumnsSeen": [],
+      "aliasQualifiedColumnsSeen": [],
+      "codeReferencedColumnsNotDefinedInMigrations": []
+    },
+    "hazards": {
+      "createdBy": "010",
+      "definedColumnCount": 41,
+      "codeFilesReferencing": 22,
+      "codeTableRefs": 101,
+      "sampleFiles": [
+        "server/migrate-hazard-fields.js",
+        "server/routes/ai.js",
+        "server/routes/alerts.js",
+        "server/routes/dashboard.js",
+        "server/routes/demo-data.js",
+        "server/routes/overview.js",
+        "server/routes/todos.js",
+        "server/services/aiEnhancedService.js"
+      ],
+      "insertColumnsSeen": [
+        "ai_fill",
+        "category",
+        "checker",
+        "checker_id",
+        "client_request_id",
+        "corrector_id",
+        "created_at",
+        "deadline_days",
+        "dept",
+        "description",
+        "discovered_by",
+        "finder_id",
+        "fix_date",
+        "fixer",
+        "fixer_id",
+        "grid_id",
+        "hazard_date",
+        "hazard_source",
+        "hazard_title",
+        "hazard_type",
+        "is_demo",
+        "level",
+        "location",
+        "measure",
+        "no",
+        "related_risk_id",
+        "remark",
+        "responsible_dept",
+        "responsible_dept_id",
+        "responsible_id",
+        "risk_level",
+        "source",
+        "status",
+        "submitter_dept",
+        "submitter_employee_id",
+        "submitter_name",
+        "submitter_user_id",
+        "township",
+        "updated_at"
+      ],
+      "aliasQualifiedColumnsSeen": [
+        "assigned_by_employee_id",
+        "assigned_to_employee_id",
+        "client_request_id",
+        "created_at",
+        "deadline_days",
+        "description",
+        "hazard_date",
+        "hazard_record_id",
+        "hazard_type",
+        "id",
+        "inspection_record_id",
+        "is_deleted",
+        "location",
+        "no",
+        "related_risk_id",
+        "responsible_dept_id",
+        "responsible_id",
+        "review_result",
+        "risk_level",
+        "status",
+        "submitter_employee_id"
+      ],
+      "codeReferencedColumnsNotDefinedInMigrations": [
+        "checker_id",
+        "corrector_id",
+        "deadline_days",
+        "dept",
+        "discovered_by",
+        "finder_id",
+        "fixer_id",
+        "grid_id",
+        "hazard_record_id",
+        "hazard_source",
+        "hazard_title",
+        "hazard_type",
+        "inspection_record_id",
+        "is_demo",
+        "related_risk_id",
+        "responsible_dept_id",
+        "responsible_id",
+        "risk_level"
+      ]
+    },
+    "grid_inspection_records": {
+      "createdBy": "010",
+      "definedColumnCount": 33,
+      "codeFilesReferencing": 24,
+      "codeTableRefs": 78,
+      "sampleFiles": [
+        "server/routes/hse-sanwei-analysis.js",
+        "server/routes/hse-violation-assessment.js",
+        "server/services/ai/adapters/hseInspectionAdapter.js",
+        "server/services/attachmentService.js",
+        "server/services/biService.js",
+        "server/services/companyViolationDeduct.js",
+        "server/services/gridAttributionService.js",
+        "server/services/gridCompletionService.js"
+      ],
+      "insertColumnsSeen": [
+        "area_team",
+        "client_request_id",
+        "created_at",
+        "department",
+        "image_content",
+        "inspection_date",
+        "payload",
+        "personnel_name",
+        "photos",
+        "status",
+        "submitter_employee_id",
+        "submitter_name",
+        "submitter_user_id",
+        "town",
+        "updated_at",
+        "violation_behavior",
+        "violator_name"
+      ],
+      "aliasQualifiedColumnsSeen": [
+        "area_team",
+        "attribution_status",
+        "created_at",
+        "grid_id",
+        "grid_level",
+        "gridid",
+        "id",
+        "image_content",
+        "inspection_date",
+        "inspector_employee_id",
+        "personnel_name",
+        "position",
+        "report_status",
+        "serial_no",
+        "status",
+        "town",
+        "upload_time",
+        "violation_behavior",
+        "violation_type_result",
+        "violator_name"
+      ],
+      "codeReferencedColumnsNotDefinedInMigrations": [
+        "attribution_status",
+        "grid_id",
+        "gridid",
+        "inspector_employee_id",
+        "serial_no"
+      ]
+    },
+    "mobile_dispatch_tasks": {
+      "createdBy": "010",
+      "definedColumnCount": 18,
+      "codeFilesReferencing": 1,
+      "codeTableRefs": 10,
+      "sampleFiles": [
+        "server/services/mobileV1OpsService.js"
+      ],
+      "insertColumnsSeen": [
+        "assignee_employee_id",
+        "assignee_name",
+        "assigner_employee_id",
+        "assigner_name",
+        "client_request_id",
+        "description",
+        "due_date",
+        "note",
+        "record_id",
+        "record_type",
+        "status",
+        "title",
+        "town"
+      ],
+      "aliasQualifiedColumnsSeen": [
+        "area_team",
+        "assignee_employee_id",
+        "assignee_name",
+        "assigner_employee_id",
+        "assigner_name",
+        "created_at",
+        "description",
+        "due_date",
+        "id",
+        "record_id",
+        "record_type",
+        "status",
+        "title",
+        "town",
+        "violation_behavior"
+      ],
+      "codeReferencedColumnsNotDefinedInMigrations": [
+        "area_team",
+        "violation_behavior"
+      ]
+    }
+  },
+  "runtimeFilesScanned": 543,
+  "legacyH5": {
+    "root": "grid-mobile-cloudflare",
+    "filesScanned": 176,
+    "apiPaths": [
+      "/api/mobile/assign",
+      "/api/mobile/assign/complete",
+      "/api/mobile/auth/login",
+      "/api/mobile/auth/logout",
+      "/api/mobile/auth/password",
+      "/api/mobile/dispatched",
+      "/api/mobile/geo/regeo",
+      "/api/mobile/hazard/ai-fill",
+      "/api/mobile/hazard/assign",
+      "/api/mobile/hazard/assignable",
+      "/api/mobile/hazard/detail",
+      "/api/mobile/hazard/list",
+      "/api/mobile/hazard/rectify",
+      "/api/mobile/hazard/review",
+      "/api/mobile/hazard/submit",
+      "/api/mobile/hazard/todos",
+      "/api/mobile/inbox",
+      "/api/mobile/me",
+      "/api/mobile/org/subordinates",
+      "/api/mobile/org/teams",
+      "/api/mobile/org/towns",
+      "/api/mobile/patrol/attach",
+      "/api/mobile/patrol/meta",
+      "/api/mobile/patrol/records",
+      "/api/mobile/patrol/submit",
+      "/api/mobile/photo",
+      "/api/mobile/roster",
+      "/api/mobile/summary",
+      "/api/mobile/upload",
+      "/api/mobile/wx/bind",
+      "/api/mobile/wx/status"
+    ],
+    "tables": {},
+    "feishuReferencingFiles": 37,
+    "directPgRefs": []
+  }
+}

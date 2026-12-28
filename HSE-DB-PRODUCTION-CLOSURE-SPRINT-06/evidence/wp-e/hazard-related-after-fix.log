@@ -1,0 +1,166 @@
+PASS __tests__/fix09-hazard-safe-closure.unit.test.js
+  A. 普通编辑边界
+    √ A-discovered 普通编辑放行=true (3 ms)
+    √ A-processing 普通编辑放行=true (1 ms)
+    √ A-pending_review 普通编辑放行=false
+    √ A-closed 普通编辑放行=false
+    √ A-5 普通编辑夹带状态/复查字段被显式拒绝（零 SQL） (1 ms)
+  B. 受权限控制的复查入口
+    √ B-1 合法复查 pass：pending_review 保持待关闭，写入完整复查记录+履历+审计 (2 ms)
+    √ B-2 合法复查 fail：pending_review → processing 回退整改（失败后业务处理明确）
+    √ B-3 非法 reviewResult 拒绝（零 SQL）
+    √ B-4 冒用他人 reviewerId 被拒绝（身份绑定登录态） (1 ms)
+    √ B-5 未识别登录用户拒绝复查
+    √ B-6 已复查合格待关闭时重复复查被拒绝
+    √ B-7 历史异常 review_result 拒绝并待业务裁决 (1 ms)
+    √ B-8-discovered 非法状态复查被拒绝 (3 ms)
+    √ B-8-processing 非法状态复查被拒绝
+    √ B-8-closed 非法状态复查被拒绝
+    √ B-9 数据库断连时复查 fail-closed（-1，零事务） (1 ms)
+    √ B-10 记录不存在时复查返回 -2 且回滚 (1 ms)
+  C. 受权限控制的正式关闭入口
+    √ C-1 合法关闭：pass + 完整复查记录 → closed，含正式关闭/状态变化/审计/风险联动 (1 ms)
+    √ C-2 无复查记录直接关闭被拒绝（零状态更新）
+    √ C-3 复查 fail 后关闭被拒绝 (1 ms)
+    √ C-4 缺复查人 时关闭被拒绝
+    √ C-4 缺复查日期 时关闭被拒绝 (1 ms)
+    √ C-5-discovered 非法状态关闭被拒绝
+    √ C-5-processing 非法状态关闭被拒绝
+    √ C-5-closed 非法状态关闭被拒绝 (1 ms)
+    √ C-6 重复关闭（已 closed）被拒绝，无状态回退
+    √ C-7 未识别关闭人身份拒绝 (1 ms)
+    √ C-8 数据库断连时关闭 fail-closed（-1，零事务） (1 ms)
+  D. 事务、行锁、并发与异常 fail-closed
+    √ D-1 UPDATE 抛错 → ROLLBACK 且无 COMMIT（异常由 controller 归一 -1） (34 ms)
+    √ D-2 审计写入失败 → ROLLBACK（审计与状态同生共死） (1 ms)
+    √ D-3 风险点联动失败 → ROLLBACK（不允许部分提交） (1 ms)
+    √ D-4 行锁后重校验：锁内读到状态已变更 → 拒绝（无 UPDATE）
+    √ D-5 真并发独立 client：两个关闭请求仅一个成功，另一个重复关闭被拒 (1 ms)
+    √ D-6 锁失败（DB 异常）→ ROLLBACK 并抛出 (1 ms)
+    √ D-7 履历写入失败 → ROLLBACK
+    √ D-8 完整链路 submit-review 清空历史复查痕迹（旧数据兼容） (1 ms)
+    √ D-9 语义区分：待复查失败返工合法（pending_review→processing），终态 closed 不可回退 (1 ms)
+
+PASS __tests__/hazardTransitionAudit.unit.test.js
+  rectify 整改提交
+    √ 1. rectify 成功后状态为 processing，事务顺序为 BEGIN→FOR UPDATE→UPDATE→履历→审计→COMMIT (6 ms)
+    √ 2. rectify 成功后写入整改提交履历和状态变化履历（含操作人） (2 ms)
+    √ 3. rectify 成功后 sys_operation_log 记录 rectify 操作审计 (1 ms)
+  submitReview 提交复查
+    √ 4. submitReview 成功后状态为 pending_review，同事务清空上一轮复查痕迹 (1 ms)
+    √ 5. submitReview 成功后写入提交复查履历和状态变化履历 (1 ms)
+    √ 6. submitReview 成功后 sys_operation_log 记录 submit_review 操作审计 (1 ms)
+  失败回滚（不允许部分成功）
+    √ 7. rectify 履历写入失败 → ROLLBACK，状态保持 discovered，零 UPDATE 生效 (29 ms)
+    √ 8. submitReview 履历写入失败 → ROLLBACK，状态保持 processing 且复查痕迹未被清空 (1 ms)
+    √ 9. 审计写入失败 → rectify / submitReview 均 ROLLBACK，无状态部分提交 (2 ms)
+  四动作完整状态链路
+    √ 10. discovered→processing→pending_review→review(pass)→closed 四动作履历与审计一一对应 (3 ms)
+  FIX-03 审计唯一性与兼容边界
+    √ 11. rectify / submitReview 各调用一次只产生一条权威审计，且不再触发事务外 auditLog (1 ms)
+    √ 12. 四动作完整链路每个动作恰好一条权威审计，事务内履历与审计顺序不变 (5 ms)
+    √ 13. 无登录态内部调用回退 unknown/0：流转成功、审计仍写入且不触发旁路 (1 ms)
+    √ 14. 非状态流转业务（删除隐患）的 auditLog 调用不受影响 (1 ms)
+
+PASS __tests__/hazard-state-guard.unit.test.js
+  A.1/A.2 状态流转（discovered → processing → pending_review）
+    √ 1. discovered 可以提交整改（事务 + FOR UPDATE + COMMIT） (2 ms)
+    √ 2. processing 可以提交复查（discovered 直接提交被锁后校验拒绝） (1 ms)
+    √ 4. closed 不能再次整改（锁后校验拒绝）
+    √ 4b. 记录不存在时事务回滚且不更新 (1 ms)
+  A.1 通用 update 不得绕过状态机（显式拒绝，零 SQL）
+    √ 5. 通用 update 不能修改 status
+    √ 6. 通用 update 不能修改 isResolved（isResolved=是 曾可直通 closed）
+    √ 7. 通用 update 不能修改 reviewerId/reviewResult/reviewDate (1 ms)
+    √ 5b. 普通隐患信息编辑仍按原契约放行（update SQL 不含受保护列） (1 ms)
+    √ 5c. 创建接口不得指定状态字段（一律 discovered 起步）
+  A.1-D/E 复查与关闭入口的安全前提（FIX-09 适配：受保护入口已恢复）
+    √ 8. 无复查通过记录时不得直接关闭（事务回滚，零状态更新） (1 ms)
+    √ 9. review 拒绝非法结果与冒用他人身份（零 SQL）
+  A.2-G 内存降级 fail-closed（状态流转不允许伪造成功）
+    √ 10. 数据库不可用时 rectify/submitReview 明确拒绝，不修改内存记录
+  A.1-F 并发与事务保护
+    √ 11. 两个并发状态请求只有合法的一个能够成功（锁后重校验） (1 ms)
+    √ 12. 事务失败后状态不发生部分提交（UPDATE 抛错 → ROLLBACK → 状态不变） (25 ms)
+    √ 13. 风险点联动不得在状态更新失败时提前执行（成功流转 SQL 中亦无 risk_sources 写） (2 ms)
+
+PASS __tests__/w4-inspection-hazard-bridge.unit.test.js
+  W4 检查隐患统一管理桥接
+    √ 无迁移列时使用 hazard_source 持久标记关联，且不写 status (21 ms)
+    √ 已关联时幂等返回，不重复调用 hazardService.create (1 ms)
+    √ 迁移列存在时写入关联列，且绝不写 hazards.status (1 ms)
+    √ 缺归属单位的检查隐患拒绝同步（fail-closed） (2 ms)
+    √ 正式状态机拒绝时原样透出，不伪造成功 (1 ms)
+    √ 隐患管理可追溯来源检查记录（marker 模式） (1 ms)
+    √ 查询同步状态返回 linkMode 与正式隐患摘要 (2 ms)
+  FINAL-FIX-02 advisory lock 异常释放与连接池安全
+    √ 解锁成功：连接正常回池（release 不带错误参数） (1 ms)
+    √ 业务回调抛错：仍尝试解锁并正常回池，再把异常向上抛出 (12 ms)
+    √ 解锁 SQL 抛错：连接以 release(Error) 销毁，不回收到连接池 (2 ms)
+    √ 解锁返回非 true：视为未释放，连接被销毁 (2 ms)
+    √ 获取锁 SQL 抛错：异常连接被销毁，请求返回 503 且不创建隐患 (2 ms)
+    √ 连接释放后，对同一检查隐患再次请求仍能获取新的锁连接 (2 ms)
+    √ 解锁失败销毁连接后，后续请求使用新连接即时获锁，不永久等待 (1 ms)
+
+PASS __tests__/hazard-ac-integration-contract.unit.test.js
+  C 页面真实 URL → A 服务端保护（经 express 路由与 controller 的真实 HTTP 调用）
+    √ 1. discovered：PUT /api/hazards/9/rectify 成功，hazard 真实推进到 processing (40 ms)
+    √ 2. processing：PUT /api/hazards/9/submit-review 成功，推进到 pending_review (9 ms)
+    √ 3. discovered 直接提交复查：业务 -3，零 UPDATE，ROLLBACK，零审计/通知 (7 ms)
+    √ 4. pending_review 再次整改：业务 -3，零 UPDATE（C 页面此时也无按钮） (7 ms)
+    √ 5. closed 整改与提交复查均拒绝：业务 -3，零 UPDATE (13 ms)
+    √ 6. 未知状态 fail-closed：既不能整改也不能提交复查 (12 ms)
+    √ 7. pending_review 调用 review 写入口：业务 -3，零连接、零 SQL、零审计 (7 ms)
+    √ 8. 任意状态调用 close 写入口：业务 -3，零连接、零 SQL (6 ms)
+    √ 9. 数据库不可用（内存降级）：状态写入 fail-closed，不伪造成功 (13 ms)
+    √ 10. 事务中途失败：HTTP 返回 -1，hazard 状态无部分提交，已 ROLLBACK (5 ms)
+    √ 11. 通用编辑接口夹带 status / 复查字段被拒绝（页面普通表单无法越权改状态） (4 ms)
+    √ 12. A+C 集成候选未引入标准整改域路由（B 未合入的运行时证明） (4 ms)
+    √ 13. C 页面所需四个旧域端点均真实存在（review/close 存在但恒 -3） (14 ms)
+
+  console.error
+    [hazardService] 组织名称查询失败: relation "hse_org_unit" does not exist
+
+      330 |   } catch (err) {
+      331 |     // 组织表不可用时只影响展示字段，不影响隐患主流程
+    > 332 |     console.error('[hazardService] 组织名称查询失败:', err.message);
+          |             ^
+      333 |   }
+      334 |   return map;
+      335 | }
+
+      at error (services/hazardService.js:332:13)
+      at Object.<anonymous> (__tests__/hazardOrgAttribution.unit.test.js:55:17)
+
+PASS __tests__/hazardOrgAttribution.unit.test.js
+  loadOrgNameMap
+    √ 去重后一次性查询组织名称 (1 ms)
+    √ 无 org_unit_id 时不查询数据库 (4 ms)
+    √ 组织表查询失败时降级为空映射，不抛出（不影响隐患主流程） (45 ms)
+  formatRow 归属字段
+    √ 有归属时回传 orgUnitId/orgUnitName/responsibleDept
+    √ legacy 数据 org_unit_id 为空时返回 null，不伪造组织 (1 ms)
+    √ org_unit_id 存在但组织表无对应行时 orgUnitName 为 null
+
+PASS __tests__/hazardResolvedMapping.unit.test.js
+  statusToIsResolved
+    √ closed 视为已解决
+    √ 历史词表仍兼容 (1 ms)
+    √ 流程中间态与未知值视为未解决
+  buildIsResolvedSql
+    √ 「是」展开为状态集合 IN 条件（标准终态在首位） (1 ms)
+    √ 「否」包含空状态并取补集
+    √ 占位符序号连续，可与后续条件拼接不冲突 (1 ms)
+    √ FIX-01：历史「已关闭/已整改/已验收」也算已解决（读取兼容，非写入值）
+
+PASS __tests__/w2-hazard-single-path.unit.test.js
+  W2 隐患状态唯一入口
+    √ routes/services 中除 hazardService.js 外不存在直接 UPDATE hazards ... status (64 ms)
+    √ 旧告警状态端点返回 410 且不执行任何 SQL (89 ms)
+
+Test Suites: 8 passed, 8 total
+Tests:       108 passed, 108 total
+Snapshots:   0 total
+Time:        2.203 s
+Ran all test suites within paths "__tests__/fix09-hazard-safe-closure.unit.test.js", "__tests__/hazard-state-guard.unit.test.js", "__tests__/hazard-ac-integration-contract.unit.test.js", "__tests__/hazardOrgAttribution.unit.test.js", "__tests__/hazardResolvedMapping.unit.test.js", "__tests__/hazardTransitionAudit.unit.test.js", "__tests__/w2-hazard-single-path.unit.test.js", "__tests__/w4-inspection-hazard-bridge.unit.test.js".
+Test results written to: ..\..\..\evidence\wp-e\hazard-related-after-fix.json
