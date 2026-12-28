@@ -1,0 +1,202 @@
+diff --git a/deploy/.env.production.example b/deploy/.env.production.example
+index 3dd3c34..7e6acba 100644
+--- a/deploy/.env.production.example
++++ b/deploy/.env.production.example
+@@ -4,12 +4,15 @@
+ # docker compose -f deploy/docker-compose.production.yml --env-file .env.production config
+ # ============================================================
+ 
+-# ---- 强制项（缺失或留空时 compose 配置解析失败，拒绝启动） ----
+-# POSTGRES_PASSWORD 与 DB_PASSWORD 必须一致（同一 hse_app 账号）
+-POSTGRES_PASSWORD=__REQUIRED_STRONG_DB_PASSWORD__
+-DB_PASSWORD=__REQUIRED_STRONG_DB_PASSWORD__
+-JWT_SECRET=__REQUIRED_JWT_SECRET__
+-JWT_REFRESH_SECRET=__REQUIRED_JWT_REFRESH_SECRET__
++# ---- 强制项（必须填写强随机值；初始值留空，留空或包含示例占位标记均拒绝启动） ----
++# Sprint-07-FIX01 WP-C：
++#   * POSTGRES_PASSWORD 为唯一数据库密码来源；compose 会把它同时注入 API/Worker 的 DB_PASSWORD 与备份 PGPASSWORD，
++#     不要在 .env.production 中另写 DB_PASSWORD（若同时提供且不一致，应用启动校验会拒绝）。
++#   * 下列密钥值为空时代码启动校验拒绝；包含示例占位标记（含 REQUIRED 的占位串）时也拒绝。
++#   * 生成示例: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
++POSTGRES_PASSWORD=
++JWT_SECRET=
++JWT_REFRESH_SECRET=
+ 
+ # ---- 数据库（与 compose x-backend-env 对齐） ----
+ DB_NAME=safety_dashboard
+diff --git a/deploy/Dockerfile.backend b/deploy/Dockerfile.backend
+index 1dbd226..18536ea 100644
+--- a/deploy/Dockerfile.backend
++++ b/deploy/Dockerfile.backend
+@@ -37,6 +37,10 @@ EXPOSE 3000
+ # 健康检查（每15秒检测一次，超时5秒，连续3次失败标记不健康）
+ # Sprint-07 WP-B：node:24-slim 默认不包含 curl，改用镜像内必然存在的 Node.js 内置 fetch 探活，
+ # 避免 HEALTHCHECK 恒失败导致容器 unhealthy 并阻塞 hse-frontend 的 depends_on: service_healthy。
++# Sprint-07-FIX01 WP-B：该 HEALTHCHECK 仅适用于 HTTP API（hse-backend，端口 3000）。
++#   hse-outbox-worker 复用同一镜像但不提供 HTTP 服务，已在 deploy/docker-compose.production.yml
++#   中通过 healthcheck.disable: true 显式禁用继承；Worker 的存活/异常退出/租约与积压监控
++#   见 docs/HSE-SPRINT07-FIX01-WP-B-WORKER-HEALTHCHECK.md（不伪造固定 healthy 结果）。
+ HEALTHCHECK --interval=15s --timeout=5s --retries=3 --start-period=20s \
+     CMD ["node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+ 
+diff --git a/deploy/docker-compose.production.yml b/deploy/docker-compose.production.yml
+index 0568d26..cf7594d 100644
+--- a/deploy/docker-compose.production.yml
++++ b/deploy/docker-compose.production.yml
+@@ -25,9 +25,11 @@
+ #   docker compose -f docker-compose.production.yml --env-file ../.env.production down
+ #
+ # 必需环境变量（缺一即拒绝启动）:
+-#   POSTGRES_PASSWORD, DB_PASSWORD, JWT_SECRET, JWT_REFRESH_SECRET
+-#   （hse-db 使用 POSTGRES_PASSWORD 初始化/认证数据库；API 与 Worker 使用 DB_PASSWORD 连接同一数据库，
+-#     生产 .env.production 中二者必须保持一致）
++#   POSTGRES_PASSWORD, JWT_SECRET, JWT_REFRESH_SECRET
++#   （Sprint-07-FIX01 WP-C：POSTGRES_PASSWORD 为唯一数据库密码来源；hse-db 初始化/认证、API 与 Worker 的 DB_PASSWORD、
++#     备份服务 PGPASSWORD 全部从同一 POSTGRES_PASSWORD 注入，不再单独维护 DB_PASSWORD，避免两个值不一致。
++#     所有强制密钥为空或仍含 __REQUIRED_ 占位符时会被拒绝启动；API 启动由 server/utils/validateEnv.js 校验，
++#     Worker 生产启动由 server/utils/productionSecrets.js 校验。）
+ # Worker 额外必需（fail-closed，见 server/scripts/run-outbox-worker.cjs）:
+ #   FEISHU_SYNC_ENABLED=true（或由运维显式开启）、FEISHU_SYNC_ALLOWED_TARGETS、FEISHU_OUTBOX_TARGET_MAP
+ #   以及飞书应用凭据；未配置时 Worker 进程 fail-closed 退出并在重启策略下重试，不会写任何数据。
+@@ -45,7 +47,8 @@ x-backend-env: &backend-env
+   DB_PORT: "5432"
+   DB_NAME: ${DB_NAME:-safety_dashboard}
+   DB_USER: ${DB_USER:-hse_app}
+-  DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD 未设置：请在 .env.production 中配置，且与 POSTGRES_PASSWORD 一致}
++  # Sprint-07-FIX01 WP-C：DB_PASSWORD 与 POSTGRES_PASSWORD 统一同一来源（单一变量），避免两个值不一致
++  DB_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD 未设置：请在 .env.production 中配置强密码（不得为空、不得使用 __REQUIRED_ 占位符）}
+ 
+ x-backend-logging: &backend-logging
+   driver: json-file
+@@ -139,6 +142,12 @@ services:
+     # 优雅停机：SIGTERM 后 runtime.stop 归还当前已领取租约；超时 docker 才强杀
+     stop_grace_period: 60s
+     command: ["node", "scripts/run-outbox-worker.cjs"]
++    # Sprint-07-FIX01 WP-B：Worker 无 HTTP API（不监听 3000），必须禁用从 Dockerfile.backend 继承的
++    # API HTTP HEALTHCHECK（否则会被误判 unhealthy / 产生无意义 3000 端口探测）。
++    # 禁用不等于伪造 healthy：Docker 不再声称 Worker health 状态；改用进程退出+容器重启状态/
++    # 重启次数/日志/Outbox 积压与租约超时 SQL 监控，详见 docs/HSE-SPRINT07-FIX01-WP-B-WORKER-HEALTHCHECK.md。
++    healthcheck:
++      disable: true
+     depends_on:
+       hse-db:
+         condition: service_healthy
+@@ -175,8 +184,8 @@ services:
+     environment:
+       - POSTGRES_DB=${DB_NAME:-safety_dashboard}
+       - POSTGRES_USER=${DB_USER:-hse_app}
+-      # 已移除弱默认值：未设置 POSTGRES_PASSWORD 时 compose 配置解析直接失败
+-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD 未设置：请在 .env.production 中配置强密码（不得使用默认口令）}
++      # 已移除弱默认值：未设置/为空时 compose 配置解析直接失败；模板初始值为空，真实强制密钥不得含 __REQUIRED_ 占位符
++      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD 未设置：请在 .env.production 中配置强密码（不得使用默认口令、不得为空）}
+       - POSTGRES_INITDB_ARGS=--encoding=UTF8 --locale=C.UTF-8
+       # PostgreSQL 性能调优参数
+       - POSTGRES_SHARED_BUFFERS=256MB
+@@ -218,7 +227,7 @@ services:
+       - PGPORT=5432
+       - PGDATABASE=${DB_NAME:-safety_dashboard}
+       - PGUSER=${DB_USER:-hse_app}
+-      - PGPASSWORD=${DB_PASSWORD:?DB_PASSWORD 未设置：请在 .env.production 中配置}
++      - PGPASSWORD=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD 未设置：请在 .env.production 中配置（与 hse-db 同一来源）}
+     entrypoint: >
+       sh -c "
+         TIMESTAMP=$$(date +%Y%m%d_%H%M%S);
+diff --git a/docs/HSE-SPRINT07-FIX01-WP-B-WORKER-HEALTHCHECK.md b/docs/HSE-SPRINT07-FIX01-WP-B-WORKER-HEALTHCHECK.md
+new file mode 100644
+index 0000000..a3cd970
+--- /dev/null
++++ b/docs/HSE-SPRINT07-FIX01-WP-B-WORKER-HEALTHCHECK.md
+@@ -0,0 +1,62 @@
++# WP-B（Sprint-07-FIX01）· Outbox Worker 健康检查修复与监控替代机制
++
++**状态：`PASS_WITH_GAPS`（静态配置修复完成并通过专项检查；真实 Docker 镜像构建/容器运行/重启演练因无 Docker 运行环境为 `EXTERNAL_BLOCKED`）**
++
++## 1. 问题与修复
++
++- 问题：`hse-outbox-worker` 复用 `deploy/Dockerfile.backend` 构建的 `hse-backend:prod` 镜像，继承了 Dockerfile 中面向 API 3000 端口的 `HEALTHCHECK ... http://127.0.0.1:3000/api/health`。Worker 不监听 HTTP，若不放宽会被 Docker 持续探测 3000 端口并可能一直标为 `unhealthy`。
++- 修复（`deploy/docker-compose.production.yml` 的 `hse-outbox-worker` 服务）：
++  ```yaml
++  healthcheck:
++    disable: true
++  ```
++  Compose 明确禁用该服务从镜像继承的 HTTP HEALTHCHECK，Worker 不再被探测 3000 端口，也不会因缺少 HTTP 服务被误判 `unhealthy`。
++- API 仍保留 HTTP `/api/health` 健康检查（`hse-backend.healthcheck` 与 Dockerfile 默认 HEALTHCHECK 均为 Node 内置 `fetch`），`hse-frontend` 仍依赖 `hse-backend: service_healthy` 与 `hse-db: service_healthy`。
++- **不伪造健康**：Worker 没有人为返回固定成功的替代 healthcheck；Docker 不再给出 Worker 的 `healthy` 声明，避免虚假健康状态。
++
++## 2. 监控替代机制（Worker 可观测性）
++
++Worker 为单副本常驻进程（`replicas: 1`、`restart: unless-stopped`、`stop_grace_period: 60s`），其健康由「进程存活 + 容器重启状态 + 日志 + 数据库 Outbox 积压/租约」组合判断：
++
++1. **进程退出 / 异常退出**
++   - 主进程退出（包括未捕获异常、启动失败 `exitFn(1)`、优雅停机超时强制退出码 1）由 Docker `restart: unless-stopped` 自动重启；
++   - 用 `docker inspect --format '{{.State.Status}} restarts={{.RestartCount}} exit={{.State.ExitCode}} oom={{.State.OOMKilled}} started={{.State.StartedAt}}' hse-outbox-worker` 或 `docker events --filter container=hse-outbox-worker --filter event=die --filter event=restart --filter event=start` 监控退出与重启次数；
++   - 应用日志：`docker logs --timestamps hse-outbox-worker`，关键前缀 `[run-outbox-worker]`（启动/优雅停机/启动或运行失败/关闭异常）与 `[OutboxWorkerRuntime]`（循环意外终止/错误退避）。日志经 `json-file` 轮转（`max-size: 50m`, `max-file: 5`）。
++2. **租约超时（Worker 崩溃/被强杀后未正常归还）**
++   - 领取租约写入 `pg_sync_outbox.status='processing', locked_at, locked_by`；运行时心跳续租，`OUTBOX_LEASE_MS`（默认 300000ms）、`OUTBOX_HEARTBEAT_INTERVAL_MS` 可配置；进程收到 SIGTERM/SIGINT 时 `runtime.stop` 调用 `releaseUnprocessed` 归还租约（隔离库 Runtime 回归 13/13 覆盖租约接管/释放/重试）。
++   - 监控 SQL（只读）：
++     ```sql
++     SELECT count(*) AS processing_expired
++       FROM public.pg_sync_outbox
++      WHERE status = 'processing'
++        AND locked_at < now() - (COALESCE(NULLIF(current_setting('hse.outbox_lease_ms', true), '')::bigint, 300000) * interval '1 millisecond');
++     ```
++     超过租约时间仍为 `processing` 的行数持续 > 0 表示 Worker 未续租/未回收，需要人工或重启 Worker 触发回收。
++3. **Outbox 积压 / 重试 / 死信**
++   - 监控 SQL（只读）：
++     ```sql
++     SELECT status, count(*) AS rows,
++            min(created_at) AS oldest_created_at,
++            max(attempts) AS max_attempts,
++            count(*) FILTER (WHERE status = 'dead') AS dead_rows
++       FROM public.pg_sync_outbox
++      WHERE status IN ('pending', 'processing', 'retry_wait', 'dead')
++      GROUP BY status
++      ORDER BY status;
++     ```
++     告警建议：`pending`/`retry_wait` 最早记录超过阈值（如 10 分钟）、`processing` 超租约数 > 0、`dead` > 0 触发告警并人工介入；`last_error` 字段保留已脱敏的失败原因。
++4. **重启后的租约恢复**
++   - Worker 异常停止后，重启的新进程只能领取未到租约或已过租约的 `pending` 记录并回收过期 `processing` 记录，不依赖进程内状态；幂等由 `aggregate_type/aggregate_id/sync_revision/event_type` 与 `external_record_map` 保证，不会因为重启重复写飞书。
++
++## 3. 本轮验证边界
++
++| 项目 | 结果 | 说明 |
++| --- | --- | --- |
++| API `/api/health` 健康检查保留（Dockerfile + compose） | PASS（静态） | 均使用 Node 内置 fetch，不依赖 curl |
++| Worker 不再继承/执行 HTTP 3000 健康检查 | PASS（静态） | `healthcheck.disable: true`，无 `test`/端口探测 |
++| Worker 不暴露 3000/任何端口、不执行 HTTP 命令 | PASS（静态） | `command` 仅 `node scripts/run-outbox-worker.cjs`，无 `ports` |
++| Worker 正常运行时不会被误标 unhealthy | PASS（配置语义） | Docker Compose `healthcheck.disable` 使容器无健康探测；真实容器状态需 Docker 环境验证（`EXTERNAL_BLOCKED`） |
++| Worker 退出/异常退出可监控 | PASS（配置+文档） | `restart: unless-stopped` + 进程退出码/重启次数/`docker events`/日志；真实 Docker 演练 `EXTERNAL_BLOCKED` |
++| Worker 异常停止/重启租约恢复 | 隔离库 Runtime 测试覆盖（见 06 报告） | 真实容器启停/重启演练因无 Docker `EXTERNAL_BLOCKED` |
++| Outbox 积压/租约超时监控 | PASS（只读 SQL+文档） | 不连接生产；仅在文档中提供只读查询 |
++| 真实镜像构建与容器运行 | `EXTERNAL_BLOCKED` | 宿主无 Docker Engine/Compose，不得以静态检查冒充运行通过 |
+\ No newline at end of file
+diff --git a/server/scripts/run-outbox-worker.cjs b/server/scripts/run-outbox-worker.cjs
+index 81eea9d..4729c79 100644
+--- a/server/scripts/run-outbox-worker.cjs
++++ b/server/scripts/run-outbox-worker.cjs
+@@ -27,6 +27,7 @@ const {
+   createConfiguredOutboxWorker,
+ } = require('../workers/outboxWorkerRuntime');
+ const { sanitizeErrorMessage } = require('../services/feishuSyncClient');
++const { validateProductionSecrets } = require('../utils/productionEnvGuard');
+ 
+ function parseArgs(argv = []) {
+   const out = { once: false, help: false, timeoutMs: null };
+@@ -84,6 +85,17 @@ async function main(injected = {}) {
+     return { exitCode: 0, handled: true };
+   }
+ 
++  // Sprint-07-FIX01 WP-C：生产环境拒绝缺失/空字符串/__REQUIRED_ 占位符/数据库密码不一致的配置
++  // （错误信息只输出变量名与原因码，不输出任何密钥值；Test/dev 本地 trust 场景保持原有行为）
++  if (env.NODE_ENV === 'production') {
++    const secretCheck = validateProductionSecrets(env);
++    if (!secretCheck.ok) {
++      errorLog(`[run-outbox-worker] 生产强制密钥校验失败，拒绝启动: ${secretCheck.errors.map((e) => `${e.key}:${e.code}`).join(', ')}`);
++      exitFn(1);
++      return { exitCode: 1, error: secretCheck.errors };
++    }
++  }
++
+   const envTimeout = Number(env.OUTBOX_SHUTDOWN_TIMEOUT_MS);
+   const timeoutMs =
+     Number.isFinite(args.timeoutMs) && args.timeoutMs >= 0

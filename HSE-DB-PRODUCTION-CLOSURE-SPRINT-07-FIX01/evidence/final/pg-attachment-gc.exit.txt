@@ -1,0 +1,1 @@
+PGTEST pg-attachment-gc exit=0

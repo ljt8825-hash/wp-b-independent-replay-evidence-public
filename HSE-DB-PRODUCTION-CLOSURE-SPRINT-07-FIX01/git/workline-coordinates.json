@@ -1,0 +1,42 @@
+{
+  "baseline": {
+    "parents": [
+      "2a8694ebb08c23b1ddbf946823d3479dffce3f6f"
+    ],
+    "commit": "a4504c62974278b01d7753e1a0d9fd342ee98164",
+    "tree": "ba245f2d6d6cdf8a7931693c0c65a4ae0864be7c"
+  },
+  "branch": "local/prod-closure-sprint07-fix01",
+  "final": {
+    "parents": [
+      "a3611150df4b6e7c5dab6485e898138db8a9e858"
+    ],
+    "commit": "b1335100b3c7e3fff584018d2abd7086ef5149c0",
+    "tree": "1fbc3c647044b00b7590ec9fe8cf5dbef534a2eb"
+  },
+  "worklines": [
+    {
+      "branch": "sprint07-fix01/wp-a",
+      "commit": "3867b2389a0fe1fa32a34f822ef623c85909c4c4",
+      "tree": "9b42ae3b8f7da312dc97320f44d9a2437f8fb29e",
+      "name": "WP-A"
+    },
+    {
+      "branch": "sprint07-fix01/wp-b",
+      "commit": "6a3f9aa0ae3a205c965c8ae2aad212a03a62b637",
+      "tree": "44f10dc68d684be5fab7e935bb1c855e569cf5bb",
+      "name": "WP-B"
+    },
+    {
+      "branch": "sprint07-fix01/wp-c",
+      "commit": "175b6e5c69c45de90cb16377991ce4bed87d03dd",
+      "tree": "cb649f3af0cd05dd5af9a542c23fe9e9226c4dca",
+      "name": "WP-C"
+    }
+  ],
+  "cleanCheckout": {
+    "head": "b1335100b3c7e3fff584018d2abd7086ef5149c0",
+    "statusLines": 0,
+    "path": "F:\\hse-sprint07\\clean-checkout"
+  }
+}

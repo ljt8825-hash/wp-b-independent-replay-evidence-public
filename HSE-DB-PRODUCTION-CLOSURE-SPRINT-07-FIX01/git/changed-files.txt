@@ -1,0 +1,11 @@
+M	deploy/.env.production.example
+M	deploy/Dockerfile.backend
+M	deploy/docker-compose.production.yml
+A	docs/HSE-SPRINT07-FIX01-WP-B-WORKER-HEALTHCHECK.md
+A	server/__tests__/sprint07-fix01-production-env-guard.unit.test.js
+M	server/db/audit/t3-schema-compat-audit.json
+M	server/db/migrations/010_r04_mobile_v1_operations.sql
+M	server/db/migrations/rollback/010_r04_mobile_v1_operations_down.sql
+M	server/scripts/run-outbox-worker.cjs
+A	server/utils/productionEnvGuard.js
+M	server/utils/validateEnv.js

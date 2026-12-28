@@ -1,0 +1,78 @@
+{
+  "executedAt": "2026-12-28T04:18:07.934Z",
+  "node": "v22.23.2",
+  "pgHost": "127.0.0.1",
+  "total": 11,
+  "passed": 11,
+  "failed": 0,
+  "results": [
+    {
+      "id": "T01",
+      "title": "010执行前已存在同名空列 + 同名索引：不登记来源，回滚不删除历史结构",
+      "pass": true,
+      "details": {
+        "legacyColDefault": 80
+      }
+    },
+    {
+      "id": "T02",
+      "title": "010执行前已存在同名非空列 + 同名约束：保留列与数据与约束",
+      "pass": true,
+      "details": {}
+    },
+    {
+      "id": "T03",
+      "title": "010执行前已存在同名索引（含唯一索引）：不登记、不删除",
+      "pass": true,
+      "details": {}
+    },
+    {
+      "id": "T04",
+      "title": "010新增列已写入业务数据：拒绝破坏性回滚并进入保表保列补偿模式",
+      "pass": true,
+      "details": {}
+    },
+    {
+      "id": "T05",
+      "title": "010新增表 mobile_dispatch_tasks 已有数据：进入保表保列补偿模式不删表",
+      "pass": true,
+      "details": {}
+    },
+    {
+      "id": "T06",
+      "title": "旧 hazards 缺少 township：010 失败且整事务原子回滚（无部分对象/无账本/无来源残留）",
+      "pass": true,
+      "details": {}
+    },
+    {
+      "id": "T07",
+      "title": "空壳结构正常回滚并重新应用（结构一致、幂等）",
+      "pass": true,
+      "details": {}
+    },
+    {
+      "id": "T08",
+      "title": "回滚中断后的重复执行：部分对象已被移除/账本部分清理时仍可安全完成，且重复执行幂等",
+      "pass": true,
+      "details": {}
+    },
+    {
+      "id": "T09",
+      "title": "无法确认对象来源（来源账本缺失）时拒绝破坏性回滚，零 DDL",
+      "pass": true,
+      "details": {}
+    },
+    {
+      "id": "T10",
+      "title": "010执行前已存在同名索引但建在其它表：按名判定已存在→跳过不登记→回滚保留",
+      "pass": true,
+      "details": {}
+    },
+    {
+      "id": "T11",
+      "title": "010 在已应用库重复 --up：返回空列表（账本幂等）",
+      "pass": true,
+      "details": {}
+    }
+  ]
+}

@@ -1,0 +1,425 @@
+{
+  "generatedAt": "2026-12-28T05:47:36.534Z",
+  "root": "F:\\hse-sprint07\\clean-checkout",
+  "scope": "static+pure-validation",
+  "note": "静态 YAML/规则校验与纯函数校验，不等于真实 docker build / docker compose config / 容器运行/重启通过；无 Docker 运行环境时真实运行标 EXTERNAL_BLOCKED",
+  "totals": {
+    "total": 38,
+    "passed": 38,
+    "failed": 0
+  },
+  "checks": [
+    {
+      "id": "B01",
+      "name": "Dockerfile.backend 可执行指令不含 curl",
+      "pass": true,
+      "detail": "no curl in active Dockerfile lines"
+    },
+    {
+      "id": "B02",
+      "name": "Dockerfile.backend API HEALTHCHECK 使用 node 内置 fetch /api/health",
+      "pass": true,
+      "detail": "API HTTP healthcheck preserved"
+    },
+    {
+      "id": "B03",
+      "name": "权威 deploy/docker-compose.production.yml 可被 YAML 解析",
+      "pass": true,
+      "detail": "ok"
+    },
+    {
+      "id": "B04",
+      "name": "API compose healthcheck 仍为 HTTP /api/health（node fetch，无 curl）",
+      "pass": true,
+      "detail": [
+        "CMD",
+        "node",
+        "-e",
+        "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      ]
+    },
+    {
+      "id": "B05",
+      "name": "API healthcheck 启用且未 disable，interval/timeout/retries 保留",
+      "pass": true,
+      "detail": {
+        "interval": "15s",
+        "timeout": "5s",
+        "retries": 3
+      }
+    },
+    {
+      "id": "B06",
+      "name": "Worker 显式禁用从镜像继承的 HTTP HEALTHCHECK（healthcheck.disable: true）",
+      "pass": true,
+      "detail": {
+        "disable": true
+      }
+    },
+    {
+      "id": "B07",
+      "name": "Worker 无 healthcheck.test / 端口探测 / start_period / retries 等执行项",
+      "pass": true,
+      "detail": {
+        "disable": true
+      }
+    },
+    {
+      "id": "B08",
+      "name": "Worker command 仅运行 node scripts/run-outbox-worker.cjs（不含 3000、/api/health、curl、wget、http 服务器）",
+      "pass": true,
+      "detail": [
+        "node",
+        "scripts/run-outbox-worker.cjs"
+      ]
+    },
+    {
+      "id": "B09",
+      "name": "Worker 无任何 ports 暴露（不会监听/暴露 3000）",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "B10",
+      "name": "Worker 与 API 使用同一构建与同一镜像 hse-backend:prod",
+      "pass": true,
+      "detail": {
+        "workerBuild": {
+          "context": "..",
+          "dockerfile": "deploy/Dockerfile.backend"
+        },
+        "apiBuild": {
+          "context": "..",
+          "dockerfile": "deploy/Dockerfile.backend"
+        },
+        "image": "hse-backend:prod"
+      }
+    },
+    {
+      "id": "B11",
+      "name": "Worker 与 API 的 environment 完全一致（同数据库配置来源）",
+      "pass": true,
+      "detail": {
+        "NODE_ENV": "production",
+        "PORT": "3000",
+        "DB_HOST": "hse-db",
+        "DB_PORT": "5432",
+        "DB_NAME": "${DB_NAME:-safety_dashboard}",
+        "DB_USER": "${DB_USER:-hse_app}",
+        "DB_PASSWORD": "${POSTGRES_PASSWORD:?POSTGRES_PASSWORD 未设置：请在 .env.production 中配置强密码（不得为空、不得使用 __REQUIRED_ 占位符）}"
+      }
+    },
+    {
+      "id": "B12",
+      "name": "Worker 与 API 的 env_file 完全一致（../.env.production）",
+      "pass": true,
+      "detail": [
+        "../.env.production"
+      ]
+    },
+    {
+      "id": "B13",
+      "name": "Worker 与 API 的 DB_HOST=hse-db、DB_PORT=5432、DB_NAME/DB_USER 相同",
+      "pass": true,
+      "detail": {
+        "host": "hse-db",
+        "port": "5432"
+      }
+    },
+    {
+      "id": "B14",
+      "name": "Worker 依赖 hse-db service_healthy 启动；API 同样依赖 DB healthy",
+      "pass": true,
+      "detail": {
+        "worker": {
+          "hse-db": {
+            "condition": "service_healthy"
+          }
+        },
+        "api": {
+          "hse-db": {
+            "condition": "service_healthy"
+          }
+        }
+      }
+    },
+    {
+      "id": "B15",
+      "name": "Worker restart=unless-stopped（退出/异常退出后 Docker 自动重启并可观测 RestartCount）",
+      "pass": true,
+      "detail": "unless-stopped"
+    },
+    {
+      "id": "B16",
+      "name": "Worker 具备 stop_grace_period（SIGTERM 优雅停机归还租约）且只读根文件系统/cap_drop ALL/no-new-privileges",
+      "pass": true,
+      "detail": {
+        "stop_grace_period": "60s",
+        "read_only": true
+      }
+    },
+    {
+      "id": "B17",
+      "name": "Worker 资源限制与日志轮转保留",
+      "pass": true,
+      "detail": {
+        "limits": {
+          "cpus": "0.5",
+          "memory": "256M"
+        },
+        "logging": {
+          "driver": "json-file",
+          "options": {
+            "max-size": "50m",
+            "max-file": "5"
+          }
+        }
+      }
+    },
+    {
+      "id": "B18",
+      "name": "Worker 配置未使用固定成功 healthcheck 伪造 healthy（无 test: [\"CMD\",\"true\"] 等）",
+      "pass": true,
+      "detail": "disabled, not faked healthy"
+    },
+    {
+      "id": "B19",
+      "name": "监控替代文档覆盖：进程/异常退出、restart 次数/事件、租约超时、Outbox 积压/死信、不伪造健康",
+      "pass": true,
+      "detail": "doc coverage ok"
+    },
+    {
+      "id": "B20",
+      "name": "根 docker-compose.production.yml 仍为 DEPRECATED 指引桩（唯一权威入口不变）",
+      "pass": true,
+      "detail": "deprecated root stub"
+    },
+    {
+      "id": "C01",
+      "name": "模板强制密钥初始值留空（POSTGRES_PASSWORD/JWT_SECRET/JWT_REFRESH_SECRET 均为空）",
+      "pass": true,
+      "detail": {
+        "POSTGRES_PASSWORD": "",
+        "JWT_SECRET": "",
+        "JWT_REFRESH_SECRET": ""
+      }
+    },
+    {
+      "id": "C02",
+      "name": "模板不单独定义 DB_PASSWORD，且全文不含 __REQUIRED_ 占位符",
+      "pass": true,
+      "detail": "template has no DB_PASSWORD / __REQUIRED_"
+    },
+    {
+      "id": "C03",
+      "name": "compose 中 API/Worker 的 DB_PASSWORD 取自 POSTGRES_PASSWORD（单一来源）",
+      "pass": true,
+      "detail": "DB_PASSWORD <- POSTGRES_PASSWORD"
+    },
+    {
+      "id": "C04",
+      "name": "compose 中 hse-db 的 POSTGRES_PASSWORD 与 backup 的 PGPASSWORD 均取自 POSTGRES_PASSWORD",
+      "pass": true,
+      "detail": "db + backup same source"
+    },
+    {
+      "id": "C05",
+      "name": "compose 不再存在 ${DB_PASSWORD:?}/${DB_PASSWORD:-} 独立插值来源",
+      "pass": true,
+      "detail": "no separate DB_PASSWORD interpolation"
+    },
+    {
+      "id": "C06",
+      "name": "密钥校验：环境变量未设置 → 拒绝（MISSING）",
+      "pass": true,
+      "detail": [
+        {
+          "key": "JWT_SECRET",
+          "code": "MISSING",
+          "message": "JWT_SECRET 未设置"
+        },
+        {
+          "key": "JWT_REFRESH_SECRET",
+          "code": "MISSING",
+          "message": "JWT_REFRESH_SECRET 未设置"
+        },
+        {
+          "key": "DB_PASSWORD",
+          "code": "MISSING",
+          "message": "DB_PASSWORD 未设置"
+        }
+      ]
+    },
+    {
+      "id": "C07",
+      "name": "密钥校验：空字符串 → 拒绝（EMPTY）",
+      "pass": true,
+      "detail": [
+        {
+          "key": "JWT_SECRET",
+          "code": "EMPTY",
+          "message": "JWT_SECRET 为空字符串"
+        },
+        {
+          "key": "JWT_REFRESH_SECRET",
+          "code": "EMPTY",
+          "message": "JWT_REFRESH_SECRET 为空字符串"
+        },
+        {
+          "key": "DB_PASSWORD",
+          "code": "EMPTY",
+          "message": "DB_PASSWORD 为空字符串"
+        },
+        {
+          "key": "POSTGRES_PASSWORD",
+          "code": "EMPTY",
+          "message": "POSTGRES_PASSWORD 为空字符串"
+        }
+      ]
+    },
+    {
+      "id": "C08",
+      "name": "密钥校验：示例占位符（含 __REQUIRED_）→ 全部拒绝（PLACEHOLDER）",
+      "pass": true,
+      "detail": [
+        {
+          "key": "JWT_SECRET",
+          "code": "PLACEHOLDER",
+          "message": "JWT_SECRET 仍为示例占位符（包含 __REQUIRED_），必须替换为强随机值"
+        },
+        {
+          "key": "JWT_REFRESH_SECRET",
+          "code": "PLACEHOLDER",
+          "message": "JWT_REFRESH_SECRET 仍为示例占位符（包含 __REQUIRED_），必须替换为强随机值"
+        },
+        {
+          "key": "DB_PASSWORD",
+          "code": "PLACEHOLDER",
+          "message": "DB_PASSWORD 仍为示例占位符（包含 __REQUIRED_），必须替换为强随机值"
+        },
+        {
+          "key": "POSTGRES_PASSWORD",
+          "code": "PLACEHOLDER",
+          "message": "POSTGRES_PASSWORD 仍为示例占位符（包含 __REQUIRED_），必须替换为强随机值"
+        }
+      ]
+    },
+    {
+      "id": "C09",
+      "name": "密钥校验：POSTGRES_PASSWORD 与 DB_PASSWORD 不一致 → 拒绝（PASSWORD_MISMATCH）",
+      "pass": true,
+      "detail": [
+        {
+          "key": "POSTGRES_PASSWORD/DB_PASSWORD",
+          "code": "PASSWORD_MISMATCH",
+          "message": "POSTGRES_PASSWORD 与 DB_PASSWORD 不一致（必须使用同一来源）"
+        }
+      ]
+    },
+    {
+      "id": "C10",
+      "name": "密钥校验：合法强随机密钥配置通过",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "id": "C11",
+      "name": "模板空值直接用于启动校验 → 拒绝",
+      "pass": true,
+      "detail": [
+        {
+          "key": "JWT_SECRET",
+          "code": "EMPTY",
+          "message": "JWT_SECRET 为空字符串"
+        },
+        {
+          "key": "JWT_REFRESH_SECRET",
+          "code": "EMPTY",
+          "message": "JWT_REFRESH_SECRET 为空字符串"
+        },
+        {
+          "key": "DB_PASSWORD",
+          "code": "MISSING",
+          "message": "DB_PASSWORD 未设置"
+        },
+        {
+          "key": "POSTGRES_PASSWORD",
+          "code": "EMPTY",
+          "message": "POSTGRES_PASSWORD 为空字符串"
+        }
+      ]
+    },
+    {
+      "id": "C12",
+      "name": "compose 静态插值：未设置 POSTGRES_PASSWORD → 失败",
+      "pass": true,
+      "detail": [
+        "required variable POSTGRES_PASSWORD is missing: POSTGRES_PASSWORD 未设置：请在 .env.production 中配置强密码（不得为空、不得使用 __REQUIRED_ 占位符）",
+        "required variable POSTGRES_PASSWORD is missing: POSTGRES_PASSWORD 未设置：请在 .env.production 中配置强密码（不得使用默认口令、不得为空）",
+        "required variable POSTGRES_PASSWORD is missing: POSTGRES_PASSWORD 未设置：请在 .env.production 中配置（与 hse-db 同一来源）"
+      ]
+    },
+    {
+      "id": "C13",
+      "name": "compose 静态插值：空字符串 POSTGRES_PASSWORD → 失败",
+      "pass": true,
+      "detail": [
+        "required variable POSTGRES_PASSWORD is missing: POSTGRES_PASSWORD 未设置：请在 .env.production 中配置强密码（不得为空、不得使用 __REQUIRED_ 占位符）",
+        "required variable POSTGRES_PASSWORD is missing: POSTGRES_PASSWORD 未设置：请在 .env.production 中配置强密码（不得使用默认口令、不得为空）",
+        "required variable POSTGRES_PASSWORD is missing: POSTGRES_PASSWORD 未设置：请在 .env.production 中配置（与 hse-db 同一来源）"
+      ]
+    },
+    {
+      "id": "C14",
+      "name": "compose 静态插值：合法密钥 → 通过",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "id": "C15",
+      "name": "合法插值后 YAML 可解析，且 API/Worker DB_PASSWORD、DB POSTGRES_PASSWORD、backup PGPASSWORD 四处值完全一致",
+      "pass": true,
+      "detail": "all four sources equal POSTGRES_PASSWORD"
+    },
+    {
+      "id": "C16",
+      "name": "示例占位符即使绕过 :? 插值也会被应用启动校验拒绝（PLACEHOLDER，不依赖插值失败）",
+      "pass": true,
+      "detail": [
+        {
+          "key": "DB_PASSWORD",
+          "code": "PLACEHOLDER",
+          "message": "DB_PASSWORD 仍为示例占位符（包含 __REQUIRED_），必须替换为强随机值"
+        },
+        {
+          "key": "POSTGRES_PASSWORD",
+          "code": "PLACEHOLDER",
+          "message": "POSTGRES_PASSWORD 仍为示例占位符（包含 __REQUIRED_），必须替换为强随机值"
+        }
+      ]
+    },
+    {
+      "id": "C17",
+      "name": "真实 .env.production 被 Git 忽略（check-ignore=0）且未被跟踪（ls-files 非 0）",
+      "pass": true,
+      "detail": {
+        "checkIgnoreStatus": 0,
+        "lsFilesStatus": 1
+      }
+    },
+    {
+      "id": "C18",
+      "name": "deploy/.env.production.example 未被忽略且已纳入版本控制",
+      "pass": true,
+      "detail": {
+        "checkIgnoreStatus": 1,
+        "lsFilesStatus": 0
+      }
+    }
+  ],
+  "dockerRuntime": {
+    "available": false,
+    "error": "Command failed: docker version --format \"{{.Server.Version}}\""
+  },
+  "dockerRuntimeStatus": "EXTERNAL_BLOCKED"
+}

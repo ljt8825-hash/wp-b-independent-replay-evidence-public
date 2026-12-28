@@ -1,0 +1,83 @@
+{
+  "generatedAt": "2026-12-28",
+  "environment": {
+    "host": "Windows local PC",
+    "node": "v22.23.2",
+    "git": "2.54.0.windows.1",
+    "pgIsolated": "PostgreSQL 17 local isolated test_* databases (127.0.0.1:5433 for F-drive cluster; 127.0.0.1:5432 local trust cluster for outbox-runtime hardcoded child port)",
+    "cleanCheckout": "F:\\hse-sprint07\\clean-checkout"
+  },
+  "baseline_sprint07": {
+    "commit": "a4504c62974278b01d7753e1a0d9fd342ee98164",
+    "tree": "ba245f2d6d6cdf8a7931693c0c65a4ae0864be7c",
+    "fullJest": { "suites": 153, "tests": 2654, "failed": 0, "skipped": 0 }
+  },
+  "final_candidate": {
+    "branch": "local/prod-closure-sprint07-fix01",
+    "commit": "b1335100b3c7e3fff584018d2abd7086ef5149c0",
+    "tree": "1fbc3c647044b00b7590ec9fe8cf5dbef534a2eb",
+    "parent": "a3611150df4b6e7c5dab6485e898138db8a9e858"
+  },
+  "full_jest": {
+    "json": "evidence/final/full-jest.json",
+    "log": "evidence/final/full-jest.log",
+    "exit": 0,
+    "suites": 154,
+    "suitesPassed": 154,
+    "suitesFailed": 0,
+    "tests": 2665,
+    "testsPassed": 2665,
+    "testsFailed": 0,
+    "testsPending": 0,
+    "durationSeconds": 480.333,
+    "deltaVsSprint07": { "suites": 1, "tests": 11, "newFailures": 0, "reason": "新增 1 个 WP-C 生产密钥模板/启动校验单元测试套件（11 用例）；其余 153 suites / 2654 tests 全部保持通过" }
+  },
+  "targeted_wp_c_jest": { "suites": 1, "tests": 11, "passed": 11, "failed": 0, "exit": 0 },
+  "pg_isolated": {
+    "mobile_v1": { "tests": 13, "passed": 13, "failed": 0, "db": "test_sprint04_mobile_01", "port": 5433 },
+    "outbox_chain": { "tests": 3, "passed": 3, "failed": 0, "db": "test_sprint06_chain_01", "port": 5433 },
+    "attachment_gc": { "tests": 6, "passed": 6, "failed": 0, "db": "test_sprint06_gc_01", "port": 5433 },
+    "outbox_runtime": { "tests": 13, "passed": 13, "failed": 0, "db": "test_sprint06_outboxrt_01", "port": 5432, "note": "该测试子进程硬编码 DB_PORT=5432，按既有约定在本地隔离测试库运行" }
+  },
+  "wp_a": {
+    "harness": "evidence/scripts/wp-a-index-tests.cjs",
+    "json": "evidence/wp-a/index-provenance-tests.json",
+    "log": "evidence/wp-a/index-provenance-tests.log",
+    "total": 19,
+    "passed": 19,
+    "failed": 0,
+    "t10BeforeAfter": "evidence/wp-a/T10-before-after.md",
+    "beforeOldEvidence": "evidence/wp-a/before-T10-old-evidence.json"
+  },
+  "wp_b": {
+    "script": "evidence/scripts/wp-b-docker-check.cjs",
+    "json": "evidence/wp-b/docker-worker-healthcheck-check.json",
+    "log": "evidence/wp-b/docker-worker-healthcheck-check.log",
+    "total": 38,
+    "passed": 38,
+    "failed": 0,
+    "dockerRuntime": "EXTERNAL_BLOCKED",
+    "note": "静态 YAML/规则与纯函数校验通过；无 Docker Engine，未执行真实镜像构建/容器运行/重启演练，不以静态检查冒充真实运行通过"
+  },
+  "wp_c": {
+    "json": "evidence/wp-c/production-env-guard-jest.json",
+    "log": "evidence/wp-c/production-env-guard-jest.log",
+    "tests": 11,
+    "passed": 11,
+    "failed": 0
+  },
+  "git": {
+    "statusBeforeTests": "evidence/final/git-status-before-tests.txt",
+    "statusAfterTests": "evidence/final/git-status-after-tests.txt",
+    "statusAfterRestore": "evidence/final/git-status-after-restore.txt",
+    "cleanCheckoutHead": "evidence/final/clean-checkout-head.txt",
+    "note": "全量测试后仅既有 fix09-unit-evidence.json 测试回写 1 文件，已 git checkout -- . 恢复为 0 行脏状态"
+  },
+  "productionGuard": {
+    "productionChanged": false,
+    "hseMainOrPr7Modified": false,
+    "hseBusinessBranchPushed": false,
+    "deployed": false,
+    "note": "本轮全部操作仅本地/F盘隔离环境，未触碰生产数据库/飞书/Cloudflare/Nginx/systemd/线上 H5/COS/D盘原始小程序"
+  }
+}

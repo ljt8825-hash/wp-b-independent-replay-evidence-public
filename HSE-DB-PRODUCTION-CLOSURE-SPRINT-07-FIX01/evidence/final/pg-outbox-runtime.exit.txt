@@ -1,0 +1,1 @@
+PGTEST pg-outbox-runtime exit=0

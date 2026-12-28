@@ -1,0 +1,9 @@
+* b133510 (HEAD -> local/prod-closure-sprint07-fix01) chore(sprint07-fix01-int): regenerate T3 schema compatibility snapshot for new JS files (1084->1086, occurrences unchanged 3417)
+*   a361115 merge(sprint07-fix01/wp-c) into local/prod-closure-sprint07-fix01
+|\  
+| * 175b6e5 (sprint07-fix01/wp-c) fix(sprint07-fix01-wp-c): reject empty/placeholder production secrets, unify DB password source, add tests
+*   6e2eec2 merge(sprint07-fix01/wp-b) into local/prod-closure-sprint07-fix01
+|\  
+| * 6a3f9aa (sprint07-fix01/wp-b) fix(sprint07-fix01-wp-b): disable inherited HTTP healthcheck for outbox worker and document monitoring
+* dead6d3 merge(sprint07-fix01/wp-a) into local/prod-closure-sprint07-fix01
+* 3867b23 (sprint07-fix01/wp-a) fix(sprint07-fix01-wp-a): validate 010 index ownership/definition fail-closed and guard rollback index provenance

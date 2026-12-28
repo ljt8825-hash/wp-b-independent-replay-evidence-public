@@ -1,0 +1,725 @@
+diff --git a/deploy/.env.production.example b/deploy/.env.production.example
+index 3dd3c34..7e6acba 100644
+--- a/deploy/.env.production.example
++++ b/deploy/.env.production.example
+@@ -4,12 +4,15 @@
+ # docker compose -f deploy/docker-compose.production.yml --env-file .env.production config
+ # ============================================================
+ 
+-# ---- 强制项（缺失或留空时 compose 配置解析失败，拒绝启动） ----
+-# POSTGRES_PASSWORD 与 DB_PASSWORD 必须一致（同一 hse_app 账号）
+-POSTGRES_PASSWORD=__REQUIRED_STRONG_DB_PASSWORD__
+-DB_PASSWORD=__REQUIRED_STRONG_DB_PASSWORD__
+-JWT_SECRET=__REQUIRED_JWT_SECRET__
+-JWT_REFRESH_SECRET=__REQUIRED_JWT_REFRESH_SECRET__
++# ---- 强制项（必须填写强随机值；初始值留空，留空或包含示例占位标记均拒绝启动） ----
++# Sprint-07-FIX01 WP-C：
++#   * POSTGRES_PASSWORD 为唯一数据库密码来源；compose 会把它同时注入 API/Worker 的 DB_PASSWORD 与备份 PGPASSWORD，
++#     不要在 .env.production 中另写 DB_PASSWORD（若同时提供且不一致，应用启动校验会拒绝）。
++#   * 下列密钥值为空时代码启动校验拒绝；包含示例占位标记（含 REQUIRED 的占位串）时也拒绝。
++#   * 生成示例: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
++POSTGRES_PASSWORD=
++JWT_SECRET=
++JWT_REFRESH_SECRET=
+ 
+ # ---- 数据库（与 compose x-backend-env 对齐） ----
+ DB_NAME=safety_dashboard
+diff --git a/deploy/Dockerfile.backend b/deploy/Dockerfile.backend
+index 1dbd226..18536ea 100644
+--- a/deploy/Dockerfile.backend
++++ b/deploy/Dockerfile.backend
+@@ -37,6 +37,10 @@ EXPOSE 3000
+ # 健康检查（每15秒检测一次，超时5秒，连续3次失败标记不健康）
+ # Sprint-07 WP-B：node:24-slim 默认不包含 curl，改用镜像内必然存在的 Node.js 内置 fetch 探活，
+ # 避免 HEALTHCHECK 恒失败导致容器 unhealthy 并阻塞 hse-frontend 的 depends_on: service_healthy。
++# Sprint-07-FIX01 WP-B：该 HEALTHCHECK 仅适用于 HTTP API（hse-backend，端口 3000）。
++#   hse-outbox-worker 复用同一镜像但不提供 HTTP 服务，已在 deploy/docker-compose.production.yml
++#   中通过 healthcheck.disable: true 显式禁用继承；Worker 的存活/异常退出/租约与积压监控
++#   见 docs/HSE-SPRINT07-FIX01-WP-B-WORKER-HEALTHCHECK.md（不伪造固定 healthy 结果）。
+ HEALTHCHECK --interval=15s --timeout=5s --retries=3 --start-period=20s \
+     CMD ["node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+ 
+diff --git a/deploy/docker-compose.production.yml b/deploy/docker-compose.production.yml
+index 0568d26..cf7594d 100644
+--- a/deploy/docker-compose.production.yml
++++ b/deploy/docker-compose.production.yml
+@@ -25,9 +25,11 @@
+ #   docker compose -f docker-compose.production.yml --env-file ../.env.production down
+ #
+ # 必需环境变量（缺一即拒绝启动）:
+-#   POSTGRES_PASSWORD, DB_PASSWORD, JWT_SECRET, JWT_REFRESH_SECRET
+-#   （hse-db 使用 POSTGRES_PASSWORD 初始化/认证数据库；API 与 Worker 使用 DB_PASSWORD 连接同一数据库，
+-#     生产 .env.production 中二者必须保持一致）
++#   POSTGRES_PASSWORD, JWT_SECRET, JWT_REFRESH_SECRET
++#   （Sprint-07-FIX01 WP-C：POSTGRES_PASSWORD 为唯一数据库密码来源；hse-db 初始化/认证、API 与 Worker 的 DB_PASSWORD、
++#     备份服务 PGPASSWORD 全部从同一 POSTGRES_PASSWORD 注入，不再单独维护 DB_PASSWORD，避免两个值不一致。
++#     所有强制密钥为空或仍含 __REQUIRED_ 占位符时会被拒绝启动；API 启动由 server/utils/validateEnv.js 校验，
++#     Worker 生产启动由 server/utils/productionSecrets.js 校验。）
+ # Worker 额外必需（fail-closed，见 server/scripts/run-outbox-worker.cjs）:
+ #   FEISHU_SYNC_ENABLED=true（或由运维显式开启）、FEISHU_SYNC_ALLOWED_TARGETS、FEISHU_OUTBOX_TARGET_MAP
+ #   以及飞书应用凭据；未配置时 Worker 进程 fail-closed 退出并在重启策略下重试，不会写任何数据。
+@@ -45,7 +47,8 @@ x-backend-env: &backend-env
+   DB_PORT: "5432"
+   DB_NAME: ${DB_NAME:-safety_dashboard}
+   DB_USER: ${DB_USER:-hse_app}
+-  DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD 未设置：请在 .env.production 中配置，且与 POSTGRES_PASSWORD 一致}
++  # Sprint-07-FIX01 WP-C：DB_PASSWORD 与 POSTGRES_PASSWORD 统一同一来源（单一变量），避免两个值不一致
++  DB_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD 未设置：请在 .env.production 中配置强密码（不得为空、不得使用 __REQUIRED_ 占位符）}
+ 
+ x-backend-logging: &backend-logging
+   driver: json-file
+@@ -139,6 +142,12 @@ services:
+     # 优雅停机：SIGTERM 后 runtime.stop 归还当前已领取租约；超时 docker 才强杀
+     stop_grace_period: 60s
+     command: ["node", "scripts/run-outbox-worker.cjs"]
++    # Sprint-07-FIX01 WP-B：Worker 无 HTTP API（不监听 3000），必须禁用从 Dockerfile.backend 继承的
++    # API HTTP HEALTHCHECK（否则会被误判 unhealthy / 产生无意义 3000 端口探测）。
++    # 禁用不等于伪造 healthy：Docker 不再声称 Worker health 状态；改用进程退出+容器重启状态/
++    # 重启次数/日志/Outbox 积压与租约超时 SQL 监控，详见 docs/HSE-SPRINT07-FIX01-WP-B-WORKER-HEALTHCHECK.md。
++    healthcheck:
++      disable: true
+     depends_on:
+       hse-db:
+         condition: service_healthy
+@@ -175,8 +184,8 @@ services:
+     environment:
+       - POSTGRES_DB=${DB_NAME:-safety_dashboard}
+       - POSTGRES_USER=${DB_USER:-hse_app}
+-      # 已移除弱默认值：未设置 POSTGRES_PASSWORD 时 compose 配置解析直接失败
+-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD 未设置：请在 .env.production 中配置强密码（不得使用默认口令）}
++      # 已移除弱默认值：未设置/为空时 compose 配置解析直接失败；模板初始值为空，真实强制密钥不得含 __REQUIRED_ 占位符
++      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD 未设置：请在 .env.production 中配置强密码（不得使用默认口令、不得为空）}
+       - POSTGRES_INITDB_ARGS=--encoding=UTF8 --locale=C.UTF-8
+       # PostgreSQL 性能调优参数
+       - POSTGRES_SHARED_BUFFERS=256MB
+@@ -218,7 +227,7 @@ services:
+       - PGPORT=5432
+       - PGDATABASE=${DB_NAME:-safety_dashboard}
+       - PGUSER=${DB_USER:-hse_app}
+-      - PGPASSWORD=${DB_PASSWORD:?DB_PASSWORD 未设置：请在 .env.production 中配置}
++      - PGPASSWORD=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD 未设置：请在 .env.production 中配置（与 hse-db 同一来源）}
+     entrypoint: >
+       sh -c "
+         TIMESTAMP=$$(date +%Y%m%d_%H%M%S);
+diff --git a/docs/HSE-SPRINT07-FIX01-WP-B-WORKER-HEALTHCHECK.md b/docs/HSE-SPRINT07-FIX01-WP-B-WORKER-HEALTHCHECK.md
+new file mode 100644
+index 0000000..a3cd970
+--- /dev/null
++++ b/docs/HSE-SPRINT07-FIX01-WP-B-WORKER-HEALTHCHECK.md
+@@ -0,0 +1,62 @@
++# WP-B（Sprint-07-FIX01）· Outbox Worker 健康检查修复与监控替代机制
++
++**状态：`PASS_WITH_GAPS`（静态配置修复完成并通过专项检查；真实 Docker 镜像构建/容器运行/重启演练因无 Docker 运行环境为 `EXTERNAL_BLOCKED`）**
++
++## 1. 问题与修复
++
++- 问题：`hse-outbox-worker` 复用 `deploy/Dockerfile.backend` 构建的 `hse-backend:prod` 镜像，继承了 Dockerfile 中面向 API 3000 端口的 `HEALTHCHECK ... http://127.0.0.1:3000/api/health`。Worker 不监听 HTTP，若不放宽会被 Docker 持续探测 3000 端口并可能一直标为 `unhealthy`。
++- 修复（`deploy/docker-compose.production.yml` 的 `hse-outbox-worker` 服务）：
++  ```yaml
++  healthcheck:
++    disable: true
++  ```
++  Compose 明确禁用该服务从镜像继承的 HTTP HEALTHCHECK，Worker 不再被探测 3000 端口，也不会因缺少 HTTP 服务被误判 `unhealthy`。
++- API 仍保留 HTTP `/api/health` 健康检查（`hse-backend.healthcheck` 与 Dockerfile 默认 HEALTHCHECK 均为 Node 内置 `fetch`），`hse-frontend` 仍依赖 `hse-backend: service_healthy` 与 `hse-db: service_healthy`。
++- **不伪造健康**：Worker 没有人为返回固定成功的替代 healthcheck；Docker 不再给出 Worker 的 `healthy` 声明，避免虚假健康状态。
++
++## 2. 监控替代机制（Worker 可观测性）
++
++Worker 为单副本常驻进程（`replicas: 1`、`restart: unless-stopped`、`stop_grace_period: 60s`），其健康由「进程存活 + 容器重启状态 + 日志 + 数据库 Outbox 积压/租约」组合判断：
++
++1. **进程退出 / 异常退出**
++   - 主进程退出（包括未捕获异常、启动失败 `exitFn(1)`、优雅停机超时强制退出码 1）由 Docker `restart: unless-stopped` 自动重启；
++   - 用 `docker inspect --format '{{.State.Status}} restarts={{.RestartCount}} exit={{.State.ExitCode}} oom={{.State.OOMKilled}} started={{.State.StartedAt}}' hse-outbox-worker` 或 `docker events --filter container=hse-outbox-worker --filter event=die --filter event=restart --filter event=start` 监控退出与重启次数；
++   - 应用日志：`docker logs --timestamps hse-outbox-worker`，关键前缀 `[run-outbox-worker]`（启动/优雅停机/启动或运行失败/关闭异常）与 `[OutboxWorkerRuntime]`（循环意外终止/错误退避）。日志经 `json-file` 轮转（`max-size: 50m`, `max-file: 5`）。
++2. **租约超时（Worker 崩溃/被强杀后未正常归还）**
++   - 领取租约写入 `pg_sync_outbox.status='processing', locked_at, locked_by`；运行时心跳续租，`OUTBOX_LEASE_MS`（默认 300000ms）、`OUTBOX_HEARTBEAT_INTERVAL_MS` 可配置；进程收到 SIGTERM/SIGINT 时 `runtime.stop` 调用 `releaseUnprocessed` 归还租约（隔离库 Runtime 回归 13/13 覆盖租约接管/释放/重试）。
++   - 监控 SQL（只读）：
++     ```sql
++     SELECT count(*) AS processing_expired
++       FROM public.pg_sync_outbox
++      WHERE status = 'processing'
++        AND locked_at < now() - (COALESCE(NULLIF(current_setting('hse.outbox_lease_ms', true), '')::bigint, 300000) * interval '1 millisecond');
++     ```
++     超过租约时间仍为 `processing` 的行数持续 > 0 表示 Worker 未续租/未回收，需要人工或重启 Worker 触发回收。
++3. **Outbox 积压 / 重试 / 死信**
++   - 监控 SQL（只读）：
++     ```sql
++     SELECT status, count(*) AS rows,
++            min(created_at) AS oldest_created_at,
++            max(attempts) AS max_attempts,
++            count(*) FILTER (WHERE status = 'dead') AS dead_rows
++       FROM public.pg_sync_outbox
++      WHERE status IN ('pending', 'processing', 'retry_wait', 'dead')
++      GROUP BY status
++      ORDER BY status;
++     ```
++     告警建议：`pending`/`retry_wait` 最早记录超过阈值（如 10 分钟）、`processing` 超租约数 > 0、`dead` > 0 触发告警并人工介入；`last_error` 字段保留已脱敏的失败原因。
++4. **重启后的租约恢复**
++   - Worker 异常停止后，重启的新进程只能领取未到租约或已过租约的 `pending` 记录并回收过期 `processing` 记录，不依赖进程内状态；幂等由 `aggregate_type/aggregate_id/sync_revision/event_type` 与 `external_record_map` 保证，不会因为重启重复写飞书。
++
++## 3. 本轮验证边界
++
++| 项目 | 结果 | 说明 |
++| --- | --- | --- |
++| API `/api/health` 健康检查保留（Dockerfile + compose） | PASS（静态） | 均使用 Node 内置 fetch，不依赖 curl |
++| Worker 不再继承/执行 HTTP 3000 健康检查 | PASS（静态） | `healthcheck.disable: true`，无 `test`/端口探测 |
++| Worker 不暴露 3000/任何端口、不执行 HTTP 命令 | PASS（静态） | `command` 仅 `node scripts/run-outbox-worker.cjs`，无 `ports` |
++| Worker 正常运行时不会被误标 unhealthy | PASS（配置语义） | Docker Compose `healthcheck.disable` 使容器无健康探测；真实容器状态需 Docker 环境验证（`EXTERNAL_BLOCKED`） |
++| Worker 退出/异常退出可监控 | PASS（配置+文档） | `restart: unless-stopped` + 进程退出码/重启次数/`docker events`/日志；真实 Docker 演练 `EXTERNAL_BLOCKED` |
++| Worker 异常停止/重启租约恢复 | 隔离库 Runtime 测试覆盖（见 06 报告） | 真实容器启停/重启演练因无 Docker `EXTERNAL_BLOCKED` |
++| Outbox 积压/租约超时监控 | PASS（只读 SQL+文档） | 不连接生产；仅在文档中提供只读查询 |
++| 真实镜像构建与容器运行 | `EXTERNAL_BLOCKED` | 宿主无 Docker Engine/Compose，不得以静态检查冒充运行通过 |
+\ No newline at end of file
+diff --git a/server/__tests__/sprint07-fix01-production-env-guard.unit.test.js b/server/__tests__/sprint07-fix01-production-env-guard.unit.test.js
+new file mode 100644
+index 0000000..c34a3dc
+--- /dev/null
++++ b/server/__tests__/sprint07-fix01-production-env-guard.unit.test.js
+@@ -0,0 +1,177 @@
++'use strict';
++/**
++ * Sprint-07-FIX01 WP-C：生产强制密钥模板与启动校验测试
++ * 不连接数据库/网络，不读取或写入真实 .env.production，仅使用合成测试字符串。
++ */
++const fs = require('fs');
++const path = require('path');
++const { spawnSync } = require('child_process');
++const { validateProductionSecrets, PLACEHOLDER_MARKER } = require('../utils/productionEnvGuard');
++const { main: runWorkerMain } = require('../scripts/run-outbox-worker.cjs');
++
++const SERVER_ROOT = path.resolve(__dirname, '..');
++const REPO_ROOT = path.resolve(SERVER_ROOT, '..');
++
++const VALID = Object.freeze({
++  JWT_SECRET: 'a'.repeat(64),
++  JWT_REFRESH_SECRET: 'b'.repeat(64),
++  POSTGRES_PASSWORD: 'S7fix01-Strong-Db-Pass-9xQ!',
++  DB_PASSWORD: 'S7fix01-Strong-Db-Pass-9xQ!',
++});
++
++function codesOf(result) {
++  return result.errors.map((e) => `${e.key}:${e.code}`).sort();
++}
++
++describe('Sprint-07-FIX01 WP-C production secret validation', () => {
++  test('合法强随机密钥配置通过校验', () => {
++    const result = validateProductionSecrets({ ...VALID });
++    expect(result.ok).toBe(true);
++    expect(result.errors).toEqual([]);
++  });
++
++  test('环境变量未设置：拒绝（JWT/DB 密码均为 MISSING）', () => {
++    const result = validateProductionSecrets({});
++    expect(result.ok).toBe(false);
++    expect(codesOf(result)).toEqual([
++      'DB_PASSWORD:MISSING',
++      'JWT_REFRESH_SECRET:MISSING',
++      'JWT_SECRET:MISSING',
++    ]);
++  });
++
++  test('环境变量为空字符串：拒绝（EMPTY）', () => {
++    const result = validateProductionSecrets({
++      JWT_SECRET: '',
++      JWT_REFRESH_SECRET: '',
++      DB_PASSWORD: '',
++      POSTGRES_PASSWORD: '',
++    });
++    expect(result.ok).toBe(false);
++    expect(codesOf(result)).toEqual([
++      'DB_PASSWORD:EMPTY',
++      'JWT_REFRESH_SECRET:EMPTY',
++      'JWT_SECRET:EMPTY',
++      'POSTGRES_PASSWORD:EMPTY',
++    ]);
++  });
++
++  test('仍是示例占位符（包含 __REQUIRED_）：全部拒绝（PLACEHOLDER）', () => {
++    const result = validateProductionSecrets({
++      JWT_SECRET: `${PLACEHOLDER_MARKER}JWT_SECRET__`,
++      JWT_REFRESH_SECRET: `${PLACEHOLDER_MARKER}JWT_REFRESH_SECRET__`,
++      DB_PASSWORD: `${PLACEHOLDER_MARKER}STRONG_DB_PASSWORD__`,
++      POSTGRES_PASSWORD: `${PLACEHOLDER_MARKER}STRONG_DB_PASSWORD__`,
++    });
++    expect(result.ok).toBe(false);
++    expect(codesOf(result)).toEqual([
++      'DB_PASSWORD:PLACEHOLDER',
++      'JWT_REFRESH_SECRET:PLACEHOLDER',
++      'JWT_SECRET:PLACEHOLDER',
++      'POSTGRES_PASSWORD:PLACEHOLDER',
++    ]);
++  });
++
++  test('两个数据库密码不一致：拒绝（PASSWORD_MISMATCH）', () => {
++    const result = validateProductionSecrets({
++      ...VALID,
++      POSTGRES_PASSWORD: 'S7fix01-Another-Strong-Db-Pass-7kZ!',
++    });
++    expect(result.ok).toBe(false);
++    expect(codesOf(result)).toEqual(['POSTGRES_PASSWORD/DB_PASSWORD:PASSWORD_MISMATCH']);
++  });
++
++  test('校验错误信息/结果不包含真实密钥明文', () => {
++    const secret = 'SuperSecretValue-ShouldNotLeak-123456';
++    const result = validateProductionSecrets({
++      JWT_SECRET: secret,
++      JWT_REFRESH_SECRET: `${secret}-refresh`,
++      POSTGRES_PASSWORD: `${secret}-pg`,
++      DB_PASSWORD: `${secret}-db`,
++    });
++    expect(result.ok).toBe(false);
++    const serialized = JSON.stringify(result);
++    expect(serialized).not.toContain(secret);
++  });
++
++  test('validateEnv 启动校验：占位符/空值/未设置时进程 exit 1 且不打印密钥值', () => {
++    const baseEnv = { ...process.env };
++    for (const k of ['JWT_SECRET', 'JWT_REFRESH_SECRET', 'POSTGRES_PASSWORD', 'DB_PASSWORD']) delete baseEnv[k];
++    const cases = [
++      { name: 'unset', env: {}, expectCode: 'MISSING' },
++      { name: 'empty', env: { JWT_SECRET: '', JWT_REFRESH_SECRET: '', DB_PASSWORD: '' }, expectCode: 'EMPTY' },
++      { name: 'placeholder', env: { JWT_SECRET: '__REQUIRED_JWT__', JWT_REFRESH_SECRET: 'x'.repeat(48), DB_PASSWORD: 'S7fix01-Valid-Pass!' }, expectCode: 'PLACEHOLDER' },
++    ];
++    for (const c of cases) {
++      const out = spawnSync(process.execPath, ['-e', "require('./utils/validateEnv').validateEnv()"], {
++        cwd: SERVER_ROOT,
++        env: { ...baseEnv, ...c.env },
++        encoding: 'utf8',
++        timeout: 8000,
++      });
++      expect(out.status).toBe(1);
++      expect(`${out.stdout || ''}${out.stderr || ''}`).toContain(c.expectCode);
++      if (c.name === 'placeholder') expect(`${out.stdout || ''}${out.stderr || ''}`).not.toContain('__REQUIRED_JWT__');
++    }
++  });
++
++  test('Worker 生产启动：空/占位符/密码不一致在创建连接前即拒绝（exit 1），合法配置不在此处被拒绝', async () => {
++    const rejectCases = [
++      { JWT_SECRET: '', JWT_REFRESH_SECRET: '', DB_PASSWORD: '' },
++      { JWT_SECRET: '__REQUIRED_JWT__', JWT_REFRESH_SECRET: 'y'.repeat(48), DB_PASSWORD: 'S7fix01-Valid-Pass!' },
++      { JWT_SECRET: 'z'.repeat(48), JWT_REFRESH_SECRET: 'y'.repeat(48), POSTGRES_PASSWORD: 'Different-Pass-1', DB_PASSWORD: 'Different-Pass-2' },
++    ];
++    for (const partial of rejectCases) {
++      let exitCode = null;
++      const errLogs = [];
++      const res = await runWorkerMain({
++        env: { NODE_ENV: 'production', DB_HOST: '127.0.0.1', DB_PORT: '5432', DB_USER: 'u', DB_NAME: 'db', ...partial },
++        argv: ['--once'],
++        exitFn: (code) => { exitCode = code; },
++        registerSignals: false,
++        log: () => {},
++        errorLog: (m) => errLogs.push(String(m)),
++      });
++      expect(exitCode).toBe(1);
++      expect(res.exitCode).toBe(1);
++      expect(errLogs.join('\n')).toContain('拒绝启动');
++      expect(errLogs.join('\n')).not.toContain('__REQUIRED_JWT__');
++    }
++  });
++
++  test('生产模板：强制密钥初始值留空、无 __REQUIRED_ 占位符、不单独定义 DB_PASSWORD', () => {
++    const tpl = fs.readFileSync(path.join(REPO_ROOT, 'deploy', '.env.production.example'), 'utf8');
++    expect(tpl).not.toContain('__REQUIRED_');
++    for (const line of [
++      'POSTGRES_PASSWORD=',
++      'JWT_SECRET=',
++      'JWT_REFRESH_SECRET=',
++    ]) {
++      expect(tpl.split(/\r?\n/).some((l) => l.trim() === line)).toBe(true);
++    }
++    const valueLines = tpl.split(/\r?\n/).filter((l) => /^[A-Z][A-Z0-9_]*=/.test(l.trim()));
++    expect(valueLines.some((l) => l.startsWith('DB_PASSWORD='))).toBe(false);
++    for (const l of valueLines) {
++      if (/^(POSTGRES_PASSWORD|JWT_SECRET|JWT_REFRESH_SECRET)=/.test(l)) expect(l.trim()).toMatch(/=$/);
++    }
++  });
++
++  test('生产 compose：API/Worker/备份/DB 的数据库密码统一取自 POSTGRES_PASSWORD，无独立 DB_PASSWORD 必填占位', () => {
++    const compose = fs.readFileSync(path.join(REPO_ROOT, 'deploy', 'docker-compose.production.yml'), 'utf8');
++    const active = compose.split(/\r?\n/).filter((l) => !/^\s*#/.test(l)).join('\n');
++    expect(active).toMatch(/DB_PASSWORD:\s*\$\{POSTGRES_PASSWORD:\?/);
++    expect(active).toMatch(/POSTGRES_PASSWORD=\$\{POSTGRES_PASSWORD:\?/);
++    expect(active).toMatch(/PGPASSWORD=\$\{POSTGRES_PASSWORD:\?/);
++    expect(active).not.toMatch(/\$\{DB_PASSWORD[:?]/);
++  });
++
++  test('真实 .env.production 不会被 Git 跟踪/匹配忽略规则；示例模板保持可跟踪', () => {
++    const runGit = (args) => spawnSync('git', ['-C', REPO_ROOT, ...args], { encoding: 'utf8' });
++    const ignored = runGit(['check-ignore', '-q', '.env.production']);
++    expect(ignored.status).toBe(0);
++    const tracked = runGit(['ls-files', '--error-unmatch', '.env.production']);
++    expect(tracked.status).not.toBe(0);
++    const exampleIgnored = runGit(['check-ignore', '-q', 'deploy/.env.production.example']);
++    expect(exampleIgnored.status).toBe(1);
++  });
++});
+\ No newline at end of file
+diff --git a/server/db/audit/t3-schema-compat-audit.json b/server/db/audit/t3-schema-compat-audit.json
+index be825fe..dff975e 100644
+--- a/server/db/audit/t3-schema-compat-audit.json
++++ b/server/db/audit/t3-schema-compat-audit.json
+@@ -66,7 +66,7 @@
+     ]
+   },
+   "summary": {
+-    "scannedJsFiles": 1084,
++    "scannedJsFiles": 1086,
+     "scannedSqlSourceFiles": 189,
+     "totalOccurrences": 3417,
+     "distinctTargetTablesWithReferences": [
+diff --git a/server/db/migrations/010_r04_mobile_v1_operations.sql b/server/db/migrations/010_r04_mobile_v1_operations.sql
+index a30878c..21f33dc 100644
+--- a/server/db/migrations/010_r04_mobile_v1_operations.sql
++++ b/server/db/migrations/010_r04_mobile_v1_operations.sql
+@@ -158,34 +158,106 @@ BEGIN
+   END LOOP;
+ END $mig$;
+ 
+--- (3) 索引：按索引名判断“是否已存在”，不存在才 CREATE 并登记来源；历史既有同名索引一律跳过不登记
++-- (3) 索引：逐个核对 11 个预期索引的「归属表 + 同名 + 唯一性 + 字段顺序 + 部分索引谓词」
++--   Sprint-07-FIX01：不再只看 public schema 中是否存在同名索引。
++--     * 同名索引不存在 → 创建并由来源账本登记为 010 创建；
++--     * 同名索引已存在于目标表且定义完全一致 → 保留，不登记来源（不是本次 010 创建）；
++--     * 同名索引属于其他表 / 同名对象不是索引 / 目标表同名索引定义不一致 → 明确报错，整笔迁移事务回滚；
++--     * 目标表已有定义一致但不同名的索引不视为满足，仍创建预期名称索引并登记（严格按预期名称核对）。
+ DO $mig$
+ DECLARE
+   v_spec record;
++  v_oid oid;
++  v_relkind "char";
++  v_target_oid oid;
++  v_indrelid oid;
++  v_unique boolean;
++  v_indisvalid boolean;
++  v_keys text[];
++  v_natts integer;
++  v_nkeyattrs integer;
++  v_pred text;
++  v_exp_pred text;
++  v_am text;
+ BEGIN
+   FOR v_spec IN
+     SELECT * FROM (VALUES
+-      ('ux_hazards_client_request_id',       'CREATE UNIQUE INDEX ux_hazards_client_request_id ON public.hazards (client_request_id) WHERE client_request_id IS NOT NULL'),
+-      ('idx_hazards_township',               'CREATE INDEX idx_hazards_township ON public.hazards (township)'),
+-      ('idx_hazards_submitter',              'CREATE INDEX idx_hazards_submitter ON public.hazards (submitter_employee_id)'),
+-      ('idx_hazards_assignee',               'CREATE INDEX idx_hazards_assignee ON public.hazards (assigned_to_employee_id)'),
+-      ('ux_gir_client_request_id',           'CREATE UNIQUE INDEX ux_gir_client_request_id ON public.grid_inspection_records (client_request_id) WHERE client_request_id IS NOT NULL'),
+-      ('idx_gir_submitter',                  'CREATE INDEX idx_gir_submitter ON public.grid_inspection_records (submitter_employee_id)'),
+-      ('idx_gir_town',                       'CREATE INDEX idx_gir_town ON public.grid_inspection_records (town)'),
+-      ('ux_mobile_dispatch_client_request_id','CREATE UNIQUE INDEX ux_mobile_dispatch_client_request_id ON public.mobile_dispatch_tasks (client_request_id) WHERE client_request_id IS NOT NULL'),
+-      ('idx_mobile_dispatch_assignee',       'CREATE INDEX idx_mobile_dispatch_assignee ON public.mobile_dispatch_tasks (assignee_employee_id, status)'),
+-      ('idx_mobile_dispatch_assigner',       'CREATE INDEX idx_mobile_dispatch_assigner ON public.mobile_dispatch_tasks (assigner_employee_id, status)'),
+-      ('idx_mobile_dispatch_record',         'CREATE INDEX idx_mobile_dispatch_record ON public.mobile_dispatch_tasks (record_type, record_id)')
+-    ) AS t(idx_name, ddl)
++      ('ux_hazards_client_request_id',        'hazards',                 true,  ARRAY['client_request_id']::text[],                                               '(client_request_id IS NOT NULL)'::text,
++       'CREATE UNIQUE INDEX ux_hazards_client_request_id ON public.hazards (client_request_id) WHERE client_request_id IS NOT NULL'),
++      ('idx_hazards_township',                'hazards',                 false, ARRAY['township']::text[],                                                       NULL::text,
++       'CREATE INDEX idx_hazards_township ON public.hazards (township)'),
++      ('idx_hazards_submitter',               'hazards',                 false, ARRAY['submitter_employee_id']::text[],                                         NULL::text,
++       'CREATE INDEX idx_hazards_submitter ON public.hazards (submitter_employee_id)'),
++      ('idx_hazards_assignee',                'hazards',                 false, ARRAY['assigned_to_employee_id']::text[],                                       NULL::text,
++       'CREATE INDEX idx_hazards_assignee ON public.hazards (assigned_to_employee_id)'),
++      ('ux_gir_client_request_id',            'grid_inspection_records', true,  ARRAY['client_request_id']::text[],                                               '(client_request_id IS NOT NULL)'::text,
++       'CREATE UNIQUE INDEX ux_gir_client_request_id ON public.grid_inspection_records (client_request_id) WHERE client_request_id IS NOT NULL'),
++      ('idx_gir_submitter',                   'grid_inspection_records', false, ARRAY['submitter_employee_id']::text[],                                         NULL::text,
++       'CREATE INDEX idx_gir_submitter ON public.grid_inspection_records (submitter_employee_id)'),
++      ('idx_gir_town',                        'grid_inspection_records', false, ARRAY['town']::text[],                                                          NULL::text,
++       'CREATE INDEX idx_gir_town ON public.grid_inspection_records (town)'),
++      ('ux_mobile_dispatch_client_request_id','mobile_dispatch_tasks',   true,  ARRAY['client_request_id']::text[],                                               '(client_request_id IS NOT NULL)'::text,
++       'CREATE UNIQUE INDEX ux_mobile_dispatch_client_request_id ON public.mobile_dispatch_tasks (client_request_id) WHERE client_request_id IS NOT NULL'),
++      ('idx_mobile_dispatch_assignee',        'mobile_dispatch_tasks',   false, ARRAY['assignee_employee_id', 'status']::text[],                                NULL::text,
++       'CREATE INDEX idx_mobile_dispatch_assignee ON public.mobile_dispatch_tasks (assignee_employee_id, status)'),
++      ('idx_mobile_dispatch_assigner',        'mobile_dispatch_tasks',   false, ARRAY['assigner_employee_id', 'status']::text[],                                NULL::text,
++       'CREATE INDEX idx_mobile_dispatch_assigner ON public.mobile_dispatch_tasks (assigner_employee_id, status)'),
++      ('idx_mobile_dispatch_record',          'mobile_dispatch_tasks',   false, ARRAY['record_type', 'record_id']::text[],                                      NULL::text,
++       'CREATE INDEX idx_mobile_dispatch_record ON public.mobile_dispatch_tasks (record_type, record_id)')
++    ) AS t(idx_name, tbl, is_unique, cols, pred, ddl)
+   LOOP
+-    IF NOT EXISTS (
+-      SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+-       WHERE n.nspname = 'public' AND c.relname = v_spec.idx_name AND c.relkind = 'i'
+-    ) THEN
++    v_target_oid := to_regclass(format('public.%I', v_spec.tbl))::oid;
++    IF v_target_oid IS NULL THEN
++      RAISE EXCEPTION '[010][INDEX_TARGET_TABLE_MISSING] 预期索引 % 的目标表 public.% 不存在，拒绝继续迁移（整笔事务回滚）。', v_spec.idx_name, v_spec.tbl;
++    END IF;
++
++    SELECT c.oid, c.relkind INTO v_oid, v_relkind
++      FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
++     WHERE n.nspname = 'public' AND c.relname = v_spec.idx_name
++     LIMIT 1;
++
++    IF v_oid IS NULL THEN
++      -- 目标索引不存在：由 010 创建并登记来源
+       EXECUTE v_spec.ddl;
+       INSERT INTO public.migration_010_created_objects (object_type, object_name)
+       VALUES ('index', format('public.%s', v_spec.idx_name))
+       ON CONFLICT DO NOTHING;
++    ELSE
++      -- public 中存在同名对象：必须逐项核对归属与定义，绝不允许「同名即满足」
++      IF v_relkind <> 'i' THEN
++        RAISE EXCEPTION '[010][INDEX_NAME_CONFLICT_NOT_INDEX] public.% 已存在但不是索引（relkind=%），拒绝继续迁移（整笔事务回滚）。', v_spec.idx_name, v_relkind;
++      END IF;
++      SELECT i.indrelid, i.indisunique, i.indisvalid, i.indnatts, i.indnkeyatts,
++             COALESCE(btrim(regexp_replace(pg_get_expr(i.indpred, i.indrelid), '\s+', ' ', 'g')), ''),
++             am.amname,
++             (SELECT array_agg(a.attname::text ORDER BY k.ord)
++                FROM unnest(i.indkey::int2[]) WITH ORDINALITY AS k(attnum, ord)
++                JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = k.attnum
++               WHERE k.ord <= i.indnkeyatts)
++        INTO v_indrelid, v_unique, v_indisvalid, v_natts, v_nkeyattrs, v_pred, v_am, v_keys
++        FROM pg_index i JOIN pg_class ic ON ic.oid = i.indexrelid JOIN pg_am am ON am.oid = ic.relam
++       WHERE i.indexrelid = v_oid;
++
++      IF v_indrelid <> v_target_oid THEN
++        RAISE EXCEPTION '[010][INDEX_NAME_CONFLICT_OTHER_TABLE] 同名索引 public.% 属于 %，但 010 预期归属 public.%：拒绝跳过并整笔迁移回滚。',
++          v_spec.idx_name, v_indrelid::regclass, v_spec.tbl;
++      END IF;
++
++      v_exp_pred := COALESCE(btrim(regexp_replace(v_spec.pred, '\s+', ' ', 'g')), '');
++      IF v_unique IS DISTINCT FROM v_spec.is_unique
++         OR v_indisvalid IS DISTINCT FROM true
++         OR v_am IS DISTINCT FROM 'btree'
++         OR v_nkeyattrs IS DISTINCT FROM cardinality(v_spec.cols)
++         OR v_natts IS DISTINCT FROM v_nkeyattrs
++         OR v_keys IS DISTINCT FROM v_spec.cols
++         OR v_pred IS DISTINCT FROM v_exp_pred THEN
++        RAISE EXCEPTION '[010][INDEX_DEFINITION_MISMATCH] 目标表 public.% 已存在同名索引 %，但定义与 010 预期不一致（实际 unique=% valid=% am=% keys=% nkeys=% natts=% pred=[%]；预期 unique=% keys=% pred=[%]）：拒绝继续迁移并整笔事务回滚。',
++          v_spec.tbl, v_spec.idx_name, v_unique, v_indisvalid, v_am, v_keys, v_nkeyattrs, v_natts, v_pred,
++          v_spec.is_unique, v_spec.cols, v_exp_pred;
++      END IF;
++
++      -- 目标表同名索引定义完全一致：历史既有对象，保留且不登记来源（010 未创建它）
++      RAISE NOTICE '[010][INDEX_PRESENT_EXACT] public.% 已存在定义完全一致的索引，保留且不写入来源账本。', v_spec.idx_name;
+     END IF;
+   END LOOP;
+ END $mig$;
+\ No newline at end of file
+diff --git a/server/db/migrations/rollback/010_r04_mobile_v1_operations_down.sql b/server/db/migrations/rollback/010_r04_mobile_v1_operations_down.sql
+index 28839a4..df391d7 100644
+--- a/server/db/migrations/rollback/010_r04_mobile_v1_operations_down.sql
++++ b/server/db/migrations/rollback/010_r04_mobile_v1_operations_down.sql
+@@ -38,6 +38,19 @@ DECLARE
+   v_has_col boolean;
+   v_rel regclass;
+   v_has_ledger boolean := false;
++  v_idx_spec record;
++  v_idx_oid oid;
++  v_idx_relkind "char";
++  v_idx_target_oid oid;
++  v_idx_indrelid oid;
++  v_idx_unique boolean;
++  v_idx_valid boolean;
++  v_idx_keys text[];
++  v_idx_natts integer;
++  v_idx_nkeyattrs integer;
++  v_idx_pred text;
++  v_idx_exp_pred text;
++  v_idx_am text;
+ BEGIN
+   -- (0) 来源账本存在性：缺失即无法确认对象来源 → 拒绝破坏性回滚
+   IF v_prov IS NULL THEN
+@@ -127,7 +140,62 @@ BEGIN
+       IF v_schema <> 'public' OR v_tbl = '' OR split_part(v_rec.object_name, '.', 3) <> '' THEN
+         RAISE EXCEPTION '[010 rollback][UNKNOWN_ORIGIN] 来源账本索引名不规范：%，拒绝破坏性回滚（零 DDL）。', v_rec.object_name;
+       END IF;
+-      -- 索引不阻断数据校验（由账本归属保证不误删历史同名索引）
++
++      -- Sprint-07-FIX01：回滚只能删除「账本登记为 010 创建」且「当前定义仍与 010 预期完全一致」的索引。
++      -- 若同名索引已被人工替换 / 修改定义 / 迁移到其他表 / 账本索引名不在 010 预期清单内 → 来源无法确认，拒绝删除（全量校验阶段即报错，零 DDL）。
++      SELECT * INTO v_idx_spec
++        FROM (VALUES
++          ('ux_hazards_client_request_id',        'hazards',                 true,  ARRAY['client_request_id']::text[],                          '(client_request_id IS NOT NULL)'::text),
++          ('idx_hazards_township',                'hazards',                 false, ARRAY['township']::text[],                                  NULL::text),
++          ('idx_hazards_submitter',               'hazards',                 false, ARRAY['submitter_employee_id']::text[],                    NULL::text),
++          ('idx_hazards_assignee',                'hazards',                 false, ARRAY['assigned_to_employee_id']::text[],                  NULL::text),
++          ('ux_gir_client_request_id',            'grid_inspection_records', true,  ARRAY['client_request_id']::text[],                          '(client_request_id IS NOT NULL)'::text),
++          ('idx_gir_submitter',                   'grid_inspection_records', false, ARRAY['submitter_employee_id']::text[],                    NULL::text),
++          ('idx_gir_town',                        'grid_inspection_records', false, ARRAY['town']::text[],                                     NULL::text),
++          ('ux_mobile_dispatch_client_request_id','mobile_dispatch_tasks',   true,  ARRAY['client_request_id']::text[],                          '(client_request_id IS NOT NULL)'::text),
++          ('idx_mobile_dispatch_assignee',        'mobile_dispatch_tasks',   false, ARRAY['assignee_employee_id', 'status']::text[],           NULL::text),
++          ('idx_mobile_dispatch_assigner',        'mobile_dispatch_tasks',   false, ARRAY['assigner_employee_id', 'status']::text[],           NULL::text),
++          ('idx_mobile_dispatch_record',          'mobile_dispatch_tasks',   false, ARRAY['record_type', 'record_id']::text[],                 NULL::text)
++        ) AS t(idx_name, tbl, is_unique, cols, pred)
++       WHERE t.idx_name = v_tbl;
++      IF NOT FOUND THEN
++        RAISE EXCEPTION '[010 rollback][UNKNOWN_ORIGIN] 来源账本登记的索引 % 不在 010 预期索引清单内，无法确认其来源与定义，拒绝删除（零 DDL）。', v_rec.object_name;
++      END IF;
++
++      SELECT c.oid, c.relkind INTO v_idx_oid, v_idx_relkind
++        FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
++       WHERE n.nspname = 'public' AND c.relname = v_tbl
++       LIMIT 1;
++      CONTINUE WHEN v_idx_oid IS NULL; -- 索引已不存在（上次回滚中断）：无对象可删，稍后清理账本记录
++
++      IF v_idx_relkind <> 'i' THEN
++        RAISE EXCEPTION '[010 rollback][UNKNOWN_ORIGIN] 来源账本登记的索引 % 当前不是索引对象（relkind=%），来源无法确认，拒绝删除（零 DDL）。', v_rec.object_name, v_idx_relkind;
++      END IF;
++      v_idx_target_oid := to_regclass(format('public.%I', v_idx_spec.tbl))::oid;
++      SELECT i.indrelid, i.indisunique, i.indisvalid, i.indnatts, i.indnkeyatts,
++             COALESCE(btrim(regexp_replace(pg_get_expr(i.indpred, i.indrelid), '\s+', ' ', 'g')), ''),
++             am.amname,
++             (SELECT array_agg(a.attname::text ORDER BY k.ord)
++                FROM unnest(i.indkey::int2[]) WITH ORDINALITY AS k(attnum, ord)
++                JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = k.attnum
++               WHERE k.ord <= i.indnkeyatts)
++        INTO v_idx_indrelid, v_idx_unique, v_idx_valid, v_idx_natts, v_idx_nkeyattrs, v_idx_pred, v_idx_am, v_idx_keys
++        FROM pg_index i JOIN pg_class ic ON ic.oid = i.indexrelid JOIN pg_am am ON am.oid = ic.relam
++       WHERE i.indexrelid = v_idx_oid;
++      v_idx_exp_pred := COALESCE(btrim(regexp_replace(v_idx_spec.pred, '\s+', ' ', 'g')), '');
++      IF v_idx_indrelid IS DISTINCT FROM v_idx_target_oid
++         OR v_idx_unique IS DISTINCT FROM v_idx_spec.is_unique
++         OR v_idx_valid IS DISTINCT FROM true
++         OR v_idx_am IS DISTINCT FROM 'btree'
++         OR v_idx_nkeyattrs IS DISTINCT FROM cardinality(v_idx_spec.cols)
++         OR v_idx_natts IS DISTINCT FROM v_idx_nkeyattrs
++         OR v_idx_keys IS DISTINCT FROM v_idx_spec.cols
++         OR v_idx_pred IS DISTINCT FROM v_idx_exp_pred THEN
++        RAISE EXCEPTION '[010 rollback][UNKNOWN_ORIGIN] 来源账本登记的索引 % 当前定义或归属已与 010 预期不一致（实际 table=% unique=% valid=% am=% keys=% nkeys=% natts=% pred=[%]；预期 table=public.% unique=% keys=% pred=[%]），无法确认仍为 010 创建，拒绝删除（零 DDL）。',
++          v_rec.object_name, COALESCE(v_idx_indrelid::regclass::text, '(null)'), v_idx_unique, v_idx_valid, v_idx_am, v_idx_keys, v_idx_nkeyattrs, v_idx_natts, v_idx_pred,
++          v_idx_spec.tbl, v_idx_spec.is_unique, v_idx_spec.cols, v_idx_exp_pred;
++      END IF;
++      -- 仅到此处才在后续阶段 (3.1) 允许 DROP INDEX；索引不阻断数据校验
+ 
+     ELSE
+       RAISE EXCEPTION '[010 rollback][UNKNOWN_ORIGIN] 来源账本存在未知 object_type：%，拒绝破坏性回滚（零 DDL）。', v_rec.object_type;
+diff --git a/server/scripts/run-outbox-worker.cjs b/server/scripts/run-outbox-worker.cjs
+index 81eea9d..4729c79 100644
+--- a/server/scripts/run-outbox-worker.cjs
++++ b/server/scripts/run-outbox-worker.cjs
+@@ -27,6 +27,7 @@ const {
+   createConfiguredOutboxWorker,
+ } = require('../workers/outboxWorkerRuntime');
+ const { sanitizeErrorMessage } = require('../services/feishuSyncClient');
++const { validateProductionSecrets } = require('../utils/productionEnvGuard');
+ 
+ function parseArgs(argv = []) {
+   const out = { once: false, help: false, timeoutMs: null };
+@@ -84,6 +85,17 @@ async function main(injected = {}) {
+     return { exitCode: 0, handled: true };
+   }
+ 
++  // Sprint-07-FIX01 WP-C：生产环境拒绝缺失/空字符串/__REQUIRED_ 占位符/数据库密码不一致的配置
++  // （错误信息只输出变量名与原因码，不输出任何密钥值；Test/dev 本地 trust 场景保持原有行为）
++  if (env.NODE_ENV === 'production') {
++    const secretCheck = validateProductionSecrets(env);
++    if (!secretCheck.ok) {
++      errorLog(`[run-outbox-worker] 生产强制密钥校验失败，拒绝启动: ${secretCheck.errors.map((e) => `${e.key}:${e.code}`).join(', ')}`);
++      exitFn(1);
++      return { exitCode: 1, error: secretCheck.errors };
++    }
++  }
++
+   const envTimeout = Number(env.OUTBOX_SHUTDOWN_TIMEOUT_MS);
+   const timeoutMs =
+     Number.isFinite(args.timeoutMs) && args.timeoutMs >= 0
+diff --git a/server/utils/productionEnvGuard.js b/server/utils/productionEnvGuard.js
+new file mode 100644
+index 0000000..564d07b
+--- /dev/null
++++ b/server/utils/productionEnvGuard.js
+@@ -0,0 +1,55 @@
++'use strict';
++/**
++ * 生产强制密钥校验（Sprint-07-FIX01 WP-C）
++ *
++ * 目的：
++ *   - 环境变量未设置 / 空字符串 / 仍是 `__REQUIRED_` 示例占位符 → 拒绝启动；
++ *   - POSTGRES_PASSWORD 与 DB_PASSWORD 同时存在但值不一致 → 拒绝启动（compose 已统一为同一来源，此处兜底）；
++ *   - 不记录、不输出真实密钥值（错误信息只包含变量名与原因码）。
++ */
++
++const REQUIRED_SECRET_ENV_VARS = ['JWT_SECRET', 'JWT_REFRESH_SECRET', 'DB_PASSWORD'];
++const OPTIONAL_PASSWORD_ENV_VAR = 'POSTGRES_PASSWORD';
++const PLACEHOLDER_MARKER = '__REQUIRED_';
++
++function classifySecretValue(value) {
++  if (value === undefined || value === null) return 'missing';
++  const text = String(value);
++  if (text.length === 0 || text.trim().length === 0) return 'empty';
++  if (text.includes(PLACEHOLDER_MARKER)) return 'placeholder';
++  return 'ok';
++}
++
++function validateProductionSecrets(env = process.env) {
++  const source = env || {};
++  const errors = [];
++
++  for (const key of REQUIRED_SECRET_ENV_VARS) {
++    const state = classifySecretValue(source[key]);
++    if (state === 'missing') errors.push({ key, code: 'MISSING', message: `${key} 未设置` });
++    else if (state === 'empty') errors.push({ key, code: 'EMPTY', message: `${key} 为空字符串` });
++    else if (state === 'placeholder') errors.push({ key, code: 'PLACEHOLDER', message: `${key} 仍为示例占位符（包含 ${PLACEHOLDER_MARKER}），必须替换为强随机值` });
++  }
++
++  if (source[OPTIONAL_PASSWORD_ENV_VAR] !== undefined && source[OPTIONAL_PASSWORD_ENV_VAR] !== null) {
++    const pgState = classifySecretValue(source[OPTIONAL_PASSWORD_ENV_VAR]);
++    if (pgState === 'empty') errors.push({ key: OPTIONAL_PASSWORD_ENV_VAR, code: 'EMPTY', message: `${OPTIONAL_PASSWORD_ENV_VAR} 为空字符串` });
++    else if (pgState === 'placeholder') errors.push({ key: OPTIONAL_PASSWORD_ENV_VAR, code: 'PLACEHOLDER', message: `${OPTIONAL_PASSWORD_ENV_VAR} 仍为示例占位符（包含 ${PLACEHOLDER_MARKER}），必须替换为强随机值` });
++  }
++
++  const dbState = classifySecretValue(source.DB_PASSWORD);
++  const pgState = classifySecretValue(source[OPTIONAL_PASSWORD_ENV_VAR]);
++  if (dbState === 'ok' && pgState === 'ok' && String(source.DB_PASSWORD) !== String(source[OPTIONAL_PASSWORD_ENV_VAR])) {
++    errors.push({ key: 'POSTGRES_PASSWORD/DB_PASSWORD', code: 'PASSWORD_MISMATCH', message: 'POSTGRES_PASSWORD 与 DB_PASSWORD 不一致（必须使用同一来源）' });
++  }
++
++  return { ok: errors.length === 0, errors };
++}
++
++module.exports = {
++  REQUIRED_SECRET_ENV_VARS,
++  OPTIONAL_PASSWORD_ENV_VAR,
++  PLACEHOLDER_MARKER,
++  classifySecretValue,
++  validateProductionSecrets,
++};
+\ No newline at end of file
+diff --git a/server/utils/validateEnv.js b/server/utils/validateEnv.js
+index 7ac0383..3ece7ef 100644
+--- a/server/utils/validateEnv.js
++++ b/server/utils/validateEnv.js
+@@ -7,13 +7,12 @@
+  *   - DATABASE_URL 非必需（项目使用独立 DB_* 变量拼接连接串）
+  */
+ 
+-// 必需变量：JWT 密钥 + 数据库连接
++const { validateProductionSecrets } = require('./productionEnvGuard');
++
++// 必需变量：数据库连接（JWT/DB 密码等强制密钥由 productionSecrets.js 统一校验并拒绝占位符）
+ const REQUIRED_ENV_VARS = [
+-  'JWT_SECRET',
+-  'JWT_REFRESH_SECRET',
+   'DB_HOST',
+   'DB_USER',
+-  'DB_PASSWORD',
+ ];
+ 
+ // 可选但强烈建议的变量（缺失时警告，不阻断启动）
+@@ -32,7 +31,24 @@ function validateEnv() {
+   if (_validated) return;
+   _validated = true;
+ 
+-  // 1. 检查必需变量
++  // 1. 检查强制密钥：未设置 / 空字符串 / __REQUIRED_ 占位符 / 两个数据库密码不一致 均拒绝启动
++  const secretCheck = validateProductionSecrets(process.env);
++  if (!secretCheck.ok) {
++    console.error('================================================');
++    console.error('[FATAL] 系统启动失败: 强制密钥配置不合法');
++    console.error('================================================');
++    secretCheck.errors.forEach((err) => {
++      console.error(`  - [${err.code}] ${err.message}`);
++    });
++    console.error('');
++    console.error('处理要求:');
++    console.error('  1. 所有强制密钥必须为强随机值，不得留空或保留 __REQUIRED_ 示例占位符；');
++    console.error('  2. POSTGRES_PASSWORD 与 DB_PASSWORD 必须一致（生产 compose 统一由 POSTGRES_PASSWORD 注入）；');
++    console.error("  3. 生成示例: node -e \"console.log(require('crypto').randomBytes(32).toString('hex'))\"");
++    console.error('================================================');
++    process.exit(1);
++  }
++
+   const missing = REQUIRED_ENV_VARS.filter(key => !process.env[key]);
+ 
+   if (missing.length > 0) {

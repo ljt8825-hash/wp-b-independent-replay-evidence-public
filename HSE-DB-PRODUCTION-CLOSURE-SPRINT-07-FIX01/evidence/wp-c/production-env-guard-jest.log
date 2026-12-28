@@ -1,0 +1,20 @@
+PASS __tests__/sprint07-fix01-production-env-guard.unit.test.js
+  Sprint-07-FIX01 WP-C production secret validation
+    √ 合法强随机密钥配置通过校验 (5 ms)
+    √ 环境变量未设置：拒绝（JWT/DB 密码均为 MISSING）
+    √ 环境变量为空字符串：拒绝（EMPTY）
+    √ 仍是示例占位符（包含 __REQUIRED_）：全部拒绝（PLACEHOLDER） (1 ms)
+    √ 两个数据库密码不一致：拒绝（PASSWORD_MISMATCH） (1 ms)
+    √ 校验错误信息/结果不包含真实密钥明文
+    √ validateEnv 启动校验：占位符/空值/未设置时进程 exit 1 且不打印密钥值 (228 ms)
+    √ Worker 生产启动：空/占位符/密码不一致在创建连接前即拒绝（exit 1），合法配置不在此处被拒绝 (2 ms)
+    √ 生产模板：强制密钥初始值留空、无 __REQUIRED_ 占位符、不单独定义 DB_PASSWORD (2 ms)
+    √ 生产 compose：API/Worker/备份/DB 的数据库密码统一取自 POSTGRES_PASSWORD，无独立 DB_PASSWORD 必填占位 (1 ms)
+    √ 真实 .env.production 不会被 Git 跟踪/匹配忽略规则；示例模板保持可跟踪 (192 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       11 passed, 11 total
+Snapshots:   0 total
+Time:        1.332 s
+Ran all test suites matching __tests__/sprint07-fix01-production-env-guard.unit.test.js.
+Test results written to: ..\..\..\hse-sprint07-fix01\evidence\wp-c\production-env-guard-jest.json

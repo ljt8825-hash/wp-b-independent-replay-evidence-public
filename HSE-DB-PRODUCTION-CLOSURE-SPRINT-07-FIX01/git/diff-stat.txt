@@ -1,0 +1,12 @@
+ deploy/.env.production.example                     |  15 +-
+ deploy/Dockerfile.backend                          |   4 +
+ deploy/docker-compose.production.yml               |  23 ++-
+ docs/HSE-SPRINT07-FIX01-WP-B-WORKER-HEALTHCHECK.md |  62 ++++++++
+ ...print07-fix01-production-env-guard.unit.test.js | 177 +++++++++++++++++++++
+ server/db/audit/t3-schema-compat-audit.json        |   2 +-
+ .../db/migrations/010_r04_mobile_v1_operations.sql | 106 ++++++++++--
+ .../rollback/010_r04_mobile_v1_operations_down.sql |  70 +++++++-
+ server/scripts/run-outbox-worker.cjs               |  12 ++
+ server/utils/productionEnvGuard.js                 |  55 +++++++
+ server/utils/validateEnv.js                        |  26 ++-
+ 11 files changed, 515 insertions(+), 37 deletions(-)

@@ -1,0 +1,6 @@
+ deploy/.env.production.example                     | 15 +++---
+ deploy/Dockerfile.backend                          |  4 ++
+ deploy/docker-compose.production.yml               | 23 +++++---
+ docs/HSE-SPRINT07-FIX01-WP-B-WORKER-HEALTHCHECK.md | 62 ++++++++++++++++++++++
+ server/scripts/run-outbox-worker.cjs               | 12 +++++
+ 5 files changed, 103 insertions(+), 13 deletions(-)
