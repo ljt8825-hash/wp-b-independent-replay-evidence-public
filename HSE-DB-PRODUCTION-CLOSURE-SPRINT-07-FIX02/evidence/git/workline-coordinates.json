@@ -1,0 +1,28 @@
+{
+  "baseline": {
+    "parent": "a3611150df4b6e7c5dab6485e898138db8a9e858",
+    "commit": "b1335100b3c7e3fff584018d2abd7086ef5149c0",
+    "tree": "1fbc3c647044b00b7590ec9fe8cf5dbef534a2eb"
+  },
+  "wpA": {
+    "parent": "b1335100b3c7e3fff584018d2abd7086ef5149c0",
+    "commit": "9381397dc55cf56d09801783e8cdf19539afed37",
+    "tree": "bfc1d316c42b2b34f9c855e5b53ce168e7ea5425",
+    "branch": "sprint07-fix02/wp-a"
+  },
+  "wpC": {
+    "parent": "b1335100b3c7e3fff584018d2abd7086ef5149c0",
+    "commit": "8aa3f1ddd8db024310c49614dfb744f70067a1f1",
+    "tree": "5bb1338d2c7a4c02e49ecd8ac48db1867c70b599",
+    "branch": "sprint07-fix02/wp-c"
+  },
+  "mergeWpA": {
+    "commit": "b0d28bb1071b97a3f5f2eb17b4b2e4caf0457a04"
+  },
+  "final": {
+    "parents": "b0d28bb1071b97a3f5f2eb17b4b2e4caf0457a04 8aa3f1ddd8db024310c49614dfb744f70067a1f1",
+    "commit": "c8fe0ff0ff51714cebcc47a1645905d41df88678",
+    "tree": "4cd31d86b6bfd2abaff4cfcf6b3faf7798e26bf8",
+    "branch": "local/prod-closure-sprint07-fix02"
+  }
+}

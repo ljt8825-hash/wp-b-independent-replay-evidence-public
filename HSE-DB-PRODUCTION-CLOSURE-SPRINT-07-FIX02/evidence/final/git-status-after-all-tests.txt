@@ -1,0 +1,4 @@
+# capturedAt=2026-12-28T15:29:13.3099682+08:00
+# headTreeParent=c8fe0ff0ff51714cebcc47a1645905d41df88678 4cd31d86b6bfd2abaff4cfcf6b3faf7798e26bf8 b0d28bb1071b97a3f5f2eb17b4b2e4caf0457a04 8aa3f1ddd8db024310c49614dfb744f70067a1f1
+# git status --porcelain=v1 after ALL test groups
+# statusLines=0

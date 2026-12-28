@@ -1,0 +1,134 @@
+{
+  "generatedAt": "2026-12-28",
+  "sprint": "Sprint-07-FIX02",
+  "environment": {
+    "host": "Windows local PC",
+    "node": "v22.23.2",
+    "git": "2.54.0.windows.1",
+    "pgIsolated": "PostgreSQL 17 local isolated test_* databases (127.0.0.1:5433 for index/legacy clusters; 127.0.0.1:5432 local trust cluster for outbox-runtime hardcoded child port)",
+    "cleanCheckout": "F:\\hse-sprint07-fix02\\clean-checkout"
+  },
+  "baseline_fix01": {
+    "branch": "local/prod-closure-sprint07-fix01",
+    "commit": "b1335100b3c7e3fff584018d2abd7086ef5149c0",
+    "tree": "1fbc3c647044b00b7590ec9fe8cf5dbef534a2eb",
+    "parent": "a3611150df4b6e7c5dab6485e898138db8a9e858",
+    "branchUnchanged": true,
+    "fullJest": { "suites": 154, "tests": 2665, "failed": 0, "skipped": 0 },
+    "wpATests": { "total": 38, "passed": 26, "failed": 12, "failedIds": ["T20", "T21", "T22", "T23", "T24", "T25", "T26", "T27", "T34", "T35", "T37", "T38"] }
+  },
+  "final_candidate": {
+    "branch": "local/prod-closure-sprint07-fix02",
+    "commit": "c8fe0ff0ff51714cebcc47a1645905d41df88678",
+    "tree": "4cd31d86b6bfd2abaff4cfcf6b3faf7798e26bf8",
+    "firstParent": "b0d28bb1071b97a3f5f2eb17b4b2e4caf0457a04",
+    "parents": "b0d28bb1071b97a3f5f2eb17b4b2e4caf0457a04 8aa3f1ddd8db024310c49614dfb744f70067a1f1"
+  },
+  "diff": {
+    "filesChanged": 5,
+    "insertions": 259,
+    "deletions": 40,
+    "changedFiles": [
+      "deploy/docker-compose.production.yml",
+      "server/db/migrations/010_r04_mobile_v1_operations.sql",
+      "server/db/migrations/rollback/010_r04_mobile_v1_operations_down.sql",
+      "server/utils/productionEnvGuard.js",
+      "server/utils/validateEnv.js"
+    ]
+  },
+  "full_jest": {
+    "json": "evidence/final/full-jest.json",
+    "log": "evidence/final/full-jest.log",
+    "exit": 0,
+    "suites": 154,
+    "suitesPassed": 154,
+    "suitesFailed": 0,
+    "tests": 2665,
+    "testsPassed": 2665,
+    "testsFailed": 0,
+    "testsPending": 0,
+    "durationSeconds": 271.655,
+    "deltaVsFix01": { "suites": 0, "tests": 0, "newFailures": 0, "reason": "FIX02 仅修改 2 个 SQL 迁移/回滚文件与 3 个部署/注释文件，未新增或删除 Jest 用例；154 suites / 2665 tests 与 FIX01 基线一致并全部通过" }
+  },
+  "targeted_wp_c_and_t3_jest": {
+    "json": "evidence/final/wp-c-and-t3-jest.json",
+    "log": "evidence/final/wp-c-and-t3-jest.log",
+    "exit": 0,
+    "suites": 2,
+    "tests": 33,
+    "passed": 33,
+    "failed": 0,
+    "note": "生产密钥校验 11 用例 + T3 schema 兼容审计 22 用例"
+  },
+  "t3_audit_snapshot": {
+    "path": "server/db/audit/t3-schema-compat-audit.json",
+    "sha256Fix01": "89a1a3bbcd0c15645d6fbe523527b239257a7424df6bded46ff773c259cd6a2d",
+    "sha256Fix02": "89a1a3bbcd0c15645d6fbe523527b239257a7424df6bded46ff773c259cd6a2d",
+    "unchanged": true,
+    "scannedJsFiles": 1086,
+    "scannedSqlSourceFiles": 189,
+    "totalOccurrences": 3417,
+    "t3UnitSuitePassed": true
+  },
+  "pg_isolated": {
+    "index_definition": {
+      "tool": "tools/wp-a-b-index-tests.cjs",
+      "json": "evidence/wp-b/index-definition-tests.json",
+      "log": "evidence/wp-b/index-definition-tests-final-candidate.log",
+      "total": 38,
+      "passed": 38,
+      "failed": 0,
+      "exit": 0,
+      "host": "127.0.0.1:5433",
+      "baselineFix01": {
+        "json": "evidence/wp-a/before-fix01/index-definition-tests.json",
+        "log": "evidence/wp-a/before-fix01-harness.log",
+        "total": 38,
+        "passed": 26,
+        "failed": 12,
+        "exit": 1
+      }
+    },
+    "mobile_v1": { "json": "evidence/final/pg-mobile-v1.json", "log": "evidence/final/pg-mobile-v1.log", "exit": 0, "tests": 13, "passed": 13, "failed": 0, "db": "test_sprint04_mobile_01", "port": 5433 },
+    "outbox_chain": { "json": "evidence/final/pg-outbox-chain.json", "log": "evidence/final/pg-outbox-chain.log", "exit": 0, "tests": 3, "passed": 3, "failed": 0, "db": "test_sprint06_chain_01", "port": 5433 },
+    "attachment_gc": { "json": "evidence/final/pg-attachment-gc.json", "log": "evidence/final/pg-attachment-gc.log", "exit": 0, "tests": 6, "passed": 6, "failed": 0, "db": "test_sprint06_gc_01", "port": 5433 },
+    "outbox_runtime": { "json": "evidence/final/pg-outbox-runtime.json", "log": "evidence/final/pg-outbox-runtime.log", "exit": 0, "tests": 13, "passed": 13, "failed": 0, "db": "test_sprint06_outboxrt_01", "port": 5432, "note": "该测试子进程硬编码 DB_PORT=5432，按既有约定在本地隔离测试库运行" }
+  },
+  "wp_c_consistency_audit": {
+    "tool": "tools/wp-c-consistency-audit.cjs",
+    "json": "evidence/wp-c/wp-c-consistency-audit.json",
+    "log": "evidence/wp-c/wp-c-consistency-audit.log",
+    "total": 18,
+    "passed": 18,
+    "failed": 0,
+    "exit": 0,
+    "scope": "static-readonly-audit-plus-pure-function",
+    "statement": "当前实现拒绝缺失、空串/纯空白、__REQUIRED_ 占位符和两个数据库密码不一致；不计算熵、不评分、不验证强随机性。"
+  },
+  "wp_b_docker_static_check": {
+    "tool": "tools/wp-fix02-docker-check.cjs",
+    "json": "evidence/final/docker-worker-healthcheck-check.json",
+    "log": "evidence/final/docker-static-check.log",
+    "total": 38,
+    "passed": 38,
+    "failed": 0,
+    "dockerRuntimeStatus": "EXTERNAL_BLOCKED",
+    "note": "YAML/规则与纯函数静态校验通过；无 Docker Engine，未执行真实镜像构建/容器运行/重启演练，不以静态检查冒充真实运行通过"
+  },
+  "git": {
+    "statusBeforeTests": "evidence/final/git-status-before-tests.txt",
+    "statusAfterTests": "evidence/final/git-status-after-tests.txt",
+    "statusAfterRestore": "evidence/final/git-status-after-restore.txt",
+    "statusAfterAllTests": "evidence/final/git-status-after-all-tests.txt",
+    "cleanCheckoutHead": "evidence/final/clean-checkout-head.txt",
+    "note": "全量 Jest 后仅既有 fix09-unit-evidence.json 测试回写 1 文件，已 git checkout -- . 恢复；其余 PG 测试后状态仍为 0 行"
+  },
+  "productionGuard": {
+    "productionChanged": false,
+    "hseMainOrPr7Modified": false,
+    "hseBusinessBranchPushed": false,
+    "productionPgConnected": false,
+    "deployed": false,
+    "note": "本轮全部操作仅本地/F盘隔离环境，未触碰生产数据库/飞书/Cloudflare/Nginx/systemd/线上 H5/COS/D盘原始小程序"
+  }
+}

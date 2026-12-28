@@ -1,0 +1,5 @@
+M	deploy/docker-compose.production.yml
+M	server/db/migrations/010_r04_mobile_v1_operations.sql
+M	server/db/migrations/rollback/010_r04_mobile_v1_operations_down.sql
+M	server/utils/productionEnvGuard.js
+M	server/utils/validateEnv.js

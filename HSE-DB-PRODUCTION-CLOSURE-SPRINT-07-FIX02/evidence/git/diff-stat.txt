@@ -1,0 +1,6 @@
+ deploy/docker-compose.production.yml               |   2 +-
+ .../db/migrations/010_r04_mobile_v1_operations.sql | 156 ++++++++++++++++++---
+ .../rollback/010_r04_mobile_v1_operations_down.sql | 135 +++++++++++++++---
+ server/utils/productionEnvGuard.js                 |   3 +
+ server/utils/validateEnv.js                        |   3 +-
+ 5 files changed, 259 insertions(+), 40 deletions(-)

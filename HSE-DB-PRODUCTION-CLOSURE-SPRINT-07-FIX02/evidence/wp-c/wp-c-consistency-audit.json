@@ -1,0 +1,158 @@
+{
+  "executedAt": "2026-12-28T07:23:17.010Z",
+  "root": "F:\\hse-sprint07-fix02\\clean-checkout",
+  "mode": "static-readonly-audit-plus-pure-function",
+  "total": 18,
+  "passed": 18,
+  "failed": 0,
+  "checks": [
+    {
+      "id": "C01",
+      "name": "API 生产入口：Dockerfile CMD=node app.js 且 package.json start=node app.js",
+      "pass": true,
+      "detail": {
+        "dockerCmd": "CMD [\"node\", \"-e\", \"fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\"]",
+        "start": "node app.js"
+      }
+    },
+    {
+      "id": "C02",
+      "name": "API 入口 app.js 在模块顶层、创建 Express app/监听之前调用 validateEnv()",
+      "pass": true,
+      "detail": {
+        "validateEnvLine": 135,
+        "expressAppLine": 143,
+        "listenLine": 815
+      }
+    },
+    {
+      "id": "C03",
+      "name": "API validateEnv 先调用 validateProductionSecrets(process.env)，不合法立即 process.exit(1)",
+      "pass": true,
+      "detail": {
+        "guardImport": true
+      }
+    },
+    {
+      "id": "C04",
+      "name": "Worker 生产入口：compose hse-outbox-worker command=node scripts/run-outbox-worker.cjs 且 NODE_ENV=production（x-backend-env）",
+      "pass": true,
+      "detail": "worker command + NODE_ENV=production"
+    },
+    {
+      "id": "C05",
+      "name": "Worker run-outbox-worker.cjs 在生产模式、创建 Pool/Worker 之前调用 validateProductionSecrets 并 exit 1",
+      "pass": true,
+      "detail": {
+        "productionGuardLine": 90,
+        "poolLine": 55
+      }
+    },
+    {
+      "id": "C06",
+      "name": "API 进程内 Outbox（可选）位于 app.js 顶层 validateEnv() 之后的运行时启动逻辑中，不绕过密钥校验",
+      "pass": true,
+      "detail": {
+        "validateEnvLine": 135,
+        "embeddedWorkerLine": 687
+      }
+    },
+    {
+      "id": "C07",
+      "name": "API 启动入口无遗漏：server 非测试代码中 app.listen 仅 app.js 与 serve-frontend.cjs；serve-frontend 仅为静态托管/反向代理、不加载 DB/JWT 密钥",
+      "pass": true,
+      "detail": {
+        "listenFiles": [
+          "server/app.js",
+          "server/serve-frontend.cjs",
+          "server/services/ai/visionProvider.standalone.test.js"
+        ]
+      }
+    },
+    {
+      "id": "C08",
+      "name": "校验规则=缺失/空值/占位符：MISSING/EMPTY/PLACEHOLDER（含纯空白）均拒绝",
+      "pass": true,
+      "detail": "missing/empty/placeholder rejected"
+    },
+    {
+      "id": "C09",
+      "name": "校验规则=数据库密码单一来源兜底：POSTGRES_PASSWORD 与 DB_PASSWORD 同时合法但不同 → PASSWORD_MISMATCH",
+      "pass": true,
+      "detail": "mismatch rejected"
+    },
+    {
+      "id": "C10",
+      "name": "校验实现不计算熵/强度/随机性：guard 模块无 entropy/strength/score/randomBytes 评判逻辑；只在占位符/空值规则后返回 ok",
+      "pass": true,
+      "detail": "guard accepts short synthetic values; proves it is NOT a randomness/entropy validator"
+    },
+    {
+      "id": "C11",
+      "name": "错误信息不包含密钥明文：仅返回 key/code/message（message 只拼变量名/原因码，不拼值）",
+      "pass": true,
+      "detail": "sentinel value absent from errors JSON"
+    },
+    {
+      "id": "C12",
+      "name": "validateEnv 额外仅有 JWT 长度/已知默认示例值的 console.warn 提示（不阻断），DB_PASSWORD 无独立强度阈值；报告不得将占位符拒绝称为强随机性验证",
+      "pass": true,
+      "detail": {
+        "warningOnly": true
+      }
+    },
+    {
+      "id": "C13",
+      "name": "compose DB_PASSWORD 与 POSTGRES_PASSWORD 真正同源：DB_PASSWORD: ${POSTGRES_PASSWORD:?…}",
+      "pass": true,
+      "detail": "DB_PASSWORD <- POSTGRES_PASSWORD"
+    },
+    {
+      "id": "C14",
+      "name": "compose hse-db POSTGRES_PASSWORD 与 backup PGPASSWORD 同源 ${POSTGRES_PASSWORD:?…}",
+      "pass": true,
+      "detail": "db + backup same source"
+    },
+    {
+      "id": "C15",
+      "name": "compose 注释引用现行文件 server/utils/productionEnvGuard.js，不再引用不存在的 productionSecrets.js",
+      "pass": true,
+      "detail": "comments consistent"
+    },
+    {
+      "id": "C16",
+      "name": "环境变量模板强制密钥初始留空、无 DB_PASSWORD、无 __REQUIRED_、注释明确拒绝占位符但不声称验证随机性",
+      "pass": true,
+      "detail": {
+        "templateKeys": [
+          "POSTGRES_PASSWORD",
+          "JWT_SECRET",
+          "JWT_REFRESH_SECRET",
+          "FEISHU_APP_SECRET",
+          "COS_SECRET_ID",
+          "COS_SECRET_KEY",
+          "WX_MINIPROGRAM_SECRET",
+          "WX_MINIPROGRAM_APPSECRET"
+        ]
+      }
+    },
+    {
+      "id": "C17",
+      "name": "真实 .env.production 被 Git 忽略且未被跟踪（不输出任何真实密钥）",
+      "pass": true,
+      "detail": {
+        "checkIgnore": ".env.production",
+        "lsFilesTracked": "(not tracked)"
+      }
+    },
+    {
+      "id": "C18",
+      "name": "仓库/候选目录未包含 deploy/.env.production 真实文件（只有 .env.production.example 模板）",
+      "pass": true,
+      "detail": {
+        "deployEnvExists": false,
+        "rootEnvExists": false
+      }
+    }
+  ]
+}

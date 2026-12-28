@@ -1,0 +1,422 @@
+diff --git a/deploy/docker-compose.production.yml b/deploy/docker-compose.production.yml
+index cf7594d..605aa90 100644
+--- a/deploy/docker-compose.production.yml
++++ b/deploy/docker-compose.production.yml
+@@ -29,7 +29,7 @@
+ #   （Sprint-07-FIX01 WP-C：POSTGRES_PASSWORD 为唯一数据库密码来源；hse-db 初始化/认证、API 与 Worker 的 DB_PASSWORD、
+ #     备份服务 PGPASSWORD 全部从同一 POSTGRES_PASSWORD 注入，不再单独维护 DB_PASSWORD，避免两个值不一致。
+ #     所有强制密钥为空或仍含 __REQUIRED_ 占位符时会被拒绝启动；API 启动由 server/utils/validateEnv.js 校验，
+-#     Worker 生产启动由 server/utils/productionSecrets.js 校验。）
++#     Worker 生产启动由 server/utils/productionEnvGuard.js 校验。该校验只拒绝缺失/空串/占位符/密码不一致，不评估密钥熵值。）
+ # Worker 额外必需（fail-closed，见 server/scripts/run-outbox-worker.cjs）:
+ #   FEISHU_SYNC_ENABLED=true（或由运维显式开启）、FEISHU_SYNC_ALLOWED_TARGETS、FEISHU_OUTBOX_TARGET_MAP
+ #   以及飞书应用凭据；未配置时 Worker 进程 fail-closed 退出并在重启策略下重试，不会写任何数据。
+diff --git a/server/db/migrations/010_r04_mobile_v1_operations.sql b/server/db/migrations/010_r04_mobile_v1_operations.sql
+index 21f33dc..120e6a6 100644
+--- a/server/db/migrations/010_r04_mobile_v1_operations.sql
++++ b/server/db/migrations/010_r04_mobile_v1_operations.sql
+@@ -158,11 +158,16 @@ BEGIN
+   END LOOP;
+ END $mig$;
+ 
+--- (3) 索引：逐个核对 11 个预期索引的「归属表 + 同名 + 唯一性 + 字段顺序 + 部分索引谓词」
++-- (3) 索引：逐个核对 11 个预期索引的完整定义（归属表 + 同名 + 唯一性 + 有效/就绪/存活状态 + btree +
++--     键字段名称/数量/顺序 + INCLUDE 列 + 表达式索引 + 默认操作符类及其命名空间 + 排序规则 + 排序选项 + 部分索引谓词）
+ --   Sprint-07-FIX01：不再只看 public schema 中是否存在同名索引。
++--   Sprint-07-FIX02：补齐操作符类/命名空间、排序规则、indoption（ASC/DESC、NULLS FIRST/LAST）、
++--                    indisvalid/indisready/indislive、表达式索引与 INCLUDE 列核验；全部依据 PostgreSQL 系统目录结构化比较，
++--                    不使用 pg_get_indexdef 文本或仅按名称判断。预期默认操作符类按实际目标列的数据类型从 pg_opclass/pg_cast 推导，
++--                    不硬编码“所有类型默认操作符类相同”。
+ --     * 同名索引不存在 → 创建并由来源账本登记为 010 创建；
+---     * 同名索引已存在于目标表且定义完全一致 → 保留，不登记来源（不是本次 010 创建）；
+---     * 同名索引属于其他表 / 同名对象不是索引 / 目标表同名索引定义不一致 → 明确报错，整笔迁移事务回滚；
++--     * 同名索引已存在于目标表且完整定义完全一致 → 保留，不登记来源（不是本次 010 创建）；
++--     * 同名索引属于其他表 / 同名对象不是索引 / 目标表同名索引任一关键属性不一致 → 明确报错，整笔迁移事务回滚；
+ --     * 目标表已有定义一致但不同名的索引不视为满足，仍创建预期名称索引并登记（严格按预期名称核对）。
+ DO $mig$
+ DECLARE
+@@ -173,9 +178,25 @@ DECLARE
+   v_indrelid oid;
+   v_unique boolean;
+   v_indisvalid boolean;
+-  v_keys text[];
++  v_indisready boolean;
++  v_indislive boolean;
++  v_has_expr boolean;
+   v_natts integer;
+   v_nkeyattrs integer;
++  v_key_attnums int2[];
++  v_include_attnums int2[];
++  v_exp_key_attnums int2[];
++  v_exp_key_count integer;
++  v_missing_cols text;
++  v_exp_class oid[];
++  v_exp_class_ns text[];
++  v_exp_coll oid[];
++  v_exp_option int2[];
++  v_indclass oid[];
++  v_indclass_ns text[];
++  v_indclass_names text[];
++  v_indcollation oid[];
++  v_indoption int2[];
+   v_pred text;
+   v_exp_pred text;
+   v_am text;
+@@ -211,6 +232,67 @@ BEGIN
+       RAISE EXCEPTION '[010][INDEX_TARGET_TABLE_MISSING] 预期索引 % 的目标表 public.% 不存在，拒绝继续迁移（整笔事务回滚）。', v_spec.idx_name, v_spec.tbl;
+     END IF;
+ 
++    -- 依据目标表实际列（字段名 + 顺序）计算预期键 attnum 数组；任何预期列缺失即明确报错
++    SELECT array_agg(a.attnum::int2 ORDER BY u.ord), count(*)
++      INTO v_exp_key_attnums, v_exp_key_count
++      FROM unnest(v_spec.cols) WITH ORDINALITY AS u(colname, ord)
++      JOIN pg_attribute a
++        ON a.attrelid = v_target_oid AND a.attname = u.colname AND a.attnum > 0 AND NOT a.attisdropped;
++    IF v_exp_key_count IS DISTINCT FROM cardinality(v_spec.cols) THEN
++      SELECT string_agg(u.colname, ', ' ORDER BY u.ord) INTO v_missing_cols
++        FROM unnest(v_spec.cols) WITH ORDINALITY AS u(colname, ord)
++       WHERE NOT EXISTS (
++         SELECT 1 FROM pg_attribute a
++          WHERE a.attrelid = v_target_oid AND a.attname = u.colname AND a.attnum > 0 AND NOT a.attisdropped
++       );
++      RAISE EXCEPTION '[010][INDEX_TARGET_COLUMN_MISSING] 预期索引 % 的目标表 public.% 缺少列（%），拒绝继续迁移（整笔事务回滚）。',
++        v_spec.idx_name, v_spec.tbl, v_missing_cols;
++    END IF;
++
++    -- 按每个键列的实际数据类型解析 btree 默认操作符类及其命名空间：
++    --  1) 优先 opcintype 与列类型完全相同的默认 opclass；
++    --  2) 否则沿二进制兼容转换（pg_cast.castmethod='b'）解析（如 varchar → text 默认 text_ops）；
++    --  不假定所有字段类型默认 opclass 相同，不硬编码 text_ops/int8_ops。
++    SELECT array_agg(oc.oid ORDER BY k.ord), array_agg(oc_ns.nspname::text ORDER BY k.ord)
++      INTO v_exp_class, v_exp_class_ns
++      FROM unnest(v_exp_key_attnums) WITH ORDINALITY AS k(attnum, ord)
++      JOIN pg_attribute a
++        ON a.attrelid = v_target_oid AND a.attnum = k.attnum
++      JOIN LATERAL (
++        SELECT o.oid, o.opcnamespace
++          FROM pg_opclass o
++          JOIN pg_am am ON am.oid = o.opcmethod
++         WHERE am.amname = 'btree'
++           AND o.opcdefault
++           AND (
++             o.opcintype = a.atttypid
++             OR EXISTS (
++               SELECT 1 FROM pg_cast ca
++                WHERE ca.castsource = a.atttypid
++                  AND ca.casttarget = o.opcintype
++                  AND ca.castmethod = 'b'
++                  AND ca.castcontext IN ('i', 'a')
++             )
++           )
++         ORDER BY (o.opcintype = a.atttypid) DESC, o.oid
++         LIMIT 1
++      ) oc ON true
++      JOIN pg_namespace oc_ns ON oc_ns.oid = oc.opcnamespace;
++    IF v_exp_class IS NULL OR cardinality(v_exp_class) IS DISTINCT FROM cardinality(v_spec.cols) THEN
++      RAISE EXCEPTION '[010][INDEX_DEFAULT_OPCLASS_UNRESOLVED] 无法为预期索引 % 的目标列解析 btree 默认操作符类（目标表 public.%），拒绝继续迁移（整笔事务回滚）。',
++        v_spec.idx_name, v_spec.tbl;
++    END IF;
++
++    -- 预期排序规则：隐式索引使用目标列的 attcollation（不可排序类型为 0）
++    SELECT array_agg(a.attcollation::oid ORDER BY k.ord)
++      INTO v_exp_coll
++      FROM unnest(v_exp_key_attnums) WITH ORDINALITY AS k(attnum, ord)
++      JOIN pg_attribute a ON a.attrelid = v_target_oid AND a.attnum = k.attnum;
++
++    -- 预期排序选项：010 的 DDL 均为默认 ASC NULLS LAST（btree indoption = 0）
++    v_exp_option := array_fill(0::int2, ARRAY[cardinality(v_spec.cols)]);
++    v_exp_pred := COALESCE(btrim(regexp_replace(v_spec.pred, '\s+', ' ', 'g')), '');
++
+     SELECT c.oid, c.relkind INTO v_oid, v_relkind
+       FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+      WHERE n.nspname = 'public' AND c.relname = v_spec.idx_name
+@@ -223,19 +305,42 @@ BEGIN
+       VALUES ('index', format('public.%s', v_spec.idx_name))
+       ON CONFLICT DO NOTHING;
+     ELSE
+-      -- public 中存在同名对象：必须逐项核对归属与定义，绝不允许「同名即满足」
++      -- public 中存在同名对象：必须逐项核对归属与完整定义，绝不允许「同名即满足」
+       IF v_relkind <> 'i' THEN
+         RAISE EXCEPTION '[010][INDEX_NAME_CONFLICT_NOT_INDEX] public.% 已存在但不是索引（relkind=%），拒绝继续迁移（整笔事务回滚）。', v_spec.idx_name, v_relkind;
+       END IF;
+-      SELECT i.indrelid, i.indisunique, i.indisvalid, i.indnatts, i.indnkeyatts,
++
++      SELECT i.indrelid, i.indisunique, i.indisvalid, i.indisready, i.indislive,
++             (i.indexprs IS NOT NULL),
++             i.indnatts, i.indnkeyatts,
++             ARRAY(
++               SELECT k.attnum::int2 FROM unnest(i.indkey::int2[]) WITH ORDINALITY AS k(attnum, ord)
++                WHERE k.ord <= i.indnkeyatts ORDER BY k.ord
++             ),
++             ARRAY(
++               SELECT k.attnum::int2 FROM unnest(i.indkey::int2[]) WITH ORDINALITY AS k(attnum, ord)
++                WHERE k.ord > i.indnkeyatts ORDER BY k.ord
++             ),
++             ARRAY(SELECT cls.oc_oid::oid FROM unnest(i.indclass::oid[]) WITH ORDINALITY AS cls(oc_oid, ord) ORDER BY cls.ord),
++             (SELECT array_agg(ocp_ns.nspname::text ORDER BY cls.ord)
++                FROM unnest(i.indclass::oid[]) WITH ORDINALITY AS cls(oc_oid, ord)
++                JOIN pg_opclass ocp ON ocp.oid = cls.oc_oid
++                JOIN pg_namespace ocp_ns ON ocp_ns.oid = ocp.opcnamespace),
++             (SELECT array_agg(ocp_ns.nspname::text || '.' || ocp.opcname ORDER BY cls.ord)
++                FROM unnest(i.indclass::oid[]) WITH ORDINALITY AS cls(oc_oid, ord)
++                JOIN pg_opclass ocp ON ocp.oid = cls.oc_oid
++                JOIN pg_namespace ocp_ns ON ocp_ns.oid = ocp.opcnamespace),
++             ARRAY(SELECT c.oid::oid FROM unnest(i.indcollation::oid[]) WITH ORDINALITY AS c(oid, ord) ORDER BY c.ord),
++             ARRAY(SELECT o.opt::int2 FROM unnest(i.indoption::int2[]) WITH ORDINALITY AS o(opt, ord) ORDER BY o.ord),
+              COALESCE(btrim(regexp_replace(pg_get_expr(i.indpred, i.indrelid), '\s+', ' ', 'g')), ''),
+-             am.amname,
+-             (SELECT array_agg(a.attname::text ORDER BY k.ord)
+-                FROM unnest(i.indkey::int2[]) WITH ORDINALITY AS k(attnum, ord)
+-                JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = k.attnum
+-               WHERE k.ord <= i.indnkeyatts)
+-        INTO v_indrelid, v_unique, v_indisvalid, v_natts, v_nkeyattrs, v_pred, v_am, v_keys
+-        FROM pg_index i JOIN pg_class ic ON ic.oid = i.indexrelid JOIN pg_am am ON am.oid = ic.relam
++             am.amname
++        INTO v_indrelid, v_unique, v_indisvalid, v_indisready, v_indislive, v_has_expr,
++             v_natts, v_nkeyattrs, v_key_attnums, v_include_attnums,
++             v_indclass, v_indclass_ns, v_indclass_names,
++             v_indcollation, v_indoption, v_pred, v_am
++        FROM pg_index i
++        JOIN pg_class ic ON ic.oid = i.indexrelid
++        JOIN pg_am am ON am.oid = ic.relam
+        WHERE i.indexrelid = v_oid;
+ 
+       IF v_indrelid <> v_target_oid THEN
+@@ -243,21 +348,30 @@ BEGIN
+           v_spec.idx_name, v_indrelid::regclass, v_spec.tbl;
+       END IF;
+ 
+-      v_exp_pred := COALESCE(btrim(regexp_replace(v_spec.pred, '\s+', ' ', 'g')), '');
+       IF v_unique IS DISTINCT FROM v_spec.is_unique
+          OR v_indisvalid IS DISTINCT FROM true
++         OR v_indisready IS DISTINCT FROM true
++         OR v_indislive IS DISTINCT FROM true
+          OR v_am IS DISTINCT FROM 'btree'
++         OR v_has_expr IS DISTINCT FROM false
+          OR v_nkeyattrs IS DISTINCT FROM cardinality(v_spec.cols)
+-         OR v_natts IS DISTINCT FROM v_nkeyattrs
+-         OR v_keys IS DISTINCT FROM v_spec.cols
++         OR v_natts IS DISTINCT FROM cardinality(v_spec.cols)
++         OR v_include_attnums IS DISTINCT FROM ARRAY[]::int2[]
++         OR v_key_attnums IS DISTINCT FROM v_exp_key_attnums
++         OR v_indclass IS DISTINCT FROM v_exp_class
++         OR v_indclass_ns IS DISTINCT FROM v_exp_class_ns
++         OR v_indcollation IS DISTINCT FROM v_exp_coll
++         OR v_indoption IS DISTINCT FROM v_exp_option
+          OR v_pred IS DISTINCT FROM v_exp_pred THEN
+-        RAISE EXCEPTION '[010][INDEX_DEFINITION_MISMATCH] 目标表 public.% 已存在同名索引 %，但定义与 010 预期不一致（实际 unique=% valid=% am=% keys=% nkeys=% natts=% pred=[%]；预期 unique=% keys=% pred=[%]）：拒绝继续迁移并整笔事务回滚。',
+-          v_spec.tbl, v_spec.idx_name, v_unique, v_indisvalid, v_am, v_keys, v_nkeyattrs, v_natts, v_pred,
+-          v_spec.is_unique, v_spec.cols, v_exp_pred;
++        RAISE EXCEPTION '[010][INDEX_DEFINITION_MISMATCH] 目标表 public.% 已存在同名索引 %，但完整定义与 010 预期不一致（实际 unique=% valid=% ready=% live=% expr=% am=% key_attnums=% nkeys=% natts=% include_attnums=% opclass=% opclass_ns=% collation=% indoption=% pred=[%]；预期 unique=% key_attnums=% include=[] opclass=% opclass_ns=% collation=% indoption=% pred=[%]）：拒绝继续迁移并整笔事务回滚。',
++          v_spec.tbl, v_spec.idx_name,
++          v_unique, v_indisvalid, v_indisready, v_indislive, v_has_expr, v_am, v_key_attnums, v_nkeyattrs, v_natts, v_include_attnums,
++          v_indclass_names, v_indclass_ns, v_indcollation, v_indoption, v_pred,
++          v_spec.is_unique, v_exp_key_attnums, v_exp_class, v_exp_class_ns, v_exp_coll, v_exp_option, v_exp_pred;
+       END IF;
+ 
+-      -- 目标表同名索引定义完全一致：历史既有对象，保留且不登记来源（010 未创建它）
+-      RAISE NOTICE '[010][INDEX_PRESENT_EXACT] public.% 已存在定义完全一致的索引，保留且不写入来源账本。', v_spec.idx_name;
++      -- 目标表同名索引完整定义完全一致：历史既有对象，保留且不登记来源（010 未创建它）
++      RAISE NOTICE '[010][INDEX_PRESENT_EXACT] public.% 已存在完整定义完全一致的索引，保留且不写入来源账本。', v_spec.idx_name;
+     END IF;
+   END LOOP;
+ END $mig$;
+\ No newline at end of file
+diff --git a/server/db/migrations/rollback/010_r04_mobile_v1_operations_down.sql b/server/db/migrations/rollback/010_r04_mobile_v1_operations_down.sql
+index df391d7..2ce063d 100644
+--- a/server/db/migrations/rollback/010_r04_mobile_v1_operations_down.sql
++++ b/server/db/migrations/rollback/010_r04_mobile_v1_operations_down.sql
+@@ -45,9 +45,25 @@ DECLARE
+   v_idx_indrelid oid;
+   v_idx_unique boolean;
+   v_idx_valid boolean;
++  v_idx_ready boolean;
++  v_idx_live boolean;
++  v_idx_expr boolean;
+   v_idx_keys text[];
+   v_idx_natts integer;
+-  v_idx_nkeyattrs integer;
++  v_idx_nkey integer;
++  v_idx_key_attnums int2[];
++  v_idx_inc_attnums int2[];
++  v_idx_exp_keys int2[];
++  v_idx_exp_key_count integer;
++  v_idx_exp_class oid[];
++  v_idx_exp_class_ns text[];
++  v_idx_class oid[];
++  v_idx_class_ns text[];
++  v_idx_class_names text[];
++  v_idx_exp_coll oid[];
++  v_idx_coll oid[];
++  v_idx_exp_opt int2[];
++  v_idx_opt int2[];
+   v_idx_pred text;
+   v_idx_exp_pred text;
+   v_idx_am text;
+@@ -141,8 +157,11 @@ BEGIN
+         RAISE EXCEPTION '[010 rollback][UNKNOWN_ORIGIN] 来源账本索引名不规范：%，拒绝破坏性回滚（零 DDL）。', v_rec.object_name;
+       END IF;
+ 
+-      -- Sprint-07-FIX01：回滚只能删除「账本登记为 010 创建」且「当前定义仍与 010 预期完全一致」的索引。
+-      -- 若同名索引已被人工替换 / 修改定义 / 迁移到其他表 / 账本索引名不在 010 预期清单内 → 来源无法确认，拒绝删除（全量校验阶段即报错，零 DDL）。
++-- Sprint-07-FIX01：回滚只能删除「账本登记为 010 创建」且「当前定义仍与 010 预期完全一致」的索引。
++      -- Sprint-07-FIX02：完整定义核验补齐操作符类/命名空间、排序规则、indoption（ASC/DESC、NULLS FIRST/LAST）、
++      --                  indisvalid/indisready/indislive、表达式索引、INCLUDE 列、键字段数量/顺序；
++      --                  任一属性被人工改变、索引被替换、迁移到其他表、或账本索引名不在预期清单内 → 来源无法确认，
++      --                  拒绝删除（全量校验阶段即报错，零 DDL，保留账本和全部现有对象）。
+       SELECT * INTO v_idx_spec
+         FROM (VALUES
+           ('ux_hazards_client_request_id',        'hazards',                 true,  ARRAY['client_request_id']::text[],                          '(client_request_id IS NOT NULL)'::text),
+@@ -172,28 +191,110 @@ BEGIN
+         RAISE EXCEPTION '[010 rollback][UNKNOWN_ORIGIN] 来源账本登记的索引 % 当前不是索引对象（relkind=%），来源无法确认，拒绝删除（零 DDL）。', v_rec.object_name, v_idx_relkind;
+       END IF;
+       v_idx_target_oid := to_regclass(format('public.%I', v_idx_spec.tbl))::oid;
+-      SELECT i.indrelid, i.indisunique, i.indisvalid, i.indnatts, i.indnkeyatts,
++      IF v_idx_target_oid IS NULL THEN
++        RAISE EXCEPTION '[010 rollback][UNKNOWN_ORIGIN] 来源账本登记的索引 % 的预期目标表 public.% 不存在，无法确认仍为 010 创建，拒绝删除（零 DDL）。', v_rec.object_name, v_idx_spec.tbl;
++      END IF;
++
++      -- 依据预期目标表实际列（字段名+顺序）推导预期键 attnum 数组
++      SELECT array_agg(a.attnum::int2 ORDER BY u.ord), count(*)
++        INTO v_idx_exp_keys, v_idx_exp_key_count
++        FROM unnest(v_idx_spec.cols) WITH ORDINALITY AS u(colname, ord)
++        JOIN pg_attribute a
++          ON a.attrelid = v_idx_target_oid AND a.attname = u.colname AND a.attnum > 0 AND NOT a.attisdropped;
++      IF v_idx_exp_key_count IS DISTINCT FROM cardinality(v_idx_spec.cols) THEN
++        RAISE EXCEPTION '[010 rollback][UNKNOWN_ORIGIN] 来源账本登记的索引 % 的预期目标列在 public.% 中不完整或不存在，无法确认其定义仍与 010 一致，拒绝删除（零 DDL）。', v_rec.object_name, v_idx_spec.tbl;
++      END IF;
++
++      -- 按每个预期键列的实际数据类型解析 btree 默认操作符类及其命名空间（优先精确类型，其次二进制兼容转换）
++      SELECT array_agg(oc.oid ORDER BY k.ord), array_agg(oc_ns.nspname::text ORDER BY k.ord)
++        INTO v_idx_exp_class, v_idx_exp_class_ns
++        FROM unnest(v_idx_exp_keys) WITH ORDINALITY AS k(attnum, ord)
++        JOIN pg_attribute a
++          ON a.attrelid = v_idx_target_oid AND a.attnum = k.attnum
++        JOIN LATERAL (
++          SELECT o.oid, o.opcnamespace
++            FROM pg_opclass o
++            JOIN pg_am am ON am.oid = o.opcmethod
++           WHERE am.amname = 'btree'
++             AND o.opcdefault
++             AND (
++               o.opcintype = a.atttypid
++               OR EXISTS (
++                 SELECT 1 FROM pg_cast ca
++                  WHERE ca.castsource = a.atttypid
++                    AND ca.casttarget = o.opcintype
++                    AND ca.castmethod = 'b'
++                    AND ca.castcontext IN ('i', 'a')
++               )
++             )
++           ORDER BY (o.opcintype = a.atttypid) DESC, o.oid
++           LIMIT 1
++        ) oc ON true
++        JOIN pg_namespace oc_ns ON oc_ns.oid = oc.opcnamespace;
++      IF v_idx_exp_class IS NULL OR cardinality(v_idx_exp_class) IS DISTINCT FROM cardinality(v_idx_spec.cols) THEN
++        RAISE EXCEPTION '[010 rollback][UNKNOWN_ORIGIN] 无法为来源账本登记的索引 % 解析目标列默认 btree 操作符类，无法确认其定义，拒绝删除（零 DDL）。', v_rec.object_name;
++      END IF;
++
++      SELECT array_agg(a.attcollation::oid ORDER BY k.ord)
++        INTO v_idx_exp_coll
++        FROM unnest(v_idx_exp_keys) WITH ORDINALITY AS k(attnum, ord)
++        JOIN pg_attribute a ON a.attrelid = v_idx_target_oid AND a.attnum = k.attnum;
++      v_idx_exp_opt := array_fill(0::int2, ARRAY[cardinality(v_idx_spec.cols)]);
++
++      SELECT i.indrelid, i.indisunique, i.indisvalid, i.indisready, i.indislive,
++             (i.indexprs IS NOT NULL),
++             i.indnatts, i.indnkeyatts,
++             ARRAY(
++               SELECT k.attnum::int2 FROM unnest(i.indkey::int2[]) WITH ORDINALITY AS k(attnum, ord)
++                WHERE k.ord <= i.indnkeyatts ORDER BY k.ord
++             ),
++             ARRAY(
++               SELECT k.attnum::int2 FROM unnest(i.indkey::int2[]) WITH ORDINALITY AS k(attnum, ord)
++                WHERE k.ord > i.indnkeyatts ORDER BY k.ord
++             ),
++             ARRAY(SELECT cls.oc_oid::oid FROM unnest(i.indclass::oid[]) WITH ORDINALITY AS cls(oc_oid, ord) ORDER BY cls.ord),
++             (SELECT array_agg(ocp_ns.nspname::text ORDER BY cls.ord)
++                FROM unnest(i.indclass::oid[]) WITH ORDINALITY AS cls(oc_oid, ord)
++                JOIN pg_opclass ocp ON ocp.oid = cls.oc_oid
++                JOIN pg_namespace ocp_ns ON ocp_ns.oid = ocp.opcnamespace),
++             (SELECT array_agg(ocp_ns.nspname::text || '.' || ocp.opcname ORDER BY cls.ord)
++                FROM unnest(i.indclass::oid[]) WITH ORDINALITY AS cls(oc_oid, ord)
++                JOIN pg_opclass ocp ON ocp.oid = cls.oc_oid
++                JOIN pg_namespace ocp_ns ON ocp_ns.oid = ocp.opcnamespace),
++             ARRAY(SELECT c.oid::oid FROM unnest(i.indcollation::oid[]) WITH ORDINALITY AS c(oid, ord) ORDER BY c.ord),
++             ARRAY(SELECT o.opt::int2 FROM unnest(i.indoption::int2[]) WITH ORDINALITY AS o(opt, ord) ORDER BY o.ord),
+              COALESCE(btrim(regexp_replace(pg_get_expr(i.indpred, i.indrelid), '\s+', ' ', 'g')), ''),
+-             am.amname,
+-             (SELECT array_agg(a.attname::text ORDER BY k.ord)
+-                FROM unnest(i.indkey::int2[]) WITH ORDINALITY AS k(attnum, ord)
+-                JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = k.attnum
+-               WHERE k.ord <= i.indnkeyatts)
+-        INTO v_idx_indrelid, v_idx_unique, v_idx_valid, v_idx_natts, v_idx_nkeyattrs, v_idx_pred, v_idx_am, v_idx_keys
+-        FROM pg_index i JOIN pg_class ic ON ic.oid = i.indexrelid JOIN pg_am am ON am.oid = ic.relam
++             am.amname
++        INTO v_idx_indrelid, v_idx_unique, v_idx_valid, v_idx_ready, v_idx_live, v_idx_expr,
++             v_idx_natts, v_idx_nkey, v_idx_key_attnums, v_idx_inc_attnums,
++             v_idx_class, v_idx_class_ns, v_idx_class_names,
++             v_idx_coll, v_idx_opt, v_idx_pred, v_idx_am
++        FROM pg_index i
++        JOIN pg_class ic ON ic.oid = i.indexrelid
++        JOIN pg_am am ON am.oid = ic.relam
+        WHERE i.indexrelid = v_idx_oid;
+       v_idx_exp_pred := COALESCE(btrim(regexp_replace(v_idx_spec.pred, '\s+', ' ', 'g')), '');
+       IF v_idx_indrelid IS DISTINCT FROM v_idx_target_oid
+          OR v_idx_unique IS DISTINCT FROM v_idx_spec.is_unique
+          OR v_idx_valid IS DISTINCT FROM true
++         OR v_idx_ready IS DISTINCT FROM true
++         OR v_idx_live IS DISTINCT FROM true
+          OR v_idx_am IS DISTINCT FROM 'btree'
+-         OR v_idx_nkeyattrs IS DISTINCT FROM cardinality(v_idx_spec.cols)
+-         OR v_idx_natts IS DISTINCT FROM v_idx_nkeyattrs
+-         OR v_idx_keys IS DISTINCT FROM v_idx_spec.cols
++         OR v_idx_expr IS DISTINCT FROM false
++         OR v_idx_nkey IS DISTINCT FROM cardinality(v_idx_spec.cols)
++         OR v_idx_natts IS DISTINCT FROM cardinality(v_idx_spec.cols)
++         OR v_idx_inc_attnums IS DISTINCT FROM ARRAY[]::int2[]
++         OR v_idx_key_attnums IS DISTINCT FROM v_idx_exp_keys
++         OR v_idx_class IS DISTINCT FROM v_idx_exp_class
++         OR v_idx_class_ns IS DISTINCT FROM v_idx_exp_class_ns
++         OR v_idx_coll IS DISTINCT FROM v_idx_exp_coll
++         OR v_idx_opt IS DISTINCT FROM v_idx_exp_opt
+          OR v_idx_pred IS DISTINCT FROM v_idx_exp_pred THEN
+-        RAISE EXCEPTION '[010 rollback][UNKNOWN_ORIGIN] 来源账本登记的索引 % 当前定义或归属已与 010 预期不一致（实际 table=% unique=% valid=% am=% keys=% nkeys=% natts=% pred=[%]；预期 table=public.% unique=% keys=% pred=[%]），无法确认仍为 010 创建，拒绝删除（零 DDL）。',
+-          v_rec.object_name, COALESCE(v_idx_indrelid::regclass::text, '(null)'), v_idx_unique, v_idx_valid, v_idx_am, v_idx_keys, v_idx_nkeyattrs, v_idx_natts, v_idx_pred,
+-          v_idx_spec.tbl, v_idx_spec.is_unique, v_idx_spec.cols, v_idx_exp_pred;
++        RAISE EXCEPTION '[010 rollback][UNKNOWN_ORIGIN] 来源账本登记的索引 % 当前完整定义或归属已与 010 预期不一致（实际 table=% unique=% valid=% ready=% live=% expr=% am=% key_attnums=% nkeys=% natts=% include_attnums=% opclass=% opclass_ns=% collation=% indoption=% pred=[%]；预期 table=public.% unique=% key_attnums=% include=[] opclass=% opclass_ns=% collation=% indoption=% pred=[%]），无法确认仍为 010 创建，拒绝删除（零 DDL）。',
++          v_rec.object_name, COALESCE(v_idx_indrelid::regclass::text, '(null)'), v_idx_unique, v_idx_valid, v_idx_ready, v_idx_live, v_idx_expr, v_idx_am,
++          v_idx_key_attnums, v_idx_nkey, v_idx_natts, v_idx_inc_attnums,
++          v_idx_class_names, v_idx_class_ns, v_idx_coll, v_idx_opt, v_idx_pred,
++          v_idx_spec.tbl, v_idx_spec.is_unique, v_idx_exp_keys, v_idx_exp_class, v_idx_exp_class_ns, v_idx_exp_coll, v_idx_exp_opt, v_idx_exp_pred;
+       END IF;
+       -- 仅到此处才在后续阶段 (3.1) 允许 DROP INDEX；索引不阻断数据校验
+ 
+diff --git a/server/utils/productionEnvGuard.js b/server/utils/productionEnvGuard.js
+index 564d07b..c101460 100644
+--- a/server/utils/productionEnvGuard.js
++++ b/server/utils/productionEnvGuard.js
+@@ -6,6 +6,9 @@
+  *   - 环境变量未设置 / 空字符串 / 仍是 `__REQUIRED_` 示例占位符 → 拒绝启动；
+  *   - POSTGRES_PASSWORD 与 DB_PASSWORD 同时存在但值不一致 → 拒绝启动（compose 已统一为同一来源，此处兜底）；
+  *   - 不记录、不输出真实密钥值（错误信息只包含变量名与原因码）。
++ *
++ * 边界说明：本模块只做“缺失/空值/占位符/两库密码来源一致”校验，不计算熵、不评分、不声称已验证强随机性；
++ * 强随机密钥由生成与分发流程保证，不在代码内自行设定未评审的密码强度阈值。
+  */
+ 
+ const REQUIRED_SECRET_ENV_VARS = ['JWT_SECRET', 'JWT_REFRESH_SECRET', 'DB_PASSWORD'];
+diff --git a/server/utils/validateEnv.js b/server/utils/validateEnv.js
+index 3ece7ef..d5f8b01 100644
+--- a/server/utils/validateEnv.js
++++ b/server/utils/validateEnv.js
+@@ -9,7 +9,8 @@
+ 
+ const { validateProductionSecrets } = require('./productionEnvGuard');
+ 
+-// 必需变量：数据库连接（JWT/DB 密码等强制密钥由 productionSecrets.js 统一校验并拒绝占位符）
++// 必需变量：数据库连接（JWT/DB 密码等强制密钥由 productionEnvGuard.js 统一校验并拒绝未设置/空串/占位符/密码不一致；
++// 注意：该校验不评估密钥熵值或证明强随机性，强随机性由密钥生成与分发流程保证）
+ const REQUIRED_ENV_VARS = [
+   'DB_HOST',
+   'DB_USER',
