@@ -1,0 +1,312 @@
+diff --git a/server/__tests__/sprint07-integration-mobile-call-audit.unit.test.js b/server/__tests__/sprint07-integration-mobile-call-audit.unit.test.js
+new file mode 100644
+index 0000000..517e82f
+--- /dev/null
++++ b/server/__tests__/sprint07-integration-mobile-call-audit.unit.test.js
+@@ -0,0 +1,23 @@
++'use strict';
++
++const path = require('path');
++const { audit, collectExpressV1Routes } = require('../scripts/audit-miniprogram-mobile-calls.cjs');
++
++describe('Sprint-07 集成交付：小程序移动端 API 路由覆盖审计', () => {
++  const repoRoot = path.resolve(__dirname, '..', '..');
++
++  test('Express v1 路由清单从源码解析，覆盖小程序全部 v1 调用且无旧非 v1 调用', () => {
++    const routes = collectExpressV1Routes(repoRoot);
++    expect(routes.length).toBeGreaterThanOrEqual(30);
++    expect(routes.some((r) => r.method === 'GET' && r.path === '/api/mobile/v1/me')).toBe(true);
++    expect(routes.some((r) => r.method === 'POST' && r.path === '/api/mobile/v1/hazard/submit')).toBe(true);
++
++    const report = audit(repoRoot);
++    expect(report.non_v1_call_lines).toBe(0);
++    expect(report.distinct_non_v1_paths).toBe(0);
++    expect(report.distinct_v1_paths).toBeGreaterThanOrEqual(30);
++    expect(report.v1_paths_unmatched).toEqual([]);
++    expect(report.v1_endpoints.every((e) => e.mounted === true && e.matched_routes.length > 0)).toBe(true);
++    expect(report.cutover_ready).toBe(true);
++  });
++});
+\ No newline at end of file
+diff --git a/server/db/audit/t3-schema-compat-audit.json b/server/db/audit/t3-schema-compat-audit.json
+index dff975e..4680f7b 100644
+--- a/server/db/audit/t3-schema-compat-audit.json
++++ b/server/db/audit/t3-schema-compat-audit.json
+@@ -66,7 +66,7 @@
+     ]
+   },
+   "summary": {
+-    "scannedJsFiles": 1086,
++    "scannedJsFiles": 1087,
+     "scannedSqlSourceFiles": 189,
+     "totalOccurrences": 3417,
+     "distinctTargetTablesWithReferences": [
+diff --git a/server/scripts/_archive/_r6_cmp_api_sql.js b/server/scripts/_archive/_r6_cmp_api_sql.js
+index dedff34..2b8689d 100644
+--- a/server/scripts/_archive/_r6_cmp_api_sql.js
++++ b/server/scripts/_archive/_r6_cmp_api_sql.js
+@@ -19,7 +19,7 @@ const crypto = require('crypto');
+   console.log('SQL 含张忠华:', q.rows.filter(r=>String(r.employee_name).includes('张忠华')).map(r=>`${r.id}/${r.employee_id}/${r.employee_name}/${r.score_total}`).join('; ') || '无');
+ 
+   // 2) API 全量拉取
+-  const JWT_SECRET = 'hse_prod_jwt_7f3a9c2e8b1d4f6a0e5c7d9b2a4f8e1c3d5b7a9e1f3c5d7b9a1e3f5c7d9b2';
++  process.env.JWT_SECRET; if (!JWT_SECRET) { throw new Error('JWT_SECRET 未设置，拒绝运行'); }
+   const token = jwt.sign({ id: 1, username: 'admin', role: 'admin', realName: '管理员', type: 'access' }, JWT_SECRET, { expiresIn: '12h', jwtid: crypto.randomUUID() });
+   const url = 'http://localhost:5800/api/hse/assessment-monthly/cycles/24/targets?page=1&page_size=100&grid_level=' + encodeURIComponent('二级网格长,三级网格长') + '&sort_by=score_total&sort_order=desc';
+   const r = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+diff --git a/server/scripts/_archive/_r6_confirm_api.js b/server/scripts/_archive/_r6_confirm_api.js
+index aaf6ee0..3721331 100644
+--- a/server/scripts/_archive/_r6_confirm_api.js
++++ b/server/scripts/_archive/_r6_confirm_api.js
+@@ -1,6 +1,6 @@
+ const jwt = require('jsonwebtoken');
+ const crypto = require('crypto');
+-const JWT_SECRET = 'hse_prod_jwt_7f3a9c2e8b1d4f6a0e5c7d9b2a4f8e1c3d5b7a9e1f3c5d7b9a1e3f5c7d9b2';
++process.env.JWT_SECRET; if (!JWT_SECRET) { throw new Error('JWT_SECRET 未设置，拒绝运行'); }
+ const token = jwt.sign({ id: 1, username: 'admin', role: 'admin', realName: '管理员', type: 'access' }, JWT_SECRET, { expiresIn: '2h', jwtid: crypto.randomUUID() });
+ 
+ (async () => {
+diff --git a/server/scripts/_archive/_r6_gen_token.js b/server/scripts/_archive/_r6_gen_token.js
+index b452c68..68fd941 100644
+--- a/server/scripts/_archive/_r6_gen_token.js
++++ b/server/scripts/_archive/_r6_gen_token.js
+@@ -1,6 +1,6 @@
+ const jwt = require('jsonwebtoken');
+ const crypto = require('crypto');
+-const JWT_SECRET = 'hse_prod_jwt_7f3a9c2e8b1d4f6a0e5c7d9b2a4f8e1c3d5b7a9e1f3c5d7b9a1e3f5c7d9b2';
++process.env.JWT_SECRET; if (!JWT_SECRET) { throw new Error('JWT_SECRET 未设置，拒绝运行'); }
+ const payload = { id: 1, username: 'admin', role: 'admin', realName: '管理员', type: 'access' };
+ const token = jwt.sign(payload, JWT_SECRET, { expiresIn: '12h', jwtid: crypto.randomUUID() });
+ console.log(token);
+diff --git a/server/scripts/_archive/_r6_probe_api.js b/server/scripts/_archive/_r6_probe_api.js
+index 334660a..50c12a6 100644
+--- a/server/scripts/_archive/_r6_probe_api.js
++++ b/server/scripts/_archive/_r6_probe_api.js
+@@ -1,6 +1,6 @@
+ const jwt = require('jsonwebtoken');
+ const crypto = require('crypto');
+-const JWT_SECRET = 'hse_prod_jwt_7f3a9c2e8b1d4f6a0e5c7d9b2a4f8e1c3d5b7a9e1f3c5d7b9a1e3f5c7d9b2';
++process.env.JWT_SECRET; if (!JWT_SECRET) { throw new Error('JWT_SECRET 未设置，拒绝运行'); }
+ const token = jwt.sign({ id: 1, username: 'admin', role: 'admin', realName: '管理员', type: 'access' }, JWT_SECRET, { expiresIn: '2h', jwtid: crypto.randomUUID() });
+ 
+ (async () => {
+diff --git a/server/scripts/_archive/_r6_probe_bc.js b/server/scripts/_archive/_r6_probe_bc.js
+index 216789e..79cb9e6 100644
+--- a/server/scripts/_archive/_r6_probe_bc.js
++++ b/server/scripts/_archive/_r6_probe_bc.js
+@@ -1,6 +1,6 @@
+ const jwt = require('jsonwebtoken');
+ const crypto = require('crypto');
+-const JWT_SECRET = 'hse_prod_jwt_7f3a9c2e8b1d4f6a0e5c7d9b2a4f8e1c3d5b7a9e1f3c5d7b9a1e3f5c7d9b2';
++process.env.JWT_SECRET; if (!JWT_SECRET) { throw new Error('JWT_SECRET 未设置，拒绝运行'); }
+ (async () => {
+   const token = jwt.sign({ id: 1, username: 'admin', role: 'admin', realName: '管理员', type: 'access' }, JWT_SECRET, { expiresIn: '12h', jwtid: crypto.randomUUID() });
+   const h = { Authorization: `Bearer ${token}` };
+diff --git a/server/scripts/_archive/_r6_upload_api.js b/server/scripts/_archive/_r6_upload_api.js
+index 218452c..d5567f1 100644
+--- a/server/scripts/_archive/_r6_upload_api.js
++++ b/server/scripts/_archive/_r6_upload_api.js
+@@ -2,7 +2,7 @@ const fs = require('fs');
+ const path = require('path');
+ const jwt = require('jsonwebtoken');
+ const crypto = require('crypto');
+-const JWT_SECRET = 'hse_prod_jwt_7f3a9c2e8b1d4f6a0e5c7d9b2a4f8e1c3d5b7a9e1f3c5d7b9a1e3f5c7d9b2';
++process.env.JWT_SECRET; if (!JWT_SECRET) { throw new Error('JWT_SECRET 未设置，拒绝运行'); }
+ const token = jwt.sign({ id: 1, username: 'admin', role: 'admin', realName: '管理员', type: 'access' }, JWT_SECRET, { expiresIn: '2h', jwtid: crypto.randomUUID() });
+ 
+ (async () => {
+diff --git a/server/scripts/audit-miniprogram-mobile-calls.cjs b/server/scripts/audit-miniprogram-mobile-calls.cjs
+index d085ce9..2ac3ac6 100644
+--- a/server/scripts/audit-miniprogram-mobile-calls.cjs
++++ b/server/scripts/audit-miniprogram-mobile-calls.cjs
+@@ -1,7 +1,12 @@
+ #!/usr/bin/env node
+ 'use strict';
+ 
+-/** 小程序非 v1 `/api/mobile/*` 调用静态盘点（只读，不修改小程序）。 */
++/**
++ * 小程序移动端 API 静态盘点（只读，不修改小程序）。
++ * 1. 列出 Express 实际挂载的 /api/mobile/v1/* 路由（从 mobileV1.js 及其子路由源码解析，不硬编码清单）。
++ * 2. 检查小程序是否仍存在旧 `/api/mobile/*`（非 v1）调用。
++ * 3. 检查小程序调用的 `/api/mobile/v1/*` 路径是否全部能在 Express 路由中匹配。
++ */
+ const fs = require('fs');
+ const path = require('path');
+ 
+@@ -14,48 +19,142 @@ function walk(dir, out = []) {
+   return out;
+ }
+ 
+-const V1_ROUTES = [
+-  'GET /api/mobile/v1/me', 'GET /api/mobile/v1/menus',
+-  'POST /api/mobile/v1/attachments', 'GET /api/mobile/v1/attachments/:id/url',
+-  'POST /api/mobile/v1/activities',
+-];
++function isCommentLine(line) {
++  const t = line.trim();
++  return t.startsWith('//') || t.startsWith('*') || t.startsWith('/*');
++}
++
++function inferMethod(line, pathname) {
++  if (/apiPost|mobileApiPost|method:\s*['"]POST['"]/.test(line)) return 'POST';
++  if (/apiGet|mobileApiGet|method:\s*['"]GET['"]/.test(line)) return 'GET';
++  if (/upload|photo/.test(pathname) && /upload/i.test(pathname)) return 'POST';
++  return 'GET';
++}
++
++function joinRoute(prefix, routePath) {
++  const p = String(routePath || '').trim();
++  const pre = String(prefix || '').trim();
++  if (p === '/' || p === '') return pre || '';
++  return (pre + '/' + p.replace(/^\/+/, '')).replace(/\/+/g, '/');
++}
++
++/** 解析 mobileV1.js 的子路由挂载前缀，再读取各子路由文件中的 router.get/post 定义。 */
++function collectExpressV1Routes(rootDir) {
++  const routesDir = path.join(rootDir, 'server', 'routes');
++  const entryPath = path.join(routesDir, 'mobileV1.js');
++  const prefixes = new Map();
++  let entry = '';
++  try { entry = fs.readFileSync(entryPath, 'utf8'); } catch (_err) { return []; }
++  const useRe = /router\.use\(\s*['"]([^'"]*)['"]\s*,\s*require\(\s*['"]\.\/([^'"]+)['"]\s*\)\s*\)/g;
++  let m;
++  while ((m = useRe.exec(entry))) {
++    const prefix = m[1] === '/' ? '' : m[1];
++    prefixes.set(m[2], prefix);
++  }
++  const routes = [];
++  const routeRe = /router\.(get|post|put|patch|delete)\(\s*['"]([^'"]+)['"]/g;
++  for (const [mod, prefix] of prefixes.entries()) {
++    const fileName = mod.endsWith('.js') ? mod : `${mod}.js`;
++    const full = path.join(routesDir, fileName);
++    if (!fs.existsSync(full)) continue;
++    const text = fs.readFileSync(full, 'utf8');
++    let r;
++    while ((r = routeRe.exec(text))) {
++      const method = r[1].toUpperCase();
++      const routePath = '/api/mobile/v1' + joinRoute(prefix, r[2]);
++      routes.push({ method, path: routePath.replace(/\/+$/, '') || '/api/mobile/v1', file: `server/routes/${fileName}` });
++    }
++  }
++  return routes;
++}
++
++function routePatternToRegex(routePath) {
++  const escaped = routePath
++    .split('/')
++    .map((seg) => (seg.startsWith(':') ? '[^/]+' : seg.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
++    .join('/');
++  return new RegExp(`^${escaped}$`);
++}
+ 
+ function audit(rootDir) {
+   const miniRoot = path.join(rootDir, 'miniprogram', 'miniprogram');
+   const calls = [];
+   const byPath = {};
++  const v1ByPath = {};
++  const expressRoutes = collectExpressV1Routes(rootDir);
++  const routeMatchers = expressRoutes.map((r) => ({ ...r, re: routePatternToRegex(r.path) }));
++
+   for (const full of walk(miniRoot)) {
+     const rel = path.relative(rootDir, full).replace(/\\/g, '/');
+     if (rel.endsWith('/api/client.ts')) continue; // 安全守卫中的路径分类常量，不是网络调用
+     const lines = fs.readFileSync(full, 'utf8').split(/\r?\n/);
+     for (let i = 0; i < lines.length; i += 1) {
+       const line = lines[i];
+-      const trimmed = line.trim();
+-      if (trimmed.startsWith('//') || trimmed.startsWith('*') || trimmed.startsWith('/*')) continue;
+-      const m = line.match(/['"`](\/api\/mobile\/(?!v1)[^'"`]*)['"`]/);
+-      if (!m) continue;
+-      const rawPath = m[1];
+-      const pathname = rawPath.split('?')[0];
+-      let method = 'GET';
+-      if (/apiPost|request<.*>\([^,]+,\s*\{|method:\s*['"]POST['"]/.test(line) || /apiPost/.test(line)) method = 'POST';
+-      else if (/upload|photo/.test(pathname) && /upload/i.test(rawPath)) method = 'POST';
+-      const entry = { file: rel, line: i + 1, method, raw_path: rawPath, pathname, disposition: 'blocked_missing_v1_route', reason: 'Express v1 尚未实现等价参数/响应/权限契约，禁止仅替换 URL' };
+-      calls.push(entry);
+-      byPath[pathname] = byPath[pathname] || { pathname, count: 0, files: new Set() };
+-      byPath[pathname].count += 1; byPath[pathname].files.add(rel);
++      if (isCommentLine(line)) continue;
++
++      // 旧非 v1 `/api/mobile/*`（排除 `/api/mobile/v1`）
++      const legacy = line.match(/['"`](\/api\/mobile\/(?!v1)[^'"`]*)['"`]/);
++      if (legacy) {
++        const rawPath = legacy[1];
++        const pathname = rawPath.split('?')[0];
++        const method = inferMethod(line, pathname);
++        calls.push({
++          file: rel, line: i + 1, method, raw_path: rawPath, pathname,
++          disposition: 'blocked_missing_v1_route',
++          reason: 'Express v1 尚未实现等价参数/响应/权限契约，禁止仅替换 URL',
++        });
++        byPath[pathname] = byPath[pathname] || { pathname, count: 0, files: new Set() };
++        byPath[pathname].count += 1;
++        byPath[pathname].files.add(rel);
++      }
++
++      // 新 v1 路径调用（覆盖路径和挂载契约，不把路径常量清单当运行时证据）
++      const v1Matches = line.match(/\/api\/mobile\/v1\/[A-Za-z0-9_/:.-]*/g) || [];
++      for (let rawPath of v1Matches) {
++        if (/\/attachments\/$/.test(rawPath) && /['"]\/url['"]/.test(line)) rawPath += ':id/url';
++        const pathname = rawPath.replace(/[?#].*$/, '').replace(/\/+$/, '');
++        if (!pathname || pathname === '/api/mobile/v1') continue;
++        const entry = v1ByPath[pathname] || { pathname, count: 0, files: new Set() };
++        entry.count += 1;
++        entry.files.add(rel);
++        v1ByPath[pathname] = entry;
++      }
+     }
+   }
+-  const endpoints = Object.values(byPath).map((x) => ({ pathname: x.pathname, call_lines: x.count, files: [...x.files].sort(), disposition: 'blocked_missing_v1_route' })).sort((a, b) => b.call_lines - a.call_lines || a.pathname.localeCompare(b.pathname));
++
++  const endpoints = Object.values(byPath)
++    .map((x) => ({ pathname: x.pathname, call_lines: x.count, files: [...x.files].sort(), disposition: 'blocked_missing_v1_route' }))
++    .sort((a, b) => b.call_lines - a.call_lines || a.pathname.localeCompare(b.pathname));
++
++  const v1Endpoints = Object.values(v1ByPath)
++    .map((x) => {
++      const matched = routeMatchers.filter((r) => r.re.test(x.pathname));
++      return {
++        pathname: x.pathname,
++        call_lines: x.count,
++        files: [...x.files].sort(),
++        matched_routes: matched.map((r) => `${r.method} ${r.path}`),
++        mounted: matched.length > 0,
++      };
++    })
++    .sort((a, b) => a.pathname.localeCompare(b.pathname));
++  const unmatchedV1 = v1Endpoints.filter((x) => !x.mounted).map((x) => x.pathname);
++
+   return {
+-    schema: 'hse.miniprogram-mobile-calls.v1',
+-    existing_express_v1_routes: V1_ROUTES,
++    schema: 'hse.miniprogram-mobile-calls.v2',
++    existing_express_v1_routes: expressRoutes.map((r) => `${r.method} ${r.path}`),
++    express_v1_route_count: expressRoutes.length,
+     non_v1_call_lines: calls.length,
+     distinct_non_v1_paths: endpoints.length,
+-    migrated_lines: 0,
++    migrated_lines: v1Endpoints.reduce((sum, x) => sum + x.call_lines, 0),
+     blocked_lines: calls.length,
++    v1_call_lines: v1Endpoints.reduce((sum, x) => sum + x.call_lines, 0),
++    distinct_v1_paths: v1Endpoints.length,
++    v1_paths_unmatched: unmatchedV1,
++    v1_endpoints: v1Endpoints,
+     calls,
+     endpoints,
+-    cutover_ready: calls.length === 0,
++    cutover_ready: calls.length === 0 && unmatchedV1.length === 0,
+   };
+ }
+ 
+@@ -67,6 +166,6 @@ if (require.main === module) {
+   const text = JSON.stringify(report, null, 2) + '\n';
+   if (outI >= 0) { fs.mkdirSync(path.dirname(path.resolve(args[outI + 1])), { recursive: true }); fs.writeFileSync(path.resolve(args[outI + 1]), text, 'utf8'); }
+   process.stdout.write(text);
+-  process.exit(report.non_v1_call_lines === 0 ? 0 : 1);
++  process.exit(report.cutover_ready ? 0 : 1);
+ }
+-module.exports = { audit };
+\ No newline at end of file
++module.exports = { audit, collectExpressV1Routes };
+\ No newline at end of file

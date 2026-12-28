@@ -1,0 +1,39 @@
+{"total":38,"passed":38,"failed":0}
+PASS B01 Dockerfile.backend 可执行指令不含 curl
+PASS B02 Dockerfile.backend API HEALTHCHECK 使用 node 内置 fetch /api/health
+PASS B03 权威 deploy/docker-compose.production.yml 可被 YAML 解析
+PASS B04 API compose healthcheck 仍为 HTTP /api/health（node fetch，无 curl）
+PASS B05 API healthcheck 启用且未 disable，interval/timeout/retries 保留
+PASS B06 Worker 显式禁用从镜像继承的 HTTP HEALTHCHECK（healthcheck.disable: true）
+PASS B07 Worker 无 healthcheck.test / 端口探测 / start_period / retries 等执行项
+PASS B08 Worker command 仅运行 node scripts/run-outbox-worker.cjs（不含 3000、/api/health、curl、wget、http 服务器）
+PASS B09 Worker 无任何 ports 暴露（不会监听/暴露 3000）
+PASS B10 Worker 与 API 使用同一构建与同一镜像 hse-backend:prod
+PASS B11 Worker 与 API 的 environment 完全一致（同数据库配置来源）
+PASS B12 Worker 与 API 的 env_file 完全一致（../.env.production）
+PASS B13 Worker 与 API 的 DB_HOST=hse-db、DB_PORT=5432、DB_NAME/DB_USER 相同
+PASS B14 Worker 依赖 hse-db service_healthy 启动；API 同样依赖 DB healthy
+PASS B15 Worker restart=unless-stopped（退出/异常退出后 Docker 自动重启并可观测 RestartCount）
+PASS B16 Worker 具备 stop_grace_period（SIGTERM 优雅停机归还租约）且只读根文件系统/cap_drop ALL/no-new-privileges
+PASS B17 Worker 资源限制与日志轮转保留
+PASS B18 Worker 配置未使用固定成功 healthcheck 伪造 healthy（无 test: ["CMD","true"] 等）
+PASS B19 监控替代文档覆盖：进程/异常退出、restart 次数/事件、租约超时、Outbox 积压/死信、不伪造健康
+PASS B20 根 docker-compose.production.yml 仍为 DEPRECATED 指引桩（唯一权威入口不变）
+PASS C01 模板强制密钥初始值留空（POSTGRES_PASSWORD/JWT_SECRET/JWT_REFRESH_SECRET 均为空）
+PASS C02 模板不单独定义 DB_PASSWORD，且全文不含 __REQUIRED_ 占位符
+PASS C03 compose 中 API/Worker 的 DB_PASSWORD 取自 POSTGRES_PASSWORD（单一来源）
+PASS C04 compose 中 hse-db 的 POSTGRES_PASSWORD 与 backup 的 PGPASSWORD 均取自 POSTGRES_PASSWORD
+PASS C05 compose 不再存在 ${DB_PASSWORD:?}/${DB_PASSWORD:-} 独立插值来源
+PASS C06 密钥校验：环境变量未设置 → 拒绝（MISSING）
+PASS C07 密钥校验：空字符串 → 拒绝（EMPTY）
+PASS C08 密钥校验：示例占位符（含 __REQUIRED_）→ 全部拒绝（PLACEHOLDER）
+PASS C09 密钥校验：POSTGRES_PASSWORD 与 DB_PASSWORD 不一致 → 拒绝（PASSWORD_MISMATCH）
+PASS C10 密钥校验：合法强随机密钥配置通过
+PASS C11 模板空值直接用于启动校验 → 拒绝
+PASS C12 compose 静态插值：未设置 POSTGRES_PASSWORD → 失败
+PASS C13 compose 静态插值：空字符串 POSTGRES_PASSWORD → 失败
+PASS C14 compose 静态插值：合法密钥 → 通过
+PASS C15 合法插值后 YAML 可解析，且 API/Worker DB_PASSWORD、DB POSTGRES_PASSWORD、backup PGPASSWORD 四处值完全一致
+PASS C16 示例占位符即使绕过 :? 插值也会被应用启动校验拒绝（PLACEHOLDER，不依赖插值失败）
+PASS C17 真实 .env.production 被 Git 忽略（check-ignore=0）且未被跟踪（ls-files 非 0）
+PASS C18 deploy/.env.production.example 未被忽略且已纳入版本控制

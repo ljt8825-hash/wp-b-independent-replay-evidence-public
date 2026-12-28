@@ -1,0 +1,23 @@
+{
+  "dryRun": true,
+  "batchId": "syn-drill-20261228b",
+  "totalLines": 2,
+  "uniqueRecords": 2,
+  "staged": 2,
+  "orphan": 0,
+  "failed": 0,
+  "duplicateLines": 0,
+  "expected": {
+    "byEntity": {
+      "synthetic_h5:activity": {
+        "staged": 2,
+        "orphan": 0,
+        "total": 2
+      }
+    },
+    "failedLines": 0,
+    "uniqueRecords": 2,
+    "duplicateLines": 0
+  },
+  "checkpoint": 0
+}

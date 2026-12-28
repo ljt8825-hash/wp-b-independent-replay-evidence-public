@@ -1,0 +1,34 @@
+{
+  "batch_id": "syn-drill-20261228c",
+  "status": "completed",
+  "last_error": null,
+  "source_sha256": "ee4a5caa372be51434620e175dc1244e19e4b9c34dd06769fd8a26788c3af3c7",
+  "total_lines": 2,
+  "processed_lines": 2,
+  "checkpoint_line": 2,
+  "record_status_counts": [
+    {
+      "source": "synthetic_h5",
+      "entity": "activity",
+      "status": "staged",
+      "n": 2
+    }
+  ],
+  "failure_code_counts": [],
+  "failure_details": [],
+  "orphans": [],
+  "formal_target": {
+    "mapped_records_total": 0,
+    "by_table": {}
+  },
+  "totals": {
+    "staged": 2,
+    "orphan": 0,
+    "failed": 0
+  },
+  "reconciled": true,
+  "totalLines": 2,
+  "uniqueRecords": 2,
+  "duplicateLines": 0,
+  "formal": false
+}

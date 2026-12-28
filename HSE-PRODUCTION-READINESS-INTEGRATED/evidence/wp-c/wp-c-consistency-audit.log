@@ -1,0 +1,19 @@
+PASS C01 API 生产入口：Dockerfile CMD=node app.js 且 package.json start=node app.js
+PASS C02 API 入口 app.js 在模块顶层、创建 Express app/监听之前调用 validateEnv()
+PASS C03 API validateEnv 先调用 validateProductionSecrets(process.env)，不合法立即 process.exit(1)
+PASS C04 Worker 生产入口：compose hse-outbox-worker command=node scripts/run-outbox-worker.cjs 且 NODE_ENV=production（x-backend-env）
+PASS C05 Worker run-outbox-worker.cjs 在生产模式、创建 Pool/Worker 之前调用 validateProductionSecrets 并 exit 1
+PASS C06 API 进程内 Outbox（可选）位于 app.js 顶层 validateEnv() 之后的运行时启动逻辑中，不绕过密钥校验
+PASS C07 API 启动入口无遗漏：server 非测试代码中 app.listen 仅 app.js 与 serve-frontend.cjs；serve-frontend 仅为静态托管/反向代理、不加载 DB/JWT 密钥
+PASS C08 校验规则=缺失/空值/占位符：MISSING/EMPTY/PLACEHOLDER（含纯空白）均拒绝
+PASS C09 校验规则=数据库密码单一来源兜底：POSTGRES_PASSWORD 与 DB_PASSWORD 同时合法但不同 → PASSWORD_MISMATCH
+PASS C10 校验实现不计算熵/强度/随机性：guard 模块无 entropy/strength/score/randomBytes 评判逻辑；只在占位符/空值规则后返回 ok
+PASS C11 错误信息不包含密钥明文：仅返回 key/code/message（message 只拼变量名/原因码，不拼值）
+PASS C12 validateEnv 额外仅有 JWT 长度/已知默认示例值的 console.warn 提示（不阻断），DB_PASSWORD 无独立强度阈值；报告不得将占位符拒绝称为强随机性验证
+PASS C13 compose DB_PASSWORD 与 POSTGRES_PASSWORD 真正同源：DB_PASSWORD: ${POSTGRES_PASSWORD:?…}
+PASS C14 compose hse-db POSTGRES_PASSWORD 与 backup PGPASSWORD 同源 ${POSTGRES_PASSWORD:?…}
+PASS C15 compose 注释引用现行文件 server/utils/productionEnvGuard.js，不再引用不存在的 productionSecrets.js
+PASS C16 环境变量模板强制密钥初始留空、无 DB_PASSWORD、无 __REQUIRED_、注释明确拒绝占位符但不声称验证随机性
+PASS C17 真实 .env.production 被 Git 忽略且未被跟踪（不输出任何真实密钥）
+PASS C18 仓库/候选目录未包含 deploy/.env.production 真实文件（只有 .env.production.example 模板）
+SUMMARY total=18 passed=18 failed=0

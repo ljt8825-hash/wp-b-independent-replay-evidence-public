@@ -1,0 +1,437 @@
+{
+  "schema": "hse.miniprogram-mobile-calls.v2",
+  "existing_express_v1_routes": [
+    "GET /api/mobile/v1/me",
+    "GET /api/mobile/v1/menus",
+    "POST /api/mobile/v1/account/password",
+    "GET /api/mobile/v1/roster",
+    "GET /api/mobile/v1/org/subordinates",
+    "GET /api/mobile/v1/hazard/detail",
+    "GET /api/mobile/v1/hazard/list",
+    "POST /api/mobile/v1/hazard/ai-fill",
+    "POST /api/mobile/v1/hazard/assign",
+    "GET /api/mobile/v1/hazard/assignable",
+    "POST /api/mobile/v1/hazard/rectify",
+    "POST /api/mobile/v1/hazard/review",
+    "POST /api/mobile/v1/hazard/submit",
+    "GET /api/mobile/v1/hazard/todos",
+    "GET /api/mobile/v1/patrol/meta",
+    "GET /api/mobile/v1/patrol/records",
+    "POST /api/mobile/v1/patrol/attach",
+    "POST /api/mobile/v1/patrol/submit",
+    "POST /api/mobile/v1/assign",
+    "POST /api/mobile/v1/assign/complete",
+    "GET /api/mobile/v1/dispatched",
+    "GET /api/mobile/v1/summary",
+    "GET /api/mobile/v1/inbox",
+    "POST /api/mobile/v1/training/detail",
+    "POST /api/mobile/v1/training/list",
+    "POST /api/mobile/v1/training/submit",
+    "POST /api/mobile/v1/training/summary",
+    "POST /api/mobile/v1/training/todos",
+    "POST /api/mobile/v1/training/inspect/candidates",
+    "POST /api/mobile/v1/training/onboard/candidates",
+    "POST /api/mobile/v1/training/onboard/submit",
+    "POST /api/mobile/v1/training/review",
+    "POST /api/mobile/v1/attachments",
+    "GET /api/mobile/v1/attachments/:id/url",
+    "POST /api/mobile/v1/activities"
+  ],
+  "express_v1_route_count": 35,
+  "non_v1_call_lines": 0,
+  "distinct_non_v1_paths": 0,
+  "migrated_lines": 56,
+  "blocked_lines": 0,
+  "v1_call_lines": 56,
+  "distinct_v1_paths": 33,
+  "v1_paths_unmatched": [],
+  "v1_endpoints": [
+    {
+      "pathname": "/api/mobile/v1/account/password",
+      "call_lines": 1,
+      "files": [
+        "miniprogram/miniprogram/pages/password/password.ts"
+      ],
+      "matched_routes": [
+        "POST /api/mobile/v1/account/password"
+      ],
+      "mounted": true
+    },
+    {
+      "pathname": "/api/mobile/v1/assign",
+      "call_lines": 1,
+      "files": [
+        "miniprogram/miniprogram/pages/rectify/rectify.ts"
+      ],
+      "matched_routes": [
+        "POST /api/mobile/v1/assign"
+      ],
+      "mounted": true
+    },
+    {
+      "pathname": "/api/mobile/v1/assign/complete",
+      "call_lines": 1,
+      "files": [
+        "miniprogram/miniprogram/pages/rectify/rectify.ts"
+      ],
+      "matched_routes": [
+        "POST /api/mobile/v1/assign/complete"
+      ],
+      "mounted": true
+    },
+    {
+      "pathname": "/api/mobile/v1/attachments",
+      "call_lines": 1,
+      "files": [
+        "miniprogram/miniprogram/utils/request.ts"
+      ],
+      "matched_routes": [
+        "POST /api/mobile/v1/attachments"
+      ],
+      "mounted": true
+    },
+    {
+      "pathname": "/api/mobile/v1/attachments/:id/url",
+      "call_lines": 1,
+      "files": [
+        "miniprogram/miniprogram/utils/request.ts"
+      ],
+      "matched_routes": [
+        "GET /api/mobile/v1/attachments/:id/url"
+      ],
+      "mounted": true
+    },
+    {
+      "pathname": "/api/mobile/v1/dispatched",
+      "call_lines": 2,
+      "files": [
+        "miniprogram/miniprogram/pages/records/records.ts",
+        "miniprogram/miniprogram/pages/stat/stat.ts"
+      ],
+      "matched_routes": [
+        "GET /api/mobile/v1/dispatched"
+      ],
+      "mounted": true
+    },
+    {
+      "pathname": "/api/mobile/v1/hazard/ai-fill",
+      "call_lines": 1,
+      "files": [
+        "miniprogram/miniprogram/pages/hazard/form/form.ts"
+      ],
+      "matched_routes": [
+        "POST /api/mobile/v1/hazard/ai-fill"
+      ],
+      "mounted": true
+    },
+    {
+      "pathname": "/api/mobile/v1/hazard/assign",
+      "call_lines": 1,
+      "files": [
+        "miniprogram/miniprogram/pages/hazard/assign/assign.ts"
+      ],
+      "matched_routes": [
+        "POST /api/mobile/v1/hazard/assign"
+      ],
+      "mounted": true
+    },
+    {
+      "pathname": "/api/mobile/v1/hazard/assignable",
+      "call_lines": 1,
+      "files": [
+        "miniprogram/miniprogram/pages/hazard/assign/assign.ts"
+      ],
+      "matched_routes": [
+        "GET /api/mobile/v1/hazard/assignable"
+      ],
+      "mounted": true
+    },
+    {
+      "pathname": "/api/mobile/v1/hazard/detail",
+      "call_lines": 3,
+      "files": [
+        "miniprogram/miniprogram/pages/hazard/assign/assign.ts",
+        "miniprogram/miniprogram/pages/hazard/detail/detail.ts",
+        "miniprogram/miniprogram/pages/hazard/rectify/rectify.ts"
+      ],
+      "matched_routes": [
+        "GET /api/mobile/v1/hazard/detail"
+      ],
+      "mounted": true
+    },
+    {
+      "pathname": "/api/mobile/v1/hazard/list",
+      "call_lines": 2,
+      "files": [
+        "miniprogram/miniprogram/pages/hazard/list/list.ts",
+        "miniprogram/miniprogram/pages/hazard/review/review.ts"
+      ],
+      "matched_routes": [
+        "GET /api/mobile/v1/hazard/list"
+      ],
+      "mounted": true
+    },
+    {
+      "pathname": "/api/mobile/v1/hazard/rectify",
+      "call_lines": 1,
+      "files": [
+        "miniprogram/miniprogram/pages/hazard/rectify/rectify.ts"
+      ],
+      "matched_routes": [
+        "POST /api/mobile/v1/hazard/rectify"
+      ],
+      "mounted": true
+    },
+    {
+      "pathname": "/api/mobile/v1/hazard/review",
+      "call_lines": 1,
+      "files": [
+        "miniprogram/miniprogram/pages/hazard/detail/detail.ts"
+      ],
+      "matched_routes": [
+        "POST /api/mobile/v1/hazard/review"
+      ],
+      "mounted": true
+    },
+    {
+      "pathname": "/api/mobile/v1/hazard/submit",
+      "call_lines": 1,
+      "files": [
+        "miniprogram/miniprogram/pages/hazard/form/form.ts"
+      ],
+      "matched_routes": [
+        "POST /api/mobile/v1/hazard/submit"
+      ],
+      "mounted": true
+    },
+    {
+      "pathname": "/api/mobile/v1/hazard/todos",
+      "call_lines": 1,
+      "files": [
+        "miniprogram/miniprogram/pages/hazard/todos/todos.ts"
+      ],
+      "matched_routes": [
+        "GET /api/mobile/v1/hazard/todos"
+      ],
+      "mounted": true
+    },
+    {
+      "pathname": "/api/mobile/v1/inbox",
+      "call_lines": 4,
+      "files": [
+        "miniprogram/miniprogram/pages/home/home.ts",
+        "miniprogram/miniprogram/pages/me/me.ts",
+        "miniprogram/miniprogram/pages/records/records.ts",
+        "miniprogram/miniprogram/pages/stat/stat.ts"
+      ],
+      "matched_routes": [
+        "GET /api/mobile/v1/inbox"
+      ],
+      "mounted": true
+    },
+    {
+      "pathname": "/api/mobile/v1/me",
+      "call_lines": 2,
+      "files": [
+        "miniprogram/miniprogram/api/mobileV1.ts",
+        "miniprogram/miniprogram/pages/me/me.ts"
+      ],
+      "matched_routes": [
+        "GET /api/mobile/v1/me"
+      ],
+      "mounted": true
+    },
+    {
+      "pathname": "/api/mobile/v1/org/subordinates",
+      "call_lines": 4,
+      "files": [
+        "miniprogram/miniprogram/pages/person/person.ts",
+        "miniprogram/miniprogram/pages/rectify/rectify.ts"
+      ],
+      "matched_routes": [
+        "GET /api/mobile/v1/org/subordinates"
+      ],
+      "mounted": true
+    },
+    {
+      "pathname": "/api/mobile/v1/patrol/attach",
+      "call_lines": 2,
+      "files": [
+        "miniprogram/miniprogram/pages/detail/detail.ts",
+        "miniprogram/miniprogram/pages/rectify/rectify.ts"
+      ],
+      "matched_routes": [
+        "POST /api/mobile/v1/patrol/attach"
+      ],
+      "mounted": true
+    },
+    {
+      "pathname": "/api/mobile/v1/patrol/meta",
+      "call_lines": 2,
+      "files": [
+        "miniprogram/miniprogram/pages/check/check.ts",
+        "miniprogram/miniprogram/pages/vio/vio.ts"
+      ],
+      "matched_routes": [
+        "GET /api/mobile/v1/patrol/meta"
+      ],
+      "mounted": true
+    },
+    {
+      "pathname": "/api/mobile/v1/patrol/records",
+      "call_lines": 3,
+      "files": [
+        "miniprogram/miniprogram/pages/detail/detail.ts",
+        "miniprogram/miniprogram/pages/records/records.ts",
+        "miniprogram/miniprogram/pages/stat/stat.ts"
+      ],
+      "matched_routes": [
+        "GET /api/mobile/v1/patrol/records"
+      ],
+      "mounted": true
+    },
+    {
+      "pathname": "/api/mobile/v1/patrol/submit",
+      "call_lines": 2,
+      "files": [
+        "miniprogram/miniprogram/pages/check/check.ts",
+        "miniprogram/miniprogram/pages/confirm/confirm.ts"
+      ],
+      "matched_routes": [
+        "POST /api/mobile/v1/patrol/submit"
+      ],
+      "mounted": true
+    },
+    {
+      "pathname": "/api/mobile/v1/roster",
+      "call_lines": 1,
+      "files": [
+        "miniprogram/miniprogram/pages/person/person.ts"
+      ],
+      "matched_routes": [
+        "GET /api/mobile/v1/roster"
+      ],
+      "mounted": true
+    },
+    {
+      "pathname": "/api/mobile/v1/summary",
+      "call_lines": 2,
+      "files": [
+        "miniprogram/miniprogram/pages/check/check.ts",
+        "miniprogram/miniprogram/pages/home/home.ts"
+      ],
+      "matched_routes": [
+        "GET /api/mobile/v1/summary"
+      ],
+      "mounted": true
+    },
+    {
+      "pathname": "/api/mobile/v1/training/detail",
+      "call_lines": 3,
+      "files": [
+        "miniprogram/miniprogram/pages/training/detail/detail.ts",
+        "miniprogram/miniprogram/pages/training/form/form.ts",
+        "miniprogram/miniprogram/pages/training/onboard/onboard.ts"
+      ],
+      "matched_routes": [
+        "POST /api/mobile/v1/training/detail"
+      ],
+      "mounted": true
+    },
+    {
+      "pathname": "/api/mobile/v1/training/inspect/candidates",
+      "call_lines": 1,
+      "files": [
+        "miniprogram/miniprogram/pages/training/inspect/inspect.ts"
+      ],
+      "matched_routes": [
+        "POST /api/mobile/v1/training/inspect/candidates"
+      ],
+      "mounted": true
+    },
+    {
+      "pathname": "/api/mobile/v1/training/list",
+      "call_lines": 2,
+      "files": [
+        "miniprogram/miniprogram/pages/training/admins/admins.ts",
+        "miniprogram/miniprogram/pages/training/list/list.ts"
+      ],
+      "matched_routes": [
+        "POST /api/mobile/v1/training/list"
+      ],
+      "mounted": true
+    },
+    {
+      "pathname": "/api/mobile/v1/training/onboard/candidates",
+      "call_lines": 1,
+      "files": [
+        "miniprogram/miniprogram/pages/training/onboard/onboard.ts"
+      ],
+      "matched_routes": [
+        "POST /api/mobile/v1/training/onboard/candidates"
+      ],
+      "mounted": true
+    },
+    {
+      "pathname": "/api/mobile/v1/training/onboard/submit",
+      "call_lines": 1,
+      "files": [
+        "miniprogram/miniprogram/pages/training/onboard/onboard.ts"
+      ],
+      "matched_routes": [
+        "POST /api/mobile/v1/training/onboard/submit"
+      ],
+      "mounted": true
+    },
+    {
+      "pathname": "/api/mobile/v1/training/review",
+      "call_lines": 1,
+      "files": [
+        "miniprogram/miniprogram/pages/training/detail/detail.ts"
+      ],
+      "matched_routes": [
+        "POST /api/mobile/v1/training/review"
+      ],
+      "mounted": true
+    },
+    {
+      "pathname": "/api/mobile/v1/training/submit",
+      "call_lines": 2,
+      "files": [
+        "miniprogram/miniprogram/pages/training/form/form.ts",
+        "miniprogram/miniprogram/pages/training/inspect/inspect.ts"
+      ],
+      "matched_routes": [
+        "POST /api/mobile/v1/training/submit"
+      ],
+      "mounted": true
+    },
+    {
+      "pathname": "/api/mobile/v1/training/summary",
+      "call_lines": 2,
+      "files": [
+        "miniprogram/miniprogram/pages/training/home/home.ts",
+        "miniprogram/miniprogram/pages/training/towns/towns.ts"
+      ],
+      "matched_routes": [
+        "POST /api/mobile/v1/training/summary"
+      ],
+      "mounted": true
+    },
+    {
+      "pathname": "/api/mobile/v1/training/todos",
+      "call_lines": 2,
+      "files": [
+        "miniprogram/miniprogram/pages/training/home/home.ts",
+        "miniprogram/miniprogram/pages/training/todos/todos.ts"
+      ],
+      "matched_routes": [
+        "POST /api/mobile/v1/training/todos"
+      ],
+      "mounted": true
+    }
+  ],
+  "calls": [],
+  "endpoints": [],
+  "cutover_ready": true
+}

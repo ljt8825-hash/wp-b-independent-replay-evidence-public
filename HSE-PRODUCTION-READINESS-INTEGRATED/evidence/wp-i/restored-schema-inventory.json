@@ -1,0 +1,4363 @@
+{
+  "database": "test_prod_readiness_restore_20261228",
+  "current_user": "postgres",
+  "server_version": "PostgreSQL 17.10 on x86_64-windows, compiled by msvc-19.44.35227, 64-bit",
+  "tables": [
+    {
+      "table_name": "attachment_storage_gc_tasks",
+      "rls_enabled": false,
+      "columns": [
+        {
+          "table_name": "attachment_storage_gc_tasks",
+          "column_name": "id",
+          "data_type": "bigint",
+          "udt_name": "int8",
+          "is_nullable": "NO",
+          "column_default": "nextval('attachment_storage_gc_tasks_id_seq'::regclass)",
+          "character_maximum_length": null,
+          "numeric_precision": 64,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "attachment_storage_gc_tasks",
+          "column_name": "task_type",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "NO",
+          "column_default": "'compensate_delete'::character varying",
+          "character_maximum_length": 32,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "attachment_storage_gc_tasks",
+          "column_name": "bucket",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": 64,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "attachment_storage_gc_tasks",
+          "column_name": "object_key",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": 255,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "attachment_storage_gc_tasks",
+          "column_name": "attachment_id",
+          "data_type": "bigint",
+          "udt_name": "int8",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": 64,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "attachment_storage_gc_tasks",
+          "column_name": "reason",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "NO",
+          "column_default": "'unknown'::character varying",
+          "character_maximum_length": 64,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "attachment_storage_gc_tasks",
+          "column_name": "status",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "NO",
+          "column_default": "'pending'::character varying",
+          "character_maximum_length": 20,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "attachment_storage_gc_tasks",
+          "column_name": "attempts",
+          "data_type": "integer",
+          "udt_name": "int4",
+          "is_nullable": "NO",
+          "column_default": "0",
+          "character_maximum_length": null,
+          "numeric_precision": 32,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "attachment_storage_gc_tasks",
+          "column_name": "next_retry_at",
+          "data_type": "timestamp with time zone",
+          "udt_name": "timestamptz",
+          "is_nullable": "NO",
+          "column_default": "now()",
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "attachment_storage_gc_tasks",
+          "column_name": "locked_at",
+          "data_type": "timestamp with time zone",
+          "udt_name": "timestamptz",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "attachment_storage_gc_tasks",
+          "column_name": "locked_by",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 64,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "attachment_storage_gc_tasks",
+          "column_name": "last_error",
+          "data_type": "text",
+          "udt_name": "text",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "attachment_storage_gc_tasks",
+          "column_name": "created_at",
+          "data_type": "timestamp with time zone",
+          "udt_name": "timestamptz",
+          "is_nullable": "NO",
+          "column_default": "now()",
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "attachment_storage_gc_tasks",
+          "column_name": "updated_at",
+          "data_type": "timestamp with time zone",
+          "udt_name": "timestamptz",
+          "is_nullable": "NO",
+          "column_default": "now()",
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        }
+      ],
+      "indexes": [
+        {
+          "table_name": "attachment_storage_gc_tasks",
+          "index_name": "attachment_storage_gc_tasks_pkey",
+          "definition": "CREATE UNIQUE INDEX attachment_storage_gc_tasks_pkey ON public.attachment_storage_gc_tasks USING btree (id)"
+        },
+        {
+          "table_name": "attachment_storage_gc_tasks",
+          "index_name": "idx_attachment_storage_gc_tasks_attachment_id",
+          "definition": "CREATE INDEX idx_attachment_storage_gc_tasks_attachment_id ON public.attachment_storage_gc_tasks USING btree (attachment_id) WHERE (attachment_id IS NOT NULL)"
+        },
+        {
+          "table_name": "attachment_storage_gc_tasks",
+          "index_name": "idx_attachment_storage_gc_tasks_due",
+          "definition": "CREATE INDEX idx_attachment_storage_gc_tasks_due ON public.attachment_storage_gc_tasks USING btree (status, next_retry_at, id)"
+        },
+        {
+          "table_name": "attachment_storage_gc_tasks",
+          "index_name": "idx_attachment_storage_gc_tasks_lease",
+          "definition": "CREATE INDEX idx_attachment_storage_gc_tasks_lease ON public.attachment_storage_gc_tasks USING btree (status, locked_at) WHERE ((status)::text = 'processing'::text)"
+        },
+        {
+          "table_name": "attachment_storage_gc_tasks",
+          "index_name": "ux_attachment_storage_gc_tasks_active_object",
+          "definition": "CREATE UNIQUE INDEX ux_attachment_storage_gc_tasks_active_object ON public.attachment_storage_gc_tasks USING btree (bucket, object_key) WHERE ((status)::text = ANY (ARRAY[('pending'::character varying)::text, ('processing'::character varying)::text]))"
+        }
+      ],
+      "constraints": [
+        {
+          "constraint_name": "attachment_storage_gc_tasks_attachment_id_fkey",
+          "table_name": "attachment_storage_gc_tasks",
+          "constraint_type": "f",
+          "definition": "FOREIGN KEY (attachment_id) REFERENCES biz_attachments(id) ON DELETE SET NULL"
+        },
+        {
+          "constraint_name": "attachment_storage_gc_tasks_attempts_check",
+          "table_name": "attachment_storage_gc_tasks",
+          "constraint_type": "c",
+          "definition": "CHECK ((attempts >= 0))"
+        },
+        {
+          "constraint_name": "attachment_storage_gc_tasks_pkey",
+          "table_name": "attachment_storage_gc_tasks",
+          "constraint_type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "constraint_name": "attachment_storage_gc_tasks_status_check",
+          "table_name": "attachment_storage_gc_tasks",
+          "constraint_type": "c",
+          "definition": "CHECK (((status)::text = ANY (ARRAY[('pending'::character varying)::text, ('processing'::character varying)::text, ('done'::character varying)::text, ('dead'::character varying)::text])))"
+        },
+        {
+          "constraint_name": "attachment_storage_gc_tasks_task_type_check",
+          "table_name": "attachment_storage_gc_tasks",
+          "constraint_type": "c",
+          "definition": "CHECK (((task_type)::text = ANY (ARRAY[('compensate_upload'::character varying)::text, ('compensate_delete'::character varying)::text, ('gc_delete_failed'::character varying)::text])))"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "constraint_name": "attachment_storage_gc_tasks_attachment_id_fkey",
+          "table_name": "attachment_storage_gc_tasks",
+          "columns": "{attachment_id}",
+          "referenced_table": "biz_attachments",
+          "referenced_columns": "{id}",
+          "definition": "FOREIGN KEY (attachment_id) REFERENCES biz_attachments(id) ON DELETE SET NULL"
+        }
+      ]
+    },
+    {
+      "table_name": "biz_attachments",
+      "rls_enabled": false,
+      "columns": [
+        {
+          "table_name": "biz_attachments",
+          "column_name": "id",
+          "data_type": "bigint",
+          "udt_name": "int8",
+          "is_nullable": "NO",
+          "column_default": "nextval('biz_attachments_id_seq'::regclass)",
+          "character_maximum_length": null,
+          "numeric_precision": 64,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "biz_attachments",
+          "column_name": "biz_type",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 32,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "biz_attachments",
+          "column_name": "biz_id",
+          "data_type": "bigint",
+          "udt_name": "int8",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": 64,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "biz_attachments",
+          "column_name": "slot",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 32,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "biz_attachments",
+          "column_name": "sort_no",
+          "data_type": "integer",
+          "udt_name": "int4",
+          "is_nullable": "NO",
+          "column_default": "0",
+          "character_maximum_length": null,
+          "numeric_precision": 32,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "biz_attachments",
+          "column_name": "storage_provider",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "NO",
+          "column_default": "'cos'::character varying",
+          "character_maximum_length": 16,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "biz_attachments",
+          "column_name": "bucket",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": 64,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "biz_attachments",
+          "column_name": "object_key",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": 255,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "biz_attachments",
+          "column_name": "original_name",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 255,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "biz_attachments",
+          "column_name": "mime_type",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": 64,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "biz_attachments",
+          "column_name": "size_bytes",
+          "data_type": "bigint",
+          "udt_name": "int8",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": 64,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "biz_attachments",
+          "column_name": "sha256",
+          "data_type": "character",
+          "udt_name": "bpchar",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": 64,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "biz_attachments",
+          "column_name": "width",
+          "data_type": "integer",
+          "udt_name": "int4",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": 32,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "biz_attachments",
+          "column_name": "height",
+          "data_type": "integer",
+          "udt_name": "int4",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": 32,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "biz_attachments",
+          "column_name": "status",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "NO",
+          "column_default": "'staging'::character varying",
+          "character_maximum_length": 16,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "biz_attachments",
+          "column_name": "uploader_user_id",
+          "data_type": "integer",
+          "udt_name": "int4",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": 32,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "biz_attachments",
+          "column_name": "uploader_employee_id",
+          "data_type": "bigint",
+          "udt_name": "int8",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": 64,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "biz_attachments",
+          "column_name": "legacy_feishu_file_token",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 64,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "biz_attachments",
+          "column_name": "legacy_source_base",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 32,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "biz_attachments",
+          "column_name": "migration_batch_id",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 40,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "biz_attachments",
+          "column_name": "bound_at",
+          "data_type": "timestamp with time zone",
+          "udt_name": "timestamptz",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "biz_attachments",
+          "column_name": "created_at",
+          "data_type": "timestamp with time zone",
+          "udt_name": "timestamptz",
+          "is_nullable": "NO",
+          "column_default": "now()",
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "biz_attachments",
+          "column_name": "updated_at",
+          "data_type": "timestamp with time zone",
+          "udt_name": "timestamptz",
+          "is_nullable": "NO",
+          "column_default": "now()",
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        }
+      ],
+      "indexes": [
+        {
+          "table_name": "biz_attachments",
+          "index_name": "biz_attachments_object_key_key",
+          "definition": "CREATE UNIQUE INDEX biz_attachments_object_key_key ON public.biz_attachments USING btree (object_key)"
+        },
+        {
+          "table_name": "biz_attachments",
+          "index_name": "biz_attachments_pkey",
+          "definition": "CREATE UNIQUE INDEX biz_attachments_pkey ON public.biz_attachments USING btree (id)"
+        },
+        {
+          "table_name": "biz_attachments",
+          "index_name": "idx_biz_attachments_biz",
+          "definition": "CREATE INDEX idx_biz_attachments_biz ON public.biz_attachments USING btree (biz_type, biz_id) WHERE ((status)::text = 'bound'::text)"
+        },
+        {
+          "table_name": "biz_attachments",
+          "index_name": "idx_biz_attachments_orphan_scan",
+          "definition": "CREATE INDEX idx_biz_attachments_orphan_scan ON public.biz_attachments USING btree (status, created_at) WHERE ((status)::text = 'staging'::text)"
+        },
+        {
+          "table_name": "biz_attachments",
+          "index_name": "idx_biz_attachments_uploader",
+          "definition": "CREATE INDEX idx_biz_attachments_uploader ON public.biz_attachments USING btree (uploader_user_id, status)"
+        },
+        {
+          "table_name": "biz_attachments",
+          "index_name": "ux_biz_attachments_object_key",
+          "definition": "CREATE UNIQUE INDEX ux_biz_attachments_object_key ON public.biz_attachments USING btree (object_key)"
+        }
+      ],
+      "constraints": [
+        {
+          "constraint_name": "biz_attachments_biz_type_check",
+          "table_name": "biz_attachments",
+          "constraint_type": "c",
+          "definition": "CHECK (((biz_type IS NULL) OR ((biz_type)::text = ANY (ARRAY[('patrol'::character varying)::text, ('hazard'::character varying)::text, ('training_activity'::character varying)::text, ('employee_induction'::character varying)::text]))))"
+        },
+        {
+          "constraint_name": "biz_attachments_mime_type_check",
+          "table_name": "biz_attachments",
+          "constraint_type": "c",
+          "definition": "CHECK (((mime_type)::text = ANY (ARRAY[('image/jpeg'::character varying)::text, ('image/png'::character varying)::text])))"
+        },
+        {
+          "constraint_name": "biz_attachments_object_key_key",
+          "table_name": "biz_attachments",
+          "constraint_type": "u",
+          "definition": "UNIQUE (object_key)"
+        },
+        {
+          "constraint_name": "biz_attachments_pkey",
+          "table_name": "biz_attachments",
+          "constraint_type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "constraint_name": "biz_attachments_size_bytes_check",
+          "table_name": "biz_attachments",
+          "constraint_type": "c",
+          "definition": "CHECK ((size_bytes > 0))"
+        },
+        {
+          "constraint_name": "biz_attachments_status_check",
+          "table_name": "biz_attachments",
+          "constraint_type": "c",
+          "definition": "CHECK (((status)::text = ANY (ARRAY[('staging'::character varying)::text, ('bound'::character varying)::text, ('orphan'::character varying)::text, ('deleted'::character varying)::text])))"
+        },
+        {
+          "constraint_name": "biz_attachments_uploader_user_id_fkey",
+          "table_name": "biz_attachments",
+          "constraint_type": "f",
+          "definition": "FOREIGN KEY (uploader_user_id) REFERENCES users(id)"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "constraint_name": "biz_attachments_uploader_user_id_fkey",
+          "table_name": "biz_attachments",
+          "columns": "{uploader_user_id}",
+          "referenced_table": "users",
+          "referenced_columns": "{id}",
+          "definition": "FOREIGN KEY (uploader_user_id) REFERENCES users(id)"
+        }
+      ]
+    },
+    {
+      "table_name": "employee",
+      "rls_enabled": false,
+      "columns": [
+        {
+          "table_name": "employee",
+          "column_name": "id",
+          "data_type": "bigint",
+          "udt_name": "int8",
+          "is_nullable": "NO",
+          "column_default": "nextval('employee_id_seq'::regclass)",
+          "character_maximum_length": null,
+          "numeric_precision": 64,
+          "numeric_scale": 0
+        }
+      ],
+      "indexes": [
+        {
+          "table_name": "employee",
+          "index_name": "employee_pkey",
+          "definition": "CREATE UNIQUE INDEX employee_pkey ON public.employee USING btree (id)"
+        }
+      ],
+      "constraints": [
+        {
+          "constraint_name": "employee_pkey",
+          "table_name": "employee",
+          "constraint_type": "p",
+          "definition": "PRIMARY KEY (id)"
+        }
+      ],
+      "foreign_keys": []
+    },
+    {
+      "table_name": "employee_induction_records",
+      "rls_enabled": false,
+      "columns": [
+        {
+          "table_name": "employee_induction_records",
+          "column_name": "employee_id",
+          "data_type": "bigint",
+          "udt_name": "int8",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": 64,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "employee_induction_records",
+          "column_name": "employee_code_snapshot",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 50,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "employee_induction_records",
+          "column_name": "employee_name_snapshot",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 100,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "employee_induction_records",
+          "column_name": "dept_snapshot",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 100,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "employee_induction_records",
+          "column_name": "town",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 100,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "employee_induction_records",
+          "column_name": "team_snapshot",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 100,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "employee_induction_records",
+          "column_name": "job_snapshot",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 100,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "employee_induction_records",
+          "column_name": "completion_state",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "NO",
+          "column_default": "'completed'::character varying",
+          "character_maximum_length": 20,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "employee_induction_records",
+          "column_name": "completion_method",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": 32,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "employee_induction_records",
+          "column_name": "completion_method_label",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 50,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "employee_induction_records",
+          "column_name": "completed_date",
+          "data_type": "date",
+          "udt_name": "date",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "employee_induction_records",
+          "column_name": "source_activity_id",
+          "data_type": "bigint",
+          "udt_name": "int8",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": 64,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "employee_induction_records",
+          "column_name": "manual_operator_user_id",
+          "data_type": "integer",
+          "udt_name": "int4",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": 32,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "employee_induction_records",
+          "column_name": "manual_operator_name",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 100,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "employee_induction_records",
+          "column_name": "manual_at",
+          "data_type": "timestamp with time zone",
+          "udt_name": "timestamptz",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "employee_induction_records",
+          "column_name": "remark",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 200,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "employee_induction_records",
+          "column_name": "record_status",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "NO",
+          "column_default": "'active'::character varying",
+          "character_maximum_length": 16,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "employee_induction_records",
+          "column_name": "sync_revision",
+          "data_type": "bigint",
+          "udt_name": "int8",
+          "is_nullable": "NO",
+          "column_default": "1",
+          "character_maximum_length": null,
+          "numeric_precision": 64,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "employee_induction_records",
+          "column_name": "migration_batch_id",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 40,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "employee_induction_records",
+          "column_name": "created_at",
+          "data_type": "timestamp with time zone",
+          "udt_name": "timestamptz",
+          "is_nullable": "NO",
+          "column_default": "now()",
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "employee_induction_records",
+          "column_name": "updated_at",
+          "data_type": "timestamp with time zone",
+          "udt_name": "timestamptz",
+          "is_nullable": "NO",
+          "column_default": "now()",
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        }
+      ],
+      "indexes": [
+        {
+          "table_name": "employee_induction_records",
+          "index_name": "employee_induction_records_pkey",
+          "definition": "CREATE UNIQUE INDEX employee_induction_records_pkey ON public.employee_induction_records USING btree (employee_id)"
+        },
+        {
+          "table_name": "employee_induction_records",
+          "index_name": "idx_eir_source_activity",
+          "definition": "CREATE INDEX idx_eir_source_activity ON public.employee_induction_records USING btree (source_activity_id)"
+        },
+        {
+          "table_name": "employee_induction_records",
+          "index_name": "idx_eir_town",
+          "definition": "CREATE INDEX idx_eir_town ON public.employee_induction_records USING btree (town)"
+        }
+      ],
+      "constraints": [
+        {
+          "constraint_name": "employee_induction_records_completion_method_check",
+          "table_name": "employee_induction_records",
+          "constraint_type": "c",
+          "definition": "CHECK (((completion_method)::text = ANY (ARRAY[('review_approved'::character varying)::text, ('manual'::character varying)::text, ('migrated'::character varying)::text])))"
+        },
+        {
+          "constraint_name": "employee_induction_records_completion_state_check",
+          "table_name": "employee_induction_records",
+          "constraint_type": "c",
+          "definition": "CHECK (((completion_state)::text = 'completed'::text))"
+        },
+        {
+          "constraint_name": "employee_induction_records_employee_id_fkey",
+          "table_name": "employee_induction_records",
+          "constraint_type": "f",
+          "definition": "FOREIGN KEY (employee_id) REFERENCES employee(id)"
+        },
+        {
+          "constraint_name": "employee_induction_records_manual_operator_user_id_fkey",
+          "table_name": "employee_induction_records",
+          "constraint_type": "f",
+          "definition": "FOREIGN KEY (manual_operator_user_id) REFERENCES users(id)"
+        },
+        {
+          "constraint_name": "employee_induction_records_pkey",
+          "table_name": "employee_induction_records",
+          "constraint_type": "p",
+          "definition": "PRIMARY KEY (employee_id)"
+        },
+        {
+          "constraint_name": "employee_induction_records_record_status_check",
+          "table_name": "employee_induction_records",
+          "constraint_type": "c",
+          "definition": "CHECK (((record_status)::text = ANY (ARRAY[('active'::character varying)::text, ('voided'::character varying)::text])))"
+        },
+        {
+          "constraint_name": "employee_induction_records_source_activity_id_fkey",
+          "table_name": "employee_induction_records",
+          "constraint_type": "f",
+          "definition": "FOREIGN KEY (source_activity_id) REFERENCES training_activity_records(id)"
+        },
+        {
+          "constraint_name": "employee_induction_records_sync_revision_check",
+          "table_name": "employee_induction_records",
+          "constraint_type": "c",
+          "definition": "CHECK ((sync_revision >= 1))"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "constraint_name": "employee_induction_records_employee_id_fkey",
+          "table_name": "employee_induction_records",
+          "columns": "{employee_id}",
+          "referenced_table": "employee",
+          "referenced_columns": "{id}",
+          "definition": "FOREIGN KEY (employee_id) REFERENCES employee(id)"
+        },
+        {
+          "constraint_name": "employee_induction_records_manual_operator_user_id_fkey",
+          "table_name": "employee_induction_records",
+          "columns": "{manual_operator_user_id}",
+          "referenced_table": "users",
+          "referenced_columns": "{id}",
+          "definition": "FOREIGN KEY (manual_operator_user_id) REFERENCES users(id)"
+        },
+        {
+          "constraint_name": "employee_induction_records_source_activity_id_fkey",
+          "table_name": "employee_induction_records",
+          "columns": "{source_activity_id}",
+          "referenced_table": "training_activity_records",
+          "referenced_columns": "{id}",
+          "definition": "FOREIGN KEY (source_activity_id) REFERENCES training_activity_records(id)"
+        }
+      ]
+    },
+    {
+      "table_name": "external_record_map",
+      "rls_enabled": false,
+      "columns": [
+        {
+          "table_name": "external_record_map",
+          "column_name": "id",
+          "data_type": "bigint",
+          "udt_name": "int8",
+          "is_nullable": "NO",
+          "column_default": "nextval('external_record_map_id_seq'::regclass)",
+          "character_maximum_length": null,
+          "numeric_precision": 64,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "external_record_map",
+          "column_name": "biz_type",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": 32,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "external_record_map",
+          "column_name": "pg_table",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": 64,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "external_record_map",
+          "column_name": "pg_id",
+          "data_type": "bigint",
+          "udt_name": "int8",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": 64,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "external_record_map",
+          "column_name": "feishu_app_token",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": 32,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "external_record_map",
+          "column_name": "feishu_table_id",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": 32,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "external_record_map",
+          "column_name": "feishu_record_id",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 32,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "external_record_map",
+          "column_name": "last_synced_sync_revision",
+          "data_type": "bigint",
+          "udt_name": "int8",
+          "is_nullable": "NO",
+          "column_default": "0",
+          "character_maximum_length": null,
+          "numeric_precision": 64,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "external_record_map",
+          "column_name": "sync_hash",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 64,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "external_record_map",
+          "column_name": "sync_status",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "NO",
+          "column_default": "'pending'::character varying",
+          "character_maximum_length": 20,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "external_record_map",
+          "column_name": "attachment_sync_state",
+          "data_type": "jsonb",
+          "udt_name": "jsonb",
+          "is_nullable": "NO",
+          "column_default": "'{}'::jsonb",
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "external_record_map",
+          "column_name": "migration_batch_id",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 40,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "external_record_map",
+          "column_name": "last_error",
+          "data_type": "text",
+          "udt_name": "text",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "external_record_map",
+          "column_name": "created_at",
+          "data_type": "timestamp with time zone",
+          "udt_name": "timestamptz",
+          "is_nullable": "NO",
+          "column_default": "now()",
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "external_record_map",
+          "column_name": "updated_at",
+          "data_type": "timestamp with time zone",
+          "udt_name": "timestamptz",
+          "is_nullable": "NO",
+          "column_default": "now()",
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        }
+      ],
+      "indexes": [
+        {
+          "table_name": "external_record_map",
+          "index_name": "external_record_map_pkey",
+          "definition": "CREATE UNIQUE INDEX external_record_map_pkey ON public.external_record_map USING btree (id)"
+        },
+        {
+          "table_name": "external_record_map",
+          "index_name": "idx_external_record_map_batch",
+          "definition": "CREATE INDEX idx_external_record_map_batch ON public.external_record_map USING btree (migration_batch_id)"
+        },
+        {
+          "table_name": "external_record_map",
+          "index_name": "idx_external_record_map_pg",
+          "definition": "CREATE INDEX idx_external_record_map_pg ON public.external_record_map USING btree (pg_table, pg_id)"
+        },
+        {
+          "table_name": "external_record_map",
+          "index_name": "uq_external_map_pg_target",
+          "definition": "CREATE UNIQUE INDEX uq_external_map_pg_target ON public.external_record_map USING btree (biz_type, pg_table, pg_id, feishu_app_token, feishu_table_id)"
+        },
+        {
+          "table_name": "external_record_map",
+          "index_name": "ux_external_record_map_feishu_rec",
+          "definition": "CREATE UNIQUE INDEX ux_external_record_map_feishu_rec ON public.external_record_map USING btree (biz_type, feishu_app_token, feishu_table_id, feishu_record_id) WHERE (feishu_record_id IS NOT NULL)"
+        }
+      ],
+      "constraints": [
+        {
+          "constraint_name": "external_record_map_biz_type_check",
+          "table_name": "external_record_map",
+          "constraint_type": "c",
+          "definition": "CHECK (((biz_type)::text = ANY (ARRAY[('patrol'::character varying)::text, ('activity'::character varying)::text, ('hazard'::character varying)::text, ('induction_ledger'::character varying)::text])))"
+        },
+        {
+          "constraint_name": "external_record_map_pg_table_check",
+          "table_name": "external_record_map",
+          "constraint_type": "c",
+          "definition": "CHECK (((pg_table)::text = ANY (ARRAY[('grid_inspection_records'::character varying)::text, ('training_activity_records'::character varying)::text, ('hazards'::character varying)::text, ('employee_induction_records'::character varying)::text])))"
+        },
+        {
+          "constraint_name": "external_record_map_pkey",
+          "table_name": "external_record_map",
+          "constraint_type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "constraint_name": "external_record_map_sync_status_check",
+          "table_name": "external_record_map",
+          "constraint_type": "c",
+          "definition": "CHECK (((sync_status)::text = ANY (ARRAY[('synced'::character varying)::text, ('pending'::character varying)::text, ('error'::character varying)::text, ('manual_review'::character varying)::text])))"
+        },
+        {
+          "constraint_name": "uq_external_map_pg_target",
+          "table_name": "external_record_map",
+          "constraint_type": "u",
+          "definition": "UNIQUE (biz_type, pg_table, pg_id, feishu_app_token, feishu_table_id)"
+        }
+      ],
+      "foreign_keys": []
+    },
+    {
+      "table_name": "grid_inspection_records",
+      "rls_enabled": false,
+      "columns": [
+        {
+          "table_name": "grid_inspection_records",
+          "column_name": "id",
+          "data_type": "bigint",
+          "udt_name": "int8",
+          "is_nullable": "NO",
+          "column_default": "nextval('grid_inspection_records_id_seq'::regclass)",
+          "character_maximum_length": null,
+          "numeric_precision": 64,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "grid_inspection_records",
+          "column_name": "area_team",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 100,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "grid_inspection_records",
+          "column_name": "upload_time",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 64,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "grid_inspection_records",
+          "column_name": "inspection_date",
+          "data_type": "date",
+          "udt_name": "date",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "grid_inspection_records",
+          "column_name": "personnel_name",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 100,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "grid_inspection_records",
+          "column_name": "grid_level",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 50,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "grid_inspection_records",
+          "column_name": "position",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 100,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "grid_inspection_records",
+          "column_name": "violator_name",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 100,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "grid_inspection_records",
+          "column_name": "violator_gender",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 10,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "grid_inspection_records",
+          "column_name": "violator_age",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 20,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "grid_inspection_records",
+          "column_name": "vehicle_type",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 100,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "grid_inspection_records",
+          "column_name": "report_status",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 50,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "grid_inspection_records",
+          "column_name": "image_content",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 255,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "grid_inspection_records",
+          "column_name": "violation_behavior",
+          "data_type": "text",
+          "udt_name": "text",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "grid_inspection_records",
+          "column_name": "violation_type_result",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 255,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "grid_inspection_records",
+          "column_name": "need_rectification",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 50,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "grid_inspection_records",
+          "column_name": "rectifier",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 100,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "grid_inspection_records",
+          "column_name": "rectified_photo",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 255,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "grid_inspection_records",
+          "column_name": "schematic",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 255,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "grid_inspection_records",
+          "column_name": "created_at",
+          "data_type": "timestamp with time zone",
+          "udt_name": "timestamptz",
+          "is_nullable": "NO",
+          "column_default": "now()",
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "grid_inspection_records",
+          "column_name": "updated_at",
+          "data_type": "timestamp with time zone",
+          "udt_name": "timestamptz",
+          "is_nullable": "NO",
+          "column_default": "now()",
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "grid_inspection_records",
+          "column_name": "is_deleted",
+          "data_type": "boolean",
+          "udt_name": "bool",
+          "is_nullable": "NO",
+          "column_default": "false",
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "grid_inspection_records",
+          "column_name": "client_request_id",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 64,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "grid_inspection_records",
+          "column_name": "submitter_user_id",
+          "data_type": "integer",
+          "udt_name": "int4",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": 32,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "grid_inspection_records",
+          "column_name": "submitter_employee_id",
+          "data_type": "bigint",
+          "udt_name": "int8",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": 64,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "grid_inspection_records",
+          "column_name": "submitter_name",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 100,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "grid_inspection_records",
+          "column_name": "town",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 64,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "grid_inspection_records",
+          "column_name": "department",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 100,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "grid_inspection_records",
+          "column_name": "status",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "NO",
+          "column_default": "'submitted'::character varying",
+          "character_maximum_length": 24,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "grid_inspection_records",
+          "column_name": "hazard_id",
+          "data_type": "bigint",
+          "udt_name": "int8",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": 64,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "grid_inspection_records",
+          "column_name": "photos",
+          "data_type": "jsonb",
+          "udt_name": "jsonb",
+          "is_nullable": "NO",
+          "column_default": "'[]'::jsonb",
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "grid_inspection_records",
+          "column_name": "payload",
+          "data_type": "jsonb",
+          "udt_name": "jsonb",
+          "is_nullable": "NO",
+          "column_default": "'{}'::jsonb",
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "grid_inspection_records",
+          "column_name": "deleted_at",
+          "data_type": "timestamp with time zone",
+          "udt_name": "timestamptz",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        }
+      ],
+      "indexes": [
+        {
+          "table_name": "grid_inspection_records",
+          "index_name": "grid_inspection_records_pkey",
+          "definition": "CREATE UNIQUE INDEX grid_inspection_records_pkey ON public.grid_inspection_records USING btree (id)"
+        },
+        {
+          "table_name": "grid_inspection_records",
+          "index_name": "idx_gir_submitter",
+          "definition": "CREATE INDEX idx_gir_submitter ON public.grid_inspection_records USING btree (submitter_employee_id)"
+        },
+        {
+          "table_name": "grid_inspection_records",
+          "index_name": "idx_gir_town",
+          "definition": "CREATE INDEX idx_gir_town ON public.grid_inspection_records USING btree (town)"
+        },
+        {
+          "table_name": "grid_inspection_records",
+          "index_name": "ux_gir_client_request_id",
+          "definition": "CREATE UNIQUE INDEX ux_gir_client_request_id ON public.grid_inspection_records USING btree (client_request_id) WHERE (client_request_id IS NOT NULL)"
+        }
+      ],
+      "constraints": [
+        {
+          "constraint_name": "grid_inspection_records_pkey",
+          "table_name": "grid_inspection_records",
+          "constraint_type": "p",
+          "definition": "PRIMARY KEY (id)"
+        }
+      ],
+      "foreign_keys": []
+    },
+    {
+      "table_name": "hazards",
+      "rls_enabled": false,
+      "columns": [
+        {
+          "table_name": "hazards",
+          "column_name": "id",
+          "data_type": "bigint",
+          "udt_name": "int8",
+          "is_nullable": "NO",
+          "column_default": "nextval('hazards_id_seq'::regclass)",
+          "character_maximum_length": null,
+          "numeric_precision": 64,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "hazards",
+          "column_name": "no",
+          "data_type": "integer",
+          "udt_name": "int4",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": 32,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "hazards",
+          "column_name": "hazard_date",
+          "data_type": "date",
+          "udt_name": "date",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "hazards",
+          "column_name": "township",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 64,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "hazards",
+          "column_name": "category",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 64,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "hazards",
+          "column_name": "level",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": "'一般'::character varying",
+          "character_maximum_length": 16,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "hazards",
+          "column_name": "description",
+          "data_type": "text",
+          "udt_name": "text",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "hazards",
+          "column_name": "location",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 128,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "hazards",
+          "column_name": "measure",
+          "data_type": "text",
+          "udt_name": "text",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "hazards",
+          "column_name": "deadline",
+          "data_type": "date",
+          "udt_name": "date",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "hazards",
+          "column_name": "checker",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 128,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "hazards",
+          "column_name": "responsible_dept",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 64,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "hazards",
+          "column_name": "fixer",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 64,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "hazards",
+          "column_name": "fix_date",
+          "data_type": "date",
+          "udt_name": "date",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "hazards",
+          "column_name": "status",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": "'未完成'::character varying",
+          "character_maximum_length": 24,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "hazards",
+          "column_name": "verify_user",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 64,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "hazards",
+          "column_name": "verify_date",
+          "data_type": "date",
+          "udt_name": "date",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "hazards",
+          "column_name": "remark",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 512,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "hazards",
+          "column_name": "created_at",
+          "data_type": "timestamp with time zone",
+          "udt_name": "timestamptz",
+          "is_nullable": "NO",
+          "column_default": "now()",
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "hazards",
+          "column_name": "updated_at",
+          "data_type": "timestamp with time zone",
+          "udt_name": "timestamptz",
+          "is_nullable": "NO",
+          "column_default": "now()",
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "hazards",
+          "column_name": "is_deleted",
+          "data_type": "boolean",
+          "udt_name": "bool",
+          "is_nullable": "NO",
+          "column_default": "false",
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "hazards",
+          "column_name": "client_request_id",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 64,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "hazards",
+          "column_name": "source",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 24,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "hazards",
+          "column_name": "submitter_user_id",
+          "data_type": "integer",
+          "udt_name": "int4",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": 32,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "hazards",
+          "column_name": "submitter_employee_id",
+          "data_type": "bigint",
+          "udt_name": "int8",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": 64,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "hazards",
+          "column_name": "submitter_name",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 100,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "hazards",
+          "column_name": "submitter_dept",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 100,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "hazards",
+          "column_name": "assigned_to_employee_id",
+          "data_type": "bigint",
+          "udt_name": "int8",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": 64,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "hazards",
+          "column_name": "assigned_by_employee_id",
+          "data_type": "bigint",
+          "udt_name": "int8",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": 64,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "hazards",
+          "column_name": "assign_note",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 500,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "hazards",
+          "column_name": "assigned_at",
+          "data_type": "timestamp with time zone",
+          "udt_name": "timestamptz",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "hazards",
+          "column_name": "rectify_note",
+          "data_type": "text",
+          "udt_name": "text",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "hazards",
+          "column_name": "rectify_photos",
+          "data_type": "jsonb",
+          "udt_name": "jsonb",
+          "is_nullable": "NO",
+          "column_default": "'[]'::jsonb",
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "hazards",
+          "column_name": "rectified_at",
+          "data_type": "timestamp with time zone",
+          "udt_name": "timestamptz",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "hazards",
+          "column_name": "review_note",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 500,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "hazards",
+          "column_name": "review_result",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 24,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "hazards",
+          "column_name": "reviewer_employee_id",
+          "data_type": "bigint",
+          "udt_name": "int8",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": 64,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "hazards",
+          "column_name": "reviewed_at",
+          "data_type": "timestamp with time zone",
+          "udt_name": "timestamptz",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "hazards",
+          "column_name": "patrol_record_id",
+          "data_type": "bigint",
+          "udt_name": "int8",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": 64,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "hazards",
+          "column_name": "ai_fill",
+          "data_type": "jsonb",
+          "udt_name": "jsonb",
+          "is_nullable": "NO",
+          "column_default": "'{}'::jsonb",
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "hazards",
+          "column_name": "deleted_at",
+          "data_type": "timestamp with time zone",
+          "udt_name": "timestamptz",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        }
+      ],
+      "indexes": [
+        {
+          "table_name": "hazards",
+          "index_name": "hazards_pkey",
+          "definition": "CREATE UNIQUE INDEX hazards_pkey ON public.hazards USING btree (id)"
+        },
+        {
+          "table_name": "hazards",
+          "index_name": "idx_hazards_assignee",
+          "definition": "CREATE INDEX idx_hazards_assignee ON public.hazards USING btree (assigned_to_employee_id)"
+        },
+        {
+          "table_name": "hazards",
+          "index_name": "idx_hazards_submitter",
+          "definition": "CREATE INDEX idx_hazards_submitter ON public.hazards USING btree (submitter_employee_id)"
+        },
+        {
+          "table_name": "hazards",
+          "index_name": "idx_hazards_township",
+          "definition": "CREATE INDEX idx_hazards_township ON public.hazards USING btree (township)"
+        },
+        {
+          "table_name": "hazards",
+          "index_name": "ux_hazards_client_request_id",
+          "definition": "CREATE UNIQUE INDEX ux_hazards_client_request_id ON public.hazards USING btree (client_request_id) WHERE (client_request_id IS NOT NULL)"
+        }
+      ],
+      "constraints": [
+        {
+          "constraint_name": "hazards_pkey",
+          "table_name": "hazards",
+          "constraint_type": "p",
+          "definition": "PRIMARY KEY (id)"
+        }
+      ],
+      "foreign_keys": []
+    },
+    {
+      "table_name": "legacy_migration_batches",
+      "rls_enabled": false,
+      "columns": [
+        {
+          "table_name": "legacy_migration_batches",
+          "column_name": "batch_id",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": 64,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "legacy_migration_batches",
+          "column_name": "source_file",
+          "data_type": "text",
+          "udt_name": "text",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "legacy_migration_batches",
+          "column_name": "source_sha256",
+          "data_type": "character",
+          "udt_name": "bpchar",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": 64,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "legacy_migration_batches",
+          "column_name": "dry_run",
+          "data_type": "boolean",
+          "udt_name": "bool",
+          "is_nullable": "NO",
+          "column_default": "false",
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "legacy_migration_batches",
+          "column_name": "status",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "NO",
+          "column_default": "'running'::character varying",
+          "character_maximum_length": 24,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "legacy_migration_batches",
+          "column_name": "total_lines",
+          "data_type": "integer",
+          "udt_name": "int4",
+          "is_nullable": "NO",
+          "column_default": "0",
+          "character_maximum_length": null,
+          "numeric_precision": 32,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "legacy_migration_batches",
+          "column_name": "processed_lines",
+          "data_type": "integer",
+          "udt_name": "int4",
+          "is_nullable": "NO",
+          "column_default": "0",
+          "character_maximum_length": null,
+          "numeric_precision": 32,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "legacy_migration_batches",
+          "column_name": "staged_count",
+          "data_type": "integer",
+          "udt_name": "int4",
+          "is_nullable": "NO",
+          "column_default": "0",
+          "character_maximum_length": null,
+          "numeric_precision": 32,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "legacy_migration_batches",
+          "column_name": "orphan_count",
+          "data_type": "integer",
+          "udt_name": "int4",
+          "is_nullable": "NO",
+          "column_default": "0",
+          "character_maximum_length": null,
+          "numeric_precision": 32,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "legacy_migration_batches",
+          "column_name": "failed_count",
+          "data_type": "integer",
+          "udt_name": "int4",
+          "is_nullable": "NO",
+          "column_default": "0",
+          "character_maximum_length": null,
+          "numeric_precision": 32,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "legacy_migration_batches",
+          "column_name": "checkpoint_line",
+          "data_type": "integer",
+          "udt_name": "int4",
+          "is_nullable": "NO",
+          "column_default": "0",
+          "character_maximum_length": null,
+          "numeric_precision": 32,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "legacy_migration_batches",
+          "column_name": "last_error",
+          "data_type": "text",
+          "udt_name": "text",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "legacy_migration_batches",
+          "column_name": "started_at",
+          "data_type": "timestamp with time zone",
+          "udt_name": "timestamptz",
+          "is_nullable": "NO",
+          "column_default": "now()",
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "legacy_migration_batches",
+          "column_name": "updated_at",
+          "data_type": "timestamp with time zone",
+          "udt_name": "timestamptz",
+          "is_nullable": "NO",
+          "column_default": "now()",
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "legacy_migration_batches",
+          "column_name": "completed_at",
+          "data_type": "timestamp with time zone",
+          "udt_name": "timestamptz",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        }
+      ],
+      "indexes": [
+        {
+          "table_name": "legacy_migration_batches",
+          "index_name": "legacy_migration_batches_pkey",
+          "definition": "CREATE UNIQUE INDEX legacy_migration_batches_pkey ON public.legacy_migration_batches USING btree (batch_id)"
+        }
+      ],
+      "constraints": [
+        {
+          "constraint_name": "legacy_migration_batches_pkey",
+          "table_name": "legacy_migration_batches",
+          "constraint_type": "p",
+          "definition": "PRIMARY KEY (batch_id)"
+        },
+        {
+          "constraint_name": "legacy_migration_batches_status_check",
+          "table_name": "legacy_migration_batches",
+          "constraint_type": "c",
+          "definition": "CHECK (((status)::text = ANY (ARRAY[('running'::character varying)::text, ('completed'::character varying)::text, ('completed_with_errors'::character varying)::text, ('failed'::character varying)::text])))"
+        }
+      ],
+      "foreign_keys": []
+    },
+    {
+      "table_name": "legacy_migration_failures",
+      "rls_enabled": false,
+      "columns": [
+        {
+          "table_name": "legacy_migration_failures",
+          "column_name": "id",
+          "data_type": "bigint",
+          "udt_name": "int8",
+          "is_nullable": "NO",
+          "column_default": "nextval('legacy_migration_failures_id_seq'::regclass)",
+          "character_maximum_length": null,
+          "numeric_precision": 64,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "legacy_migration_failures",
+          "column_name": "batch_id",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": 64,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "legacy_migration_failures",
+          "column_name": "line_no",
+          "data_type": "integer",
+          "udt_name": "int4",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": 32,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "legacy_migration_failures",
+          "column_name": "entity",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 32,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "legacy_migration_failures",
+          "column_name": "legacy_id",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 128,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "legacy_migration_failures",
+          "column_name": "error_code",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": 64,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "legacy_migration_failures",
+          "column_name": "error_message",
+          "data_type": "text",
+          "udt_name": "text",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "legacy_migration_failures",
+          "column_name": "raw_sha256",
+          "data_type": "character",
+          "udt_name": "bpchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 64,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "legacy_migration_failures",
+          "column_name": "created_at",
+          "data_type": "timestamp with time zone",
+          "udt_name": "timestamptz",
+          "is_nullable": "NO",
+          "column_default": "now()",
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        }
+      ],
+      "indexes": [
+        {
+          "table_name": "legacy_migration_failures",
+          "index_name": "idx_legacy_migration_failures_code",
+          "definition": "CREATE INDEX idx_legacy_migration_failures_code ON public.legacy_migration_failures USING btree (error_code)"
+        },
+        {
+          "table_name": "legacy_migration_failures",
+          "index_name": "legacy_migration_failures_pkey",
+          "definition": "CREATE UNIQUE INDEX legacy_migration_failures_pkey ON public.legacy_migration_failures USING btree (id)"
+        },
+        {
+          "table_name": "legacy_migration_failures",
+          "index_name": "uq_legacy_migration_failure_batch_line",
+          "definition": "CREATE UNIQUE INDEX uq_legacy_migration_failure_batch_line ON public.legacy_migration_failures USING btree (batch_id, line_no)"
+        }
+      ],
+      "constraints": [
+        {
+          "constraint_name": "legacy_migration_failures_batch_id_fkey",
+          "table_name": "legacy_migration_failures",
+          "constraint_type": "f",
+          "definition": "FOREIGN KEY (batch_id) REFERENCES legacy_migration_batches(batch_id)"
+        },
+        {
+          "constraint_name": "legacy_migration_failures_pkey",
+          "table_name": "legacy_migration_failures",
+          "constraint_type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "constraint_name": "uq_legacy_migration_failure_batch_line",
+          "table_name": "legacy_migration_failures",
+          "constraint_type": "u",
+          "definition": "UNIQUE (batch_id, line_no)"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "constraint_name": "legacy_migration_failures_batch_id_fkey",
+          "table_name": "legacy_migration_failures",
+          "columns": "{batch_id}",
+          "referenced_table": "legacy_migration_batches",
+          "referenced_columns": "{batch_id}",
+          "definition": "FOREIGN KEY (batch_id) REFERENCES legacy_migration_batches(batch_id)"
+        }
+      ]
+    },
+    {
+      "table_name": "legacy_migration_records",
+      "rls_enabled": false,
+      "columns": [
+        {
+          "table_name": "legacy_migration_records",
+          "column_name": "id",
+          "data_type": "bigint",
+          "udt_name": "int8",
+          "is_nullable": "NO",
+          "column_default": "nextval('legacy_migration_records_id_seq'::regclass)",
+          "character_maximum_length": null,
+          "numeric_precision": 64,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "legacy_migration_records",
+          "column_name": "batch_id",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": 64,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "legacy_migration_records",
+          "column_name": "source",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": 32,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "legacy_migration_records",
+          "column_name": "entity",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": 32,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "legacy_migration_records",
+          "column_name": "legacy_id",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": 128,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "legacy_migration_records",
+          "column_name": "legacy_parent_id",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 128,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "legacy_migration_records",
+          "column_name": "normalized",
+          "data_type": "jsonb",
+          "udt_name": "jsonb",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "legacy_migration_records",
+          "column_name": "payload_sha256",
+          "data_type": "character",
+          "udt_name": "bpchar",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": 64,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "legacy_migration_records",
+          "column_name": "target_table",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 64,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "legacy_migration_records",
+          "column_name": "target_pg_id",
+          "data_type": "bigint",
+          "udt_name": "int8",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": 64,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "legacy_migration_records",
+          "column_name": "status",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "NO",
+          "column_default": "'staged'::character varying",
+          "character_maximum_length": 16,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "legacy_migration_records",
+          "column_name": "first_seen_line",
+          "data_type": "integer",
+          "udt_name": "int4",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": 32,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "legacy_migration_records",
+          "column_name": "created_at",
+          "data_type": "timestamp with time zone",
+          "udt_name": "timestamptz",
+          "is_nullable": "NO",
+          "column_default": "now()",
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "legacy_migration_records",
+          "column_name": "updated_at",
+          "data_type": "timestamp with time zone",
+          "udt_name": "timestamptz",
+          "is_nullable": "NO",
+          "column_default": "now()",
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        }
+      ],
+      "indexes": [
+        {
+          "table_name": "legacy_migration_records",
+          "index_name": "idx_legacy_migration_records_batch",
+          "definition": "CREATE INDEX idx_legacy_migration_records_batch ON public.legacy_migration_records USING btree (batch_id)"
+        },
+        {
+          "table_name": "legacy_migration_records",
+          "index_name": "idx_legacy_migration_records_entity_status",
+          "definition": "CREATE INDEX idx_legacy_migration_records_entity_status ON public.legacy_migration_records USING btree (source, entity, status)"
+        },
+        {
+          "table_name": "legacy_migration_records",
+          "index_name": "idx_legacy_migration_records_parent",
+          "definition": "CREATE INDEX idx_legacy_migration_records_parent ON public.legacy_migration_records USING btree (source, legacy_parent_id) WHERE (legacy_parent_id IS NOT NULL)"
+        },
+        {
+          "table_name": "legacy_migration_records",
+          "index_name": "legacy_migration_records_pkey",
+          "definition": "CREATE UNIQUE INDEX legacy_migration_records_pkey ON public.legacy_migration_records USING btree (id)"
+        },
+        {
+          "table_name": "legacy_migration_records",
+          "index_name": "uq_legacy_migration_source_entity_id",
+          "definition": "CREATE UNIQUE INDEX uq_legacy_migration_source_entity_id ON public.legacy_migration_records USING btree (source, entity, legacy_id)"
+        }
+      ],
+      "constraints": [
+        {
+          "constraint_name": "legacy_migration_records_batch_id_fkey",
+          "table_name": "legacy_migration_records",
+          "constraint_type": "f",
+          "definition": "FOREIGN KEY (batch_id) REFERENCES legacy_migration_batches(batch_id)"
+        },
+        {
+          "constraint_name": "legacy_migration_records_pkey",
+          "table_name": "legacy_migration_records",
+          "constraint_type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "constraint_name": "legacy_migration_records_status_check",
+          "table_name": "legacy_migration_records",
+          "constraint_type": "c",
+          "definition": "CHECK (((status)::text = ANY (ARRAY[('staged'::character varying)::text, ('mapped'::character varying)::text, ('orphan'::character varying)::text])))"
+        },
+        {
+          "constraint_name": "uq_legacy_migration_source_entity_id",
+          "table_name": "legacy_migration_records",
+          "constraint_type": "u",
+          "definition": "UNIQUE (source, entity, legacy_id)"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "constraint_name": "legacy_migration_records_batch_id_fkey",
+          "table_name": "legacy_migration_records",
+          "columns": "{batch_id}",
+          "referenced_table": "legacy_migration_batches",
+          "referenced_columns": "{batch_id}",
+          "definition": "FOREIGN KEY (batch_id) REFERENCES legacy_migration_batches(batch_id)"
+        }
+      ]
+    },
+    {
+      "table_name": "migration_010_created_objects",
+      "rls_enabled": false,
+      "columns": [
+        {
+          "table_name": "migration_010_created_objects",
+          "column_name": "object_type",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": 16,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "migration_010_created_objects",
+          "column_name": "object_name",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": 160,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "migration_010_created_objects",
+          "column_name": "created_at",
+          "data_type": "timestamp with time zone",
+          "udt_name": "timestamptz",
+          "is_nullable": "NO",
+          "column_default": "now()",
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        }
+      ],
+      "indexes": [
+        {
+          "table_name": "migration_010_created_objects",
+          "index_name": "migration_010_created_objects_pkey",
+          "definition": "CREATE UNIQUE INDEX migration_010_created_objects_pkey ON public.migration_010_created_objects USING btree (object_type, object_name)"
+        }
+      ],
+      "constraints": [
+        {
+          "constraint_name": "migration_010_created_objects_object_type_check",
+          "table_name": "migration_010_created_objects",
+          "constraint_type": "c",
+          "definition": "CHECK (((object_type)::text = ANY (ARRAY[('column'::character varying)::text, ('index'::character varying)::text, ('table'::character varying)::text])))"
+        },
+        {
+          "constraint_name": "migration_010_created_objects_pkey",
+          "table_name": "migration_010_created_objects",
+          "constraint_type": "p",
+          "definition": "PRIMARY KEY (object_type, object_name)"
+        }
+      ],
+      "foreign_keys": []
+    },
+    {
+      "table_name": "mobile_dispatch_tasks",
+      "rls_enabled": false,
+      "columns": [
+        {
+          "table_name": "mobile_dispatch_tasks",
+          "column_name": "id",
+          "data_type": "bigint",
+          "udt_name": "int8",
+          "is_nullable": "NO",
+          "column_default": "nextval('mobile_dispatch_tasks_id_seq'::regclass)",
+          "character_maximum_length": null,
+          "numeric_precision": 64,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "mobile_dispatch_tasks",
+          "column_name": "record_type",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": 16,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "mobile_dispatch_tasks",
+          "column_name": "record_id",
+          "data_type": "bigint",
+          "udt_name": "int8",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": 64,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "mobile_dispatch_tasks",
+          "column_name": "title",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 200,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "mobile_dispatch_tasks",
+          "column_name": "description",
+          "data_type": "text",
+          "udt_name": "text",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "mobile_dispatch_tasks",
+          "column_name": "assigner_employee_id",
+          "data_type": "bigint",
+          "udt_name": "int8",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": 64,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "mobile_dispatch_tasks",
+          "column_name": "assigner_name",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 100,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "mobile_dispatch_tasks",
+          "column_name": "assignee_employee_id",
+          "data_type": "bigint",
+          "udt_name": "int8",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": 64,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "mobile_dispatch_tasks",
+          "column_name": "assignee_name",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 100,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "mobile_dispatch_tasks",
+          "column_name": "town",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 64,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "mobile_dispatch_tasks",
+          "column_name": "status",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "NO",
+          "column_default": "'pending'::character varying",
+          "character_maximum_length": 16,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "mobile_dispatch_tasks",
+          "column_name": "note",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 500,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "mobile_dispatch_tasks",
+          "column_name": "complete_note",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 500,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "mobile_dispatch_tasks",
+          "column_name": "due_date",
+          "data_type": "date",
+          "udt_name": "date",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "mobile_dispatch_tasks",
+          "column_name": "client_request_id",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 64,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "mobile_dispatch_tasks",
+          "column_name": "completed_at",
+          "data_type": "timestamp with time zone",
+          "udt_name": "timestamptz",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "mobile_dispatch_tasks",
+          "column_name": "created_at",
+          "data_type": "timestamp with time zone",
+          "udt_name": "timestamptz",
+          "is_nullable": "NO",
+          "column_default": "now()",
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "mobile_dispatch_tasks",
+          "column_name": "updated_at",
+          "data_type": "timestamp with time zone",
+          "udt_name": "timestamptz",
+          "is_nullable": "NO",
+          "column_default": "now()",
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        }
+      ],
+      "indexes": [
+        {
+          "table_name": "mobile_dispatch_tasks",
+          "index_name": "idx_mobile_dispatch_assignee",
+          "definition": "CREATE INDEX idx_mobile_dispatch_assignee ON public.mobile_dispatch_tasks USING btree (assignee_employee_id, status)"
+        },
+        {
+          "table_name": "mobile_dispatch_tasks",
+          "index_name": "idx_mobile_dispatch_assigner",
+          "definition": "CREATE INDEX idx_mobile_dispatch_assigner ON public.mobile_dispatch_tasks USING btree (assigner_employee_id, status)"
+        },
+        {
+          "table_name": "mobile_dispatch_tasks",
+          "index_name": "idx_mobile_dispatch_record",
+          "definition": "CREATE INDEX idx_mobile_dispatch_record ON public.mobile_dispatch_tasks USING btree (record_type, record_id)"
+        },
+        {
+          "table_name": "mobile_dispatch_tasks",
+          "index_name": "mobile_dispatch_tasks_pkey",
+          "definition": "CREATE UNIQUE INDEX mobile_dispatch_tasks_pkey ON public.mobile_dispatch_tasks USING btree (id)"
+        },
+        {
+          "table_name": "mobile_dispatch_tasks",
+          "index_name": "ux_mobile_dispatch_client_request_id",
+          "definition": "CREATE UNIQUE INDEX ux_mobile_dispatch_client_request_id ON public.mobile_dispatch_tasks USING btree (client_request_id) WHERE (client_request_id IS NOT NULL)"
+        }
+      ],
+      "constraints": [
+        {
+          "constraint_name": "mobile_dispatch_tasks_pkey",
+          "table_name": "mobile_dispatch_tasks",
+          "constraint_type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "constraint_name": "mobile_dispatch_tasks_record_type_check",
+          "table_name": "mobile_dispatch_tasks",
+          "constraint_type": "c",
+          "definition": "CHECK (((record_type)::text = ANY (ARRAY[('patrol'::character varying)::text, ('hazard'::character varying)::text])))"
+        },
+        {
+          "constraint_name": "mobile_dispatch_tasks_status_check",
+          "table_name": "mobile_dispatch_tasks",
+          "constraint_type": "c",
+          "definition": "CHECK (((status)::text = ANY (ARRAY[('pending'::character varying)::text, ('done'::character varying)::text])))"
+        }
+      ],
+      "foreign_keys": []
+    },
+    {
+      "table_name": "pg_sync_outbox",
+      "rls_enabled": false,
+      "columns": [
+        {
+          "table_name": "pg_sync_outbox",
+          "column_name": "id",
+          "data_type": "bigint",
+          "udt_name": "int8",
+          "is_nullable": "NO",
+          "column_default": "nextval('pg_sync_outbox_id_seq'::regclass)",
+          "character_maximum_length": null,
+          "numeric_precision": 64,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "pg_sync_outbox",
+          "column_name": "aggregate_type",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": 32,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "pg_sync_outbox",
+          "column_name": "aggregate_id",
+          "data_type": "bigint",
+          "udt_name": "int8",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": 64,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "pg_sync_outbox",
+          "column_name": "sync_revision",
+          "data_type": "bigint",
+          "udt_name": "int8",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": 64,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "pg_sync_outbox",
+          "column_name": "event_type",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "NO",
+          "column_default": "'upsert'::character varying",
+          "character_maximum_length": 16,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "pg_sync_outbox",
+          "column_name": "status",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "NO",
+          "column_default": "'pending'::character varying",
+          "character_maximum_length": 20,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "pg_sync_outbox",
+          "column_name": "attempts",
+          "data_type": "integer",
+          "udt_name": "int4",
+          "is_nullable": "NO",
+          "column_default": "0",
+          "character_maximum_length": null,
+          "numeric_precision": 32,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "pg_sync_outbox",
+          "column_name": "reclaim_count",
+          "data_type": "integer",
+          "udt_name": "int4",
+          "is_nullable": "NO",
+          "column_default": "0",
+          "character_maximum_length": null,
+          "numeric_precision": 32,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "pg_sync_outbox",
+          "column_name": "next_retry_at",
+          "data_type": "timestamp with time zone",
+          "udt_name": "timestamptz",
+          "is_nullable": "NO",
+          "column_default": "now()",
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "pg_sync_outbox",
+          "column_name": "locked_at",
+          "data_type": "timestamp with time zone",
+          "udt_name": "timestamptz",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "pg_sync_outbox",
+          "column_name": "locked_by",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 64,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "pg_sync_outbox",
+          "column_name": "payload",
+          "data_type": "jsonb",
+          "udt_name": "jsonb",
+          "is_nullable": "NO",
+          "column_default": "'{}'::jsonb",
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "pg_sync_outbox",
+          "column_name": "last_error",
+          "data_type": "text",
+          "udt_name": "text",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "pg_sync_outbox",
+          "column_name": "created_at",
+          "data_type": "timestamp with time zone",
+          "udt_name": "timestamptz",
+          "is_nullable": "NO",
+          "column_default": "now()",
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "pg_sync_outbox",
+          "column_name": "processed_at",
+          "data_type": "timestamp with time zone",
+          "udt_name": "timestamptz",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        }
+      ],
+      "indexes": [
+        {
+          "table_name": "pg_sync_outbox",
+          "index_name": "idx_pg_sync_outbox_agg_rev",
+          "definition": "CREATE INDEX idx_pg_sync_outbox_agg_rev ON public.pg_sync_outbox USING btree (aggregate_type, aggregate_id, sync_revision DESC)"
+        },
+        {
+          "table_name": "pg_sync_outbox",
+          "index_name": "idx_pg_sync_outbox_lease",
+          "definition": "CREATE INDEX idx_pg_sync_outbox_lease ON public.pg_sync_outbox USING btree (status, locked_at) WHERE ((status)::text = 'processing'::text)"
+        },
+        {
+          "table_name": "pg_sync_outbox",
+          "index_name": "idx_pg_sync_outbox_status_retry",
+          "definition": "CREATE INDEX idx_pg_sync_outbox_status_retry ON public.pg_sync_outbox USING btree (status, next_retry_at)"
+        },
+        {
+          "table_name": "pg_sync_outbox",
+          "index_name": "pg_sync_outbox_pkey",
+          "definition": "CREATE UNIQUE INDEX pg_sync_outbox_pkey ON public.pg_sync_outbox USING btree (id)"
+        },
+        {
+          "table_name": "pg_sync_outbox",
+          "index_name": "ux_pg_sync_outbox_active_dedup",
+          "definition": "CREATE UNIQUE INDEX ux_pg_sync_outbox_active_dedup ON public.pg_sync_outbox USING btree (aggregate_type, aggregate_id, sync_revision, event_type) WHERE ((status)::text = ANY (ARRAY[('pending'::character varying)::text, ('processing'::character varying)::text, ('retry_wait'::character varying)::text]))"
+        }
+      ],
+      "constraints": [
+        {
+          "constraint_name": "pg_sync_outbox_aggregate_type_check",
+          "table_name": "pg_sync_outbox",
+          "constraint_type": "c",
+          "definition": "CHECK (((aggregate_type)::text = ANY (ARRAY[('patrol'::character varying)::text, ('activity'::character varying)::text, ('hazard'::character varying)::text, ('induction_ledger'::character varying)::text])))"
+        },
+        {
+          "constraint_name": "pg_sync_outbox_event_type_check",
+          "table_name": "pg_sync_outbox",
+          "constraint_type": "c",
+          "definition": "CHECK (((event_type)::text = ANY (ARRAY[('upsert'::character varying)::text, ('void'::character varying)::text])))"
+        },
+        {
+          "constraint_name": "pg_sync_outbox_pkey",
+          "table_name": "pg_sync_outbox",
+          "constraint_type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "constraint_name": "pg_sync_outbox_status_check",
+          "table_name": "pg_sync_outbox",
+          "constraint_type": "c",
+          "definition": "CHECK (((status)::text = ANY (ARRAY[('pending'::character varying)::text, ('processing'::character varying)::text, ('retry_wait'::character varying)::text, ('done'::character varying)::text, ('dead'::character varying)::text])))"
+        },
+        {
+          "constraint_name": "pg_sync_outbox_sync_revision_check",
+          "table_name": "pg_sync_outbox",
+          "constraint_type": "c",
+          "definition": "CHECK ((sync_revision >= 1))"
+        }
+      ],
+      "foreign_keys": []
+    },
+    {
+      "table_name": "schema_migrations",
+      "rls_enabled": false,
+      "columns": [
+        {
+          "table_name": "schema_migrations",
+          "column_name": "version",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": 64,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "schema_migrations",
+          "column_name": "name",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": 255,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "schema_migrations",
+          "column_name": "sha256",
+          "data_type": "character",
+          "udt_name": "bpchar",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": 64,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "schema_migrations",
+          "column_name": "execution_ms",
+          "data_type": "integer",
+          "udt_name": "int4",
+          "is_nullable": "NO",
+          "column_default": "0",
+          "character_maximum_length": null,
+          "numeric_precision": 32,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "schema_migrations",
+          "column_name": "applied_at",
+          "data_type": "timestamp with time zone",
+          "udt_name": "timestamptz",
+          "is_nullable": "NO",
+          "column_default": "now()",
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        }
+      ],
+      "indexes": [
+        {
+          "table_name": "schema_migrations",
+          "index_name": "schema_migrations_pkey",
+          "definition": "CREATE UNIQUE INDEX schema_migrations_pkey ON public.schema_migrations USING btree (version)"
+        }
+      ],
+      "constraints": [
+        {
+          "constraint_name": "schema_migrations_pkey",
+          "table_name": "schema_migrations",
+          "constraint_type": "p",
+          "definition": "PRIMARY KEY (version)"
+        }
+      ],
+      "foreign_keys": []
+    },
+    {
+      "table_name": "sys_operation_log",
+      "rls_enabled": false,
+      "columns": [
+        {
+          "table_name": "sys_operation_log",
+          "column_name": "id",
+          "data_type": "integer",
+          "udt_name": "int4",
+          "is_nullable": "NO",
+          "column_default": "nextval('sys_operation_log_id_seq'::regclass)",
+          "character_maximum_length": null,
+          "numeric_precision": 32,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "sys_operation_log",
+          "column_name": "user_id",
+          "data_type": "integer",
+          "udt_name": "int4",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": 32,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "sys_operation_log",
+          "column_name": "username",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "NO",
+          "column_default": "''::character varying",
+          "character_maximum_length": 100,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "sys_operation_log",
+          "column_name": "action",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "NO",
+          "column_default": "''::character varying",
+          "character_maximum_length": 50,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "sys_operation_log",
+          "column_name": "module",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "NO",
+          "column_default": "'system'::character varying",
+          "character_maximum_length": 100,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "sys_operation_log",
+          "column_name": "description",
+          "data_type": "text",
+          "udt_name": "text",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "sys_operation_log",
+          "column_name": "ip_address",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 50,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "sys_operation_log",
+          "column_name": "user_agent",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 500,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "sys_operation_log",
+          "column_name": "status_code",
+          "data_type": "integer",
+          "udt_name": "int4",
+          "is_nullable": "YES",
+          "column_default": "200",
+          "character_maximum_length": null,
+          "numeric_precision": 32,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "sys_operation_log",
+          "column_name": "detail",
+          "data_type": "jsonb",
+          "udt_name": "jsonb",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "sys_operation_log",
+          "column_name": "created_at",
+          "data_type": "timestamp with time zone",
+          "udt_name": "timestamptz",
+          "is_nullable": "NO",
+          "column_default": "now()",
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        }
+      ],
+      "indexes": [
+        {
+          "table_name": "sys_operation_log",
+          "index_name": "idx_operation_log_action",
+          "definition": "CREATE INDEX idx_operation_log_action ON public.sys_operation_log USING btree (action)"
+        },
+        {
+          "table_name": "sys_operation_log",
+          "index_name": "idx_operation_log_created_at",
+          "definition": "CREATE INDEX idx_operation_log_created_at ON public.sys_operation_log USING btree (created_at DESC)"
+        },
+        {
+          "table_name": "sys_operation_log",
+          "index_name": "idx_operation_log_module",
+          "definition": "CREATE INDEX idx_operation_log_module ON public.sys_operation_log USING btree (module)"
+        },
+        {
+          "table_name": "sys_operation_log",
+          "index_name": "idx_operation_log_user_action",
+          "definition": "CREATE INDEX idx_operation_log_user_action ON public.sys_operation_log USING btree (user_id, action)"
+        },
+        {
+          "table_name": "sys_operation_log",
+          "index_name": "idx_operation_log_user_id",
+          "definition": "CREATE INDEX idx_operation_log_user_id ON public.sys_operation_log USING btree (user_id)"
+        },
+        {
+          "table_name": "sys_operation_log",
+          "index_name": "sys_operation_log_pkey",
+          "definition": "CREATE UNIQUE INDEX sys_operation_log_pkey ON public.sys_operation_log USING btree (id)"
+        }
+      ],
+      "constraints": [
+        {
+          "constraint_name": "sys_operation_log_pkey",
+          "table_name": "sys_operation_log",
+          "constraint_type": "p",
+          "definition": "PRIMARY KEY (id)"
+        }
+      ],
+      "foreign_keys": []
+    },
+    {
+      "table_name": "training_activity_records",
+      "rls_enabled": false,
+      "columns": [
+        {
+          "table_name": "training_activity_records",
+          "column_name": "id",
+          "data_type": "bigint",
+          "udt_name": "int8",
+          "is_nullable": "NO",
+          "column_default": "nextval('training_activity_records_id_seq'::regclass)",
+          "character_maximum_length": null,
+          "numeric_precision": 64,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "training_activity_records",
+          "column_name": "biz_uuid",
+          "data_type": "uuid",
+          "udt_name": "uuid",
+          "is_nullable": "NO",
+          "column_default": "gen_random_uuid()",
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "training_activity_records",
+          "column_name": "record_no",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": 24,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "training_activity_records",
+          "column_name": "batch_no",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": 32,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "training_activity_records",
+          "column_name": "activity_kind",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": 32,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "training_activity_records",
+          "column_name": "training_category",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 32,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "training_activity_records",
+          "column_name": "state_code",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": 24,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "training_activity_records",
+          "column_name": "no_reason",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 100,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "training_activity_records",
+          "column_name": "submitter_user_id",
+          "data_type": "integer",
+          "udt_name": "int4",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": 32,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "training_activity_records",
+          "column_name": "submitter_employee_id",
+          "data_type": "bigint",
+          "udt_name": "int8",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": 64,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "training_activity_records",
+          "column_name": "submitter_name",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 100,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "training_activity_records",
+          "column_name": "submitter_dept",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": 100,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "training_activity_records",
+          "column_name": "submitter_role_label",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 32,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "training_activity_records",
+          "column_name": "town",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": 64,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "training_activity_records",
+          "column_name": "month",
+          "data_type": "character",
+          "udt_name": "bpchar",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": 7,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "training_activity_records",
+          "column_name": "train_date",
+          "data_type": "date",
+          "udt_name": "date",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "training_activity_records",
+          "column_name": "week_start",
+          "data_type": "date",
+          "udt_name": "date",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "training_activity_records",
+          "column_name": "week_end",
+          "data_type": "date",
+          "udt_name": "date",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "training_activity_records",
+          "column_name": "subject_employee_id",
+          "data_type": "bigint",
+          "udt_name": "int8",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": 64,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "training_activity_records",
+          "column_name": "subject_code_snapshot",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 50,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "training_activity_records",
+          "column_name": "subject_name_snapshot",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 100,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "training_activity_records",
+          "column_name": "hire_date_snapshot",
+          "data_type": "date",
+          "udt_name": "date",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "training_activity_records",
+          "column_name": "review_status",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "NO",
+          "column_default": "'pending'::character varying",
+          "character_maximum_length": 20,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "training_activity_records",
+          "column_name": "record_status",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "NO",
+          "column_default": "'active'::character varying",
+          "character_maximum_length": 16,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "training_activity_records",
+          "column_name": "version",
+          "data_type": "integer",
+          "udt_name": "int4",
+          "is_nullable": "NO",
+          "column_default": "1",
+          "character_maximum_length": null,
+          "numeric_precision": 32,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "training_activity_records",
+          "column_name": "origin_activity_id",
+          "data_type": "bigint",
+          "udt_name": "int8",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": 64,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "training_activity_records",
+          "column_name": "reviewer_employee_id",
+          "data_type": "bigint",
+          "udt_name": "int8",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": 64,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "training_activity_records",
+          "column_name": "reviewer_name",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 100,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "training_activity_records",
+          "column_name": "reviewed_at",
+          "data_type": "timestamp with time zone",
+          "udt_name": "timestamptz",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "training_activity_records",
+          "column_name": "reject_reason",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 200,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "training_activity_records",
+          "column_name": "review_note",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 200,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "training_activity_records",
+          "column_name": "client_request_id",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": 64,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "training_activity_records",
+          "column_name": "remark",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 200,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "training_activity_records",
+          "column_name": "sync_revision",
+          "data_type": "bigint",
+          "udt_name": "int8",
+          "is_nullable": "NO",
+          "column_default": "1",
+          "character_maximum_length": null,
+          "numeric_precision": 64,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "training_activity_records",
+          "column_name": "migration_batch_id",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 40,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "training_activity_records",
+          "column_name": "created_at",
+          "data_type": "timestamp with time zone",
+          "udt_name": "timestamptz",
+          "is_nullable": "NO",
+          "column_default": "now()",
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "training_activity_records",
+          "column_name": "updated_at",
+          "data_type": "timestamp with time zone",
+          "udt_name": "timestamptz",
+          "is_nullable": "NO",
+          "column_default": "now()",
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        }
+      ],
+      "indexes": [
+        {
+          "table_name": "training_activity_records",
+          "index_name": "idx_tar_batch_no",
+          "definition": "CREATE INDEX idx_tar_batch_no ON public.training_activity_records USING btree (batch_no)"
+        },
+        {
+          "table_name": "training_activity_records",
+          "index_name": "idx_tar_kind_month",
+          "definition": "CREATE INDEX idx_tar_kind_month ON public.training_activity_records USING btree (activity_kind, month)"
+        },
+        {
+          "table_name": "training_activity_records",
+          "index_name": "idx_tar_review_status",
+          "definition": "CREATE INDEX idx_tar_review_status ON public.training_activity_records USING btree (review_status, record_status)"
+        },
+        {
+          "table_name": "training_activity_records",
+          "index_name": "idx_tar_submitter",
+          "definition": "CREATE INDEX idx_tar_submitter ON public.training_activity_records USING btree (submitter_employee_id, created_at DESC)"
+        },
+        {
+          "table_name": "training_activity_records",
+          "index_name": "idx_tar_town_month",
+          "definition": "CREATE INDEX idx_tar_town_month ON public.training_activity_records USING btree (town, month)"
+        },
+        {
+          "table_name": "training_activity_records",
+          "index_name": "training_activity_records_biz_uuid_key",
+          "definition": "CREATE UNIQUE INDEX training_activity_records_biz_uuid_key ON public.training_activity_records USING btree (biz_uuid)"
+        },
+        {
+          "table_name": "training_activity_records",
+          "index_name": "training_activity_records_client_request_id_key",
+          "definition": "CREATE UNIQUE INDEX training_activity_records_client_request_id_key ON public.training_activity_records USING btree (client_request_id)"
+        },
+        {
+          "table_name": "training_activity_records",
+          "index_name": "training_activity_records_pkey",
+          "definition": "CREATE UNIQUE INDEX training_activity_records_pkey ON public.training_activity_records USING btree (id)"
+        },
+        {
+          "table_name": "training_activity_records",
+          "index_name": "training_activity_records_record_no_key",
+          "definition": "CREATE UNIQUE INDEX training_activity_records_record_no_key ON public.training_activity_records USING btree (record_no)"
+        }
+      ],
+      "constraints": [
+        {
+          "constraint_name": "training_activity_records_activity_kind_check",
+          "table_name": "training_activity_records",
+          "constraint_type": "c",
+          "definition": "CHECK (((activity_kind)::text = ANY (ARRAY[('daily_training'::character varying)::text, ('monthly_training'::character varying)::text, ('weekly_meeting'::character varying)::text, ('driver_three_check'::character varying)::text, ('onboarding'::character varying)::text])))"
+        },
+        {
+          "constraint_name": "training_activity_records_biz_uuid_key",
+          "table_name": "training_activity_records",
+          "constraint_type": "u",
+          "definition": "UNIQUE (biz_uuid)"
+        },
+        {
+          "constraint_name": "training_activity_records_check",
+          "table_name": "training_activity_records",
+          "constraint_type": "c",
+          "definition": "CHECK (((((state_code)::text = 'not_held'::text) AND (no_reason IS NOT NULL) AND ((char_length(btrim((no_reason)::text)) >= 1) AND (char_length(btrim((no_reason)::text)) <= 100))) OR ((state_code)::text <> 'not_held'::text)))"
+        },
+        {
+          "constraint_name": "training_activity_records_check1",
+          "table_name": "training_activity_records",
+          "constraint_type": "c",
+          "definition": "CHECK ((((week_start IS NULL) AND (week_end IS NULL)) OR ((week_start IS NOT NULL) AND (week_end IS NOT NULL) AND ((week_end - week_start) = 6))))"
+        },
+        {
+          "constraint_name": "training_activity_records_client_request_id_key",
+          "table_name": "training_activity_records",
+          "constraint_type": "u",
+          "definition": "UNIQUE (client_request_id)"
+        },
+        {
+          "constraint_name": "training_activity_records_month_check",
+          "table_name": "training_activity_records",
+          "constraint_type": "c",
+          "definition": "CHECK ((month ~ '^\\d{4}-(0[1-9]|1[0-2])$'::text))"
+        },
+        {
+          "constraint_name": "training_activity_records_origin_activity_id_fkey",
+          "table_name": "training_activity_records",
+          "constraint_type": "f",
+          "definition": "FOREIGN KEY (origin_activity_id) REFERENCES training_activity_records(id)"
+        },
+        {
+          "constraint_name": "training_activity_records_pkey",
+          "table_name": "training_activity_records",
+          "constraint_type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "constraint_name": "training_activity_records_record_no_key",
+          "table_name": "training_activity_records",
+          "constraint_type": "u",
+          "definition": "UNIQUE (record_no)"
+        },
+        {
+          "constraint_name": "training_activity_records_record_status_check",
+          "table_name": "training_activity_records",
+          "constraint_type": "c",
+          "definition": "CHECK (((record_status)::text = ANY (ARRAY[('active'::character varying)::text, ('voided'::character varying)::text])))"
+        },
+        {
+          "constraint_name": "training_activity_records_review_status_check",
+          "table_name": "training_activity_records",
+          "constraint_type": "c",
+          "definition": "CHECK (((review_status)::text = ANY (ARRAY[('pending'::character varying)::text, ('approved'::character varying)::text, ('rejected'::character varying)::text])))"
+        },
+        {
+          "constraint_name": "training_activity_records_reviewer_employee_id_fkey",
+          "table_name": "training_activity_records",
+          "constraint_type": "f",
+          "definition": "FOREIGN KEY (reviewer_employee_id) REFERENCES employee(id)"
+        },
+        {
+          "constraint_name": "training_activity_records_state_code_check",
+          "table_name": "training_activity_records",
+          "constraint_type": "c",
+          "definition": "CHECK (((state_code)::text = ANY (ARRAY[('uploaded'::character varying)::text, ('not_held'::character varying)::text])))"
+        },
+        {
+          "constraint_name": "training_activity_records_subject_employee_id_fkey",
+          "table_name": "training_activity_records",
+          "constraint_type": "f",
+          "definition": "FOREIGN KEY (subject_employee_id) REFERENCES employee(id)"
+        },
+        {
+          "constraint_name": "training_activity_records_submitter_employee_id_fkey",
+          "table_name": "training_activity_records",
+          "constraint_type": "f",
+          "definition": "FOREIGN KEY (submitter_employee_id) REFERENCES employee(id)"
+        },
+        {
+          "constraint_name": "training_activity_records_submitter_user_id_fkey",
+          "table_name": "training_activity_records",
+          "constraint_type": "f",
+          "definition": "FOREIGN KEY (submitter_user_id) REFERENCES users(id)"
+        },
+        {
+          "constraint_name": "training_activity_records_sync_revision_check",
+          "table_name": "training_activity_records",
+          "constraint_type": "c",
+          "definition": "CHECK ((sync_revision >= 1))"
+        },
+        {
+          "constraint_name": "training_activity_records_version_check",
+          "table_name": "training_activity_records",
+          "constraint_type": "c",
+          "definition": "CHECK ((version >= 1))"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "constraint_name": "training_activity_records_origin_activity_id_fkey",
+          "table_name": "training_activity_records",
+          "columns": "{origin_activity_id}",
+          "referenced_table": "training_activity_records",
+          "referenced_columns": "{id}",
+          "definition": "FOREIGN KEY (origin_activity_id) REFERENCES training_activity_records(id)"
+        },
+        {
+          "constraint_name": "training_activity_records_reviewer_employee_id_fkey",
+          "table_name": "training_activity_records",
+          "columns": "{reviewer_employee_id}",
+          "referenced_table": "employee",
+          "referenced_columns": "{id}",
+          "definition": "FOREIGN KEY (reviewer_employee_id) REFERENCES employee(id)"
+        },
+        {
+          "constraint_name": "training_activity_records_subject_employee_id_fkey",
+          "table_name": "training_activity_records",
+          "columns": "{subject_employee_id}",
+          "referenced_table": "employee",
+          "referenced_columns": "{id}",
+          "definition": "FOREIGN KEY (subject_employee_id) REFERENCES employee(id)"
+        },
+        {
+          "constraint_name": "training_activity_records_submitter_employee_id_fkey",
+          "table_name": "training_activity_records",
+          "columns": "{submitter_employee_id}",
+          "referenced_table": "employee",
+          "referenced_columns": "{id}",
+          "definition": "FOREIGN KEY (submitter_employee_id) REFERENCES employee(id)"
+        },
+        {
+          "constraint_name": "training_activity_records_submitter_user_id_fkey",
+          "table_name": "training_activity_records",
+          "columns": "{submitter_user_id}",
+          "referenced_table": "users",
+          "referenced_columns": "{id}",
+          "definition": "FOREIGN KEY (submitter_user_id) REFERENCES users(id)"
+        }
+      ]
+    },
+    {
+      "table_name": "users",
+      "rls_enabled": false,
+      "columns": [
+        {
+          "table_name": "users",
+          "column_name": "id",
+          "data_type": "integer",
+          "udt_name": "int4",
+          "is_nullable": "NO",
+          "column_default": "nextval('users_id_seq'::regclass)",
+          "character_maximum_length": null,
+          "numeric_precision": 32,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "users",
+          "column_name": "username",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 64,
+          "numeric_precision": null,
+          "numeric_scale": null
+        }
+      ],
+      "indexes": [
+        {
+          "table_name": "users",
+          "index_name": "users_pkey",
+          "definition": "CREATE UNIQUE INDEX users_pkey ON public.users USING btree (id)"
+        }
+      ],
+      "constraints": [
+        {
+          "constraint_name": "users_pkey",
+          "table_name": "users",
+          "constraint_type": "p",
+          "definition": "PRIMARY KEY (id)"
+        }
+      ],
+      "foreign_keys": []
+    },
+    {
+      "table_name": "wechat_user_bindings",
+      "rls_enabled": false,
+      "columns": [
+        {
+          "table_name": "wechat_user_bindings",
+          "column_name": "id",
+          "data_type": "bigint",
+          "udt_name": "int8",
+          "is_nullable": "NO",
+          "column_default": "nextval('wechat_user_bindings_id_seq'::regclass)",
+          "character_maximum_length": null,
+          "numeric_precision": 64,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "wechat_user_bindings",
+          "column_name": "appid",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": 32,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "wechat_user_bindings",
+          "column_name": "openid",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": 64,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "wechat_user_bindings",
+          "column_name": "unionid",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": 64,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "wechat_user_bindings",
+          "column_name": "user_id",
+          "data_type": "integer",
+          "udt_name": "int4",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": 32,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "wechat_user_bindings",
+          "column_name": "employee_id",
+          "data_type": "bigint",
+          "udt_name": "int8",
+          "is_nullable": "NO",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": 64,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "wechat_user_bindings",
+          "column_name": "bind_status",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "NO",
+          "column_default": "'active'::character varying",
+          "character_maximum_length": 20,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "wechat_user_bindings",
+          "column_name": "bind_method",
+          "data_type": "character varying",
+          "udt_name": "varchar",
+          "is_nullable": "NO",
+          "column_default": "'password'::character varying",
+          "character_maximum_length": 24,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "wechat_user_bindings",
+          "column_name": "bound_at",
+          "data_type": "timestamp with time zone",
+          "udt_name": "timestamptz",
+          "is_nullable": "NO",
+          "column_default": "now()",
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "wechat_user_bindings",
+          "column_name": "unbound_at",
+          "data_type": "timestamp with time zone",
+          "udt_name": "timestamptz",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "wechat_user_bindings",
+          "column_name": "unbound_by",
+          "data_type": "integer",
+          "udt_name": "int4",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": 32,
+          "numeric_scale": 0
+        },
+        {
+          "table_name": "wechat_user_bindings",
+          "column_name": "unbind_reason",
+          "data_type": "text",
+          "udt_name": "text",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "wechat_user_bindings",
+          "column_name": "session_invalid_before",
+          "data_type": "timestamp with time zone",
+          "udt_name": "timestamptz",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "wechat_user_bindings",
+          "column_name": "last_login_at",
+          "data_type": "timestamp with time zone",
+          "udt_name": "timestamptz",
+          "is_nullable": "YES",
+          "column_default": null,
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "wechat_user_bindings",
+          "column_name": "created_at",
+          "data_type": "timestamp with time zone",
+          "udt_name": "timestamptz",
+          "is_nullable": "NO",
+          "column_default": "now()",
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        },
+        {
+          "table_name": "wechat_user_bindings",
+          "column_name": "updated_at",
+          "data_type": "timestamp with time zone",
+          "udt_name": "timestamptz",
+          "is_nullable": "NO",
+          "column_default": "now()",
+          "character_maximum_length": null,
+          "numeric_precision": null,
+          "numeric_scale": null
+        }
+      ],
+      "indexes": [
+        {
+          "table_name": "wechat_user_bindings",
+          "index_name": "idx_wx_binding_employee",
+          "definition": "CREATE INDEX idx_wx_binding_employee ON public.wechat_user_bindings USING btree (employee_id)"
+        },
+        {
+          "table_name": "wechat_user_bindings",
+          "index_name": "uq_wx_binding_app_openid",
+          "definition": "CREATE UNIQUE INDEX uq_wx_binding_app_openid ON public.wechat_user_bindings USING btree (appid, openid)"
+        },
+        {
+          "table_name": "wechat_user_bindings",
+          "index_name": "ux_wx_binding_app_user_active",
+          "definition": "CREATE UNIQUE INDEX ux_wx_binding_app_user_active ON public.wechat_user_bindings USING btree (appid, user_id) WHERE ((bind_status)::text = 'active'::text)"
+        },
+        {
+          "table_name": "wechat_user_bindings",
+          "index_name": "wechat_user_bindings_pkey",
+          "definition": "CREATE UNIQUE INDEX wechat_user_bindings_pkey ON public.wechat_user_bindings USING btree (id)"
+        }
+      ],
+      "constraints": [
+        {
+          "constraint_name": "uq_wx_binding_app_openid",
+          "table_name": "wechat_user_bindings",
+          "constraint_type": "u",
+          "definition": "UNIQUE (appid, openid)"
+        },
+        {
+          "constraint_name": "wechat_user_bindings_bind_method_check",
+          "table_name": "wechat_user_bindings",
+          "constraint_type": "c",
+          "definition": "CHECK (((bind_method)::text = ANY (ARRAY[('password'::character varying)::text, ('phone_verify'::character varying)::text, ('admin_manual'::character varying)::text])))"
+        },
+        {
+          "constraint_name": "wechat_user_bindings_bind_status_check",
+          "table_name": "wechat_user_bindings",
+          "constraint_type": "c",
+          "definition": "CHECK (((bind_status)::text = ANY (ARRAY[('active'::character varying)::text, ('unbound'::character varying)::text])))"
+        },
+        {
+          "constraint_name": "wechat_user_bindings_employee_id_fkey",
+          "table_name": "wechat_user_bindings",
+          "constraint_type": "f",
+          "definition": "FOREIGN KEY (employee_id) REFERENCES employee(id)"
+        },
+        {
+          "constraint_name": "wechat_user_bindings_pkey",
+          "table_name": "wechat_user_bindings",
+          "constraint_type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "constraint_name": "wechat_user_bindings_unbound_by_fkey",
+          "table_name": "wechat_user_bindings",
+          "constraint_type": "f",
+          "definition": "FOREIGN KEY (unbound_by) REFERENCES users(id)"
+        },
+        {
+          "constraint_name": "wechat_user_bindings_user_id_fkey",
+          "table_name": "wechat_user_bindings",
+          "constraint_type": "f",
+          "definition": "FOREIGN KEY (user_id) REFERENCES users(id)"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "constraint_name": "wechat_user_bindings_employee_id_fkey",
+          "table_name": "wechat_user_bindings",
+          "columns": "{employee_id}",
+          "referenced_table": "employee",
+          "referenced_columns": "{id}",
+          "definition": "FOREIGN KEY (employee_id) REFERENCES employee(id)"
+        },
+        {
+          "constraint_name": "wechat_user_bindings_unbound_by_fkey",
+          "table_name": "wechat_user_bindings",
+          "columns": "{unbound_by}",
+          "referenced_table": "users",
+          "referenced_columns": "{id}",
+          "definition": "FOREIGN KEY (unbound_by) REFERENCES users(id)"
+        },
+        {
+          "constraint_name": "wechat_user_bindings_user_id_fkey",
+          "table_name": "wechat_user_bindings",
+          "columns": "{user_id}",
+          "referenced_table": "users",
+          "referenced_columns": "{id}",
+          "definition": "FOREIGN KEY (user_id) REFERENCES users(id)"
+        }
+      ]
+    }
+  ],
+  "fingerprint_sha256": "fb9241b4172fe12a9d56e2cb59078bbd97dd450048eb07a6bab23dfc6b1ef6fc",
+  "counts": {
+    "tables": 18,
+    "columns": 293,
+    "indexes": 70,
+    "constraints": 75,
+    "foreign_keys": 15
+  }
+}

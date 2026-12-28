@@ -1,0 +1,13 @@
+[integration-gate] OK: 数据库门控通过
+PASS __tests__/sprint05-pg-outbox-chain.test.js
+  Sprint-05 WP-B Express API → PG → Outbox → Worker → 飞书 Mock
+    √ 正常链路与幂等：v1 training/submit 同事务写 PG 与 Outbox，Worker 同步 Mock 飞书且重复请求不产生重复远端副本 (338 ms)
+    √ 失败→重试→恢复：Mock 飞书首次 503 不破坏 PG 正式记录，Outbox 进入 retry_wait 后重试成功 (21 ms)
+    √ 审核更新产生新 Outbox 版本并同步更新同一条 Mock 飞书记录，不新建副本 (30 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       3 passed, 3 total
+Snapshots:   0 total
+Time:        1.274 s
+Ran all test suites within paths "__tests__/sprint05-pg-outbox-chain.test.js".
+Test results written to: ..\..\..\evidence\pg\pg-outbox-chain.json

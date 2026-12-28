@@ -1,0 +1,2 @@
+{"source":"synthetic_h5","entity":"activity","legacyId":"SYN-ACT-001","payload":{"clientRequestId":"syn-req-001","activityKind":"daily_training","stateCode":"uploaded","month":"2026-12","town":"合成镇","employeeCode":"SYN-EMP-001","title":"合成演练活动（非真实历史数据）"}}
+{"source":"synthetic_h5","entity":"activity","legacyId":"SYN-ACT-002","payload":{"clientRequestId":"syn-req-002","activityKind":"weekly_meeting","stateCode":"uploaded","month":"2026-12","town":"合成镇","employeeCode":"SYN-EMP-001","title":"合成演练活动2（非真实历史数据）"}}

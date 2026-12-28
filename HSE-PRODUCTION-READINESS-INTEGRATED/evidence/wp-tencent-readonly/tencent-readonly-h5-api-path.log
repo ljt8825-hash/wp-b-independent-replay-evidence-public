@@ -1,0 +1,69 @@
+=== MARK: H5 server.mjs routes/upstream ===
+5:// 目标：不改一行业务代码，把 worker/deploy.js 的 fetch(request, env, ctx) 跑在
+9://            ├─ /api/* 、/wps/*  → worker.fetch()（登录/巡查/上传/隐患/培训/图片代理）
+16://   - 只监听 127.0.0.1，公网流量一律经 Nginx；不对外暴露 8787。
+34:const PORT = Number(process.env.PORT || 8787);
+37:const WORKER_PREFIXES = ['/api/', '/wps/'];
+273:  const request = new Request(target, { method: req.method, headers, body });
+281:  const response = await worker.fetch(request, envFor(request), ctx);
+=== MARK: H5 frontend config.js ===
+// CF-WPS-11 H5 前端配置（最小化；无任何密钥/凭据）
+// API 基址：
+//   - 同源部署（Pages Functions 反代 /api → Worker）：留空 ''  ← 生产口径
+//     ⚠️ 2026-10-16 教训：绝对不要直连 *.workers.dev——
+//        ① workers.dev 在国内手机网络普遍被墙，现场用户根本连不上；
+//        ② `grid-mobile-cloudflare.ljt8825.workers.dev` 是 Pages 项目自身的
+//           workers.dev 别名（见 _pages_deploy/wrangler.toml name），不是 API
+//           Worker，其上没有 WORKER_SESSION_SECRET，登录恒 503。
+//   - 本地开发直连 Worker：填 API Worker 完整地址
+//     'https://grid-mobile-cloudflare-worker.ljt8825.workers.dev'
+const API_BASE = '';
+=== MARK: H5 frontend API literals ===
+/api/mobile/assign
+/api/mobile/assign/complete
+/api/mobile/auth/login
+/api/mobile/auth/password
+/api/mobile/dispatched
+/api/mobile/geo/regeo
+/api/mobile/hazard/ai-fill
+/api/mobile/hazard/assign
+/api/mobile/hazard/assignable
+/api/mobile/hazard/detail
+/api/mobile/hazard/list
+/api/mobile/hazard/rectify
+/api/mobile/hazard/review
+/api/mobile/hazard/submit
+/api/mobile/hazard/todos
+/api/mobile/inbox
+/api/mobile/me
+/api/mobile/org/subordinates
+/api/mobile/org/teams
+/api/mobile/org/towns
+/api/mobile/patrol/attach
+/api/mobile/patrol/meta
+/api/mobile/patrol/records
+/api/mobile/patrol/submit
+/api/mobile/photo
+/api/mobile/roster
+/api/mobile/summary
+/api/mobile/training/detail
+/api/mobile/training/inspect/candidates
+/api/mobile/training/list
+/api/mobile/training/onboard/candidates
+/api/mobile/training/onboard/submit
+/api/mobile/training/review
+/api/mobile/training/submit
+/api/mobile/training/summary
+/api/mobile/training/todos
+/api/mobile/upload
+https://beian.miit.gov.cn/
+https://grid-mobile-cloudflare-worker.ljt8825.workers.dev
+=== MARK: H5 node env file metadata ===
+total 12
+drwxr-xr-x   2 root root     4096 Nov 10 17:23 .
+drwxr-xr-x 107 root root     4096 Nov 10 17:23 ..
+-rw-r-----   1 root www-data 2520 Nov 10 17:23 h5-mobile.env
+=== MARK: H5 worker env file metadata ===
+ls: cannot access '/opt/h5-mobile/worker/.env.local': No such file or directory
+ls: cannot access '/opt/h5-mobile/worker/.dev.vars': No such file or directory
+=== MARK: DONE ===

@@ -1,0 +1,138 @@
+=== MARK: HOST ===
+VM-0-17-ubuntu
+ubuntu
+Linux VM-0-17-ubuntu 5.15.0-181-generic #191-Ubuntu SMP Fri May 22 19:09:02 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+ 16:13:43 up 59 days, 21:43,  0 users,  load average: 0.10, 0.06, 0.02
+=== MARK: OS ===
+PRETTY_NAME="Ubuntu 22.04.5 LTS"
+NAME="Ubuntu"
+VERSION_ID="22.04"
+VERSION="22.04.5 LTS (Jammy Jellyfish)"
+VERSION_CODENAME=jammy
+ID=ubuntu
+ID_LIKE=debian
+HOME_URL="https://www.ubuntu.com/"
+SUPPORT_URL="https://help.ubuntu.com/"
+BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+UBUNTU_CODENAME=jammy
+=== MARK: VERSIONS ===
+node=v20.20.2
+npm=10.8.2
+git=git version 2.34.1
+psql=bash: line 10: psql: command not found
+postgres=bash: line 11: postgres: command not found
+docker=bash: line 12: docker: command not found
+docker_compose=bash: line 13: docker: command not found
+nginx=nginx version: nginx/1.18.0 (Ubuntu)
+=== MARK: RESOURCES ===
+2
+               total        used        free      shared  buff/cache   available
+Mem:           3.6Gi       451Mi       218Mi       3.0Mi       3.0Gi       2.9Gi
+Swap:             0B          0B          0B
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/vda2        59G  6.2G   51G  11% /
+/dev/vda2        59G  6.2G   51G  11% /
+/dev/vda2        59G  6.2G   51G  11% /
+=== MARK: SERVICES ===
+active
+inactive
+inactive
+h5-mobile.service                          enabled         enabled
+hse-readonly-api.service                   enabled         enabled
+nginx.service                              enabled         enabled
+=== MARK: RUNNING PROCS ===
+ 406808 www-data nginx           nginx: worker process
+ 406809 www-data nginx           nginx: worker process
+ 466002 ubuntu   node            /usr/bin/node /opt/hse-readonly-api/server.js
+ 995838 www-data node            /usr/bin/node /opt/h5-mobile/node/server.mjs
+3884796 root     nginx           nginx: master process /usr/sbin/nginx -g daemon on; master_process on;
+=== MARK: LISTEN ===
+State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess                           
+LISTEN 0      128          0.0.0.0:22        0.0.0.0:*                                     
+LISTEN 0      511          0.0.0.0:80        0.0.0.0:*                                     
+LISTEN 0      4096   127.0.0.53%lo:53        0.0.0.0:*                                     
+LISTEN 0      511          0.0.0.0:443       0.0.0.0:*                                     
+LISTEN 0      511        127.0.0.1:8787      0.0.0.0:*                                     
+LISTEN 0      511        127.0.0.1:8790      0.0.0.0:*    users:(("node",pid=466002,fd=18))
+LISTEN 0      128             [::]:22           [::]:*                                     
+LISTEN 0      511             [::]:80           [::]:*                                     
+LISTEN 0      511             [::]:443          [::]:*                                     
+=== MARK: OPT ===
+total 88
+drwxr-xr-x  5 root   root      4096 Dec 21 13:01 .
+drwxr-xr-x 20 root   root      4096 Dec 28 16:13 ..
+drwxr-xr-x  7 root   www-data  4096 Dec 23 08:59 h5-mobile
+drwxr-xr-x 27 ubuntu ubuntu   69632 Dec 21 12:59 hse-readonly
+drwxr-xr-x  2 ubuntu ubuntu    4096 Dec 21 18:04 hse-readonly-api
+--- /opt/hse-readonly ---
+total 15328
+drwxr-xr-x 27 ubuntu ubuntu  69632 Dec 21 12:59 .
+drwxr-xr-x  5 root   root     4096 Dec 21 13:01 ..
+-rw-rw-r--  1 ubuntu ubuntu   2094 Dec 21 12:59 _03b_fingerprint.sql
+-rw-rw-r--  1 ubuntu ubuntu   1313 Dec 21 12:59 _107_checks.sql
+-rw-rw-r--  1 ubuntu ubuntu   2185 Dec 21 12:59 _108_checks.sql
+-rw-rw-r--  1 ubuntu ubuntu   1148 Dec 21 12:59 _108_dept_names.sql
+-rw-rw-r--  1 ubuntu ubuntu   1433 Dec 21 12:59 _108_link.sql
+-rw-rw-r--  1 ubuntu ubuntu    553 Dec 21 12:59 _109_checks.sql
+-rw-rw-r--  1 ubuntu ubuntu   1731 Dec 21 12:59 _109_diag.sql
+-rw-rw-r--  1 ubuntu ubuntu     67 Dec 21 12:59 _109_nullrow.sql
+-rw-rw-r--  1 ubuntu ubuntu    128 Dec 21 12:59 _109_nulls.sql
+-rw-rw-r--  1 ubuntu ubuntu    591 Dec 21 12:59 _110_metrics.sql
+-rw-rw-r--  1 ubuntu ubuntu   1072 Dec 21 12:59 _112_verify.sql
+-rw-rw-r--  1 ubuntu ubuntu    234 Dec 21 12:59 _137_cleanup.sql
+-rw-rw-r--  1 ubuntu ubuntu    442 Dec 21 12:59 _143_roster_check.sql
+-rw-rw-r--  1 ubuntu ubuntu   1104 Dec 21 12:59 _143_sim_empty_insurance.sql
+-rw-rw-r--  1 ubuntu ubuntu   2378 Dec 21 12:59 _143_sim_empty_stats.sql
+-rw-rw-r--  1 ubuntu ubuntu   4222 Dec 21 12:59 _145_backfill_template.sql
+-rw-rw-r--  1 ubuntu ubuntu   1494 Dec 21 12:59 _19_route_paths.py
+-rw-rw-r--  1 ubuntu ubuntu  28389 Dec 21 12:59 2026-07-07_变更记录文档.md
+drwxrwxr-x  3 ubuntu ubuntu   4096 Dec 21 12:59 2026交通专项行动
+-rw-rw-r--  1 ubuntu ubuntu   1781 Dec 21 12:59 _206_risk_fields.sql
+-rw-rw-r--  1 ubuntu ubuntu   1126 Dec 21 12:59 _206_schema.sql
+-rw-rw-r--  1 ubuntu ubuntu      0 Dec 21 12:59 30000,description
+-rw-rw-r--  1 ubuntu ubuntu 195880 Dec 21 12:59 _acc_ft_create.png
+-rw-rw-r--  1 ubuntu ubuntu 195790 Dec 21 12:59 _acc_ft_list.png
+-rw-rw-r--  1 ubuntu ubuntu 197179 Dec 21 12:59 _acc_ft_login.png
+-rw-rw-r--  1 ubuntu ubuntu   3287 Dec 21 12:59 _add_sheet6.py
+-rw-rw-r--  1 ubuntu ubuntu   8259 Dec 21 12:59 AI Prompt版本管理设计.md
+-rw-rw-r--  1 ubuntu ubuntu  23054 Dec 21 12:59 AI助手一期功能说明.md
+-rw-rw-r--  1 ubuntu ubuntu   7515 Dec 21 12:59 AI助手功能设计文档.md
+-rw-rw-r--  1 ubuntu ubuntu  46939 Dec 21 12:59 AI应用案例报告_宁津环卫HSE智能安全管理系统.html
+-rw-rw-r--  1 ubuntu ubuntu  19246 Dec 21 12:59 AI应用案例报告_宁津环卫HSE智能安全管理系统.md
+-rw-rw-r--  1 ubuntu ubuntu   6803 Dec 21 12:59 AI应用案例报告_宁津环卫HSE_精简版.html
+-rw-rw-r--  1 ubuntu ubuntu   4356 Dec 21 12:59 AI应用案例报告_宁津环卫HSE_精简版.md
+-rw-rw-r--  1 ubuntu ubuntu  24188 Dec 21 12:59 AI报告生成设计.md
+-rw-rw-r--  1 ubuntu ubuntu  12556 Dec 21 12:59 AI数据溯源设计.md
+-rw-rw-r--  1 ubuntu ubuntu   6963 Dec 21 12:59 AI自动报告中心设计方案.md
+-rw-rw-r--  1 ubuntu ubuntu  10869 Dec 21 12:59 AI输出审核流程设计.md
+33c820a2ccca0a1d738546cfc0ade9da475c7cf3
+## main
+origin	git@github.com:ljt8825-hash/HSE.git (fetch)
+origin	git@github.com:ljt8825-hash/HSE.git (push)
+--- /opt/h5-mobile ---
+total 28
+drwxr-xr-x 7 root www-data 4096 Dec 23 08:59 .
+drwxr-xr-x 5 root root     4096 Dec 21 13:01 ..
+drwxr-xr-x 3 root root     4096 Dec 22 13:55 _backup_20261222_weekly_split
+drwxr-xr-x 4 root root     4096 Dec 23 08:59 _backup_20261223_weekly_base
+drwxrwxrwx 2 root www-data 4096 Oct 29 15:24 frontend
+drwxrwxrwx 3 root www-data 4096 Nov 10 16:29 node
+drwxrwxrwx 4 root www-data 4096 Dec 22 13:55 worker
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+=== MARK: NGINX ===
+/etc/nginx/conf.d:
+total 12
+drwxr-xr-x 2 root root 4096 Dec 21 13:42 .
+drwxr-xr-x 8 root root 4096 Nov 10 17:37 ..
+-rw-r--r-- 1 root root  246 Dec 21 13:42 hse-code-logformat.conf
+
+/etc/nginx/sites-enabled:
+total 12
+drwxr-xr-x 2 root root 4096 Dec 21 13:41 .
+drwxr-xr-x 8 root root 4096 Nov 10 17:37 ..
+-rw-r--r-- 1 root root 1558 Dec 21 13:41 h5-mobile
+=== MARK: CRON ===
+no crontab for ubuntu
+=== MARK: DONE ===

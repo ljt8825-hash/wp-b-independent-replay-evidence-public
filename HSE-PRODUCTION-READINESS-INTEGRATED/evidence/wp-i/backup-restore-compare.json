@@ -1,0 +1,22 @@
+{
+  "schema": "hse.pg-backup-restore-drill.v1",
+  "source_database": "test_prod_readiness_integration_20261228",
+  "restored_database": "test_prod_readiness_restore_20261228",
+  "source_counts": {
+    "tables": 18,
+    "columns": 293,
+    "indexes": 70,
+    "constraints": 75,
+    "foreign_keys": 15
+  },
+  "restored_counts": {
+    "tables": 18,
+    "columns": 293,
+    "indexes": 70,
+    "constraints": 75,
+    "foreign_keys": 15
+  },
+  "structural_diffs": [],
+  "structural_equal": true,
+  "note": "pg_get_indexdef/constraintdef 在 pg_dump/pg_restore 往返后存在语义等价的 ARRAY cast 文本格式差异；结构与对象集合逐项一致。"
+}

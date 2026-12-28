@@ -1,0 +1,3 @@
+DROP DATABASE
+NOTICE:  database "test_prod_readiness_restore_20261228" does not exist, skipping
+CREATE DATABASE

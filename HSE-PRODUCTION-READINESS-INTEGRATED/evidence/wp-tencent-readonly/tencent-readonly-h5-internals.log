@@ -1,0 +1,309 @@
+=== MARK: SYSTEMD UNITS ===
+# /etc/systemd/system/h5-mobile.service
+# ============================================================================
+# H5 移动端 Node 运行时 · systemd 服务单元
+# ----------------------------------------------------------------------------
+# 安装：sudo cp h5-mobile.service /etc/systemd/system/ && sudo systemctl daemon-reload
+#       sudo systemctl enable --now h5-mobile
+# 只监听 127.0.0.1:8787，公网入口一律走 Nginx（见 nginx-h5.conf）。
+# ============================================================================
+[Unit]
+Description=HSE H5 Mobile (Node runtime, grid-mobile H5)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/h5-mobile
+EnvironmentFile=/etc/h5-mobile/h5-mobile.env
+Environment=NODE_ENV=production
+Environment=PORT=8787
+Environment=BIND=127.0.0.1
+ExecStart=/usr/bin/node /opt/h5-mobile/node/server.mjs
+Restart=always
+RestartSec=3
+KillSignal=SIGTERM
+TimeoutStopSec=15
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=h5-mobile
+
+# 最小权限（服务只需读 /opt/h5-mobile，写 /tmp）
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/h5-mobile
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+
+[Install]
+WantedBy=multi-user.target
+--- hse-readonly-api.service ---
+# /etc/systemd/system/hse-readonly-api.service
+[Unit]
+Description=HSE readonly code access API (localhost only)
+After=network.target
+
+[Service]
+Type=simple
+User=ubuntu
+Group=ubuntu
+ExecStart=/usr/bin/node /opt/hse-readonly-api/server.js
+Environment=PORT=8790
+Restart=on-failure
+RestartSec=5
+
+# 加固：只读挂载代码镜像、限制写路径、禁提权
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadOnlyPaths=/opt/hse-readonly
+ReadWritePaths=/opt/hse-readonly-api
+PrivateTmp=true
+ProtectHome=read-only
+
+[Install]
+WantedBy=multi-user.target
+=== MARK: NGINX SITE ===
+server {
+    listen 80;
+    listen [::]:80;
+    server_name njbkxxhpt.cn www.njbkxxhpt.cn;
+
+    location /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+server {
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
+    server_name njbkxxhpt.cn www.njbkxxhpt.cn;
+
+    ssl_certificate     /etc/letsencrypt/live/njbkxxhpt.cn/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/njbkxxhpt.cn/privkey.pem;
+    ssl_protocols       TLSv1.2 TLSv1.3;
+    ssl_session_cache   shared:SSL:10m;
+    ssl_session_timeout 1d;
+
+    client_max_body_size 10m;
+
+    access_log /var/log/nginx/h5-mobile.access.log;
+    error_log  /var/log/nginx/h5-mobile.error.log;
+
+    add_header X-Content-Type-Options nosniff always;
+
+    include snippets/hse-code-api.conf;
+
+    gzip on;
+    gzip_comp_level 5;
+    gzip_min_length 1024;
+    gzip_types text/plain text/css application/javascript application/json application/manifest+json image/svg+xml;
+
+    location / {
+        proxy_pass http://127.0.0.1:8787;
+        proxy_http_version 1.1;
+        proxy_set_header Host              $host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host  $host;
+        proxy_set_header Connection        "";
+
+        proxy_connect_timeout 10s;
+        proxy_send_timeout    90s;
+        proxy_read_timeout    90s;
+    }
+}
+=== MARK: H5 TREE ===
+/opt/h5-mobile/frontend/app.js 9208
+/opt/h5-mobile/frontend/apple-touch-icon.png 3186
+/opt/h5-mobile/frontend/check.app.js 357557
+/opt/h5-mobile/frontend/check.html 127801
+/opt/h5-mobile/frontend/config.js 745
+/opt/h5-mobile/frontend/detail.html 4524
+/opt/h5-mobile/frontend/favicon-32.png 917
+/opt/h5-mobile/frontend/icon-192.png 5280
+/opt/h5-mobile/frontend/icon-512.png 15741
+/opt/h5-mobile/frontend/icon-maskable-512.png 8545
+/opt/h5-mobile/frontend/index.html 1516
+/opt/h5-mobile/frontend/login.html 10368
+/opt/h5-mobile/frontend/manifest.webmanifest 749
+/opt/h5-mobile/frontend/patrol.html 13446
+/opt/h5-mobile/frontend/records.html 3554
+/opt/h5-mobile/frontend/_redirects 414
+/opt/h5-mobile/frontend/sw.js 11275
+/opt/h5-mobile/frontend/train.app.js 111459
+/opt/h5-mobile/frontend/version.json 27
+/opt/h5-mobile/node/deploy/deploy.ps1 4420
+/opt/h5-mobile/node/deploy/h5-mobile.service 1313
+/opt/h5-mobile/node/deploy/nginx-h5.conf 2406
+/opt/h5-mobile/node/deploy/remote-install.sh 2981
+/opt/h5-mobile/node/server.mjs 12861
+/opt/h5-mobile/worker/deploy-feishu.ps1 4038
+/opt/h5-mobile/worker/deploy.js 271667
+/opt/h5-mobile/worker/geo-ningjin-data.js 65548
+/opt/h5-mobile/worker/geo-regeo.js 5895
+/opt/h5-mobile/worker/index.js 275402
+/opt/h5-mobile/worker/package.json 1260
+/opt/h5-mobile/worker/package-lock.json 53501
+/opt/h5-mobile/worker/pinyin-init.js 85706
+/opt/h5-mobile/worker/_probe-accts.mjs 1949
+/opt/h5-mobile/worker/_probe-ledger.mjs 1913
+/opt/h5-mobile/worker/storage/feishuAdapter.js 17390
+/opt/h5-mobile/worker/storage/index.js 11002
+/opt/h5-mobile/worker/_t77_init_sent.js 2029
+/opt/h5-mobile/worker/tools/backfill-patrol-meta.mjs 5838
+/opt/h5-mobile/worker/tools/backfill-person-bio.mjs 8319
+/opt/h5-mobile/worker/tools/dedupe-patrol-ledger.mjs 6543
+/opt/h5-mobile/worker/tools/gen-geo-ningjin.mjs 3371
+/opt/h5-mobile/worker/tools/reset-password.mjs 6057
+/opt/h5-mobile/worker/tools/verify-geo.mjs 2983
+/opt/h5-mobile/worker/training.js 76993
+/opt/h5-mobile/worker/wrangler.toml 15015
+=== MARK: H5 SERVER FEISHU REFS ===
+/opt/h5-mobile/worker/_probe-accts.mjs:7:const BASE = 'https://open.feishu.cn/open-apis';
+/opt/h5-mobile/worker/_probe-accts.mjs:11:    body: JSON.stringify({ app_id: dev.FS_APP_ID, app_secret: dev.FS_APP_SECRET }),
+/opt/h5-mobile/worker/_probe-accts.mjs:17:    const j = await (await fetch(`${BASE}/bitable/v1/apps/${dev.FS_APP_TOKEN}/tables/${dev.FS_LEDGER_TABLE_ID}/records?page_size=100${pt ? '&page_token=' + pt : ''}`, { headers: H })).json();
+/opt/h5-mobile/worker/storage/index.js:2:// storage/index.js —— 存储后端装配（仅飞书；表 ID 按表名解析，换 base 只改 FS_APP_TOKEN）
+/opt/h5-mobile/worker/storage/index.js:7://   显式 env（FS_*_TABLE_ID）可作覆盖；换 base 仅需改 FS_APP_TOKEN。
+/opt/h5-mobile/worker/storage/index.js:9://   FS_TRAIN_WEEKLY_APP_TOKEN（缺省回退 FS_APP_TOKEN）+ FS_TRAIN_WEEKLY_TABLE_ID；
+/opt/h5-mobile/worker/storage/index.js:45:async function resolveTableIdByName(env, name, appToken = env.FS_APP_TOKEN) {
+/opt/h5-mobile/worker/storage/index.js:57:async function tableIdFor(env, envKey, tableName, appToken = env.FS_APP_TOKEN) {
+/opt/h5-mobile/worker/storage/index.js:65:  const appToken = env.FS_APP_TOKEN;
+/opt/h5-mobile/worker/storage/feishuAdapter.js:14:const FS_BASE = 'https://open.feishu.cn/open-apis';
+/opt/h5-mobile/worker/storage/feishuAdapter.js:33:    body: JSON.stringify({ app_id: env.FS_APP_ID, app_secret: env.FS_APP_SECRET }),
+/opt/h5-mobile/worker/storage/feishuAdapter.js:63:      `${FS_BASE}/bitable/v1/apps/${encodeURIComponent(appToken)}/tables/${encodeURIComponent(tableId)}/records?${qs.toString()}`,
+/opt/h5-mobile/worker/storage/feishuAdapter.js:92:  const url = `${FS_BASE}/bitable/v1/apps/${encodeURIComponent(appToken)}/tables/${encodeURIComponent(tableId)}/records/${encodeURIComponent(recordId)}?text_field_as_array=true`;
+/opt/h5-mobile/worker/storage/feishuAdapter.js:123:  const url = `${FS_BASE}/bitable/v1/apps/${encodeURIComponent(appToken)}/tables/${encodeURIComponent(tableId)}/records/search`;
+/opt/h5-mobile/worker/storage/feishuAdapter.js:157:    `${FS_BASE}/bitable/v1/apps/${encodeURIComponent(appToken)}/tables/${encodeURIComponent(tableId)}/records/batch_create`,
+/opt/h5-mobile/worker/storage/feishuAdapter.js:189:    `${FS_BASE}/bitable/v1/apps/${encodeURIComponent(appToken)}/tables/${encodeURIComponent(tableId)}/records/${encodeURIComponent(recordId)}`,
+/opt/h5-mobile/worker/storage/feishuAdapter.js:217:    `${FS_BASE}/bitable/v1/apps/${encodeURIComponent(appToken)}/tables/${encodeURIComponent(tableId)}/records/batch_delete`,
+/opt/h5-mobile/worker/storage/feishuAdapter.js:246:      `${FS_BASE}/bitable/v1/apps/${encodeURIComponent(appToken)}/tables/${encodeURIComponent(tableId)}/fields?${qs.toString()}`,
+/opt/h5-mobile/worker/storage/feishuAdapter.js:268:    `${FS_BASE}/bitable/v1/apps/${encodeURIComponent(appToken)}/tables/${encodeURIComponent(tableId)}/fields`,
+/opt/h5-mobile/worker/storage/feishuAdapter.js:288:// ---- 列举 base 内所有表（用于「按表名解析表 ID」；换 base 只改 FS_APP_TOKEN）----
+/opt/h5-mobile/worker/storage/feishuAdapter.js:297:      `${FS_BASE}/bitable/v1/apps/${encodeURIComponent(appToken)}/tables?${qs.toString()}`,
+/opt/h5-mobile/worker/storage/feishuAdapter.js:318:// parent_type=bitable_image（图片）+ parent_node=目标 base app_token → file_token 只能写入该 base 附件列。
+/opt/h5-mobile/worker/storage/feishuAdapter.js:320:// 2026-12-23：支持传入 parentBaseToken（周例会独立 base 上传）；不传则沿用 FS_APP_TOKEN。
+/opt/h5-mobile/worker/storage/feishuAdapter.js:326:  fd.append('parent_node', String(parentBaseToken || env.FS_APP_TOKEN || ''));
+/opt/h5-mobile/worker/_probe-ledger.mjs:7:const BASE = 'https://open.feishu.cn/open-apis';
+/opt/h5-mobile/worker/_probe-ledger.mjs:11:    body: JSON.stringify({ app_id: dev.FS_APP_ID, app_secret: dev.FS_APP_SECRET }),
+/opt/h5-mobile/worker/_probe-ledger.mjs:15:  const tables = (await (await fetch(`${BASE}/bitable/v1/apps/${dev.FS_APP_TOKEN}/tables?page_size=100`, { headers: H })).json()).data?.items || [];
+/opt/h5-mobile/worker/_probe-ledger.mjs:18:  const led = await (await fetch(`${BASE}/bitable/v1/apps/${dev.FS_APP_TOKEN}/tables/${dev.FS_LEDGER_TABLE_ID || ''}/records?page_size=1`, { headers: H })).json();
+/opt/h5-mobile/worker/_probe-ledger.mjs:20:  const ros = await (await fetch(`${BASE}/bitable/v1/apps/${dev.FS_APP_TOKEN}/tables/${dev.FS_ROSTER_TABLE_ID || ''}/records?page_size=1`, { headers: H })).json();
+/opt/h5-mobile/worker/_probe-ledger.mjs:22:  const hz = await (await fetch(`${BASE}/bitable/v1/apps/${dev.FS_APP_TOKEN}/tables/${dev.FS_HAZARD_TABLE_ID}/records?page_size=5`, { headers: H })).json();
+/opt/h5-mobile/worker/tools/backfill-person-bio.mjs:23: * 凭据：读 worker/.env.local（FS_APP_ID / FS_APP_SECRET / FS_APP_TOKEN / FS_PATROL_PRODUCTION_TABLE_ID / FS_ROSTER_TABLE_ID）。
+/opt/h5-mobile/worker/tools/backfill-person-bio.mjs:44:const APPT = env.FS_APP_TOKEN, TBL = env.FS_PATROL_PRODUCTION_TABLE_ID, ROSTER_TBL = env.FS_ROSTER_TABLE_ID;
+/opt/h5-mobile/worker/tools/backfill-person-bio.mjs:45:const BASE = 'https://open.feishu.cn/open-apis';
+/opt/h5-mobile/worker/tools/backfill-person-bio.mjs:46:if (!APPT || !TBL) { console.log('!! 缺少 FS_APP_TOKEN / FS_PATROL_PRODUCTION_TABLE_ID（见 worker/.dev.vars 或 worker/.env.local）'); process.exit(1); }
+/opt/h5-mobile/worker/tools/backfill-person-bio.mjs:53:  body: JSON.stringify({ app_id: env.FS_APP_ID, app_secret: env.FS_APP_SECRET }),
+/opt/h5-mobile/worker/tools/backfill-person-bio.mjs:64:    const j = await (await fetch(`${BASE}/bitable/v1/apps/${APPT}/tables/${table}/records?${qs}`, {
+/opt/h5-mobile/worker/tools/backfill-person-bio.mjs:127:  const j = await (await fetch(`${BASE}/bitable/v1/apps/${APPT}/tables/${TBL}/records/${p.id}`, {
+/opt/h5-mobile/worker/tools/reset-password.mjs:13: * 凭据：读 worker/.env.local（与生产 Worker 同一份，FS_APP_*）。
+/opt/h5-mobile/worker/tools/reset-password.mjs:48:  console.log('  凭据读 worker/.env.local（FS_APP_ID / FS_APP_SECRET / FS_APP_TOKEN / FS_IDENTITY_TABLE_ID）');
+/opt/h5-mobile/worker/tools/reset-password.mjs:66:for (const k of ['FS_APP_ID', 'FS_APP_SECRET', 'FS_APP_TOKEN', 'FS_IDENTITY_TABLE_ID']) {
+/opt/h5-mobile/worker/tools/reset-password.mjs:71:const recs = await fsAdapter.scanRecords(env, env.FS_APP_TOKEN, env.FS_IDENTITY_TABLE_ID, 50);
+/opt/h5-mobile/worker/tools/reset-password.mjs:93:const fields = await fsAdapter.listFields(env, env.FS_APP_TOKEN, env.FS_IDENTITY_TABLE_ID).catch(() => []);
+/opt/h5-mobile/worker/tools/reset-password.mjs:97:  try { await fsAdapter.ensureField(env, env.FS_APP_TOKEN, env.FS_IDENTITY_TABLE_ID, '密码哈希', 1); }
+/opt/h5-mobile/worker/tools/reset-password.mjs:115:    await fsAdapter.updateRecord(env, env.FS_APP_TOKEN, env.FS_IDENTITY_TABLE_ID, hit.recordId, { '密码哈希': '' });
+/opt/h5-mobile/worker/tools/backfill-patrol-meta.mjs:54:for (const k of ['FS_APP_ID', 'FS_APP_SECRET', 'FS_APP_TOKEN', 'FS_PATROL_PRODUCTION_TABLE_ID']) {
+/opt/h5-mobile/worker/tools/backfill-patrol-meta.mjs:72:const fields = await fsAdapter.listFields(env, env.FS_APP_TOKEN, TABLE).catch(() => []);
+/opt/h5-mobile/worker/tools/backfill-patrol-meta.mjs:77:    try { await fsAdapter.ensureField(env, env.FS_APP_TOKEN, TABLE, n, 1); console.log('  已建列：' + n); }
+/opt/h5-mobile/worker/tools/backfill-patrol-meta.mjs:82:const recs = await fsAdapter.scanRecords(env, env.FS_APP_TOKEN, TABLE, 50);
+/opt/h5-mobile/worker/tools/backfill-patrol-meta.mjs:113:    await fsAdapter.updateRecord(env, env.FS_APP_TOKEN, TABLE, r.id, patch);
+/opt/h5-mobile/worker/tools/dedupe-patrol-ledger.mjs:19: * 凭据：读 worker/.env.local（FS_APP_ID / FS_APP_SECRET / FS_APP_TOKEN / FS_PATROL_PRODUCTION_TABLE_ID）。
+/opt/h5-mobile/worker/tools/dedupe-patrol-ledger.mjs:34:const APPT = env.FS_APP_TOKEN, TBL = env.FS_PATROL_PRODUCTION_TABLE_ID;
+/opt/h5-mobile/worker/tools/dedupe-patrol-ledger.mjs:35:const BASE = 'https://open.feishu.cn/open-apis';
+/opt/h5-mobile/worker/tools/dedupe-patrol-ledger.mjs:36:if (!APPT || !TBL) { console.log('!! 缺少 FS_APP_TOKEN / FS_PATROL_PRODUCTION_TABLE_ID（见 worker/.env.local）'); process.exit(1); }
+/opt/h5-mobile/worker/tools/dedupe-patrol-ledger.mjs:40:  body: JSON.stringify({ app_id: env.FS_APP_ID, app_secret: env.FS_APP_SECRET }),
+/opt/h5-mobile/worker/tools/dedupe-patrol-ledger.mjs:49:    const j = await (await fetch(`${BASE}/bitable/v1/apps/${APPT}/tables/${TBL}/records?${qs}`, {
+/opt/h5-mobile/worker/tools/dedupe-patrol-ledger.mjs:112:  const res = await fetch(`${BASE}/bitable/v1/apps/${APPT}/tables/${TBL}/records/batch_delete`, {
+/opt/h5-mobile/worker/deploy.js:4:// 链路（同一份代码可在不同飞书 base 间切换，换 base 仅改 FS_APP_TOKEN；表 ID 按表名解析）：
+/opt/h5-mobile/worker/deploy.js:13://   - secret（FS_APP_SECRET / WORKER_SESSION_SECRET / JWT_VERIFY_SECRET）仅存于 Worker Secret。
+/opt/h5-mobile/worker/deploy.js:325:const FEISHU_FIELD_WHITELIST = new Set([
+/opt/h5-mobile/worker/deploy.js:689:    if (!FEISHU_FIELD_WHITELIST.has(k)) continue; // 未知字段丢弃，防飞书自动补列
+/opt/h5-mobile/worker/deploy.js:2099:    if (!env.FS_APP_TOKEN) return errRes('STORAGE_NOT_CONFIGURED', '存储目标未配置', 503, corsHeaders(origin));
+/opt/h5-mobile/worker/deploy.js:2105:      : env.FS_APP_TOKEN;
+/opt/h5-mobile/worker/deploy.js:2381:    photo_status: 'FEISHU_ATTACHMENT_READY',
+/opt/h5-mobile/worker/deploy.js:2562:    // ⚠️ 列名必须是主台账**实测**列名（见 FEISHU_FIELD_WHITELIST 上方注释）：
+/opt/h5-mobile/worker/index.js:4:// 链路（同一份代码可在不同飞书 base 间切换，换 base 仅改 FS_APP_TOKEN；表 ID 按表名解析）：
+/opt/h5-mobile/worker/index.js:13://   - secret（FS_APP_SECRET / WORKER_SESSION_SECRET / JWT_VERIFY_SECRET）仅存于 Worker Secret。
+/opt/h5-mobile/worker/index.js:325:const FEISHU_FIELD_WHITELIST = new Set([
+/opt/h5-mobile/worker/index.js:689:    if (!FEISHU_FIELD_WHITELIST.has(k)) continue; // 未知字段丢弃，防飞书自动补列
+/opt/h5-mobile/worker/index.js:2099:    if (!env.FS_APP_TOKEN) return errRes('STORAGE_NOT_CONFIGURED', '存储目标未配置', 503, corsHeaders(origin));
+/opt/h5-mobile/worker/index.js:2105:      : env.FS_APP_TOKEN;
+/opt/h5-mobile/worker/index.js:2381:    photo_status: 'FEISHU_ATTACHMENT_READY',
+/opt/h5-mobile/worker/index.js:2562:    // ⚠️ 列名必须是主台账**实测**列名（见 FEISHU_FIELD_WHITELIST 上方注释）：
+/opt/h5-mobile/worker/index.js:4984:  FEISHU_FIELD_WHITELIST,
+=== MARK: H5 SERVER SIZE/HEAD ===
+373 /opt/h5-mobile/node/server.mjs
+#!/usr/bin/env node
+// ============================================================================
+// H5 移动端 · 腾讯云 Node 运行时（替代 Cloudflare Worker + Pages）
+// ----------------------------------------------------------------------------
+// 目标：不改一行业务代码，把 worker/deploy.js 的 fetch(request, env, ctx) 跑在
+//       Node 20+ 上，并顺带静态托管 frontend/。零 npm 依赖（undici 内置于 Node）。
+//
+//   浏览器 → Nginx(443) → 本进程
+//            ├─ /api/* 、/wps/*  → worker.fetch()（登录/巡查/上传/隐患/培训/图片代理）
+//            └─ 其余             → frontend/ 静态文件（/check → check.html 等）
+//
+// env 组装优先级（后者覆盖前者，与 wrangler 行为一致）：
+//   worker/wrangler.toml [vars]  <  node/.env  <  进程环境变量（systemd EnvironmentFile）
+//
+// 安全纪律：
+//   - 只监听 127.0.0.1，公网流量一律经 Nginx；不对外暴露 8787。
+//   - 不打印 secret / token / 请求体；访问日志只记 method + path + status。
+//   - 不连接 5876 / PostgreSQL，不触碰生产后端与生产表（架构上本进程只读飞书）。
+// ============================================================================
+
+import http from 'node:http';
+import { promises as fsp, createReadStream, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import worker from '../worker/deploy.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const PROJECT_ROOT = path.resolve(__dirname, '..');
+const STATIC_DIR = path.resolve(process.env.STATIC_DIR || path.join(PROJECT_ROOT, 'frontend'));
+const WRANGLER_TOML = path.resolve(process.env.WRANGLER_TOML || path.join(PROJECT_ROOT, 'worker', 'wrangler.toml'));
+const ENV_FILE = path.resolve(process.env.ENV_FILE || path.join(__dirname, '.env'));
+
+const PORT = Number(process.env.PORT || 8787);
+const BIND = process.env.BIND || '127.0.0.1';
+const MAX_REQUEST_BYTES = 8 * 1024 * 1024; // 上传上限 5MB + multipart 开销，留足余量
+const WORKER_PREFIXES = ['/api/', '/wps/'];
+
+// ---------------------------------------------------------------------------
+// env 组装
+=== MARK: H5 WORKER TREE ===
+/opt/h5-mobile/worker/deploy-feishu.ps1 4038
+/opt/h5-mobile/worker/deploy.js 271667
+/opt/h5-mobile/worker/geo-ningjin-data.js 65548
+/opt/h5-mobile/worker/geo-regeo.js 5895
+/opt/h5-mobile/worker/index.js 275402
+/opt/h5-mobile/worker/package.json 1260
+/opt/h5-mobile/worker/package-lock.json 53501
+/opt/h5-mobile/worker/pinyin-init.js 85706
+/opt/h5-mobile/worker/_probe-accts.mjs 1949
+/opt/h5-mobile/worker/_probe-ledger.mjs 1913
+/opt/h5-mobile/worker/storage/feishuAdapter.js 17390
+/opt/h5-mobile/worker/storage/index.js 11002
+/opt/h5-mobile/worker/_t77_init_sent.js 2029
+/opt/h5-mobile/worker/tools/backfill-patrol-meta.mjs 5838
+/opt/h5-mobile/worker/tools/backfill-person-bio.mjs 8319
+/opt/h5-mobile/worker/tools/dedupe-patrol-ledger.mjs 6543
+/opt/h5-mobile/worker/tools/gen-geo-ningjin.mjs 3371
+/opt/h5-mobile/worker/tools/reset-password.mjs 6057
+/opt/h5-mobile/worker/tools/verify-geo.mjs 2983
+/opt/h5-mobile/worker/training.js 76993
+/opt/h5-mobile/worker/wrangler.toml 15015
+=== MARK: DONE ===
