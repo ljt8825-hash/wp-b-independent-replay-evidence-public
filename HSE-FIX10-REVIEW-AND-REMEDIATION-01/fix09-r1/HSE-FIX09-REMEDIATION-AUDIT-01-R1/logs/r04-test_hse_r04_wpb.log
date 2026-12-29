@@ -1,0 +1,10 @@
+  PASS  B-01 真实列表查询：seed 3 行后按乡镇过滤+分页+倒序
+  PASS  B-02 分页第二页：pageSize=1 page=2 返回第二新记录
+  PASS  B-03 非法查询参数 → 400 INVALID_QUERY（不触库）
+  PASS  B-04 真实创建：返回 id、Outbox 同事务落行
+  PASS  B-05 幂等重放：相同 clientRequestId 返回 idempotent=true 且不重复写
+  PASS  B-06 C-06 门禁：带附件且无槽位白名单 → 403 C06_RULE_PENDING（未触库）
+  PASS  B-07 三违审核 C-03 门禁：无条件 403（不得默认放行）
+  PASS  B-08 异常回滚：repository 写入抛错 → 业务行与 Outbox 均不存在
+
+SUMMARY: total=8 pass=8 fail=0

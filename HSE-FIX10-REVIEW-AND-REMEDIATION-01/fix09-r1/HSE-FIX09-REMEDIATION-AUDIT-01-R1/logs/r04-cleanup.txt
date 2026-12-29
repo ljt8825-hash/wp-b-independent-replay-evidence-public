@@ -1,0 +1,127 @@
+== r04 fixture cleanup ==
+--- test_hse_r04_wpa
+before|6|0|0|0|2|1|2
+DELETE 2
+DELETE 6
+DELETE 0
+DELETE 0
+DELETE 0
+DELETE 0
+DELETE 1
+DELETE 1
+after|0|0|0|0|0|0|1
+--- test_hse_r04_wpb
+before|0|4|0|0|1|1|1
+DELETE 1
+DELETE 0
+DELETE 4
+DELETE 0
+DELETE 0
+DELETE 0
+DELETE 0
+DELETE 1
+after|0|0|0|0|0|0|1
+--- test_hse_r04_wpc
+before|0|0|2|0|0|1|1
+DELETE 0
+DELETE 0
+DELETE 0
+DELETE 2
+DELETE 0
+DELETE 0
+DELETE 0
+DELETE 1
+after|0|0|0|0|0|0|1
+--- test_hse_r04_wpd
+before|0|0|0|3|3|1|2
+DELETE 3
+DELETE 0
+DELETE 0
+DELETE 0
+DELETE 3
+DELETE 0
+DELETE 1
+DELETE 1
+after|0|0|0|0|0|0|1
+--- test_hse_r04_wpe
+before|7|0|0|0|0|1|2
+DELETE 0
+DELETE 7
+DELETE 0
+DELETE 0
+DELETE 0
+DELETE 0
+DELETE 1
+DELETE 1
+after|0|0|0|0|0|0|1
+--- test_hse_r04_wpf
+before|0|0|0|1|0|2|3
+DELETE 0
+DELETE 0
+DELETE 0
+DELETE 0
+DELETE 1
+DELETE 1
+DELETE 2
+DELETE 2
+after|0|0|0|0|0|0|1
+--- test_hse_r04_wpa (post-rerun)
+DELETE 2
+DELETE 6
+DELETE 0
+DELETE 0
+DELETE 0
+DELETE 0
+DELETE 1
+DELETE 1
+post-rerun|0|0|0|0|0|0|0
+--- test_hse_r04_wpb (post-rerun)
+DELETE 1
+DELETE 0
+DELETE 4
+DELETE 0
+DELETE 0
+DELETE 0
+DELETE 0
+DELETE 1
+post-rerun|0|0|0|0|0|0|0
+--- test_hse_r04_wpc (post-rerun)
+DELETE 0
+DELETE 0
+DELETE 0
+DELETE 2
+DELETE 0
+DELETE 0
+DELETE 0
+DELETE 1
+post-rerun|0|0|0|0|0|0|0
+--- test_hse_r04_wpd (post-rerun)
+DELETE 3
+DELETE 0
+DELETE 0
+DELETE 0
+DELETE 3
+DELETE 0
+DELETE 1
+DELETE 1
+post-rerun|0|0|0|0|0|0|0
+--- test_hse_r04_wpe (post-rerun)
+DELETE 0
+DELETE 7
+DELETE 0
+DELETE 0
+DELETE 0
+DELETE 0
+DELETE 1
+DELETE 1
+post-rerun|0|0|0|0|0|0|0
+--- test_hse_r04_wpf (post-rerun)
+DELETE 0
+DELETE 0
+DELETE 0
+DELETE 0
+DELETE 1
+DELETE 1
+DELETE 2
+DELETE 2
+post-rerun|0|0|0|0|0|0|0

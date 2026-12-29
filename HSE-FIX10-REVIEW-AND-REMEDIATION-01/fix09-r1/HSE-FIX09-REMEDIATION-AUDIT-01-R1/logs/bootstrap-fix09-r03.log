@@ -1,0 +1,53 @@
+{
+  "database": "test_hse_fix09_r03",
+  "bootstrap": [
+    {
+      "version": "B001",
+      "name": "file_records_base.sql",
+      "status": "applied",
+      "sha256": "520a5683ca1a573372733c0ce8be3d351110758aa256b527d726aec5ca77bf0d"
+    },
+    {
+      "version": "B002",
+      "name": "auth_schema.sql",
+      "status": "applied",
+      "sha256": "770f1c73c0babad6b3d2573786146d9e678c93bfc75f1fa2584f5af6423d0cdd"
+    },
+    {
+      "version": "B003",
+      "name": "sys_operation_log.sql",
+      "status": "applied",
+      "sha256": "f67c66597307a0ccc045fe14a02e9124d6ff89daaf7adeafc1cd561cbe2bb3eb"
+    },
+    {
+      "version": "B004",
+      "name": "hse_employee_master_v59_migration.sql",
+      "status": "applied",
+      "sha256": "28d9a412ac9624ecbf7cab58a71aaa502696814be2a893728ebb435ebae23d7b"
+    },
+    {
+      "version": "B005",
+      "name": "test_baseline_compat.sql",
+      "status": "applied",
+      "sha256": "9b2392393717201293b09c0ae273c85eb2160460e3266540282f87c872633f54"
+    }
+  ],
+  "migrations": [
+    {
+      "version": "001",
+      "name": "001_r03_core_tables.sql",
+      "status": "applied",
+      "sha256": "f983bad5ba1cba249d4efa0bdeeae576eaca5d6fd51753b14ee94fbfc3639c01"
+    }
+  ],
+  "verify": {
+    "ok": true,
+    "expectedTables": 18,
+    "foundTables": 18,
+    "expectedColumns": 15,
+    "expectedIndexes": 4,
+    "missingTables": [],
+    "missingColumns": [],
+    "missingIndexes": []
+  }
+}
