@@ -1,0 +1,22 @@
+# FIX08 候选代码独立复现（受控 Git bundle）
+
+- 受控 bundle：`F:\HSE-FIX08-LOCAL-TEST\code-delivery\HSE-CANDIDATE-FIX08.bundle`
+- bundle 大小：119,784,881 bytes
+- bundle SHA256：`ccaef4d941abe2048733a465ec144d11534b88c72b3d98e3f1916939fbebeea5`
+- `git bundle verify`：exit 0，`The bundle records a complete history.` / `is okay`
+- 导入方式：全新 `git init --bare F:\HSE-FIXUP02-FIX09\replay\bare.git`，从 bundle fetch FIX08 与 FIXUP01 分支；fetch exit 0
+- 独立检出：全新普通 clone `F:\HSE-FIXUP02-FIX09\replay\clone`，`--branch local/hse-production-readiness-fix08`，clone exit 0
+- HEAD：`cff96eaf72c390ea54f54c3c5724a1e19482e7c5`（匹配基线）
+- Tree：`8823df2a0dac22434f75b9ac02fe4e73bfb9c798`（匹配基线）
+- Parent：`69d1bfc10a0234c0df5f4021c9e970f543839fd4`（匹配基线）
+- 受控文件数：9,041；`git status --porcelain`：0 行
+- 独立 clone 不以公开证据仓库报告代替源码；完整 Git 历史来自受控 bundle
+- FIX08 相对 FIXUP01 差异：3 个文件，89 insertions / 4 deletions
+  - A `server/__tests__/fix08-wp-g-fixes.unit.test.js`
+  - M `server/scripts/r04-legacy-migration.cjs`
+  - M `server/services/attachmentStorage.js`
+- 独立审查要点：
+  1. 历史迁移：FIX08 已保留显式 voided；但缺失状态仍默认 active 并通过 `ON CONFLICT DO UPDATE` 覆盖既有状态，FIXUP02 已进一步修复。
+  2. 附件存储：FIX08 仅新增可选 `COS_MOCK_BASE_URL` 透传；默认 `mock-cos.local` 不变，生产禁 mock 不变，未改动 COS 正式路径。
+  3. Outbox / Worker / 培训作废 / 环境守卫 / 身份绑定：FIX08 相对 FIXUP01 无代码差异，沿用 FIXUP01 已验收实现；本轮以既有专项测试与真实 PG 路由回归复核。
+- 结论：FIX08 代码基线可独立复现；无 `CODE_INDEPENDENT_REPLAY_BLOCKED`。

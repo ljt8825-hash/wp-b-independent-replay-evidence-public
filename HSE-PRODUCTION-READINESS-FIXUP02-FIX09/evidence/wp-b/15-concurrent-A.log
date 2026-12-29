@@ -1,0 +1,45 @@
+# args: --input F:\HSE-FIXUP02-FIX09\tools\fixup02-wp-b-concurrent-same-key.jsonl --batch-id wp-b-concurrent-A --formal
+# exitCode: 0
+--- stdout ---
+{
+  "batch_id": "wp-b-concurrent-A",
+  "status": "completed",
+  "last_error": null,
+  "source_sha256": "d510ff3f06edcb93ad97f9ed1c16f889c3319b9552ebe782d68effa3bc90c279",
+  "total_lines": 1,
+  "processed_lines": 1,
+  "checkpoint_line": 1,
+  "record_status_counts": [
+    {
+      "source": "synthetic-h5",
+      "entity": "activity",
+      "status": "mapped",
+      "n": 1
+    }
+  ],
+  "failure_code_counts": [],
+  "failure_details": [],
+  "orphans": [],
+  "formal_target": {
+    "mapped_records_total": 1,
+    "by_table": {
+      "training_activity_records": {
+        "mapped_records": 1,
+        "distinct_targets": 1
+      }
+    }
+  },
+  "totals": {
+    "staged": 1,
+    "orphan": 0,
+    "failed": 0
+  },
+  "reconciled": true,
+  "totalLines": 1,
+  "uniqueRecords": 1,
+  "duplicateLines": 0,
+  "formal": true
+}
+
+--- stderr ---
+

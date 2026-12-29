@@ -1,0 +1,7 @@
+# args: --input F:\HSE-FIXUP02-FIX09\tools\fixup02-wp-b-active-explicit-voided.jsonl --batch-id wp-b-active-to-voided-02 --formal
+# exitCode: 1
+--- stdout ---
+
+--- stderr ---
+[42P08] inconsistent types deduced for parameter $1
+

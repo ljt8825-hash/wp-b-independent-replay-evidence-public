@@ -1,0 +1,8 @@
+employee|9
+legacy_migration_batches|13
+legacy_migration_failures|1
+legacy_migration_records|8
+pg_sync_outbox|3
+sys_operation_log|16
+training_activity_records|10
+users|2

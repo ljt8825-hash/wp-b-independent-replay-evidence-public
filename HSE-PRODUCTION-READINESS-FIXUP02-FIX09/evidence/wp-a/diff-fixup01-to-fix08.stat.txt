@@ -1,0 +1,4 @@
+ server/__tests__/fix08-wp-g-fixes.unit.test.js | 70 ++++++++++++++++++++++++++
+ server/scripts/r04-legacy-migration.cjs        | 18 +++++--
+ server/services/attachmentStorage.js           |  5 +-
+ 3 files changed, 89 insertions(+), 4 deletions(-)

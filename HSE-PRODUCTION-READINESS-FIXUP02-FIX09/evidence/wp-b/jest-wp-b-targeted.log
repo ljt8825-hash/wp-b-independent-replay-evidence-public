@@ -1,0 +1,22 @@
+PASS __tests__/fix08-wp-g-fixes.unit.test.js
+  FIX08 WP-G attachmentStorage COS_MOCK_BASE_URL
+    √ mock driver honors explicit COS_MOCK_BASE_URL loopback (4 ms)
+    √ mock driver default base URL unchanged and production refuses mock (20 ms)
+  FIX08 WP-G legacy migration record_status preservation
+    √ preserves historical voided status voided (3 ms)
+    √ preserves historical voided status 已作废 (1 ms)
+    √ defaults active on first import and accepts explicit active (1 ms)
+    √ missing status on first import is distinguishable from explicit active (1 ms)
+    √ unknown recordStatus fails closed before any insert (1 ms)
+
+PASS __tests__/r04-legacy-feishu-write-guard.unit.test.js
+  旧 Cloudflare Worker 飞书写入口默认停用保护
+    √ 未显式开启 LEGACY_FEISHU_WRITE_ENABLED 时 createRecords/updateRecord/batchDelete 均拒绝执行 (110 ms)
+    √ assertLegacyFeishuWriteEnabled 默认抛错，仅在明确 true 时放行且不发起网络请求 (84 ms)
+
+Test Suites: 2 passed, 2 total
+Tests:       9 passed, 9 total
+Snapshots:   0 total
+Time:        0.821 s
+Ran all test suites matching __tests__/fix08-wp-g-fixes.unit.test.js|__tests__/r04-legacy-feishu-write-guard.unit.test.js.
+Test results written to: ..\..\..\evidence\wp-b\jest-wp-b-targeted.json

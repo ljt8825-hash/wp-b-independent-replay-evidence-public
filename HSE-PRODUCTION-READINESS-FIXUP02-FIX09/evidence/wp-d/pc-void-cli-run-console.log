@@ -1,0 +1,9 @@
+PASS express_health_ok {"base":"http://127.0.0.1:3102"}
+PASS login_mgr_and_prod {"mgrStatus":200,"prodStatus":200}
+PASS pc_void_without_token_401 {"status":401}
+PASS pc_void_production_role_403_no_change {"status":403,"recordStatus":"active"}
+PASS pc_void_manager_200_pg_void_outbox {"status":200,"recordStatus":"voided","syncRevision":"2","outbox":[{"id":"2","sync_revision":"2","event_type":"void","payload":{"bizUuid":"e2177924-6f0a-4175-bf06-406017188599","recordNo":"FX02-my84zc5a-5293","voidReason":"FIXUP02 管理端作废验证","activityKind":"daily_training","recordStatus":"voided","syncRevision":2,"aggregateType":"activity"}}]}
+PASS pc_void_repeat_409_no_duplicate_outbox {"status":409,"errorCode":"ACTIVITY_ALREADY_VOIDED"}
+PASS cli_void_via_express_success_sanitized {"exitCode":0,"recordStatus":"voided","syncRevision":"2","outboxCount":1,"outputSanitized":true,"stdout":"{\n  \"httpStatus\": 200,\n  \"code\": 0,\n  \"message\": \"作废成功\",\n  \"data\": {\n    \"id\": \"30\",\n    \"recordStatus\": \"voided\",\n    \"syncRevision\": 2,\n    \"outbox\": {\n      \"enqueued\": true,\n      \"id\": \"3\",\n      \"deduplicated\": false\n    }\n  }\n}"}
+PASS cli_refuses_missing_api_base {"exitCode":1,"stderr":"必须显式设置 HSE_ADMIN_API_BASE，禁止默认连接任何环境"}
+SUMMARY_PC_VOID_CLI {"total":8,"passed":8,"failed":0}

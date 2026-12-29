@@ -1,0 +1,359 @@
+diff --git a/server/__tests__/fix08-wp-g-fixes.unit.test.js b/server/__tests__/fix08-wp-g-fixes.unit.test.js
+index 41e0cb9..8683187 100644
+--- a/server/__tests__/fix08-wp-g-fixes.unit.test.js
++++ b/server/__tests__/fix08-wp-g-fixes.unit.test.js
+@@ -47,12 +47,13 @@ describe('FIX08 WP-G legacy migration record_status preservation', () => {
+   test.each([['voided'], ['已作废']])('preserves historical voided status %s', async (recordStatus) => {
+     const cap = {};
+     const res = await applyFormalActivity(fakeClient(cap), { batchId: 'b1', v: item({ ...base, recordStatus }), lineNo: 1 });
+-    expect(res).toMatchObject({ ok: true, pgId: 321 });
++    expect(res).toMatchObject({ ok: true, pgId: 321, recordStatus: 'voided' });
+     expect(cap.insertParams[cap.insertParams.length - 1]).toBe('voided');
+-    expect(cap.insertSql).toContain('record_status = EXCLUDED.record_status');
++    expect(cap.insertSql).toContain('ON CONFLICT (client_request_id) DO NOTHING');
++    expect(cap.insertSql).not.toContain('record_status = EXCLUDED.record_status');
+   });
+ 
+-  test('defaults active and accepts explicit active', async () => {
++  test('defaults active on first import and accepts explicit active', async () => {
+     for (const payload of [base, { ...base, recordStatus: 'active' }]) {
+       const cap = {};
+       const res = await applyFormalActivity(fakeClient(cap), { batchId: 'b1', v: item(payload), lineNo: 1 });
+@@ -61,6 +62,12 @@ describe('FIX08 WP-G legacy migration record_status preservation', () => {
+     }
+   });
+ 
++  test('missing status on first import is distinguishable from explicit active', async () => {
++    const cap = {};
++    const res = await applyFormalActivity(fakeClient(cap), { batchId: 'b1', v: item(base), lineNo: 1 });
++    expect(res).toMatchObject({ ok: true, recordStatus: 'active', decision: 'IMPORTED_ACTIVE_MISSING_STATUS' });
++  });
++
+   test('unknown recordStatus fails closed before any insert', async () => {
+     const cap = {};
+     const res = await applyFormalActivity(fakeClient(cap), { batchId: 'b1', v: item({ ...base, recordStatus: 'archived' }), lineNo: 1 });
+diff --git a/server/routes/training/main.js b/server/routes/training/main.js
+index dcafd58..51c27ba 100644
+--- a/server/routes/training/main.js
++++ b/server/routes/training/main.js
+@@ -18,11 +18,14 @@ const multer = require('multer');
+ const router = express.Router();
+ 
+ const { uploadDocument } = require('../../middleware/upload');
+-const { requireRole } = require('../../middleware/auth');
++const { requireRole, getPermissionsForRole } = require('../../middleware/auth');
+ const { validateBody } = require('../../middleware/validate');
+ const { createTrainingPlanSchema } = require('../../schemas/training');
+ const { createTrainingSubRoute } = require('../../services/trainingShared');
+ const controller = require('../../controllers/trainingController');
++const { success, error } = require('../../middleware/response');
++const { hasAnyPermission } = require('../../constants/r03Contracts');
++const { voidActivityWithOutbox } = require('../../services/activityService');
+ 
+ // 月度培训台账导入专属 multer（与原实现一致：独立临时目录 + 磁盘存储 + 50MB 上限）
+ const _ledgerTmpDir = path.join(os.tmpdir(), 'hse-training-ledger');
+@@ -49,6 +52,48 @@ router.post('/records', requireRole('admin', 'hse_manager', 'production'), contr
+ router.put('/records/:id', requireRole('admin', 'hse_manager', 'production'), controller.updateRecord);
+ router.delete('/records/:id', requireRole('admin', 'hse_manager'), controller.deleteRecord);
+ 
++// ============================================================
++// FIXUP02 WP-D：PC 管理端最小作废入口（复用同一 Express 权限/事务/Outbox/审计链路）
++// 说明：小程序培训作废页面列入上线后迭代；管理端必须有不绕过权限与事务的可用入口。
++// ============================================================
++router.post('/activities/:id/void', requireRole('admin', 'hse_manager'), async (req, res) => {
++  try {
++    const db = require('../../config/db').pool;
++    const empRes = await db.query(
++      `SELECT e.id, e.employee_code, e.name
++         FROM public.users u JOIN public.employee e ON e.id = u.employee_id
++        WHERE u.id = $1 AND u.is_active = true AND COALESCE(e.is_deleted, false) = false
++        LIMIT 1`,
++      [req.user.id]
++    );
++    const emp = empRes.rows && empRes.rows[0];
++    if (!emp) {
++      return res.status(403).json({ ...error(403, '当前账号未绑定有效员工身份，禁止作废'), errorCode: 'EMPLOYEE_NOT_BOUND' });
++    }
++    const permissions = getPermissionsForRole(req.user.role);
++    if (!hasAnyPermission(permissions, ['hse:mobile:activity:review'])) {
++      return res.status(403).json({ ...error(403, '缺少活动审核权限（hse:mobile:activity:review）'), errorCode: 'FORBIDDEN' });
++    }
++    const body = req.body || {};
++    const result = await voidActivityWithOutbox({
++      dbPool: db,
++      actor: {
++        userId: req.user.id, username: req.user.username, role: req.user.role, permissions,
++        employeeId: Number(emp.id), employeeCode: emp.employee_code, employeeName: emp.name,
++      },
++      activityId: req.params.id,
++      voidReason: body.voidReason !== undefined ? body.voidReason : body.reason,
++    });
++    return res.status(200).json(success(result, '作废成功'));
++  } catch (err) {
++    const status = Number.isInteger(err && err.httpStatus) && err.httpStatus >= 400 && err.httpStatus <= 599 ? err.httpStatus : 500;
++    return res.status(status).json({
++      ...error(status, status === 500 ? '服务器内部错误' : err.message),
++      errorCode: (err && err.errorCode) || 'ACTIVITY_VOID_FAILED',
++    });
++  }
++});
++
+ // ============================================================
+ // 子路由工厂：/ledger、/new-employees、/driver、/taihang（帮带四类培训实体 CRUD）
+ // ============================================================
+diff --git a/server/scripts/r04-legacy-migration.cjs b/server/scripts/r04-legacy-migration.cjs
+index 6ba21db..878224b 100644
+--- a/server/scripts/r04-legacy-migration.cjs
++++ b/server/scripts/r04-legacy-migration.cjs
+@@ -152,14 +152,16 @@ async function applyFormalActivity(client, { batchId, v, lineNo }) {
+     return { ok: false, code: 'EMPLOYEE_MAP_NOT_FOUND', message: `未找到有效员工 employee_code=${p.employeeCode}，禁止按姓名推断` };
+   }
+   const emp = empRes.rows[0];
+-  // FIX08 WP-G：历史作废记录（recordStatus/legacyStatus/status = voided/已作废）必须保留为 voided，禁止静默迁移为 active。
+-  // 仅接受显式有效/作废值；未知值 fail-closed，避免错误改变历史业务状态。
++  // FIXUP02 WP-B：迁移状态三态解析（显式作废 / 显式有效 / 来源缺失）。
++  // 未知状态 fail-closed；来源缺失不再被当作“显式 active”覆盖正式库已有状态。
+   const legacyStatusRaw = p.recordStatus ?? p.record_status ?? p.legacyStatus ?? p.status;
+-  const legacyStatus = legacyStatusRaw == null ? '' : String(legacyStatusRaw).trim().toLowerCase();
+-  let recordStatus = 'active';
+-  if (legacyStatus) {
+-    if (['voided', '已作废'].includes(legacyStatus)) recordStatus = 'voided';
+-    else if (!['active', 'valid', '有效'].includes(legacyStatus)) {
++  const hasLegacyStatus = legacyStatusRaw !== undefined && legacyStatusRaw !== null && String(legacyStatusRaw).trim() !== '';
++  const legacyStatus = hasLegacyStatus ? String(legacyStatusRaw).trim().toLowerCase() : '';
++  let sourceRecordStatus = 'unspecified';
++  if (hasLegacyStatus) {
++    if (['voided', '已作废'].includes(legacyStatus)) sourceRecordStatus = 'voided';
++    else if (['active', 'valid', '有效'].includes(legacyStatus)) sourceRecordStatus = 'active';
++    else {
+       return { ok: false, code: 'INVALID_RECORD_STATUS', message: `不支持的 recordStatus=${legacyStatusRaw}，拒绝迁移以避免改变历史状态` };
+     }
+   }
+@@ -169,28 +171,105 @@ async function applyFormalActivity(client, { batchId, v, lineNo }) {
+   }
+   const clientRequestId = `legacy:${legacyKey}`;
+   const recordNo = `LEG-${sha256(legacyKey).slice(0, 20)}`;
++  // 同一 legacy 业务主键并发迁移时按事务级 advisory lock 串行化，避免两次运行同时判定为“不存在”后重复建行/重复事件。
++  await client.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [clientRequestId]);
++  const existingRes = await client.query(
++    `SELECT id, record_status, sync_revision FROM public.training_activity_records
++      WHERE client_request_id = $1 FOR UPDATE`,
++    [clientRequestId]
++  );
++  const existing = existingRes.rows && existingRes.rows[0];
++
++  const markLedgerMapped = async (pgId) => {
++    await client.query(
++      `UPDATE public.legacy_migration_records
++       SET status='mapped', target_table='training_activity_records', target_pg_id=$3, updated_at=now()
++       WHERE source=$1 AND entity=$2 AND legacy_id=$4`,
++      [v.source, v.entity, Number(pgId), v.legacyId]
++    );
++  };
++
++  const auditStatusDecision = async ({ action, event, previousStatus, targetStatus, pgId }) => {
++    // sys_operation_log 为正式审计表；按 legacyKey + 生命周期事件去重，重复迁移/新批次重放不产生重复审计。
++    const detail = {
++      legacyKey, legacyId: v.legacyId, source: v.source, entity: v.entity, batchId,
++      sourceRecordStatus, previousStatus, targetStatus, pgId: Number(pgId), event,
++    };
++    await client.query(
++      `INSERT INTO public.sys_operation_log (user_id, username, action, module, description, detail)
++       SELECT 0, 'legacy-migration', $1::varchar(50), 'legacy_migration', $2::text, $3::jsonb
++       WHERE NOT EXISTS (
++         SELECT 1 FROM public.sys_operation_log
++          WHERE module = 'legacy_migration' AND action = $1::varchar(50)
++            AND detail->>'legacyKey' = $4::text AND detail->>'event' = $5::text
++       )`,
++      [action, `legacy migration ${event}: ${legacyKey}`, JSON.stringify(detail), legacyKey, event]
++    );
++  };
++
++  if (existing) {
++    const existingStatus = String(existing.record_status);
++    // 更新策略：历史迁移对已存在业务记录“只允许单向 active -> voided”，绝不覆盖业务字段，绝不把 voided 复活为 active。
++    if (existingStatus === 'voided') {
++      if (sourceRecordStatus === 'active') {
++        await auditStatusDecision({ action: 'legacy_migration_status_preserved', event: 'preserved_voided_on_explicit_active', previousStatus: 'voided', targetStatus: 'voided', pgId: existing.id });
++        await markLedgerMapped(existing.id);
++        return { ok: true, pgId: Number(existing.id), clientRequestId, recordStatus: 'voided', statusChanged: false, decision: 'PRESERVED_VOIDED_OVERRIDES_EXPLICIT_ACTIVE' };
++      }
++      if (sourceRecordStatus === 'unspecified') {
++        await auditStatusDecision({ action: 'legacy_migration_status_preserved', event: 'preserved_voided_on_missing_status', previousStatus: 'voided', targetStatus: 'voided', pgId: existing.id });
++        await markLedgerMapped(existing.id);
++        return { ok: true, pgId: Number(existing.id), clientRequestId, recordStatus: 'voided', statusChanged: false, decision: 'PRESERVED_VOIDED_ON_MISSING_STATUS' };
++      }
++      // existing voided + source voided：幂等，不改业务行、不重复审计/Outbox。
++      await markLedgerMapped(existing.id);
++      return { ok: true, pgId: Number(existing.id), clientRequestId, recordStatus: 'voided', statusChanged: false, decision: 'UNCHANGED_VOIDED' };
++    }
++    if (sourceRecordStatus === 'voided') {
++      const updated = await client.query(
++        `UPDATE public.training_activity_records
++            SET record_status = 'voided', sync_revision = sync_revision + 1, updated_at = now()
++          WHERE id = $1 AND record_status = 'active'
++          RETURNING id, record_status, sync_revision, biz_uuid, record_no, activity_kind`,
++        [Number(existing.id)]
++      );
++      const row = updated.rows && updated.rows[0];
++      if (!row) throw new Error(`MIGRATION_CONCURRENT_STATUS_CONFLICT id=${existing.id}`);
++      const syncRevision = Number(row.sync_revision);
++      const outboxRes = await client.query(
++        `INSERT INTO public.pg_sync_outbox
++           (aggregate_type, aggregate_id, sync_revision, event_type, payload)
++         VALUES ('activity', $1, $2, 'void', $3::jsonb)
++         ON CONFLICT DO NOTHING
++         RETURNING id`,
++        [Number(row.id), syncRevision, JSON.stringify({
++          aggregateType: 'activity', bizUuid: row.biz_uuid, recordNo: row.record_no,
++          activityKind: row.activity_kind, recordStatus: 'voided', syncRevision,
++          voidReason: 'legacy_backfill_explicit_voided',
++        })]
++      );
++      await auditStatusDecision({ action: 'legacy_migration_status_change', event: 'active_to_voided', previousStatus: 'active', targetStatus: 'voided', pgId: row.id });
++      await markLedgerMapped(row.id);
++      return {
++        ok: true, pgId: Number(row.id), clientRequestId, recordStatus: 'voided', statusChanged: true,
++        decision: 'VOIDED_FROM_EXPLICIT_LEGACY', syncRevision, outboxId: outboxRes.rows && outboxRes.rows[0] ? outboxRes.rows[0].id : null,
++      };
++    }
++    // existing active + 来源显式 active / 缺失状态：不覆盖正式业务字段与迁移批次归属，保持幂等。
++    await markLedgerMapped(existing.id);
++    return { ok: true, pgId: Number(existing.id), clientRequestId, recordStatus: 'active', statusChanged: false, decision: 'UNCHANGED_ACTIVE' };
++  }
++
++  // 正式库不存在的历史记录：仅首次导入。来源缺失状态时仅对新行默认 active，来源明确 voided 时直接为 voided。
++  const recordStatus = sourceRecordStatus === 'voided' ? 'voided' : 'active';
+   const inserted = await client.query(
+     `INSERT INTO public.training_activity_records
+        (record_no, batch_no, activity_kind, training_category, state_code, no_reason,
+         submitter_employee_id, submitter_name, submitter_dept, submitter_role_label,
+         town, month, review_status, record_status, client_request_id, remark, migration_batch_id)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,'pending',$16,$13,$14,$15)
+-     ON CONFLICT (client_request_id) DO UPDATE SET
+-       batch_no = EXCLUDED.batch_no,
+-       activity_kind = EXCLUDED.activity_kind,
+-       state_code = EXCLUDED.state_code,
+-       no_reason = EXCLUDED.no_reason,
+-       submitter_employee_id = EXCLUDED.submitter_employee_id,
+-       submitter_name = EXCLUDED.submitter_name,
+-       submitter_dept = EXCLUDED.submitter_dept,
+-       submitter_role_label = EXCLUDED.submitter_role_label,
+-       town = EXCLUDED.town,
+-       month = EXCLUDED.month,
+-       record_status = EXCLUDED.record_status,
+-       remark = EXCLUDED.remark,
+-       migration_batch_id = EXCLUDED.migration_batch_id,
+-       updated_at = now()
+-     RETURNING id`,
++     ON CONFLICT (client_request_id) DO NOTHING
++     RETURNING id, record_status, sync_revision`,
+     [
+       recordNo, String(batchId).slice(0, 32), String(p.activityKind), p.trainingCategory || null,
+       String(p.stateCode), p.stateCode === 'not_held' ? String(p.noReason).slice(0, 100) : null,
+@@ -199,14 +278,12 @@ async function applyFormalActivity(client, { batchId, v, lineNo }) {
+       p.remark ? String(p.remark).slice(0, 200) : `migrated from ${legacyKey}`, batchId, recordStatus,
+     ]
+   );
+-  const pgId = Number(inserted.rows[0].id);
+-  await client.query(
+-    `UPDATE public.legacy_migration_records
+-     SET status='mapped', target_table='training_activity_records', target_pg_id=$3, updated_at=now()
+-     WHERE source=$1 AND entity=$2 AND legacy_id=$4`,
+-    [v.source, v.entity, pgId, v.legacyId]
+-  );
+-  return { ok: true, pgId, clientRequestId };
++  const insertedRow = inserted.rows && inserted.rows[0];
++  if (!insertedRow) return { ok: false, code: 'MIGRATION_CONCURRENT_CONFLICT', message: `并发创建冲突，请重试: ${clientRequestId}` };
++  const pgId = Number(insertedRow.id);
++  await auditStatusDecision({ action: 'legacy_migration_import', event: `imported_${recordStatus}`, previousStatus: null, targetStatus: recordStatus, pgId });
++  await markLedgerMapped(pgId);
++  return { ok: true, pgId, clientRequestId, recordStatus, statusChanged: false, decision: sourceRecordStatus === 'voided' ? 'IMPORTED_VOIDED' : (sourceRecordStatus === 'unspecified' ? 'IMPORTED_ACTIVE_MISSING_STATUS' : 'IMPORTED_ACTIVE') };
+ }
+ 
+ /** 正式附件元数据写入：仅当父业务记录已映射到正式表时写入 biz_attachments(staging)，不伪造 bound/COS 对象。 */
+diff --git a/server/scripts/void-activity.cjs b/server/scripts/void-activity.cjs
+new file mode 100644
+index 0000000..477b0bc
+--- /dev/null
++++ b/server/scripts/void-activity.cjs
+@@ -0,0 +1,79 @@
++#!/usr/bin/env node
++'use strict';
++
++/**
++ * FIXUP02 WP-D：PC 管理端最小可用的培训活动作废入口（受控 CLI）。
++ * 仅通过 Express 正式 API 操作：POST /api/auth/login -> POST /api/training/activities/:id/void，
++ * 不直连 PostgreSQL、不绕过角色/权限/事务/Outbox/审计。
++ *
++ * 用法（PowerShell）：
++ *   $env:HSE_ADMIN_API_BASE='http://127.0.0.1:3000'
++ *   $env:HSE_ADMIN_USERNAME='<hse_manager 或 admin 账号>'
++ *   $env:HSE_ADMIN_PASSWORD='<密码，仅通过环境变量传入>'
++ *   node scripts/void-activity.cjs --id <activityId> --reason '<作废原因>'
++ */
++function parseArgs(argv) {
++  const out = {};
++  for (let i = 0; i < argv.length; i += 1) {
++    if (argv[i] === '--id') out.id = argv[++i];
++    else if (argv[i] === '--reason') out.reason = argv[++i];
++    else if (argv[i] === '--help' || argv[i] === '-h') out.help = true;
++  }
++  return out;
++}
++function fail(message, code = 1) {
++  console.error(message);
++  process.exit(code);
++}
++async function requestJson(url, options) {
++  const res = await fetch(url, options);
++  let body = null;
++  try { body = await res.json(); } catch (_) {}
++  return { status: res.status, body };
++}
++async function main() {
++  const args = parseArgs(process.argv.slice(2));
++  if (args.help) {
++    console.log('node scripts/void-activity.cjs --id <id> --reason <reason>  (env: HSE_ADMIN_API_BASE, HSE_ADMIN_USERNAME, HSE_ADMIN_PASSWORD)');
++    return;
++  }
++  if (!args.id || !/^[1-9]\d*$/.test(String(args.id))) fail('必须提供正整数 --id');
++  const baseRaw = process.env.HSE_ADMIN_API_BASE;
++  if (!baseRaw) fail('必须显式设置 HSE_ADMIN_API_BASE，禁止默认连接任何环境');
++  let base;
++  try { base = new URL(baseRaw); } catch (_) { fail('HSE_ADMIN_API_BASE 不是合法 URL'); }
++  if (base.username || base.password) fail('HSE_ADMIN_API_BASE 不得包含用户名或密码');
++  const isLoopback = ['127.0.0.1', 'localhost', '::1'].includes(base.hostname);
++  if (!isLoopback && base.protocol !== 'https:') fail('非本机 API 必须使用 HTTPS');
++  if (!['http:', 'https:'].includes(base.protocol)) fail('HSE_ADMIN_API_BASE 仅支持 http/https');
++  const username = process.env.HSE_ADMIN_USERNAME;
++  const password = process.env.HSE_ADMIN_PASSWORD;
++  if (!username || !password) fail('必须通过环境变量提供 HSE_ADMIN_USERNAME 与 HSE_ADMIN_PASSWORD');
++
++  const baseUrl = base.toString().replace(/\/+$/, '');
++  const login = await requestJson(`${baseUrl}/api/auth/login`, {
++    method: 'POST', headers: { 'Content-Type': 'application/json' },
++    body: JSON.stringify({ username, password }),
++  });
++  const token = login.body && login.body.data && (login.body.data.token || login.body.data.accessToken);
++  if (login.status !== 200 || !token) fail(`登录失败（HTTP ${login.status}），不输出凭据或令牌`);
++  const reason = args.reason ? String(args.reason).trim().slice(0, 200) : undefined;
++  const voidRes = await requestJson(`${baseUrl}/api/training/activities/${args.id}/void`, {
++    method: 'POST',
++    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
++    body: JSON.stringify(reason ? { voidReason: reason } : {}),
++  });
++  const sanitized = {
++    httpStatus: voidRes.status,
++    code: voidRes.body && voidRes.body.code,
++    message: voidRes.body && voidRes.body.message,
++    errorCode: voidRes.body && voidRes.body.errorCode,
++    data: voidRes.body && voidRes.body.data ? {
++      id: voidRes.body.data.id, recordStatus: voidRes.body.data.row && voidRes.body.data.row.record_status,
++      syncRevision: voidRes.body.data.syncRevision, outbox: voidRes.body.data.outbox,
++    } : undefined,
++  };
++  console.log(JSON.stringify(sanitized, null, 2));
++  process.exit(voidRes.status >= 200 && voidRes.status < 300 ? 0 : 1);
++}
++main().catch((err) => fail(`执行失败：${err && err.message ? err.message : String(err)}`));

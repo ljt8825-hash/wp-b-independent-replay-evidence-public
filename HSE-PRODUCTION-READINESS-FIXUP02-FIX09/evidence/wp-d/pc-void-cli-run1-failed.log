@@ -1,0 +1,9 @@
+FAIL express_health_ok {"base":"http://127.0.0.1:3102"}
+PASS login_mgr_and_prod {"mgrStatus":200,"prodStatus":200}
+PASS pc_void_without_token_401 {"status":401}
+PASS pc_void_production_role_403_no_change {"status":403,"recordStatus":"active"}
+FAIL pc_void_manager_200_pg_void_outbox {"status":403,"recordStatus":"active","syncRevision":"1","outbox":[]}
+FAIL pc_void_repeat_409_no_duplicate_outbox {"status":403,"errorCode":"EMPLOYEE_NOT_BOUND"}
+FAIL cli_void_via_express_success_sanitized {"exitCode":1,"recordStatus":"active","syncRevision":"1","outboxCount":0,"outputSanitized":true,"stdout":"{\n  \"httpStatus\": 403,\n  \"code\": 403,\n  \"message\": \"当前账号未绑定有效员工身份，禁止作废\",\n  \"errorCode\": \"EMPLOYEE_NOT_BOUND\"\n}"}
+PASS cli_refuses_missing_api_base {"exitCode":1,"stderr":"必须显式设置 HSE_ADMIN_API_BASE，禁止默认连接任何环境"}
+SUMMARY_PC_VOID_CLI {"total":8,"passed":4,"failed":4}

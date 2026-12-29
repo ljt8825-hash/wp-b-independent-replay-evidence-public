@@ -1,0 +1,7 @@
+# args: --input F:\HSE-FIXUP02-FIX09\tools\fixup02-wp-b-interrupt-resume.jsonl --batch-id wp-b-interrupt --formal --resume
+# exitCode: 1
+--- stdout ---
+
+--- stderr ---
+[42P08] inconsistent types deduced for parameter $1
+

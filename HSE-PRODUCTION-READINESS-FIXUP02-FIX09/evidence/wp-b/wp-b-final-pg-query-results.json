@@ -1,0 +1,148 @@
+{
+  "exportedAt": "2026-12-29T03:14:46.927Z",
+  "database": "hse_fixup02_test",
+  "trainingActivityRecords": [
+    {
+      "id": "21",
+      "client_request_id": "legacy:synthetic-h5:activity:wp-b-voided-missing",
+      "record_status": "voided",
+      "sync_revision": "1",
+      "migration_batch_id": "wp-b-seed-voided"
+    },
+    {
+      "id": "22",
+      "client_request_id": "legacy:synthetic-h5:activity:wp-b-active-to-voided",
+      "record_status": "voided",
+      "sync_revision": "2",
+      "migration_batch_id": "wp-b-seed-active"
+    },
+    {
+      "id": "23",
+      "client_request_id": "legacy:synthetic-h5:activity:wp-b-interrupt-1",
+      "record_status": "active",
+      "sync_revision": "1",
+      "migration_batch_id": "wp-b-interrupt"
+    },
+    {
+      "id": "24",
+      "client_request_id": "legacy:synthetic-h5:activity:wp-b-interrupt-2",
+      "record_status": "voided",
+      "sync_revision": "1",
+      "migration_batch_id": "wp-b-interrupt"
+    },
+    {
+      "id": "25",
+      "client_request_id": "legacy:synthetic-h5:activity:wp-b-interrupt-3",
+      "record_status": "active",
+      "sync_revision": "1",
+      "migration_batch_id": "wp-b-interrupt"
+    },
+    {
+      "id": "26",
+      "client_request_id": "legacy:synthetic-h5:activity:wp-b-interrupt-4",
+      "record_status": "active",
+      "sync_revision": "1",
+      "migration_batch_id": "wp-b-interrupt"
+    },
+    {
+      "id": "27",
+      "client_request_id": "legacy:synthetic-h5:activity:wp-b-concurrent-same-key",
+      "record_status": "active",
+      "sync_revision": "1",
+      "migration_batch_id": "wp-b-concurrent-A"
+    }
+  ],
+  "pgSyncOutbox": [
+    {
+      "id": "1",
+      "aggregate_type": "activity",
+      "aggregate_id": "22",
+      "sync_revision": "2",
+      "event_type": "void",
+      "status": "pending",
+      "payload_record_status": "voided"
+    }
+  ],
+  "sysOperationLog": [
+    {
+      "id": 11,
+      "action": "legacy_migration_import",
+      "legacy_key": "synthetic-h5:activity:wp-b-voided-missing",
+      "event": "imported_voided",
+      "prev": null,
+      "target": "voided"
+    },
+    {
+      "id": 12,
+      "action": "legacy_migration_status_preserved",
+      "legacy_key": "synthetic-h5:activity:wp-b-voided-missing",
+      "event": "preserved_voided_on_missing_status",
+      "prev": "voided",
+      "target": "voided"
+    },
+    {
+      "id": 13,
+      "action": "legacy_migration_status_preserved",
+      "legacy_key": "synthetic-h5:activity:wp-b-voided-missing",
+      "event": "preserved_voided_on_explicit_active",
+      "prev": "voided",
+      "target": "voided"
+    },
+    {
+      "id": 14,
+      "action": "legacy_migration_import",
+      "legacy_key": "synthetic-h5:activity:wp-b-active-to-voided",
+      "event": "imported_active",
+      "prev": null,
+      "target": "active"
+    },
+    {
+      "id": 15,
+      "action": "legacy_migration_status_change",
+      "legacy_key": "synthetic-h5:activity:wp-b-active-to-voided",
+      "event": "active_to_voided",
+      "prev": "active",
+      "target": "voided"
+    },
+    {
+      "id": 16,
+      "action": "legacy_migration_import",
+      "legacy_key": "synthetic-h5:activity:wp-b-interrupt-1",
+      "event": "imported_active",
+      "prev": null,
+      "target": "active"
+    },
+    {
+      "id": 17,
+      "action": "legacy_migration_import",
+      "legacy_key": "synthetic-h5:activity:wp-b-interrupt-2",
+      "event": "imported_voided",
+      "prev": null,
+      "target": "voided"
+    },
+    {
+      "id": 18,
+      "action": "legacy_migration_import",
+      "legacy_key": "synthetic-h5:activity:wp-b-interrupt-3",
+      "event": "imported_active",
+      "prev": null,
+      "target": "active"
+    },
+    {
+      "id": 19,
+      "action": "legacy_migration_import",
+      "legacy_key": "synthetic-h5:activity:wp-b-interrupt-4",
+      "event": "imported_active",
+      "prev": null,
+      "target": "active"
+    },
+    {
+      "id": 20,
+      "action": "legacy_migration_import",
+      "legacy_key": "synthetic-h5:activity:wp-b-concurrent-same-key",
+      "event": "imported_active",
+      "prev": null,
+      "target": "active"
+    }
+  ]
+}

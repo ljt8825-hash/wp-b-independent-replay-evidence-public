@@ -1,0 +1,42 @@
+# args: --input F:\HSE-FIXUP02-FIX09\tools\fixup02-wp-b-active-explicit-voided.jsonl --batch-id wp-b-active-to-voided-01 --formal
+# exitCode: 0
+--- stdout ---
+{
+  "batch_id": "wp-b-active-to-voided-01",
+  "status": "completed",
+  "last_error": null,
+  "source_sha256": "b95091a9ff4bde947fdf2c521a4d628b7312dc5359ea5f0cfdbfd9ff34174084",
+  "total_lines": 1,
+  "processed_lines": 1,
+  "checkpoint_line": 1,
+  "record_status_counts": [
+    {
+      "source": "synthetic-h5",
+      "entity": "activity",
+      "status": "mapped",
+      "n": 1
+    }
+  ],
+  "failure_code_counts": [],
+  "failure_details": [],
+  "orphans": [],
+  "formal_target": {
+    "mapped_records_total": 1,
+    "by_table": {
+      "training_activity_records": {
+        "mapped_records": 1,
+        "distinct_targets": 1
+      }
+    }
+  },
+  "totals": {
+    "staged": 1,
+    "orphan": 0,
+    "failed": 0
+  },
+  "reconciled": true,
+  "alreadyCompleted": true
+}
+
+--- stderr ---
+

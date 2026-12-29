@@ -1,0 +1,370 @@
+PASS __tests__/r04-t2-permission-matrix-contract.unit.test.js
+  T2-1 手机端角色默认权限矩阵快照与关键边界（r03Contracts）
+    √ 完整角色×权限矩阵 toEqual 显式字面量快照（各角色权限排序后比对） (5 ms)
+    √ 角色键集合精确为 8 个角色；system_admin 不在默认矩阵中；权限码均属于 MOBILE_PERMISSION_CODES 且无重复 (4 ms)
+    √ admin 与 hse_manager 持有全部 14 个手机端权限码
+    √ township_manager 边界：有 patrol:assign/review 与 hazard:report，缺 activity:review、hazard:assign、hazard:review
+    √ manager 边界：有 hazard:report 与 submit-town，缺 patrol:assign/review、activity:review、hazard:assign/review
+    √ production 边界：缺 hazard:report（移动端隐患上报）、activity:submit-town 及各类 review/assign (1 ms)
+    √ grid_inspector 边界：6 个巡查/查看/整改码，缺 hazard:report 与培训提交；group_admin 仅 3 个 view；viewer 为空数组 (1 ms)
+    √ PC 合并现状（auth.js:519-525）：手机端码并入既有角色，system_admin 仍保持 [*] 通配，未扩大既有码 (7 ms)
+  T2-1b 运行时移动端 capabilities（mobilePermissionService.js，/me 与 /menus 实际下发口径）
+    √ resolveMobileCapabilities 对默认矩阵 8 角色下发的 permissions 与 MOBILE_ROLE_DEFAULT_PERMISSIONS 一致 (4 ms)
+    √ system_admin 通过 [*] 展开全部 14 个移动端码；viewer 权限与菜单为空但 personas 回落 EMPLOYEE (2 ms)
+    √ hasMobilePermission 与菜单 hasAnyPermission 现状：group_admin 仅持 view 码也会看到 4 个菜单项 (2 ms)
+  T2-2 mobileAuthGuard 身份链与微信绑定门禁
+    √ 正常有效身份与 active 绑定放行：严格走 req.user.id → users.employee_id → employee.id 且设置正确 employeeId/actor (12 ms)
+    √ 未登录 / req.user 缺失 / req.user.id 缺失：401 且不查库 (3 ms)
+    √ 导出的单例 mobileAuthGuard 同样对未登录返回 401 且不触达 pool (1 ms)
+    √ 账号停用/删除（users.is_active=false 查无记录）→ 401 AUTH_USER_NOT_FOUND (2 ms)
+    √ 账号未绑定员工档案（users.employee_id 为 null）→ 403 EMPLOYEE_NOT_BOUND，拒绝且无姓名回退 (1 ms)
+    √ 员工已软删（employee.is_deleted=true）→ 409 EMPLOYEE_DELETED (1 ms)
+    √ 员工档案不存在（employee 查无记录）→ 409 EMPLOYEE_NOT_FOUND (1 ms)
+    √ 无微信绑定记录 → 401 WECHAT_BINDING_REQUIRED (1 ms)
+    √ 微信绑定非 active（bind_status=revoked）或二次复核 active 绑定不存在 → 401 WECHAT_BINDING_REVOKED (1 ms)
+    √ iat < bound_at 旧 token → 401 WECHAT_TOKEN_BEFORE_BINDING；边界 iat == floor(bound_at/1000) 放行 (2 ms)
+    √ 缺 Bearer 头或无 iat 的 token 按旧 token fail-closed：401 WECHAT_TOKEN_BEFORE_BINDING (1 ms)
+    √ 绑定员工快照与实时 employeeId 不一致 → 409 EMPLOYEE_MISMATCH (1 ms)
+    √ 近 15 分钟失败次数达到上限 → 423 ACCOUNT_LOCKED；查询异常 → 503 不放行 (1 ms)
+  T2-3 requirePermission 权限码门禁
+    √ 有权限角色调用 next() 放行（admin / hse_manager / system_admin 通配） (1 ms)
+    √ 按手机端默认矩阵放行的细分角色权限（production / township_manager 正向用例） (1 ms)
+    √ 无权限角色返回 403 与确切 message（不调用 next） (2 ms)
+    √ 未认证（req.user 为空）返回 401（按源码实际），不调用 next (1 ms)
+  T2-4 乡镇数据范围过滤（已导出函数 + mock db 预置行）
+    √ canViewBoundBusiness(training_activity)：非全局角色同乡镇允许（true），跨乡镇拒绝（false）且以库内 users.department 为准 (2 ms)
+    √ canViewBoundBusiness(training_activity)：参与者本人可查看；全局角色（admin/hse_manager/system_admin）跨乡镇允许；异常 fail-closed (1 ms)
+    √ canViewBoundBusiness(patrol)：非全局上传者跨乡镇同样拒绝（false），同乡镇允许；全局审核角色允许 (1 ms)
+    √ getAttachmentDownloadUrl：跨乡镇访问 bound 附件抛 403 ATTACHMENT_FORBIDDEN 且不签发 COS URL；同乡镇放行 (1 ms)
+    √ reviewActivityInTx 乡镇范围（assertActivityRowScope）：非全局跨镇 403 TOWN_SCOPE_FORBIDDEN、同镇允许；全局角色 allowedTowns 默认不限制 (1 ms)
+    √ 现状契约（不修改业务规则）：非全局审核角色未显式给 allowedTowns/rowScopeFilter 时 fail-closed 抛 400 BUSINESS_DECISION_REQUIRED（GBD-16 未裁决） (1 ms)
+  T2-5 submitter/reviewer 防自审现状契约（不修改业务规则）
+    √ 现状契约（不修改业务规则）：reviewActivityInTx 不拦截 submitter_employee_id === actor.employeeId，自提交自审核可通过 (1 ms)
+    √ 现状契约（不修改业务规则）：reviewActivityWithOutbox 独立事务入口同样无防自审拦截，自审通过并 COMMIT/release (1 ms)
+    √ 现状契约（不修改业务规则）：非全局角色若显式被授予 activity:review 权限且同乡镇，自审同样不被拦截（非全局角色豁免导致） (1 ms)
+    √ 现状权限边界：township_manager 默认矩阵无 activity:review 会在审核前 403 FORBIDDEN（零 SQL）；reviewer_employee_id 只取 actor.employeeId (1 ms)
+    √ 现状契约（不修改业务规则）：reviewActivityInTx 源码段（:917-1024）不含 submitter 与 reviewer 的防自审比对 (24 ms)
+  T2-6 安环部门中文硬编码门禁现状
+    √ 行为验证：检查中心执行门禁按 role === hse_manager 拦截（403），提示文案硬编码「安环管理部」但与实际 department 无关 (3 ms)
+    √ 现状硬编码证据记录，不修改规则：server 非测试源码中含「安环」的可执行字符串字面量仅 hse-inspection-center.js:13 一处（且判定用 role 而非中文 dept） (103 ms)
+    √ 现状硬编码证据记录，不修改规则：PC /api/hazards 使用 PC 权限码 requirePermission，无「安环管理部」部门门禁 (1 ms)
+    √ 现状硬编码证据记录，不修改规则：旧 CF Worker index.js hazardGate（:3104-3112）硬编码 department === '安环管理部'，且不校验 role (1 ms)
+    √ 现状硬编码证据记录，不修改规则：历史保全证据夹具 training.js isAuditor（原:159-162）硬编码「安环管理部」+ 角色双校验（与 hazardGate 口径不一致） (12 ms)
+
+  console.warn
+    [TrainingSubRoute][SECURITY] 创建请求伪造组织字段: {"userId":501,"fields":["dept_id"],"path":"/api/training/ledger"}
+
+      479 |     const forged = subRouteOrgFields(req.body);
+      480 |     if (forged.length && scope && scope.restricted) {
+    > 481 |       console.warn('[TrainingSubRoute][SECURITY] 创建请求伪造组织字段:', JSON.stringify({
+          |               ^
+      482 |         userId: req.user.id, fields: forged, path: req.originalUrl,
+      483 |       }));
+      484 |       return res.status(403).json(error(403, '请求体包含组织归属字段，已拒绝创建培训记录（fail-closed）'));
+
+      at warn (services/trainingShared.js:481:15)
+
+  console.warn
+    [TrainingSubRoute][SECURITY] 创建请求伪造组织字段: {"userId":501,"fields":["deptId"],"path":"/api/training/ledger"}
+
+      479 |     const forged = subRouteOrgFields(req.body);
+      480 |     if (forged.length && scope && scope.restricted) {
+    > 481 |       console.warn('[TrainingSubRoute][SECURITY] 创建请求伪造组织字段:', JSON.stringify({
+          |               ^
+      482 |         userId: req.user.id, fields: forged, path: req.originalUrl,
+      483 |       }));
+      484 |       return res.status(403).json(error(403, '请求体包含组织归属字段，已拒绝创建培训记录（fail-closed）'));
+
+      at warn (services/trainingShared.js:481:15)
+
+  console.warn
+    [TrainingSubRoute][SECURITY] 创建请求伪造组织字段: {"userId":501,"fields":["department"],"path":"/api/training/ledger"}
+
+      479 |     const forged = subRouteOrgFields(req.body);
+      480 |     if (forged.length && scope && scope.restricted) {
+    > 481 |       console.warn('[TrainingSubRoute][SECURITY] 创建请求伪造组织字段:', JSON.stringify({
+          |               ^
+      482 |         userId: req.user.id, fields: forged, path: req.originalUrl,
+      483 |       }));
+      484 |       return res.status(403).json(error(403, '请求体包含组织归属字段，已拒绝创建培训记录（fail-closed）'));
+
+      at warn (services/trainingShared.js:481:15)
+
+  console.warn
+    [TrainingSubRoute][SECURITY] 创建请求伪造组织字段: {"userId":501,"fields":["department_id"],"path":"/api/training/ledger"}
+
+      479 |     const forged = subRouteOrgFields(req.body);
+      480 |     if (forged.length && scope && scope.restricted) {
+    > 481 |       console.warn('[TrainingSubRoute][SECURITY] 创建请求伪造组织字段:', JSON.stringify({
+          |               ^
+      482 |         userId: req.user.id, fields: forged, path: req.originalUrl,
+      483 |       }));
+      484 |       return res.status(403).json(error(403, '请求体包含组织归属字段，已拒绝创建培训记录（fail-closed）'));
+
+      at warn (services/trainingShared.js:481:15)
+
+  console.warn
+    [TrainingSubRoute][SECURITY] 创建请求伪造组织字段: {"userId":501,"fields":["org_unit_id"],"path":"/api/training/ledger"}
+
+      479 |     const forged = subRouteOrgFields(req.body);
+      480 |     if (forged.length && scope && scope.restricted) {
+    > 481 |       console.warn('[TrainingSubRoute][SECURITY] 创建请求伪造组织字段:', JSON.stringify({
+          |               ^
+      482 |         userId: req.user.id, fields: forged, path: req.originalUrl,
+      483 |       }));
+      484 |       return res.status(403).json(error(403, '请求体包含组织归属字段，已拒绝创建培训记录（fail-closed）'));
+
+      at warn (services/trainingShared.js:481:15)
+
+  console.warn
+    [TrainingSubRoute][SECURITY] 创建归属校验拒绝: {"userId":501,"employeeId":8001,"reason":"无权为其他单位员工创建培训记录（fail-closed）"}
+
+      503 |       const attribution = await deriveRecordDeptId(resolvedEmployeeId, scope);
+      504 |       if (attribution.error) {
+    > 505 |         console.warn('[TrainingSubRoute][SECURITY] 创建归属校验拒绝:', JSON.stringify({
+          |                 ^
+      506 |           userId: req.user.id, employeeId: resolvedEmployeeId, reason: attribution.error.message,
+      507 |         }));
+      508 |         return res.status(403).json(error(403, attribution.error.message));
+
+      at warn (services/trainingShared.js:505:17)
+
+  console.warn
+    [TrainingSubRoute][SECURITY] 创建归属校验拒绝: {"userId":501,"employeeId":9999,"reason":"员工组织归属无法确认，已拒绝创建培训记录（fail-closed）"}
+
+      503 |       const attribution = await deriveRecordDeptId(resolvedEmployeeId, scope);
+      504 |       if (attribution.error) {
+    > 505 |         console.warn('[TrainingSubRoute][SECURITY] 创建归属校验拒绝:', JSON.stringify({
+          |                 ^
+      506 |           userId: req.user.id, employeeId: resolvedEmployeeId, reason: attribution.error.message,
+      507 |         }));
+      508 |         return res.status(403).json(error(403, attribution.error.message));
+
+      at warn (services/trainingShared.js:505:17)
+
+  console.warn
+    [TrainingSubRoute][SECURITY] 越权更新被拒: {"userId":501,"recordId":"202"}
+
+      574 |         if (cur.rows.length === 0) throw subRouteRefuse('not-found', { code: -2, message: '记录不存在' });
+      575 |         if (!rowInScope(scope, cur.rows[0])) {
+    > 576 |           console.warn('[TrainingSubRoute][SECURITY] 越权更新被拒:', JSON.stringify({ userId: req.user.id, recordId: req.params.id }));
+          |                   ^
+      577 |           throw subRouteRefuse('not-found', { code: -2, message: '记录不存在' });
+      578 |         }
+      579 |
+
+      at warn (services/trainingShared.js:576:19)
+      at withSubRouteTx (services/trainingShared.js:383:17)
+      at services/trainingShared.js:570:23
+
+  console.warn
+    [TrainingSubRoute][SECURITY] 越权更新被拒: {"userId":501,"recordId":"202"}
+
+      574 |         if (cur.rows.length === 0) throw subRouteRefuse('not-found', { code: -2, message: '记录不存在' });
+      575 |         if (!rowInScope(scope, cur.rows[0])) {
+    > 576 |           console.warn('[TrainingSubRoute][SECURITY] 越权更新被拒:', JSON.stringify({ userId: req.user.id, recordId: req.params.id }));
+          |                   ^
+      577 |           throw subRouteRefuse('not-found', { code: -2, message: '记录不存在' });
+      578 |         }
+      579 |
+
+      at warn (services/trainingShared.js:576:19)
+      at withSubRouteTx (services/trainingShared.js:383:17)
+      at services/trainingShared.js:570:23
+
+  console.warn
+    [TrainingSubRoute][SECURITY] 越权更新被拒: {"userId":501,"recordId":"202"}
+
+      574 |         if (cur.rows.length === 0) throw subRouteRefuse('not-found', { code: -2, message: '记录不存在' });
+      575 |         if (!rowInScope(scope, cur.rows[0])) {
+    > 576 |           console.warn('[TrainingSubRoute][SECURITY] 越权更新被拒:', JSON.stringify({ userId: req.user.id, recordId: req.params.id }));
+          |                   ^
+      577 |           throw subRouteRefuse('not-found', { code: -2, message: '记录不存在' });
+      578 |         }
+      579 |
+
+      at warn (services/trainingShared.js:576:19)
+      at withSubRouteTx (services/trainingShared.js:383:17)
+      at services/trainingShared.js:570:23
+
+  console.warn
+    [TrainingSubRoute][SECURITY] 越权更新被拒: {"userId":501,"recordId":"202"}
+
+      574 |         if (cur.rows.length === 0) throw subRouteRefuse('not-found', { code: -2, message: '记录不存在' });
+      575 |         if (!rowInScope(scope, cur.rows[0])) {
+    > 576 |           console.warn('[TrainingSubRoute][SECURITY] 越权更新被拒:', JSON.stringify({ userId: req.user.id, recordId: req.params.id }));
+          |                   ^
+      577 |           throw subRouteRefuse('not-found', { code: -2, message: '记录不存在' });
+      578 |         }
+      579 |
+
+      at warn (services/trainingShared.js:576:19)
+      at withSubRouteTx (services/trainingShared.js:383:17)
+      at services/trainingShared.js:570:23
+
+  console.warn
+    [TrainingSubRoute][SECURITY] 更新请求伪造组织字段: {"userId":501,"fields":["dept_id"],"path":"/api/training/ledger/101"}
+
+      551 |     const forged = subRouteOrgFields(req.body);
+      552 |     if (forged.length && scope && scope.restricted) {
+    > 553 |       console.warn('[TrainingSubRoute][SECURITY] 更新请求伪造组织字段:', JSON.stringify({
+          |               ^
+      554 |         userId: req.user.id, fields: forged, path: req.originalUrl,
+      555 |       }));
+      556 |       return res.status(403).json(error(403, '请求体包含组织归属字段，已拒绝更新培训记录（fail-closed）'));
+
+      at warn (services/trainingShared.js:553:15)
+
+  console.warn
+    [TrainingSubRoute][SECURITY] 更新请求伪造组织字段: {"userId":501,"fields":["department"],"path":"/api/training/ledger/101"}
+
+      551 |     const forged = subRouteOrgFields(req.body);
+      552 |     if (forged.length && scope && scope.restricted) {
+    > 553 |       console.warn('[TrainingSubRoute][SECURITY] 更新请求伪造组织字段:', JSON.stringify({
+          |               ^
+      554 |         userId: req.user.id, fields: forged, path: req.originalUrl,
+      555 |       }));
+      556 |       return res.status(403).json(error(403, '请求体包含组织归属字段，已拒绝更新培训记录（fail-closed）'));
+
+      at warn (services/trainingShared.js:553:15)
+
+  console.warn
+    [TrainingSubRoute][SECURITY] 拒绝访问: {"userId":501,"reason":"当前账号未绑定员工身份（users.employee_id 为空），无法确认组织归属，已拒绝访问本单位隐患数据","path":"/api/training/ledger/101"}
+
+      351 |   }
+      352 |   if (scopeDenied(scope)) {
+    > 353 |     console.warn('[TrainingSubRoute][SECURITY] 拒绝访问:', JSON.stringify({
+          |             ^
+      354 |       userId: user.id, reason: scope.reason, path: req.originalUrl,
+      355 |     }));
+      356 |     res.status(403).json(error(403, scopeErrorObj(scope).message));
+
+      at warn (services/trainingShared.js:353:13)
+      at services/trainingShared.js:549:19
+
+  console.warn
+    [TrainingSubRoute][SECURITY] 越权更新被拒: {"userId":501,"recordId":"999"}
+
+      574 |         if (cur.rows.length === 0) throw subRouteRefuse('not-found', { code: -2, message: '记录不存在' });
+      575 |         if (!rowInScope(scope, cur.rows[0])) {
+    > 576 |           console.warn('[TrainingSubRoute][SECURITY] 越权更新被拒:', JSON.stringify({ userId: req.user.id, recordId: req.params.id }));
+          |                   ^
+      577 |           throw subRouteRefuse('not-found', { code: -2, message: '记录不存在' });
+      578 |         }
+      579 |
+
+      at warn (services/trainingShared.js:576:19)
+      at withSubRouteTx (services/trainingShared.js:383:17)
+      at services/trainingShared.js:570:23
+
+  console.warn
+    [TrainingSubRoute][SECURITY] 拒绝访问: {"userId":501,"reason":"当前账号未绑定员工身份（users.employee_id 为空），无法确认组织归属，已拒绝访问本单位隐患数据","path":"/api/training/ledger"}
+
+      351 |   }
+      352 |   if (scopeDenied(scope)) {
+    > 353 |     console.warn('[TrainingSubRoute][SECURITY] 拒绝访问:', JSON.stringify({
+          |             ^
+      354 |       userId: user.id, reason: scope.reason, path: req.originalUrl,
+      355 |     }));
+      356 |     res.status(403).json(error(403, scopeErrorObj(scope).message));
+
+      at warn (services/trainingShared.js:353:13)
+      at services/trainingShared.js:422:19
+
+PASS __tests__/lineAtrainingSubroutesOrgScope.unit.test.js
+  GET 四组子路由：统一组织范围（COUNT 与列表同源）
+    √ GET /ledger 对受限角色注入 dept_id 范围 (30 ms)
+    √ GET /new-employees 对受限角色注入 dept_id 范围 (5 ms)
+    √ GET /driver 对受限角色注入 dept_id 范围 (6 ms)
+    √ GET /taihang 对受限角色注入 dept_id 范围 (6 ms)
+    √ /ledger 的 trainingType=null 全量口径同样受组织范围约束 (5 ms)
+    √ COUNT 与列表使用完全相同的范围参数（口径不分叉） (8 ms)
+    √ A 组织用户返回 A 组织记录，不含 B 组织记录（SQL 层过滤） (6 ms)
+    √ B 组织用户使用自己的组织范围，不与 A 混用 (4 ms)
+    √ 猜测 B 组织记录 ID 不会出现在 A 用户列表（范围由服务端决定，非客户端参数） (7 ms)
+  POST 四组子路由：服务端归属派生与伪造拒绝
+    √ POST /ledger 写入服务端派生的 dept_id，不取客户端值 (29 ms)
+    √ POST /new-employees 写入服务端派生的 dept_id，不取客户端值 (5 ms)
+    √ POST /driver 写入服务端派生的 dept_id，不取客户端值 (5 ms)
+    √ POST /taihang 写入服务端派生的 dept_id，不取客户端值 (5 ms)
+    √ POST 伪造归属字段 dept_id → 403 且零写入 (36 ms)
+    √ POST 伪造归属字段 deptId → 403 且零写入 (8 ms)
+    √ POST 伪造归属字段 department → 403 且零写入 (11 ms)
+    √ POST 伪造归属字段 department_id → 403 且零写入 (6 ms)
+    √ POST 伪造归属字段 org_unit_id → 403 且零写入 (7 ms)
+    √ POST 提交 B 组织员工 employee_id → 403 且零写入 (8 ms)
+    √ POST 提交无组织归属员工 → 403 fail-closed (9 ms)
+    √ POST 伪造 dept 文本不生效（受限角色由服务端主数据派生） (4 ms)
+    √ POST 缺少登录态 → 401 fail-closed（不进入写入） (3 ms)
+  PUT 四组子路由：锁定归属、禁止跨组织转移与改绑
+    √ PUT /ledger/101 成功时含事务、行锁、范围谓词与审计 (5 ms)
+    √ PUT /new-employees/101 成功时含事务、行锁、范围谓词与审计 (6 ms)
+    √ PUT /driver/101 成功时含事务、行锁、范围谓词与审计 (4 ms)
+    √ PUT /taihang/101 成功时含事务、行锁、范围谓词与审计 (4 ms)
+    √ PUT /ledger/202（B 组织记录）→ -2 且 ROLLBACK 零写入 (9 ms)
+    √ PUT /new-employees/202（B 组织记录）→ -2 且 ROLLBACK 零写入 (7 ms)
+    √ PUT /driver/202（B 组织记录）→ -2 且 ROLLBACK 零写入 (8 ms)
+    √ PUT /taihang/202（B 组织记录）→ -2 且 ROLLBACK 零写入 (6 ms)
+    √ PUT 伪造 dept_id / department → 403 零写入 (15 ms)
+    √ PUT 改绑 B 组织员工 → 403 且事务 ROLLBACK (3 ms)
+    √ PUT 身份解析失败（无组织绑定）→ 403 且零写入 (7 ms)
+    √ PUT 记录不存在与范围外返回同一 -2 文案（不泄露存在性） (9 ms)
+  DELETE 四组子路由：角色门禁 + 归属校验 + 事务
+    √ DELETE /ledger/101 授权角色成功，事务内含 FOR UPDATE 与审计 (4 ms)
+    √ DELETE /new-employees/101 授权角色成功，事务内含 FOR UPDATE 与审计 (4 ms)
+    √ DELETE /driver/101 授权角色成功，事务内含 FOR UPDATE 与审计 (3 ms)
+    √ DELETE /taihang/101 授权角色成功，事务内含 FOR UPDATE 与审计 (4 ms)
+    √ DELETE /ledger/202：production 受限角色被拒绝且零写入 (3 ms)
+    √ DELETE /new-employees/202：production 受限角色被拒绝且零写入 (3 ms)
+    √ DELETE /driver/202：production 受限角色被拒绝且零写入 (4 ms)
+    √ DELETE /taihang/202：production 受限角色被拒绝且零写入 (3 ms)
+    √ DELETE 记录不存在 → -2 且 ROLLBACK 零写入 (3 ms)
+  关联路由盘点：同类旁路修复与全局配置边界
+    √ GET /ledger/training-type-options 按统一身份链过滤 training_records (4 ms)
+    √ GET /ledger/training-type-options 身份解析失败 → 空列表 fail-closed (5 ms)
+  身份 / 降级 / 异常：统一 fail-closed
+    √ GET 无登录态 → 401（原实现无任何鉴权） (3 ms)
+    √ 身份解析失败（未绑定员工）→ 403，且不执行任何列表 SQL (9 ms)
+    √ 内存降级模式 GET /ledger 受限角色 403（不返回全量演示数据） (6 ms)
+    √ 内存降级模式 GET /new-employees 受限角色 403（不返回全量演示数据） (3 ms)
+    √ 内存降级模式 GET /driver 受限角色 403（不返回全量演示数据） (3 ms)
+    √ 内存降级模式 GET /taihang 受限角色 403（不返回全量演示数据） (4 ms)
+    √ 内存降级模式非受限角色 GET 返回空集而非全量内存数据 (5 ms)
+    √ 内存降级模式 POST 写入一律拒绝且零写入 (4 ms)
+    √ 内存降级模式 PUT 写入一律拒绝且零写入 (3 ms)
+    √ 内存降级模式 DELETE 写入一律拒绝且零写入 (2 ms)
+    √ DB 查询异常不回退内存全量数据，返回明确错误 (6 ms)
+    √ 事务 client 不可用 → 503 fail-closed，不降级为非事务写入 (4 ms)
+    √ 受限角色不得通过 production 身份读取全量：所有 GET 均带范围条件 (13 ms)
+
+PASS __tests__/fixup01-miniprogram-env-isolation.unit.test.js
+  FIXUP01 WP-A 小程序 API 环境隔离
+    √ 默认构建环境为 local，API_BASE 指向本机回环地址，绝不是生产域名（devtools/mock develop 运行时） (101 ms)
+    √ 环境配置解析 fail-closed：未知环境、缺失基址、运行时版本缺失/不匹配、生产未显式启用均抛错 (52 ms)
+    √ local/test 禁止生产域名与任何公网地址（localApiBase/testApiBase 与生产域名/子域/公网 IP 全部拒绝） (32 ms)
+    √ 运行时环境未知或缺失时模块加载即抛错（fail-closed），不会生成可用 API_BASE (36 ms)
+    √ 统一 URL 构建只允许站内 /api/ 路径：拒绝绝对外链、协议相对、路径穿越、反斜杠与非 api 路径 (27 ms)
+    √ 附件短时下载 URL 校验：local 仅允许回环/私网 Mock COS，拒绝生产域名与公网地址 (17 ms)
+    √ 源码级统一入口：request/client 不再直接拼接 API_BASE，全部登录/刷新/绑定/业务/上传/下载走 buildApiUrl；prod 域名仅存在于 production 配置常量 (1 ms)
+    √ 真实请求入口：request 使用当前环境（local）发送 URL；外部绝对路径在发出 wx.request 前即被拒绝 (79 ms)
+
+PASS __tests__/fixup01-activity-void-route.unit.test.js
+  FIXUP01 WP-B 活动作废路由（真实 activityService + Mock PG）
+    √ 管理员作废 active 活动：FOR UPDATE 行锁 → UPDATE voided/sync_revision+1 → 同事务 Outbox void → 200 (3 ms)
+    √ 缺少身份 401；无审核权限（grid_inspector）403 且不连接数据库 (1 ms)
+    √ 非法 ID → 400 INVALID_ACTIVITY_ID；记录不存在 → 404 ACTIVITY_NOT_FOUND；已作废 → 409 ACTIVITY_ALREADY_VOIDED (1 ms)
+    √ 同事务 Outbox 写入失败 → 整体 ROLLBACK、不产生成功响应（PG 正式状态不脏写） (1 ms)
+
+PASS __tests__/fixup01-activity-void-audit.unit.test.js
+  FIXUP01 WP-B 契约审计 cutover_ready 与迁移矩阵缺口门禁
+    √ 矩阵存在未解决必需业务路由缺口（v1Exists=false / 提议路径 / 非 V1_AVAILABLE）→ cutover_ready=false 且列明缺口 (29 ms)
+    √ 仅 v1Exists=true 但 targetRouteIsProposal 仍为 true 或 mappingStatus 非 V1_AVAILABLE → 仍阻断 (22 ms)
+    √ 矩阵缺口全部解决且 summary 一致 → cutover_ready=true；summary 不一致仍 fail-closed (24 ms)
+    √ 真实仓库：activity-void 已挂载且矩阵 24/24 V1_AVAILABLE，无缺口，cutover_ready=true (267 ms)
+
+Test Suites: 5 passed, 5 total
+Tests:       118 passed, 118 total
+Snapshots:   0 total
+Time:        6.302 s
+Ran all test suites matching __tests__/fixup01-activity-void-route.unit.test.js|__tests__/fixup01-activity-void-audit.unit.test.js|__tests__/r04-t2-permission-matrix-contract.unit.test.js|__tests__/fixup01-miniprogram-env-isolation.unit.test.js|__tests__/lineAtrainingSubroutesOrgScope.unit.test.js.
+Test results written to: ..\..\..\evidence\wp-c\jest-core-permission-targeted.json

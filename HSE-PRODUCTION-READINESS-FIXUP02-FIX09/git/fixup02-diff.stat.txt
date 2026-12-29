@@ -1,0 +1,5 @@
+ server/__tests__/fix08-wp-g-fixes.unit.test.js |  13 ++-
+ server/routes/training/main.js                 |  47 ++++++++-
+ server/scripts/r04-legacy-migration.cjs        | 139 +++++++++++++++++++------
+ server/scripts/void-activity.cjs               |  79 ++++++++++++++
+ 4 files changed, 243 insertions(+), 35 deletions(-)

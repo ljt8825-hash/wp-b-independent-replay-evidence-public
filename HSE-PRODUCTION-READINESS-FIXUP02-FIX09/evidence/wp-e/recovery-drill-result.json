@@ -1,0 +1,12 @@
+{
+  "restoreDb": "hse_fixup02_restore_test",
+  "sourceDb": "hse_fixup02_test",
+  "dumpFile": "hse_fixup02_test.dump",
+  "pgRestoreListExit": 0,
+  "dumpSha256": "cc16efd0aa1adb043ac04c1fe61510b5f9f79e7536f89124659e48419a646c80",
+  "dumpSize": 99586,
+  "pgDumpExit": 0,
+  "countsMatch": true,
+  "note": "本机隔离库恢复演练，不是生产备份恢复演练",
+  "pgRestoreExit": 0
+}

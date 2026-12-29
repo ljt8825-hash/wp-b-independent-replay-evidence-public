@@ -1,0 +1,42 @@
+# args: --input F:\HSE-FIXUP02-FIX09\tools\fixup02-wp-b-interrupt-resume.jsonl --batch-id wp-b-interrupt --formal
+# exitCode: 0
+--- stdout ---
+{
+  "batch_id": "wp-b-interrupt",
+  "status": "completed",
+  "last_error": null,
+  "source_sha256": "e1cfe944901b2de17c186cbeb5ba20f1b11531bfca84aa6874d74158dbdf4500",
+  "total_lines": 4,
+  "processed_lines": 4,
+  "checkpoint_line": 4,
+  "record_status_counts": [
+    {
+      "source": "synthetic-h5",
+      "entity": "activity",
+      "status": "mapped",
+      "n": 4
+    }
+  ],
+  "failure_code_counts": [],
+  "failure_details": [],
+  "orphans": [],
+  "formal_target": {
+    "mapped_records_total": 4,
+    "by_table": {
+      "training_activity_records": {
+        "mapped_records": 4,
+        "distinct_targets": 4
+      }
+    }
+  },
+  "totals": {
+    "staged": 4,
+    "orphan": 0,
+    "failed": 0
+  },
+  "reconciled": true,
+  "alreadyCompleted": true
+}
+
+--- stderr ---
+
