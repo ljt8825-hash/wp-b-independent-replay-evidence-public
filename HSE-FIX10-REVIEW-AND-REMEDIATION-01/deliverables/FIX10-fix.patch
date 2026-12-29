@@ -1,0 +1,123 @@
+diff --git a/server/__tests__/isolated-test-db.unit.test.js b/server/__tests__/isolated-test-db.unit.test.js
+new file mode 100644
+index 00000000..ccc3d96a
+--- /dev/null
++++ b/server/__tests__/isolated-test-db.unit.test.js
+@@ -0,0 +1,100 @@
++'use strict';
++
++/**
++ * FIX10：createIsolatedTestPool 连接池门控单测（不连接真实 PostgreSQL）
++ * 覆盖：每条新物理连接身份核验、Promise/回调路径、核验失败只释放一次且不重复释放、复用连接不重复核验。
++ */
++jest.mock('pg', () => ({ Pool: jest.fn() }));
++jest.mock('../scripts/integration-gate', () => ({
++  checkIntegrationGate: jest.fn(() => ({ ok: true, host: '127.0.0.1', port: 55432, dbName: 'test_unit_gate' })),
++  assertConnectedTestDatabase: jest.fn(),
++}));
++
++const { Pool } = require('pg');
++const { assertConnectedTestDatabase } = require('../scripts/integration-gate');
++const { createIsolatedTestPool } = require('../r04-modules/isolated-test-db.cjs');
++
++function makeClient(name) {
++  return { name, release: jest.fn(), query: jest.fn() };
++}
++
++beforeEach(() => {
++  jest.clearAllMocks();
++  Pool.mockReset();
++});
++
++test('回调查询路径：身份核验失败仅 done(err) 释放一次，不再调用 client.release', async () => {
++  const initClient = makeClient('init');
++  const nextClient = makeClient('next');
++  const poolObj = { on: jest.fn(), end: jest.fn() };
++  let call = 0;
++  let doneErr = null;
++  poolObj.connect = jest.fn((...args) => {
++    call += 1;
++    const cb = typeof args[args.length - 1] === 'function' ? args[args.length - 1] : null;
++    if (call === 1) return Promise.resolve(initClient);
++    if (cb) {
++      const done = jest.fn((e) => { doneErr = e; });
++      cb(null, nextClient, done);
++      return undefined;
++    }
++    return Promise.resolve(nextClient);
++  });
++  Pool.mockImplementation(() => poolObj);
++  assertConnectedTestDatabase
++    .mockResolvedValueOnce({ ok: true })
++    .mockRejectedValueOnce(new Error('identity mismatch'));
++
++  const pool = await createIsolatedTestPool('test_unit_gate');
++  const userCb = jest.fn();
++  await new Promise((resolve) => {
++    pool.connect((err) => { userCb(err); resolve(); });
++  });
++  expect(userCb).toHaveBeenCalledTimes(1);
++  expect(userCb.mock.calls[0][0]).toBeInstanceOf(Error);
++  expect(doneErr).toBeInstanceOf(Error);
++  expect(nextClient.release).not.toHaveBeenCalled();
++});
++
++test('Promise 路径：身份核验失败仅 client.release(err) 一次并抛出', async () => {
++  const initClient = makeClient('init');
++  const nextClient = makeClient('next');
++  const poolObj = { on: jest.fn(), end: jest.fn() };
++  let call = 0;
++  poolObj.connect = jest.fn(() => {
++    call += 1;
++    return Promise.resolve(call === 1 ? initClient : nextClient);
++  });
++  Pool.mockImplementation(() => poolObj);
++  assertConnectedTestDatabase
++    .mockResolvedValueOnce({ ok: true })
++    .mockRejectedValueOnce(new Error('identity mismatch'));
++
++  const pool = await createIsolatedTestPool('test_unit_gate');
++  await expect(pool.connect()).rejects.toThrow('identity mismatch');
++  expect(nextClient.release).toHaveBeenCalledTimes(1);
++  expect(nextClient.release.mock.calls[0][0]).toBeInstanceOf(Error);
++});
++
++test('同一已核验连接复用：不重复查询身份；不同新连接必须重新核验', async () => {
++  const initClient = makeClient('init');
++  const newClient = makeClient('new');
++  const poolObj = { on: jest.fn(), end: jest.fn() };
++  let call = 0;
++  poolObj.connect = jest.fn(() => {
++    call += 1;
++    return Promise.resolve(call <= 3 ? initClient : newClient);
++  });
++  Pool.mockImplementation(() => poolObj);
++  assertConnectedTestDatabase.mockResolvedValue({ ok: true });
++  const pool = await createIsolatedTestPool('test_unit_gate');
++  assertConnectedTestDatabase.mockClear();
++  const c1 = await pool.connect();
++  const c2 = await pool.connect(); // 同一 client 复用
++  expect(c1).toBe(initClient);
++  expect(c2).toBe(initClient);
++  expect(assertConnectedTestDatabase).not.toHaveBeenCalled();
++  const c3 = await pool.connect(); // 新物理连接
++  expect(c3).toBe(newClient);
++  expect(assertConnectedTestDatabase).toHaveBeenCalledTimes(1);
++});
+\ No newline at end of file
+diff --git a/server/r04-modules/isolated-test-db.cjs b/server/r04-modules/isolated-test-db.cjs
+index 51c00477..d47ab17f 100644
+--- a/server/r04-modules/isolated-test-db.cjs
++++ b/server/r04-modules/isolated-test-db.cjs
+@@ -44,8 +44,9 @@ async function createIsolatedTestPool(dbName) {
+             cb(null, client, done);
+           })
+           .catch((verifyErr) => {
+-            if (typeof done === 'function') done();
+-            client.release(verifyErr);
++            // 回调风格只能通过 done(err) 归还底层连接；禁止 done() 后再 client.release() 造成重复释放
++            if (typeof done === 'function') done(verifyErr);
++            else client.release(verifyErr);
+             cb(verifyErr);
+           });
+       });

@@ -1,0 +1,661 @@
+{
+  "generatedAt": "2026-12-29T11:41:53.0266315+08:00",
+  "originalFix09": {
+    "zipPath": "F:\\hse-fix09\\deliverables\\HSE-FIX09-REMEDIATION-AUDIT-01.zip",
+    "files": [
+      {
+        "path": "README.md",
+        "size": 3671,
+        "sha256": "87a0375a1e402c762dc5abf5b89063714d7bdfb2aa1122a40cdaced88716a855"
+      },
+      {
+        "path": "logs/ddl-test_hse_r04_wpe-037_r04_hazard_transition_audit_DRAFT.sql.log",
+        "size": 14,
+        "sha256": "cfe9752ce1e97e227b60ec45d24a7005413a7822a9f8d7715221b445294ac14f"
+      },
+      {
+        "path": "logs/ddl-test_hse_r04_wpe-038_r04_three_violation_records_DRAFT.sql.log",
+        "size": 14,
+        "sha256": "cfe9752ce1e97e227b60ec45d24a7005413a7822a9f8d7715221b445294ac14f"
+      },
+      {
+        "path": "logs/ddl-test_hse_r04_wpf-035_r04_induction_records_DRAFT.sql.log",
+        "size": 42,
+        "sha256": "9992359e93369a41f460c40c578e6cbd852945d8f5836d302ffa8a4934093b5d"
+      },
+      {
+        "path": "logs/ddl-test_hse_r04_wpf-036_r04_grid_inspection_records_DRAFT.sql.log",
+        "size": 14,
+        "sha256": "cfe9752ce1e97e227b60ec45d24a7005413a7822a9f8d7715221b445294ac14f"
+      },
+      {
+        "path": "logs/ddl-test_hse_r04_wpf-037_r04_hazard_transition_audit_DRAFT.sql.log",
+        "size": 14,
+        "sha256": "cfe9752ce1e97e227b60ec45d24a7005413a7822a9f8d7715221b445294ac14f"
+      },
+      {
+        "path": "logs/ddl-test_hse_r04_wpf-038_r04_three_violation_records_DRAFT.sql.log",
+        "size": 14,
+        "sha256": "cfe9752ce1e97e227b60ec45d24a7005413a7822a9f8d7715221b445294ac14f"
+      },
+      {
+        "path": "logs/jest-attachment-fixture-fix.log",
+        "size": 7155,
+        "sha256": "464b16bf0f354b2314f2bd7d4f323f9cab1abdae12f15ae637a84c477ceabf08"
+      },
+      {
+        "path": "logs/jest-fix02-unit.log",
+        "size": 7272,
+        "sha256": "23baa49baa13a2b6d800238438dc89ec659f31a7642f7f402e348dc1e6b8e917"
+      },
+      {
+        "path": "logs/jest-full.log",
+        "size": 485816,
+        "sha256": "9556d3b6e808066e8b8f0a90c8821b4035af6ada51a1b8965f07a04e601fc084"
+      },
+      {
+        "path": "logs/jest-r03-pg.log",
+        "size": 105378,
+        "sha256": "0110d87c93709f76107fbfba9aaaf6bd4fbdf34580b18e88b0c623a51095233a"
+      },
+      {
+        "path": "logs/jest-wpa-gate.log",
+        "size": 1044,
+        "sha256": "40b3e6ef805d30ab076be3bb359439782111f39854fee33decf190f509a3dccd"
+      },
+      {
+        "path": "logs/legacy-statistics-e2e-negative.log",
+        "size": 119,
+        "sha256": "4ac23bb9c7112123625fea8895ac881c6484766a59e31647328030e26d4b1853"
+      },
+      {
+        "path": "logs/r04-cleanup.txt",
+        "size": 1743,
+        "sha256": "b1450792f4ed98ce5271716f7d0db3e12d68837d32eba8210748c4836dcc5a48"
+      },
+      {
+        "path": "logs/r04-test_hse_r04_wpa.log",
+        "size": 1209,
+        "sha256": "0f34025f547c688488cd169b4660fad9231f9dfd8e12c4029abcb9d5ac03b895"
+      },
+      {
+        "path": "logs/r04-test_hse_r04_wpb.log",
+        "size": 677,
+        "sha256": "a76e6fd514bddecc68c8cbe440284bd3f355d7f5c342cbadb047e033688298ff"
+      },
+      {
+        "path": "logs/r04-test_hse_r04_wpc.log",
+        "size": 940,
+        "sha256": "ef5bdf7e2c5b95b6d56a40e094eaf9ac503abbecff230e15a073ac4055ce0cda"
+      },
+      {
+        "path": "logs/r04-test_hse_r04_wpd.log",
+        "size": 996,
+        "sha256": "f0f0de1a8455133bbb9429854447227099705e22d3c7ce09c6730b3cb7c53817"
+      },
+      {
+        "path": "logs/r04-test_hse_r04_wpe.log",
+        "size": 850,
+        "sha256": "85e5b48ed9795f78c1e0f62f213114544eb0fdc5ffa550ebcf09ce6b7afebdcd"
+      },
+      {
+        "path": "logs/r04-test_hse_r04_wpf.log",
+        "size": 1078,
+        "sha256": "1787b88fd08d441386306bb42b49651ab24dd8bd0dc4b26deb6fb8aad6c15940"
+      },
+      {
+        "path": "logs/worker-e2e.log",
+        "size": 840,
+        "sha256": "3d189f711cb3244757b513d7b2abb644b3d7a4bd90ebaf9a9701093b8924a814"
+      },
+      {
+        "path": "reports/CHANGE-LIST.md",
+        "size": 2454,
+        "sha256": "ec81753c54e7ab9c82330a7636b109b26781152ed14efbcec886192bdd87a807"
+      },
+      {
+        "path": "reports/INTEGRATION-QUALITY-GATE.md",
+        "size": 3160,
+        "sha256": "f9325c7853bbd226f822e9a63c29ce74e7c04aa73f42957c4f247e9e8d7474e0"
+      },
+      {
+        "path": "reports/RISKS-AND-OPEN-ITEMS.md",
+        "size": 3082,
+        "sha256": "964b3b28b768dc8a9393e30685627db4b71c6a3a40aeebfb9240710b93d02caa"
+      },
+      {
+        "path": "reports/WP-A-R04-REALDB-EXECUTION.md",
+        "size": 3256,
+        "sha256": "2450d814ab73ef4075ae98f204ff628c190c8fda06722008331c1da3be22f467"
+      },
+      {
+        "path": "reports/WP-B-R03-PG-CLOSURE.md",
+        "size": 5845,
+        "sha256": "d1e974a5a7472234b4451e947d7b8e0c456dde102aaac453b105fad20cd56c3a"
+      },
+      {
+        "path": "reports/WP-C-GATE-SCHEMA-AUDIT.md",
+        "size": 5245,
+        "sha256": "42d52d6ddc538beb00eec1ef7a5eca061a7c07a541092a2ea463d500cf65f603"
+      },
+      {
+        "path": "reports/WP-D-WORKER-AUDIT.md",
+        "size": 3653,
+        "sha256": "7dd3c319a393f4d7b4a6ec824eedf8cad0331f1f9f4a71a4ee39d9e846a03bab"
+      },
+      {
+        "path": "logs/ddl-test_hse_r04_wpe-036_r04_grid_inspection_records_DRAFT.sql.log",
+        "size": 14,
+        "sha256": "cfe9752ce1e97e227b60ec45d24a7005413a7822a9f8d7715221b445294ac14f"
+      },
+      {
+        "path": "reports/WP-E-SCORING-ADJUDICATION.md",
+        "size": 3644,
+        "sha256": "2c9554c3e2a034a0ba5cc2bf2c68708fe0eb9438eb48045e82574d277522d9fc"
+      },
+      {
+        "path": "logs/ddl-test_hse_r04_wpe-035_r04_induction_records_DRAFT.sql.log",
+        "size": 42,
+        "sha256": "9992359e93369a41f460c40c578e6cbd852945d8f5836d302ffa8a4934093b5d"
+      },
+      {
+        "path": "logs/ddl-test_hse_r04_wpd-037_r04_hazard_transition_audit_DRAFT.sql.log",
+        "size": 14,
+        "sha256": "cfe9752ce1e97e227b60ec45d24a7005413a7822a9f8d7715221b445294ac14f"
+      },
+      {
+        "path": "evidence/pg-isolation-identity.txt",
+        "size": 248,
+        "sha256": "3eaa8da5da6cb1bfb19a8a4ae1097616b9d140314ccd8cd97670ce47bc59cf11"
+      },
+      {
+        "path": "evidence/r04-execution-results.json",
+        "size": 1335,
+        "sha256": "d89e5b612bb26766cd71fea2456ed66b76df60499fa251bbde65c3be4b4cb3f5"
+      },
+      {
+        "path": "evidence/regression-summary.json",
+        "size": 695,
+        "sha256": "01d43d1ef252cd105c89d8cdcb445a1817b7efa209d10ecbeb786184e932837b"
+      },
+      {
+        "path": "evidence/worker-e2e-result.json",
+        "size": 1227,
+        "sha256": "4e91e412ea50e90937e7b59aa509850c477a13692598b9c7441581f79d182d35"
+      },
+      {
+        "path": "logs/bootstrap-fix09-r03.log",
+        "size": 1484,
+        "sha256": "0ab1829611e2b5a032f1488ad0b992950f6aa7e987ed6bbb584d39df893a933c"
+      },
+      {
+        "path": "logs/bootstrap-fix09-wpc.log",
+        "size": 1484,
+        "sha256": "b7d493478f7e01ba0a0636362995cec0fa9c84e68c248d5580af984916b34ea6"
+      },
+      {
+        "path": "logs/bootstrap-test_hse_r04_wpa.log",
+        "size": 1482,
+        "sha256": "53d10b62a5dd5a26adb47fbb858a52b9c1fe19a707c8613795a40eba2ad5c260"
+      },
+      {
+        "path": "logs/bootstrap-test_hse_r04_wpb.log",
+        "size": 1482,
+        "sha256": "0e56261c49bf77235ccc3b2ec5cd5df40ecc88d8255af5475ca394f99f7a4cd2"
+      },
+      {
+        "path": "logs/bootstrap-test_hse_r04_wpc.log",
+        "size": 1482,
+        "sha256": "8de6c5cef41007d459cf911fecb996d9279baa12a32134e10e7d13a4a65e4e46"
+      },
+      {
+        "path": "logs/bootstrap-test_hse_r04_wpd.log",
+        "size": 1482,
+        "sha256": "b328d6b5010db67c2b59a5f04c7a92565942e882f38b6a21464a2c721c7b9b6e"
+      },
+      {
+        "path": "logs/bootstrap-test_hse_r04_wpe.log",
+        "size": 1482,
+        "sha256": "2515080e0756c2b1eb484bbf8a0ddad23ab6d34007683abf8f1d302ec74de2cd"
+      },
+      {
+        "path": "logs/bootstrap-test_hse_r04_wpf.log",
+        "size": 1482,
+        "sha256": "f76cdee93472e4cb22c0c0e257dab452454211e0368878cf23a41b90ea66d0e7"
+      },
+      {
+        "path": "logs/build.log",
+        "size": 66,
+        "sha256": "9b2ea6cfc0cedea2a3f799d32483fea4fee8763ccd7d3d47db99040b7e651a6e"
+      },
+      {
+        "path": "logs/ddl-test_hse_r04_wpa-035_r04_induction_records_DRAFT.sql.log",
+        "size": 42,
+        "sha256": "9992359e93369a41f460c40c578e6cbd852945d8f5836d302ffa8a4934093b5d"
+      },
+      {
+        "path": "logs/ddl-test_hse_r04_wpa-036_r04_grid_inspection_records_DRAFT.sql.log",
+        "size": 14,
+        "sha256": "cfe9752ce1e97e227b60ec45d24a7005413a7822a9f8d7715221b445294ac14f"
+      },
+      {
+        "path": "logs/ddl-test_hse_r04_wpa-037_r04_hazard_transition_audit_DRAFT.sql.log",
+        "size": 14,
+        "sha256": "cfe9752ce1e97e227b60ec45d24a7005413a7822a9f8d7715221b445294ac14f"
+      },
+      {
+        "path": "logs/ddl-test_hse_r04_wpa-038_r04_three_violation_records_DRAFT.sql.log",
+        "size": 14,
+        "sha256": "cfe9752ce1e97e227b60ec45d24a7005413a7822a9f8d7715221b445294ac14f"
+      },
+      {
+        "path": "logs/ddl-test_hse_r04_wpb-035_r04_induction_records_DRAFT.sql.log",
+        "size": 42,
+        "sha256": "9992359e93369a41f460c40c578e6cbd852945d8f5836d302ffa8a4934093b5d"
+      },
+      {
+        "path": "logs/ddl-test_hse_r04_wpb-036_r04_grid_inspection_records_DRAFT.sql.log",
+        "size": 14,
+        "sha256": "cfe9752ce1e97e227b60ec45d24a7005413a7822a9f8d7715221b445294ac14f"
+      },
+      {
+        "path": "logs/ddl-test_hse_r04_wpb-037_r04_hazard_transition_audit_DRAFT.sql.log",
+        "size": 14,
+        "sha256": "cfe9752ce1e97e227b60ec45d24a7005413a7822a9f8d7715221b445294ac14f"
+      },
+      {
+        "path": "logs/ddl-test_hse_r04_wpb-038_r04_three_violation_records_DRAFT.sql.log",
+        "size": 14,
+        "sha256": "cfe9752ce1e97e227b60ec45d24a7005413a7822a9f8d7715221b445294ac14f"
+      },
+      {
+        "path": "logs/ddl-test_hse_r04_wpc-035_r04_induction_records_DRAFT.sql.log",
+        "size": 42,
+        "sha256": "9992359e93369a41f460c40c578e6cbd852945d8f5836d302ffa8a4934093b5d"
+      },
+      {
+        "path": "logs/ddl-test_hse_r04_wpc-036_r04_grid_inspection_records_DRAFT.sql.log",
+        "size": 14,
+        "sha256": "cfe9752ce1e97e227b60ec45d24a7005413a7822a9f8d7715221b445294ac14f"
+      },
+      {
+        "path": "logs/ddl-test_hse_r04_wpc-037_r04_hazard_transition_audit_DRAFT.sql.log",
+        "size": 14,
+        "sha256": "cfe9752ce1e97e227b60ec45d24a7005413a7822a9f8d7715221b445294ac14f"
+      },
+      {
+        "path": "logs/ddl-test_hse_r04_wpc-038_r04_three_violation_records_DRAFT.sql.log",
+        "size": 14,
+        "sha256": "cfe9752ce1e97e227b60ec45d24a7005413a7822a9f8d7715221b445294ac14f"
+      },
+      {
+        "path": "logs/ddl-test_hse_r04_wpd-035_r04_induction_records_DRAFT.sql.log",
+        "size": 42,
+        "sha256": "9992359e93369a41f460c40c578e6cbd852945d8f5836d302ffa8a4934093b5d"
+      },
+      {
+        "path": "logs/ddl-test_hse_r04_wpd-036_r04_grid_inspection_records_DRAFT.sql.log",
+        "size": 14,
+        "sha256": "cfe9752ce1e97e227b60ec45d24a7005413a7822a9f8d7715221b445294ac14f"
+      },
+      {
+        "path": "logs/ddl-test_hse_r04_wpd-038_r04_three_violation_records_DRAFT.sql.log",
+        "size": 14,
+        "sha256": "cfe9752ce1e97e227b60ec45d24a7005413a7822a9f8d7715221b445294ac14f"
+      },
+      {
+        "path": "reports/WP-F-COMPOSE-READINESS.md",
+        "size": 5457,
+        "sha256": "e6c81b7075ba937df53b47ccd4ab5f8f64fdd61046b5b9405156615b8b966ce3"
+      }
+    ],
+    "zipSidecarSha256": "2fbab8765880d9a0e2b69c624b4aea1a3cfddfd4a06bc76561b6a8e2bbb04fb2",
+    "checksumListedCount": 61,
+    "packageFileCount": 62,
+    "zipSha256": "1514fc8f7e2d0da1fc2cf25d04b69f7aabbd11e8b2c5d18a8b1da594798d7954",
+    "zipSize": 166944,
+    "checksumMismatchCount": 0
+  },
+  "fix09R1": {
+    "addedFile": "evidence/remote-file-verification.json",
+    "checksumMismatchCount": 0,
+    "fileCount": 63,
+    "files": [
+      {
+        "path": "README.md",
+        "size": 4215,
+        "sha256": "07e463257f82124e38c5e3ec8164fa58dd156ea65d04f5cf280828dabcdc7fb1"
+      },
+      {
+        "path": "logs/ddl-test_hse_r04_wpe-037_r04_hazard_transition_audit_DRAFT.sql.log",
+        "size": 14,
+        "sha256": "cfe9752ce1e97e227b60ec45d24a7005413a7822a9f8d7715221b445294ac14f"
+      },
+      {
+        "path": "logs/ddl-test_hse_r04_wpe-038_r04_three_violation_records_DRAFT.sql.log",
+        "size": 14,
+        "sha256": "cfe9752ce1e97e227b60ec45d24a7005413a7822a9f8d7715221b445294ac14f"
+      },
+      {
+        "path": "logs/ddl-test_hse_r04_wpf-035_r04_induction_records_DRAFT.sql.log",
+        "size": 42,
+        "sha256": "9992359e93369a41f460c40c578e6cbd852945d8f5836d302ffa8a4934093b5d"
+      },
+      {
+        "path": "logs/ddl-test_hse_r04_wpf-036_r04_grid_inspection_records_DRAFT.sql.log",
+        "size": 14,
+        "sha256": "cfe9752ce1e97e227b60ec45d24a7005413a7822a9f8d7715221b445294ac14f"
+      },
+      {
+        "path": "logs/ddl-test_hse_r04_wpf-037_r04_hazard_transition_audit_DRAFT.sql.log",
+        "size": 14,
+        "sha256": "cfe9752ce1e97e227b60ec45d24a7005413a7822a9f8d7715221b445294ac14f"
+      },
+      {
+        "path": "logs/ddl-test_hse_r04_wpf-038_r04_three_violation_records_DRAFT.sql.log",
+        "size": 14,
+        "sha256": "cfe9752ce1e97e227b60ec45d24a7005413a7822a9f8d7715221b445294ac14f"
+      },
+      {
+        "path": "logs/jest-attachment-fixture-fix.log",
+        "size": 7155,
+        "sha256": "464b16bf0f354b2314f2bd7d4f323f9cab1abdae12f15ae637a84c477ceabf08"
+      },
+      {
+        "path": "logs/jest-fix02-unit.log",
+        "size": 7272,
+        "sha256": "23baa49baa13a2b6d800238438dc89ec659f31a7642f7f402e348dc1e6b8e917"
+      },
+      {
+        "path": "logs/jest-full.log",
+        "size": 485816,
+        "sha256": "9556d3b6e808066e8b8f0a90c8821b4035af6ada51a1b8965f07a04e601fc084"
+      },
+      {
+        "path": "logs/jest-r03-pg.log",
+        "size": 105378,
+        "sha256": "0110d87c93709f76107fbfba9aaaf6bd4fbdf34580b18e88b0c623a51095233a"
+      },
+      {
+        "path": "logs/jest-wpa-gate.log",
+        "size": 1044,
+        "sha256": "40b3e6ef805d30ab076be3bb359439782111f39854fee33decf190f509a3dccd"
+      },
+      {
+        "path": "logs/legacy-statistics-e2e-negative.log",
+        "size": 119,
+        "sha256": "4ac23bb9c7112123625fea8895ac881c6484766a59e31647328030e26d4b1853"
+      },
+      {
+        "path": "logs/r04-cleanup.txt",
+        "size": 1743,
+        "sha256": "b1450792f4ed98ce5271716f7d0db3e12d68837d32eba8210748c4836dcc5a48"
+      },
+      {
+        "path": "logs/r04-test_hse_r04_wpa.log",
+        "size": 1209,
+        "sha256": "0f34025f547c688488cd169b4660fad9231f9dfd8e12c4029abcb9d5ac03b895"
+      },
+      {
+        "path": "logs/r04-test_hse_r04_wpb.log",
+        "size": 677,
+        "sha256": "a76e6fd514bddecc68c8cbe440284bd3f355d7f5c342cbadb047e033688298ff"
+      },
+      {
+        "path": "logs/r04-test_hse_r04_wpc.log",
+        "size": 940,
+        "sha256": "ef5bdf7e2c5b95b6d56a40e094eaf9ac503abbecff230e15a073ac4055ce0cda"
+      },
+      {
+        "path": "logs/r04-test_hse_r04_wpd.log",
+        "size": 996,
+        "sha256": "f0f0de1a8455133bbb9429854447227099705e22d3c7ce09c6730b3cb7c53817"
+      },
+      {
+        "path": "logs/r04-test_hse_r04_wpe.log",
+        "size": 850,
+        "sha256": "85e5b48ed9795f78c1e0f62f213114544eb0fdc5ffa550ebcf09ce6b7afebdcd"
+      },
+      {
+        "path": "logs/r04-test_hse_r04_wpf.log",
+        "size": 1078,
+        "sha256": "1787b88fd08d441386306bb42b49651ab24dd8bd0dc4b26deb6fb8aad6c15940"
+      },
+      {
+        "path": "logs/worker-e2e.log",
+        "size": 840,
+        "sha256": "3d189f711cb3244757b513d7b2abb644b3d7a4bd90ebaf9a9701093b8924a814"
+      },
+      {
+        "path": "reports/CHANGE-LIST.md",
+        "size": 2454,
+        "sha256": "ec81753c54e7ab9c82330a7636b109b26781152ed14efbcec886192bdd87a807"
+      },
+      {
+        "path": "reports/INTEGRATION-QUALITY-GATE.md",
+        "size": 3160,
+        "sha256": "f9325c7853bbd226f822e9a63c29ce74e7c04aa73f42957c4f247e9e8d7474e0"
+      },
+      {
+        "path": "reports/RISKS-AND-OPEN-ITEMS.md",
+        "size": 3082,
+        "sha256": "964b3b28b768dc8a9393e30685627db4b71c6a3a40aeebfb9240710b93d02caa"
+      },
+      {
+        "path": "reports/WP-A-R04-REALDB-EXECUTION.md",
+        "size": 3256,
+        "sha256": "2450d814ab73ef4075ae98f204ff628c190c8fda06722008331c1da3be22f467"
+      },
+      {
+        "path": "reports/WP-B-R03-PG-CLOSURE.md",
+        "size": 5845,
+        "sha256": "d1e974a5a7472234b4451e947d7b8e0c456dde102aaac453b105fad20cd56c3a"
+      },
+      {
+        "path": "reports/WP-C-GATE-SCHEMA-AUDIT.md",
+        "size": 5245,
+        "sha256": "42d52d6ddc538beb00eec1ef7a5eca061a7c07a541092a2ea463d500cf65f603"
+      },
+      {
+        "path": "reports/WP-D-WORKER-AUDIT.md",
+        "size": 3653,
+        "sha256": "7dd3c319a393f4d7b4a6ec824eedf8cad0331f1f9f4a71a4ee39d9e846a03bab"
+      },
+      {
+        "path": "logs/ddl-test_hse_r04_wpe-036_r04_grid_inspection_records_DRAFT.sql.log",
+        "size": 14,
+        "sha256": "cfe9752ce1e97e227b60ec45d24a7005413a7822a9f8d7715221b445294ac14f"
+      },
+      {
+        "path": "logs/ddl-test_hse_r04_wpe-035_r04_induction_records_DRAFT.sql.log",
+        "size": 42,
+        "sha256": "9992359e93369a41f460c40c578e6cbd852945d8f5836d302ffa8a4934093b5d"
+      },
+      {
+        "path": "logs/ddl-test_hse_r04_wpd-038_r04_three_violation_records_DRAFT.sql.log",
+        "size": 14,
+        "sha256": "cfe9752ce1e97e227b60ec45d24a7005413a7822a9f8d7715221b445294ac14f"
+      },
+      {
+        "path": "logs/ddl-test_hse_r04_wpd-037_r04_hazard_transition_audit_DRAFT.sql.log",
+        "size": 14,
+        "sha256": "cfe9752ce1e97e227b60ec45d24a7005413a7822a9f8d7715221b445294ac14f"
+      },
+      {
+        "path": "evidence/pg-isolation-identity.txt",
+        "size": 248,
+        "sha256": "3eaa8da5da6cb1bfb19a8a4ae1097616b9d140314ccd8cd97670ce47bc59cf11"
+      },
+      {
+        "path": "evidence/r04-execution-results.json",
+        "size": 1335,
+        "sha256": "d89e5b612bb26766cd71fea2456ed66b76df60499fa251bbde65c3be4b4cb3f5"
+      },
+      {
+        "path": "evidence/regression-summary.json",
+        "size": 695,
+        "sha256": "01d43d1ef252cd105c89d8cdcb445a1817b7efa209d10ecbeb786184e932837b"
+      },
+      {
+        "path": "evidence/remote-file-verification.json",
+        "size": 14437,
+        "sha256": "0afef0025bad2240839eadf7235b64b4fe1b6a37dc03482dd651c8580f52fc2a"
+      },
+      {
+        "path": "evidence/worker-e2e-result.json",
+        "size": 1227,
+        "sha256": "4e91e412ea50e90937e7b59aa509850c477a13692598b9c7441581f79d182d35"
+      },
+      {
+        "path": "logs/bootstrap-fix09-r03.log",
+        "size": 1484,
+        "sha256": "0ab1829611e2b5a032f1488ad0b992950f6aa7e987ed6bbb584d39df893a933c"
+      },
+      {
+        "path": "logs/bootstrap-fix09-wpc.log",
+        "size": 1484,
+        "sha256": "b7d493478f7e01ba0a0636362995cec0fa9c84e68c248d5580af984916b34ea6"
+      },
+      {
+        "path": "logs/bootstrap-test_hse_r04_wpa.log",
+        "size": 1482,
+        "sha256": "53d10b62a5dd5a26adb47fbb858a52b9c1fe19a707c8613795a40eba2ad5c260"
+      },
+      {
+        "path": "logs/bootstrap-test_hse_r04_wpb.log",
+        "size": 1482,
+        "sha256": "0e56261c49bf77235ccc3b2ec5cd5df40ecc88d8255af5475ca394f99f7a4cd2"
+      },
+      {
+        "path": "logs/bootstrap-test_hse_r04_wpc.log",
+        "size": 1482,
+        "sha256": "8de6c5cef41007d459cf911fecb996d9279baa12a32134e10e7d13a4a65e4e46"
+      },
+      {
+        "path": "logs/bootstrap-test_hse_r04_wpd.log",
+        "size": 1482,
+        "sha256": "b328d6b5010db67c2b59a5f04c7a92565942e882f38b6a21464a2c721c7b9b6e"
+      },
+      {
+        "path": "logs/bootstrap-test_hse_r04_wpe.log",
+        "size": 1482,
+        "sha256": "2515080e0756c2b1eb484bbf8a0ddad23ab6d34007683abf8f1d302ec74de2cd"
+      },
+      {
+        "path": "logs/bootstrap-test_hse_r04_wpf.log",
+        "size": 1482,
+        "sha256": "f76cdee93472e4cb22c0c0e257dab452454211e0368878cf23a41b90ea66d0e7"
+      },
+      {
+        "path": "reports/WP-E-SCORING-ADJUDICATION.md",
+        "size": 3644,
+        "sha256": "2c9554c3e2a034a0ba5cc2bf2c68708fe0eb9438eb48045e82574d277522d9fc"
+      },
+      {
+        "path": "logs/build.log",
+        "size": 66,
+        "sha256": "9b2ea6cfc0cedea2a3f799d32483fea4fee8763ccd7d3d47db99040b7e651a6e"
+      },
+      {
+        "path": "logs/ddl-test_hse_r04_wpa-036_r04_grid_inspection_records_DRAFT.sql.log",
+        "size": 14,
+        "sha256": "cfe9752ce1e97e227b60ec45d24a7005413a7822a9f8d7715221b445294ac14f"
+      },
+      {
+        "path": "logs/ddl-test_hse_r04_wpa-037_r04_hazard_transition_audit_DRAFT.sql.log",
+        "size": 14,
+        "sha256": "cfe9752ce1e97e227b60ec45d24a7005413a7822a9f8d7715221b445294ac14f"
+      },
+      {
+        "path": "logs/ddl-test_hse_r04_wpa-038_r04_three_violation_records_DRAFT.sql.log",
+        "size": 14,
+        "sha256": "cfe9752ce1e97e227b60ec45d24a7005413a7822a9f8d7715221b445294ac14f"
+      },
+      {
+        "path": "logs/ddl-test_hse_r04_wpb-035_r04_induction_records_DRAFT.sql.log",
+        "size": 42,
+        "sha256": "9992359e93369a41f460c40c578e6cbd852945d8f5836d302ffa8a4934093b5d"
+      },
+      {
+        "path": "logs/ddl-test_hse_r04_wpb-036_r04_grid_inspection_records_DRAFT.sql.log",
+        "size": 14,
+        "sha256": "cfe9752ce1e97e227b60ec45d24a7005413a7822a9f8d7715221b445294ac14f"
+      },
+      {
+        "path": "logs/ddl-test_hse_r04_wpb-037_r04_hazard_transition_audit_DRAFT.sql.log",
+        "size": 14,
+        "sha256": "cfe9752ce1e97e227b60ec45d24a7005413a7822a9f8d7715221b445294ac14f"
+      },
+      {
+        "path": "logs/ddl-test_hse_r04_wpb-038_r04_three_violation_records_DRAFT.sql.log",
+        "size": 14,
+        "sha256": "cfe9752ce1e97e227b60ec45d24a7005413a7822a9f8d7715221b445294ac14f"
+      },
+      {
+        "path": "logs/ddl-test_hse_r04_wpc-035_r04_induction_records_DRAFT.sql.log",
+        "size": 42,
+        "sha256": "9992359e93369a41f460c40c578e6cbd852945d8f5836d302ffa8a4934093b5d"
+      },
+      {
+        "path": "logs/ddl-test_hse_r04_wpc-036_r04_grid_inspection_records_DRAFT.sql.log",
+        "size": 14,
+        "sha256": "cfe9752ce1e97e227b60ec45d24a7005413a7822a9f8d7715221b445294ac14f"
+      },
+      {
+        "path": "logs/ddl-test_hse_r04_wpc-037_r04_hazard_transition_audit_DRAFT.sql.log",
+        "size": 14,
+        "sha256": "cfe9752ce1e97e227b60ec45d24a7005413a7822a9f8d7715221b445294ac14f"
+      },
+      {
+        "path": "logs/ddl-test_hse_r04_wpc-038_r04_three_violation_records_DRAFT.sql.log",
+        "size": 14,
+        "sha256": "cfe9752ce1e97e227b60ec45d24a7005413a7822a9f8d7715221b445294ac14f"
+      },
+      {
+        "path": "logs/ddl-test_hse_r04_wpd-035_r04_induction_records_DRAFT.sql.log",
+        "size": 42,
+        "sha256": "9992359e93369a41f460c40c578e6cbd852945d8f5836d302ffa8a4934093b5d"
+      },
+      {
+        "path": "logs/ddl-test_hse_r04_wpd-036_r04_grid_inspection_records_DRAFT.sql.log",
+        "size": 14,
+        "sha256": "cfe9752ce1e97e227b60ec45d24a7005413a7822a9f8d7715221b445294ac14f"
+      },
+      {
+        "path": "logs/ddl-test_hse_r04_wpa-035_r04_induction_records_DRAFT.sql.log",
+        "size": 42,
+        "sha256": "9992359e93369a41f460c40c578e6cbd852945d8f5836d302ffa8a4934093b5d"
+      },
+      {
+        "path": "reports/WP-F-COMPOSE-READINESS.md",
+        "size": 5457,
+        "sha256": "e6c81b7075ba937df53b47ccd4ab5f8f64fdd61046b5b9405156615b8b966ce3"
+      }
+    ],
+    "directory": "F:\\hse-fix10\\package\\HSE-FIX10-REVIEW-AND-REMEDIATION-01\\fix09-r1\\HSE-FIX09-REMEDIATION-AUDIT-01-R1",
+    "checksumListedCount": 62
+  },
+  "patches": [
+    {
+      "path": "F:\\hse-fix10\\deliverables\\FIX09-candidate.diff",
+      "size": 18649,
+      "sha256": "fe9a8235d414665dbcf8773823bf28f4d087768fe358d55f5c90162cdd1b4fdf",
+      "from": "79bbfd77aeb70b1f60b1d41be84007f88efac3d0",
+      "to": "59d3a6760c5503574116e5c122ac876e2f48672c"
+    },
+    {
+      "path": "F:\\hse-fix10\\deliverables\\FIX09-candidate.patch",
+      "size": 18649,
+      "sha256": "fe9a8235d414665dbcf8773823bf28f4d087768fe358d55f5c90162cdd1b4fdf",
+      "from": "79bbfd77aeb70b1f60b1d41be84007f88efac3d0",
+      "to": "59d3a6760c5503574116e5c122ac876e2f48672c"
+    },
+    {
+      "path": "F:\\hse-fix10\\deliverables\\FIX10-fix.patch",
+      "size": 4993,
+      "sha256": "dfb9f1841ebdbad486aaaa5bbfdb3b27ab4f82e3af4845ae735a59eacfccdc66",
+      "from": "59d3a6760c5503574116e5c122ac876e2f48672c",
+      "to": "dd74bf386f39b4f7b4d219deb757cca37aa6d4b8"
+    }
+  ]
+}

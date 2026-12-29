@@ -1,0 +1,56 @@
+[
+  {
+    "script": "server/r04-modules/repository/test-p03-wpa-realdatabase.cjs",
+    "database": "test_hse_r04_wpa",
+    "status": "PASS",
+    "total": 12,
+    "passed": 12,
+    "failed": 0,
+    "exitCode": 0
+  },
+  {
+    "script": "server/r04-modules/t1-patrol/test-p03-wpb-realdatabase.cjs",
+    "database": "test_hse_r04_wpb",
+    "status": "PASS",
+    "total": 8,
+    "passed": 8,
+    "failed": 0,
+    "exitCode": 0
+  },
+  {
+    "script": "server/r04-modules/t2-hazard/test-p03-wpc-realdatabase.cjs",
+    "database": "test_hse_r04_wpc",
+    "status": "PASS",
+    "total": 9,
+    "passed": 9,
+    "failed": 0,
+    "exitCode": 0
+  },
+  {
+    "script": "server/r04-modules/t3-training/test-p03-wpd-realdatabase.cjs",
+    "database": "test_hse_r04_wpd",
+    "status": "PASS",
+    "total": 10,
+    "passed": 10,
+    "failed": 0,
+    "exitCode": 0
+  },
+  {
+    "script": "server/r04-modules/t4-induction/test-p03-wpe-realdatabase.cjs",
+    "database": "test_hse_r04_wpe",
+    "status": "PASS",
+    "total": 8,
+    "passed": 8,
+    "failed": 0,
+    "exitCode": 0
+  },
+  {
+    "script": "server/r04-modules/t5-home/test-p03-wpf-realdatabase.cjs",
+    "database": "test_hse_r04_wpf",
+    "status": "PASS",
+    "total": 10,
+    "passed": 10,
+    "failed": 0,
+    "exitCode": 0
+  }
+]

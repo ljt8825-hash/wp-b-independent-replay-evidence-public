@@ -1,0 +1,37 @@
+{
+  "task": "WP-C Worker E2E",
+  "scenarios": [
+    {
+      "name": "C-01 有效业务事件成功同步 → outbox done + external_record_map synced + 远端仅 1 条",
+      "status": "PASS"
+    },
+    {
+      "name": "C-02 重复投递同版本事件 → 幂等短路 skipped_duplicate，不重复 create/update",
+      "status": "PASS"
+    },
+    {
+      "name": "C-03 远端已存在同名记录 → Search-Before-Create 更新，不产生重复业务记录",
+      "status": "PASS"
+    },
+    {
+      "name": "C-04 双 Worker 并发（batchSize=1）→ 事件不重复领取，均完成同步",
+      "status": "PASS"
+    },
+    {
+      "name": "C-05 Worker 异常终止遗留 processing 且租约过期 → 新 Worker 重新领取并完成",
+      "status": "PASS"
+    },
+    {
+      "name": "C-06 可重试错误达到 maxAttempts → dead，锁释放并记录 last_error",
+      "status": "PASS"
+    },
+    {
+      "name": "C-07 高版本已同步后投递低版本事件 → 不降级 last_synced_sync_revision，不重复写远端",
+      "status": "PASS"
+    },
+    {
+      "name": "C-08 全部处理结束后无 processing 残留、无锁定残留、map 与 outbox 状态一致",
+      "status": "PASS"
+    }
+  ]
+}

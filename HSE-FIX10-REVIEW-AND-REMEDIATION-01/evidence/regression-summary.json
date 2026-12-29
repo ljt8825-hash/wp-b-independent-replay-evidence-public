@@ -1,0 +1,57 @@
+{
+  "generatedAt": "2026-12-29T11:41:53.1339855+08:00",
+  "head": "dd74bf386f39b4f7b4d219deb757cca37aa6d4b8",
+  "branch": "fix/fix10-candidate-review",
+  "gateNegative": "PASS",
+  "isolatedPoolUnit": "3/3 PASS",
+  "b4AttachmentUnit": "2 suites 26/26 PASS",
+  "r03pgCanonical": "45/46 PASS (1 known B2 failure 409 expected got 403)",
+  "r03pgFirstRun": "43/46 (additional flaky outbox unique collision and 503 race; resolved on rerun)",
+  "r04": [
+    {
+      "db": "test_hse_fix10_r04_wpa",
+      "pass": 12,
+      "total": 12
+    },
+    {
+      "db": "test_hse_fix10_r04_wpb",
+      "pass": 8,
+      "total": 8
+    },
+    {
+      "db": "test_hse_fix10_r04_wpc",
+      "pass": 9,
+      "total": 9
+    },
+    {
+      "db": "test_hse_fix10_r04_wpd",
+      "pass": 10,
+      "total": 10
+    },
+    {
+      "db": "test_hse_fix10_r04_wpe",
+      "pass": 8,
+      "total": 8
+    },
+    {
+      "db": "test_hse_fix10_r04_wpf",
+      "pass": 10,
+      "total": 10
+    }
+  ],
+  "workerE2E": "8/8 PASS (Mock Feishu only)",
+  "fullJest": {
+    "testsPassed": 2013,
+    "suitesFailed": 1,
+    "suitesTotal": 111,
+    "suitesPassed": 110,
+    "testsSkipped": 0,
+    "knownFailure": "server/services/ruleEngine/__tests__/violationAdapter.unit.test.js:143 expected 5 got 1",
+    "testsFailed": 1,
+    "testsTotal": 2014
+  },
+  "serverBuildSyntax": "PASS",
+  "frontendVbenBuild": "NOT_TESTED",
+  "composeStatic": "PASS=5 PASS_WITH_GAPS=2 FAIL=11 NOT_TESTED=5",
+  "productionAdmission": "NOT_READY / BLOCKED"
+}

@@ -1,0 +1,23 @@
+{
+  "task": "HSE-FIX09-REMEDIATION-AUDIT-01",
+  "candidateCommit": "59d3a6760c5503574116e5c122ac876e2f48672c",
+  "baselineCommit": "79bbfd77aeb70b1f60b1d41be84007f88efac3d0",
+  "gates": {
+    "gateUnit": "12/12 PASS",
+    "r04Scripts": "6/6 PASS (57 assertions)",
+    "r03Pg": "45 PASS / 1 FAIL",
+    "workerE2E": "8/8 PASS",
+    "fullJest": {
+      "suitesTotal": 110,
+      "suitesFailed": 1,
+      "suitesPassed": 109,
+      "testsTotal": 2011,
+      "testsFailed": 1,
+      "testsPassed": 2010,
+      "skipped": 0,
+      "knownFailure": "violationAdapter.unit.test.js:143 (BUSINESS_DECISION_REQUIRED)"
+    },
+    "buildExitCode": 0,
+    "syntaxCheckExitCode": 0
+  }
+}

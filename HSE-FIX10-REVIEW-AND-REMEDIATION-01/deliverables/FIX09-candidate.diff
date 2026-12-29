@@ -1,0 +1,368 @@
+diff --git a/server/__tests__/db-security-gate.unit.test.js b/server/__tests__/db-security-gate.unit.test.js
+index 066f4e3c..10a286f4 100644
+--- a/server/__tests__/db-security-gate.unit.test.js
++++ b/server/__tests__/db-security-gate.unit.test.js
+@@ -106,6 +106,15 @@ describe('WP-A integration gate fail-closed', () => {
+     expect(checkConnectedIdentity({ ...IDENTITY_OK, server_addr: '' }, env()).ok).toBe(false);
+   });
+ 
++  test('数据目录白名单不可通过环境变量覆盖（防止绕过实例身份约束）', () => {
++    const malicious = env({ HSE_TEST_DB_ALLOWED_DATA_DIR: 'D:/PostgreSQL/17/data' });
++    const r = checkConnectedIdentity({ ...IDENTITY_OK, data_directory: 'D:/PostgreSQL/17/data' }, malicious);
++    expect(r.ok).toBe(false);
++    expect(r.reason).toMatch(/data_directory/);
++    // 固定批准目录仍可通过
++    expect(checkConnectedIdentity(IDENTITY_OK, malicious).ok).toBe(true);
++  });
++
+   test('verifyConnectedTestDatabase 只查询身份字段且不在错误信息中泄露密码', async () => {
+     const calls = [];
+     const fakeClient = {
+diff --git a/server/__tests__/fix01-attachment-authz.unit.test.js b/server/__tests__/fix01-attachment-authz.unit.test.js
+index c4aaed40..e9f2e2f5 100644
+--- a/server/__tests__/fix01-attachment-authz.unit.test.js
++++ b/server/__tests__/fix01-attachment-authz.unit.test.js
+@@ -99,6 +99,7 @@ function defaultTownMappings() {
+     mk(5010, '青山镇'),
+     mk(5011, '保店镇'),
+     mk(5020, '青山镇'),
++    mk(5030, '青山镇'),
+     mk(5040, '青山镇'),
+     // 5012（NO_DEPT）故意不预置映射
+   ];
+diff --git a/server/__tests__/r03-attachments.unit.test.js b/server/__tests__/r03-attachments.unit.test.js
+index 42f84754..0dd5418c 100644
+--- a/server/__tests__/r03-attachments.unit.test.js
++++ b/server/__tests__/r03-attachments.unit.test.js
+@@ -19,6 +19,13 @@ jest.mock('../config/db', () => ({
+ }));
+ 
+ const https = require('https');
++// FIX09：employee_induction 授权要求显式权威映射表；FakeDb 仅处理映射查询并返回测试夹具映射
++const ORIGINAL_R04_ORG_MAPPING_TABLE = process.env.R04_ORG_MAPPING_TABLE;
++process.env.R04_ORG_MAPPING_TABLE = 'test_org_mapping';
++afterAll(() => {
++  if (ORIGINAL_R04_ORG_MAPPING_TABLE === undefined) delete process.env.R04_ORG_MAPPING_TABLE;
++  else process.env.R04_ORG_MAPPING_TABLE = ORIGINAL_R04_ORG_MAPPING_TABLE;
++});
+ const { EventEmitter } = require('events');
+ const express = require('express');
+ const request = require('supertest');
+@@ -192,6 +199,26 @@ function createFakeDb() {
+       const found = state.hazardRecords.find((r) => Number(r.id) === Number(params[0]));
+       return { rows: found ? [{ ...found }] : [], rowCount: found ? 1 : 0 };
+     }
++    if (/^SELECT m\.employee_id, m\.township_code/i.test(s)) {
++      // FIX09：employee_induction 附件授权对本人/全局角色同样要求目标员工存在权威乡镇映射。
++      // FakeDb 按 employee.department 的测试夹具口径派生唯一映射；无有效部门则不返回映射（fail-closed）。
++      const emp = state.employees.find((x) => Number(x.id) === Number(params[0]) && x.is_deleted === false);
++      const raw = emp && typeof emp.department === 'string' ? emp.department.trim() : '';
++      const m = raw.match(/^([一-龥]{2,8}(?:镇|乡))/);
++      const rows = m ? [{
++        employee_id: emp.id,
++        township_code: m[1],
++        project_code: null,
++        grid_code: null,
++        org_unit_id: null,
++        valid_from: '2020-01-01',
++        valid_to: null,
++        employment_status: 'active',
++        review_status: 'approved',
++        record_status: 'active',
++      }] : [];
++      return { rows, rowCount: rows.length };
++    }
+     if (/^SELECT id, department, is_deleted FROM public\.employee WHERE id = \$1$/i.test(s)) {
+       const e = state.employees.find((x) => Number(x.id) === Number(params[0]));
+       return { rows: e ? [{ id: e.id, department: e.department, is_deleted: e.is_deleted }] : [], rowCount: e ? 1 : 0 };
+diff --git a/server/__tests__/r03-pg/r03Closure.integration.test.js b/server/__tests__/r03-pg/r03Closure.integration.test.js
+index 3e385401..51c48b1c 100644
+--- a/server/__tests__/r03-pg/r03Closure.integration.test.js
++++ b/server/__tests__/r03-pg/r03Closure.integration.test.js
+@@ -443,7 +443,7 @@ describe('WP-D 真实 PG：受控目标映射、缺映射不死信、防重与
+   test('五类活动按 PG activity_kind 路由到 5 个独立受控测试表，payload 非空摘要但字段全取自 PG', async () => {
+     await parkForeignOutbox();
+     const { targetMap, allowedTargets, tableByKind } = buildTargetMap();
+-    const empId = await makeEmployee('WPA' + RUN.slice(0, 3), '五类活动管理员');
++    const empId = await makeEmployee('WPA' + RUN.slice(0, 3), '五类活动管理员', '测试镇片区');
+     const u = await makeUser({ role: 'admin', employeeId: empId, department: '安环管理部', prefix: 'w5act' });
+     const s = await bindViaApi(u.username, u.password, 'o_closure_w5act_' + RUN);
+ 
+diff --git a/server/__tests__/r03-pg/r03Core.integration.test.js b/server/__tests__/r03-pg/r03Core.integration.test.js
+index cc09f181..b47df6ec 100644
+--- a/server/__tests__/r03-pg/r03Core.integration.test.js
++++ b/server/__tests__/r03-pg/r03Core.integration.test.js
+@@ -375,9 +375,9 @@ describe('R03-C 附件 COS Mock、魔数校验、跨用户越权与孤儿清理
+   });
+ 
+   test('附件绑定同事务（越权绑定整体回滚业务与 Outbox）+ 跨用户预签名读取越权拦截 + 授权读取签发 ≤600s URL + 孤儿清理', async () => {
+-    const eA = await makeEmployee('BA' + RUN.slice(0, 3), '员工A');
+-    const eB = await makeEmployee('BB' + RUN.slice(0, 3), '员工B');
+-    const eC = await makeEmployee('BC' + RUN.slice(0, 3), '无关C');
++    const eA = await makeEmployee('BA' + RUN.slice(0, 3), '员工A', '测试镇片区');
++    const eB = await makeEmployee('BB' + RUN.slice(0, 3), '员工B', '测试镇片区');
++    const eC = await makeEmployee('BC' + RUN.slice(0, 3), '无关C', '测试镇片区');
+     const uA = await makeUser({ role: 'township_manager', employeeId: eA, department: '测试镇片区', usernamePrefix: 'ua' });
+     const uB = await makeUser({ role: 'grid_inspector', employeeId: eB, usernamePrefix: 'ub' });
+     const uC = await makeUser({ role: 'viewer', employeeId: eC, usernamePrefix: 'uc' });
+diff --git a/server/__tests__/r03-pg/r03Fix02.integration.test.js b/server/__tests__/r03-pg/r03Fix02.integration.test.js
+index 7befe9e8..556aefe1 100644
+--- a/server/__tests__/r03-pg/r03Fix02.integration.test.js
++++ b/server/__tests__/r03-pg/r03Fix02.integration.test.js
+@@ -201,7 +201,9 @@ describe('WP-A employee_induction 附件授权真实 PG 集成', () => {
+   test('PG-A2 全局审核与非全局审核乡镇边界（真实 PG users.department + employee.department）及真实 PG 查询异常 fail-closed', async () => {
+     const eQs = await makeEmployee('FG1' + RUN.slice(0, 3), '青山镇员工', '青山镇二班');
+     const eBd = await makeEmployee('FG2' + RUN.slice(0, 3), '保店镇员工', '保店镇片区');
+-    const uRevQs = await makeUser({ role: 'township_manager', employeeId: null, department: '青山镇片区', prefix: 'fg1' });
++    // 非全局审核者必须有员工权威乡镇映射（users.employee_id -> employee.department）；不能仅依赖 users.department 文字
++    const eRevQs = await makeEmployee('FG3' + RUN.slice(0, 3), '青山镇审核员', '青山镇片区');
++    const uRevQs = await makeUser({ role: 'township_manager', employeeId: eRevQs, department: '青山镇片区', prefix: 'fg1' });
+     void uRevQs;
+ 
+     const attQs = await insertInductionAttachment({ employeeId: eQs, uploaderUserId: uRevQs.id });
+diff --git a/server/r04-modules/isolated-test-db.cjs b/server/r04-modules/isolated-test-db.cjs
+index 3a960e61..51c00477 100644
+--- a/server/r04-modules/isolated-test-db.cjs
++++ b/server/r04-modules/isolated-test-db.cjs
+@@ -6,7 +6,8 @@
+  *   - 必须显式设置 ALLOW_INTEGRATION_TESTS=true, NODE_ENV=test,
+  *     DB_HOST（仅本机回环）, DB_PORT（仅批准的 55432）, DB_USER, DB_NAME（test_*）；
+  *   - 缺少隔离配置或端点不合法直接拒绝（fail-closed）；
+- *   - 建立连接后再次校验 current_database / inet_server_addr / inet_server_port / data_directory。
++ *   - 建立连接后校验 current_database / inet_server_addr / inet_server_port / data_directory；
++ *   - 对连接池中每条新物理连接（Promise 与回调两条获取路径）执行一次身份核验，失败即释放并拒绝使用。
+  */
+ const { Pool } = require('pg');
+ const {
+@@ -29,15 +30,47 @@ async function createIsolatedTestPool(dbName) {
+     max: 5,
+     connectionTimeoutMillis: 5000,
+   });
+-  const client = await pool.connect();
++  const verifiedClients = new WeakSet();
++  const originalConnect = pool.connect.bind(pool);
++  pool.connect = function gatedConnect(...args) {
++    const cb = typeof args[args.length - 1] === 'function' ? args[args.length - 1] : null;
++    if (cb) {
++      return originalConnect(...args.slice(0, -1), (err, client, done) => {
++        if (err || !client) return cb(err, client, done);
++        if (verifiedClients.has(client)) return cb(null, client, done);
++        assertConnectedTestDatabase(client, env)
++          .then(() => {
++            verifiedClients.add(client);
++            cb(null, client, done);
++          })
++          .catch((verifyErr) => {
++            if (typeof done === 'function') done();
++            client.release(verifyErr);
++            cb(verifyErr);
++          });
++      });
++    }
++    return originalConnect(...args).then(async (client) => {
++      if (!client) return client;
++      if (!verifiedClients.has(client)) {
++        try {
++          await assertConnectedTestDatabase(client, env);
++        } catch (verifyErr) {
++          client.release(verifyErr);
++          throw verifyErr;
++        }
++        verifiedClients.add(client);
++      }
++      return client;
++    });
++  };
+   try {
+-    await assertConnectedTestDatabase(client, env);
+-  } catch (err) {
++    const client = await pool.connect();
+     client.release();
++  } catch (err) {
+     await pool.end().catch(() => {});
+     throw err;
+   }
+-  client.release();
+   return pool;
+ }
+ 
+diff --git a/server/scripts/integration-gate.js b/server/scripts/integration-gate.js
+index 38e94011..73a4fef3 100644
+--- a/server/scripts/integration-gate.js
++++ b/server/scripts/integration-gate.js
+@@ -32,14 +32,8 @@ function normalizeDataDir(dir) {
+   return String(dir || '').trim().replace(/\\/g, '/').replace(/\/+$/, '').toLowerCase();
+ }
+ 
+-function getApprovedDataDirs(env = process.env) {
+-  const raw = env && env.HSE_TEST_DB_ALLOWED_DATA_DIR;
+-  if (raw && String(raw).trim()) {
+-    return String(raw)
+-      .split(',')
+-      .map((s) => normalizeDataDir(s))
+-      .filter(Boolean);
+-  }
++function getApprovedDataDirs() {
++  // 固定白名单，不接受环境变量覆盖（防止通过修改环境变量把任意实例目录加入白名单）
+   return DEFAULT_APPROVED_DATA_DIRS.map(normalizeDataDir);
+ }
+ 
+@@ -148,7 +142,7 @@ function checkConnectedIdentity(identity, env = process.env) {
+     };
+   }
+   const actualDir = normalizeDataDir(row.data_directory);
+-  const approvedDirs = getApprovedDataDirs(env);
++  const approvedDirs = getApprovedDataDirs();
+   const dirOk = approvedDirs.some((d) => actualDir === d || actualDir.startsWith(d + '/'));
+   if (!dirOk) {
+     return {
+diff --git a/server/scripts/worker-e2e-isolated.cjs b/server/scripts/worker-e2e-isolated.cjs
+index fb1eaefc..30edcbe3 100644
+--- a/server/scripts/worker-e2e-isolated.cjs
++++ b/server/scripts/worker-e2e-isolated.cjs
+@@ -8,11 +8,7 @@
+ 
+ const assert = require('assert');
+ const path = require('path');
+-const { Pool } = require('pg');
+-const {
+-  checkIntegrationGate,
+-  assertConnectedTestDatabase,
+-} = require('./integration-gate');
++const { createIsolatedTestPool } = require('../r04-modules/isolated-test-db.cjs');
+ const {
+   createFeishuOutboxWorker,
+ } = require(path.join(__dirname, '..', 'workers', 'feishuOutboxWorker'));
+@@ -84,23 +80,7 @@ function makeWorker(pool, client, extra = {}) {
+ }
+ 
+ async function main() {
+-  const gate = checkIntegrationGate(process.env);
+-  if (!gate.ok) {
+-    console.error('[worker-e2e] 门控拒绝: ' + gate.reason);
+-    process.exit(1);
+-  }
+-  const pool = new Pool({
+-    host: process.env.DB_HOST,
+-    port: Number(process.env.DB_PORT),
+-    user: process.env.DB_USER || 'postgres',
+-    password: process.env.DB_PASSWORD || undefined,
+-    database: process.env.DB_NAME,
+-    max: 10,
+-    connectionTimeoutMillis: 5000,
+-  });
+-  const idClient = await pool.connect();
+-  await assertConnectedTestDatabase(idClient, process.env);
+-  idClient.release();
++  const pool = await createIsolatedTestPool(process.env.DB_NAME);
+ 
+   const q = (sql, params) => pool.query(sql, params);
+   const cleanup = async () => {
+diff --git a/server/services/attachmentService.js b/server/services/attachmentService.js
+index 1c6a7716..19834ac0 100644
+--- a/server/services/attachmentService.js
++++ b/server/services/attachmentService.js
+@@ -637,22 +637,24 @@ async function canViewBoundBusiness({ db, user, employeeId, row, visibilityCheck
+       if (!empRow || !isPositiveInt(empRow.id) || Number(empRow.id) !== bizId) return false;
+       if (empRow.is_deleted === true || empRow.is_deleted === 't') return false;
+ 
+-      // 3. 本人访问：登录用户绑定的 employeeId（user.employeeId 优先，缺失时回退参数 employeeId）必须与目标员工一致
+-      //    本人与全局审核均只依赖 employee 存在且未软删，不要求 employee.department 文字有效
++      // 3. 所有身份（含本人与全局审核）统一要求目标员工存在唯一有效权威乡镇映射；
++      //    映射缺失/异常一律 fail-closed，禁止以本人或全局角色身份绕过组织映射校验
++      const empTown = await resolveMappedTownStrict(db, bizId, mappingResolver);
++      if (!empTown) return false;
++
++      // 4. 本人访问：登录用户绑定的 employeeId（user.employeeId 优先，缺失时回退参数 employeeId）必须与目标员工一致
+       const selfEmpId = isPositiveInt(user.employeeId) ? Number(user.employeeId) : eid;
+       if (isPositiveInt(selfEmpId) && selfEmpId === bizId) {
+         return true;
+       }
+ 
+-      // 4. 全局审核角色：必须同时具备全局业务角色身份与真实培训审核权限（受服务端/显式权限集合约束，非任意字符串）
++      // 5. 全局审核角色：必须同时具备全局业务角色身份与真实培训审核权限（受服务端/显式权限集合约束，非任意字符串）
+       if (GLOBAL_BUSINESS_ROLES.has(user.role)) {
+         return hasAnyPermission(permissions, ACTIVITY_REVIEW_PERMISSIONS);
+       }
+ 
+-      // 5. 非全局审核角色：必须持有培训审核权限，且目标员工与审核者双方均有唯一有效权威乡镇映射并严格一致
++      // 6. 非全局审核角色：必须持有培训审核权限，且目标员工与审核者双方均有唯一有效权威乡镇映射并严格一致
+       if (!hasAnyPermission(permissions, ACTIVITY_REVIEW_PERMISSIONS)) return false;
+-      const empTown = await resolveMappedTownStrict(db, bizId, mappingResolver);
+-      if (!empTown) return false;
+       const reviewerTown = await resolveUserMappedTownStrict({ db, user, mappingResolver });
+       if (!reviewerTown) return false;
+       return reviewerTown === empTown;
+diff --git a/server/test/fix07-statistics-scope-e2e.js b/server/test/fix07-statistics-scope-e2e.js
+index 31eabd6d..8b579b92 100644
+--- a/server/test/fix07-statistics-scope-e2e.js
++++ b/server/test/fix07-statistics-scope-e2e.js
+@@ -13,6 +13,7 @@ const { spawn } = require('child_process');
+ const fs = require('fs');
+ const path = require('path');
+ const { Client } = require('pg');
++const { checkIntegrationGate } = require('../scripts/integration-gate');
+ 
+ const PORT = 5897;
+ const FRONTEND_PORT = 8097;
+@@ -60,16 +61,34 @@ function writeEvidence() {
+ }
+ 
+ async function main() {
+-  // ===== 前置：首条 SQL 断言 current_database() =====
+-  const admin = new Client({ host: '127.0.0.1', port: 5432, user: 'postgres', database: DB_NAME });
++  // FIX09：历史 dev E2E 统一接入共享门控，禁止硬编码 5432 / safety_dashboard_dev 连接；必须显式提供隔离测试端点
++  const legacyGate = checkIntegrationGate({
++    ...process.env,
++    DB_HOST: process.env.DB_HOST || '127.0.0.1',
++    DB_PORT: process.env.DB_PORT || '5432',
++    DB_NAME: process.env.DB_NAME || DB_NAME,
++  });
++  if (!legacyGate.ok) {
++    console.error('[fix07-statistics-scope-e2e] BLOCKED_BY_FIXTURE：' + legacyGate.reason);
++    process.exit(3);
++  }
++  const isolatedDbName = legacyGate.dbName;
++  // ===== 前置：首条 SQL 断言 current_database() 与隔离端点一致 =====
++  const admin = new Client({
++    host: legacyGate.host,
++    port: legacyGate.port,
++    user: process.env.DB_USER || 'postgres',
++    password: process.env.DB_PASSWORD || undefined,
++    database: isolatedDbName,
++  });
+   await admin.connect();
+   const firstSql = 'SELECT current_database() AS db, current_user AS usr';
+   const first = await admin.query(firstSql);
+   const actualDb = first.rows[0]?.db;
+   meta.firstSql = firstSql;
+   meta.firstSqlResult = first.rows[0];
+-  if (actualDb !== DB_NAME) {
+-    rec('00 前置 current_database() 断言', false, `期望=${DB_NAME} 实际=${actualDb}；拒绝继续`);
++  if (actualDb !== isolatedDbName) {
++    rec('00 前置 current_database() 断言', false, `期望=${isolatedDbName} 实际=${actualDb}；拒绝继续`);
+     writeEvidence();
+     await admin.end();
+     process.exit(2);
+@@ -88,13 +107,14 @@ async function main() {
+     ...process.env,
+     PORT: String(PORT),
+     FRONTEND_PORT: String(FRONTEND_PORT),
+-    NODE_ENV: 'development',
+-    DB_HOST: '127.0.0.1',
+-    DB_PORT: '5432',
+-    DB_USER: 'postgres',
+-    DB_PASSWORD: 'fix07-e2e-local-trust-auth-only',
+-    DB_NAME,
+-    DB_DATABASE: DB_NAME,
++    NODE_ENV: 'test',
++    ALLOW_INTEGRATION_TESTS: 'true',
++    DB_HOST: legacyGate.host,
++    DB_PORT: String(legacyGate.port),
++    DB_USER: process.env.DB_USER || 'postgres',
++    DB_PASSWORD: process.env.DB_PASSWORD || 'local-trust-placeholder',
++    DB_NAME: isolatedDbName,
++    DB_DATABASE: isolatedDbName,
+     JWT_SECRET: 'fix07-e2e-access-secret-not-for-production',
+     JWT_REFRESH_SECRET: 'fix07-e2e-refresh-secret-not-for-production',
+     SCHEDULER_ENABLED: 'false',

@@ -1,0 +1,338 @@
+{
+  "repository": "ljt8825-hash/wp-b-independent-replay-evidence-public",
+  "branch": "evidence/hse-fix09-remediation-audit-01",
+  "commitSha": "6b9151999a33dd8b0213a19f3c6a1cfcf308761e",
+  "directory": "HSE-FIX09-REMEDIATION-AUDIT-01",
+  "verifiedFileCount": 64,
+  "checksumListedCount": 61,
+  "missingFromRemote": [],
+  "unlistedFiles": [
+    "HSE-FIX09-REMEDIATION-AUDIT-01.zip",
+    "HSE-FIX09-REMEDIATION-AUDIT-01.zip.sha256"
+  ],
+  "sha256MismatchCount": 0,
+  "files": [
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/HSE-FIX09-REMEDIATION-AUDIT-01.zip",
+      "Size": 166944,
+      "Sha256": "1514fc8f7e2d0da1fc2cf25d04b69f7aabbd11e8b2c5d18a8b1da594798d7954"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/HSE-FIX09-REMEDIATION-AUDIT-01.zip.sha256",
+      "Size": 102,
+      "Sha256": "2fbab8765880d9a0e2b69c624b4aea1a3cfddfd4a06bc76561b6a8e2bbb04fb2"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/README.md",
+      "Size": 3671,
+      "Sha256": "87a0375a1e402c762dc5abf5b89063714d7bdfb2aa1122a40cdaced88716a855"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/SHA256SUMS",
+      "Size": 6893,
+      "Sha256": "20c2449e744288393adf51eb818902e4ef799944dd636a94c72221d575c89836"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/evidence/pg-isolation-identity.txt",
+      "Size": 248,
+      "Sha256": "3eaa8da5da6cb1bfb19a8a4ae1097616b9d140314ccd8cd97670ce47bc59cf11"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/evidence/r04-execution-results.json",
+      "Size": 1335,
+      "Sha256": "d89e5b612bb26766cd71fea2456ed66b76df60499fa251bbde65c3be4b4cb3f5"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/evidence/regression-summary.json",
+      "Size": 695,
+      "Sha256": "01d43d1ef252cd105c89d8cdcb445a1817b7efa209d10ecbeb786184e932837b"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/evidence/worker-e2e-result.json",
+      "Size": 1227,
+      "Sha256": "4e91e412ea50e90937e7b59aa509850c477a13692598b9c7441581f79d182d35"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/logs/bootstrap-fix09-r03.log",
+      "Size": 1484,
+      "Sha256": "0ab1829611e2b5a032f1488ad0b992950f6aa7e987ed6bbb584d39df893a933c"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/logs/bootstrap-fix09-wpc.log",
+      "Size": 1484,
+      "Sha256": "b7d493478f7e01ba0a0636362995cec0fa9c84e68c248d5580af984916b34ea6"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/logs/bootstrap-test_hse_r04_wpa.log",
+      "Size": 1482,
+      "Sha256": "53d10b62a5dd5a26adb47fbb858a52b9c1fe19a707c8613795a40eba2ad5c260"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/logs/bootstrap-test_hse_r04_wpb.log",
+      "Size": 1482,
+      "Sha256": "0e56261c49bf77235ccc3b2ec5cd5df40ecc88d8255af5475ca394f99f7a4cd2"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/logs/bootstrap-test_hse_r04_wpc.log",
+      "Size": 1482,
+      "Sha256": "8de6c5cef41007d459cf911fecb996d9279baa12a32134e10e7d13a4a65e4e46"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/logs/bootstrap-test_hse_r04_wpd.log",
+      "Size": 1482,
+      "Sha256": "b328d6b5010db67c2b59a5f04c7a92565942e882f38b6a21464a2c721c7b9b6e"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/logs/bootstrap-test_hse_r04_wpe.log",
+      "Size": 1482,
+      "Sha256": "2515080e0756c2b1eb484bbf8a0ddad23ab6d34007683abf8f1d302ec74de2cd"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/logs/bootstrap-test_hse_r04_wpf.log",
+      "Size": 1482,
+      "Sha256": "f76cdee93472e4cb22c0c0e257dab452454211e0368878cf23a41b90ea66d0e7"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/logs/build.log",
+      "Size": 66,
+      "Sha256": "9b2ea6cfc0cedea2a3f799d32483fea4fee8763ccd7d3d47db99040b7e651a6e"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/logs/ddl-test_hse_r04_wpa-035_r04_induction_records_DRAFT.sql.log",
+      "Size": 42,
+      "Sha256": "9992359e93369a41f460c40c578e6cbd852945d8f5836d302ffa8a4934093b5d"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/logs/ddl-test_hse_r04_wpa-036_r04_grid_inspection_records_DRAFT.sql.log",
+      "Size": 14,
+      "Sha256": "cfe9752ce1e97e227b60ec45d24a7005413a7822a9f8d7715221b445294ac14f"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/logs/ddl-test_hse_r04_wpa-037_r04_hazard_transition_audit_DRAFT.sql.log",
+      "Size": 14,
+      "Sha256": "cfe9752ce1e97e227b60ec45d24a7005413a7822a9f8d7715221b445294ac14f"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/logs/ddl-test_hse_r04_wpa-038_r04_three_violation_records_DRAFT.sql.log",
+      "Size": 14,
+      "Sha256": "cfe9752ce1e97e227b60ec45d24a7005413a7822a9f8d7715221b445294ac14f"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/logs/ddl-test_hse_r04_wpb-035_r04_induction_records_DRAFT.sql.log",
+      "Size": 42,
+      "Sha256": "9992359e93369a41f460c40c578e6cbd852945d8f5836d302ffa8a4934093b5d"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/logs/ddl-test_hse_r04_wpb-036_r04_grid_inspection_records_DRAFT.sql.log",
+      "Size": 14,
+      "Sha256": "cfe9752ce1e97e227b60ec45d24a7005413a7822a9f8d7715221b445294ac14f"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/logs/ddl-test_hse_r04_wpb-037_r04_hazard_transition_audit_DRAFT.sql.log",
+      "Size": 14,
+      "Sha256": "cfe9752ce1e97e227b60ec45d24a7005413a7822a9f8d7715221b445294ac14f"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/logs/ddl-test_hse_r04_wpb-038_r04_three_violation_records_DRAFT.sql.log",
+      "Size": 14,
+      "Sha256": "cfe9752ce1e97e227b60ec45d24a7005413a7822a9f8d7715221b445294ac14f"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/logs/ddl-test_hse_r04_wpc-035_r04_induction_records_DRAFT.sql.log",
+      "Size": 42,
+      "Sha256": "9992359e93369a41f460c40c578e6cbd852945d8f5836d302ffa8a4934093b5d"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/logs/ddl-test_hse_r04_wpc-036_r04_grid_inspection_records_DRAFT.sql.log",
+      "Size": 14,
+      "Sha256": "cfe9752ce1e97e227b60ec45d24a7005413a7822a9f8d7715221b445294ac14f"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/logs/ddl-test_hse_r04_wpc-037_r04_hazard_transition_audit_DRAFT.sql.log",
+      "Size": 14,
+      "Sha256": "cfe9752ce1e97e227b60ec45d24a7005413a7822a9f8d7715221b445294ac14f"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/logs/ddl-test_hse_r04_wpc-038_r04_three_violation_records_DRAFT.sql.log",
+      "Size": 14,
+      "Sha256": "cfe9752ce1e97e227b60ec45d24a7005413a7822a9f8d7715221b445294ac14f"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/logs/ddl-test_hse_r04_wpd-035_r04_induction_records_DRAFT.sql.log",
+      "Size": 42,
+      "Sha256": "9992359e93369a41f460c40c578e6cbd852945d8f5836d302ffa8a4934093b5d"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/logs/ddl-test_hse_r04_wpd-036_r04_grid_inspection_records_DRAFT.sql.log",
+      "Size": 14,
+      "Sha256": "cfe9752ce1e97e227b60ec45d24a7005413a7822a9f8d7715221b445294ac14f"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/logs/ddl-test_hse_r04_wpd-037_r04_hazard_transition_audit_DRAFT.sql.log",
+      "Size": 14,
+      "Sha256": "cfe9752ce1e97e227b60ec45d24a7005413a7822a9f8d7715221b445294ac14f"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/logs/ddl-test_hse_r04_wpd-038_r04_three_violation_records_DRAFT.sql.log",
+      "Size": 14,
+      "Sha256": "cfe9752ce1e97e227b60ec45d24a7005413a7822a9f8d7715221b445294ac14f"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/logs/ddl-test_hse_r04_wpe-035_r04_induction_records_DRAFT.sql.log",
+      "Size": 42,
+      "Sha256": "9992359e93369a41f460c40c578e6cbd852945d8f5836d302ffa8a4934093b5d"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/logs/ddl-test_hse_r04_wpe-036_r04_grid_inspection_records_DRAFT.sql.log",
+      "Size": 14,
+      "Sha256": "cfe9752ce1e97e227b60ec45d24a7005413a7822a9f8d7715221b445294ac14f"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/logs/ddl-test_hse_r04_wpe-037_r04_hazard_transition_audit_DRAFT.sql.log",
+      "Size": 14,
+      "Sha256": "cfe9752ce1e97e227b60ec45d24a7005413a7822a9f8d7715221b445294ac14f"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/logs/ddl-test_hse_r04_wpe-038_r04_three_violation_records_DRAFT.sql.log",
+      "Size": 14,
+      "Sha256": "cfe9752ce1e97e227b60ec45d24a7005413a7822a9f8d7715221b445294ac14f"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/logs/ddl-test_hse_r04_wpf-035_r04_induction_records_DRAFT.sql.log",
+      "Size": 42,
+      "Sha256": "9992359e93369a41f460c40c578e6cbd852945d8f5836d302ffa8a4934093b5d"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/logs/ddl-test_hse_r04_wpf-036_r04_grid_inspection_records_DRAFT.sql.log",
+      "Size": 14,
+      "Sha256": "cfe9752ce1e97e227b60ec45d24a7005413a7822a9f8d7715221b445294ac14f"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/logs/ddl-test_hse_r04_wpf-037_r04_hazard_transition_audit_DRAFT.sql.log",
+      "Size": 14,
+      "Sha256": "cfe9752ce1e97e227b60ec45d24a7005413a7822a9f8d7715221b445294ac14f"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/logs/ddl-test_hse_r04_wpf-038_r04_three_violation_records_DRAFT.sql.log",
+      "Size": 14,
+      "Sha256": "cfe9752ce1e97e227b60ec45d24a7005413a7822a9f8d7715221b445294ac14f"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/logs/jest-attachment-fixture-fix.log",
+      "Size": 7155,
+      "Sha256": "464b16bf0f354b2314f2bd7d4f323f9cab1abdae12f15ae637a84c477ceabf08"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/logs/jest-fix02-unit.log",
+      "Size": 7272,
+      "Sha256": "23baa49baa13a2b6d800238438dc89ec659f31a7642f7f402e348dc1e6b8e917"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/logs/jest-full.log",
+      "Size": 485816,
+      "Sha256": "9556d3b6e808066e8b8f0a90c8821b4035af6ada51a1b8965f07a04e601fc084"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/logs/jest-r03-pg.log",
+      "Size": 105378,
+      "Sha256": "0110d87c93709f76107fbfba9aaaf6bd4fbdf34580b18e88b0c623a51095233a"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/logs/jest-wpa-gate.log",
+      "Size": 1044,
+      "Sha256": "40b3e6ef805d30ab076be3bb359439782111f39854fee33decf190f509a3dccd"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/logs/legacy-statistics-e2e-negative.log",
+      "Size": 119,
+      "Sha256": "4ac23bb9c7112123625fea8895ac881c6484766a59e31647328030e26d4b1853"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/logs/r04-cleanup.txt",
+      "Size": 1743,
+      "Sha256": "b1450792f4ed98ce5271716f7d0db3e12d68837d32eba8210748c4836dcc5a48"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/logs/r04-test_hse_r04_wpa.log",
+      "Size": 1209,
+      "Sha256": "0f34025f547c688488cd169b4660fad9231f9dfd8e12c4029abcb9d5ac03b895"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/logs/r04-test_hse_r04_wpb.log",
+      "Size": 677,
+      "Sha256": "a76e6fd514bddecc68c8cbe440284bd3f355d7f5c342cbadb047e033688298ff"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/logs/r04-test_hse_r04_wpc.log",
+      "Size": 940,
+      "Sha256": "ef5bdf7e2c5b95b6d56a40e094eaf9ac503abbecff230e15a073ac4055ce0cda"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/logs/r04-test_hse_r04_wpd.log",
+      "Size": 996,
+      "Sha256": "f0f0de1a8455133bbb9429854447227099705e22d3c7ce09c6730b3cb7c53817"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/logs/r04-test_hse_r04_wpe.log",
+      "Size": 850,
+      "Sha256": "85e5b48ed9795f78c1e0f62f213114544eb0fdc5ffa550ebcf09ce6b7afebdcd"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/logs/r04-test_hse_r04_wpf.log",
+      "Size": 1078,
+      "Sha256": "1787b88fd08d441386306bb42b49651ab24dd8bd0dc4b26deb6fb8aad6c15940"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/logs/worker-e2e.log",
+      "Size": 840,
+      "Sha256": "3d189f711cb3244757b513d7b2abb644b3d7a4bd90ebaf9a9701093b8924a814"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/reports/CHANGE-LIST.md",
+      "Size": 2454,
+      "Sha256": "ec81753c54e7ab9c82330a7636b109b26781152ed14efbcec886192bdd87a807"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/reports/INTEGRATION-QUALITY-GATE.md",
+      "Size": 3160,
+      "Sha256": "f9325c7853bbd226f822e9a63c29ce74e7c04aa73f42957c4f247e9e8d7474e0"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/reports/RISKS-AND-OPEN-ITEMS.md",
+      "Size": 3082,
+      "Sha256": "964b3b28b768dc8a9393e30685627db4b71c6a3a40aeebfb9240710b93d02caa"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/reports/WP-A-R04-REALDB-EXECUTION.md",
+      "Size": 3256,
+      "Sha256": "2450d814ab73ef4075ae98f204ff628c190c8fda06722008331c1da3be22f467"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/reports/WP-B-R03-PG-CLOSURE.md",
+      "Size": 5845,
+      "Sha256": "d1e974a5a7472234b4451e947d7b8e0c456dde102aaac453b105fad20cd56c3a"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/reports/WP-C-GATE-SCHEMA-AUDIT.md",
+      "Size": 5245,
+      "Sha256": "42d52d6ddc538beb00eec1ef7a5eca061a7c07a541092a2ea463d500cf65f603"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/reports/WP-D-WORKER-AUDIT.md",
+      "Size": 3653,
+      "Sha256": "7dd3c319a393f4d7b4a6ec824eedf8cad0331f1f9f4a71a4ee39d9e846a03bab"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/reports/WP-E-SCORING-ADJUDICATION.md",
+      "Size": 3644,
+      "Sha256": "2c9554c3e2a034a0ba5cc2bf2c68708fe0eb9438eb48045e82574d277522d9fc"
+    },
+    {
+      "Path": "HSE-FIX09-REMEDIATION-AUDIT-01/reports/WP-F-COMPOSE-READINESS.md",
+      "Size": 5457,
+      "Sha256": "e6c81b7075ba937df53b47ccd4ab5f8f64fdd61046b5b9405156615b8b966ce3"
+    }
+  ],
+  "listedSha256MismatchCount": 0,
+  "checksumCoverageNote": "SHA256SUMS lists 61 of 63 non-checksum files; the 2 unlisted files are the top-level original ZIP and its .sha256 sidecar, intentionally delivered alongside the manifest and separately hash-verified by file download."
+}
