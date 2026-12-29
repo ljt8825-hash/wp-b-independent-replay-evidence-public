@@ -88,7 +88,17 @@
 - 目录：`HSE-PRODUCTION-READINESS-FIXUP02-FIX09`
 - 上传内容：完整解压目录、原始 ZIP、`SHA256SUMS.txt`、`FILE_SIZES.txt`、真实 PG 日志、代码差异、Git 坐标、恢复演练日志、部署/回滚/矩阵文档。
 
-<!-- UPLOAD_VERIFICATION -->
+### 首次上传与逐文件核验结果
+
+- 首次上传 commit：`c91b9a2c5b910e05770c2d225517abcadd93c9b6`
+- 首次上传 tree：`c404fd5127e5f53c55cdfdceecf8290b18139b88`
+- 首次上传 parent：`b1f75477223ddbcff25f1910a335db1f54d70792`（FIX08 证据上传后的 main）
+- 首次上传文件数：107（106 个交付目录文件 + 1 个 ZIP）；远端前缀下 Git blob 107；逐文件回读大小、SHA256、Git blob 全部一致（107/107），`pathSetMatch=true`、`errorCount=0`、`allMatch=true`。
+- ZIP：185,902 bytes，SHA256 `1b50d68159afcd3d56a67120723eac6450912823f0e8172feb5954c9885a5408`；远端回读 ZIP SHA256 一致；解压 106 文件与本地目录逐字节一致（`zipMismatch=0`）。
+- `SHA256SUMS.txt` 104 行、0 错误；`FILE_SIZES.txt` 104 行、0 错误。
+- 本地核验原件：`F:\HSE-FIXUP02-FIX09\delivery\remote-verification\remote-verify.json`、上传清单 `F:\HSE-FIXUP02-FIX09\delivery\remote-upload-manifest.json`、日志 `evidence/wp-h/upload-fixup02.log`、`remote-verify-fixup02.log`。
+
+> 说明：首次上传核验通过后，本报告回填上述核验结果，因此会形成一次仅更新本报告/清单/ZIP 的最终提交；最终提交的 commit/tree/parent 与再次逐文件核验结果以最终交付回复及 `F:\HSE-FIXUP02-FIX09\delivery\remote-verification\remote-verify.json` 为准。
 
 ## 8. 下一阶段最短上线路径
 
