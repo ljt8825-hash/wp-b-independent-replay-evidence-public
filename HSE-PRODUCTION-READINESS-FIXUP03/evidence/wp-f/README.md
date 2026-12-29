@@ -1,0 +1,5 @@
+# WP-E / WP-F 说明
+
+- WP-E 真实飞书/COS/微信测试租户与凭据均未提供，全部 EXTERNAL_BLOCKED；未使用生产凭据。
+- WP-F 上线文档与准入矩阵见交付根目录：`PRODUCTION-READINESS-MATRIX.md`、`DEPLOYMENT-RUNBOOK.md`、`DATABASE-MIGRATION-RUNBOOK.md`、`BACKUP-RESTORE-ROLLBACK.md`、`EXTERNAL-DEPENDENCIES.md`、`POST-LAUNCH-BACKLOG.md`。
+- 无生产环境访问、无生产备份恢复演练、无生产发布授权。

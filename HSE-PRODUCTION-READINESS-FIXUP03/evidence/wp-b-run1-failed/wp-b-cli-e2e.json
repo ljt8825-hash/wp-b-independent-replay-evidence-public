@@ -1,0 +1,100 @@
+{
+  "wp": "WP-B-cli-security-e2e",
+  "db": "hse_fixup02_test",
+  "startedAt": "2026-12-29T05:27:26.862Z",
+  "checks": [
+    {
+      "name": "express_health_ok",
+      "ok": true,
+      "detail": {
+        "base": "http://127.0.0.1:3103"
+      }
+    },
+    {
+      "name": "cli_local_loopback_success_pg_void_outbox_sanitized",
+      "ok": true,
+      "detail": {
+        "exitCode": 0,
+        "target": {
+          "env": "local",
+          "host": "127.0.0.1"
+        },
+        "recordStatus": "voided",
+        "syncRevision": "2",
+        "outboxCount": 1,
+        "sanitized": true
+      }
+    },
+    {
+      "name": "cli_missing_env_rejected",
+      "ok": true,
+      "detail": {
+        "exitCode": 1,
+        "message": "必须显式设置 HSE_ADMIN_ENV 为 local / test / production"
+      }
+    },
+    {
+      "name": "cli_local_rejects_production_domain",
+      "ok": true,
+      "detail": {
+        "exitCode": 1,
+        "message": "local 环境仅允许 loopback 目标（127.0.0.1 / localhost / [::1]），拒绝 njbkxxhpt.cn"
+      }
+    },
+    {
+      "name": "cli_production_http_rejected",
+      "ok": true,
+      "detail": {
+        "exitCode": 1,
+        "message": "production 目标必须使用 HTTPS"
+      }
+    },
+    {
+      "name": "cli_production_missing_confirm_rejected",
+      "ok": true,
+      "detail": {
+        "exitCode": 1,
+        "message": "production 目标必须显式传入 --confirm-production"
+      }
+    },
+    {
+      "name": "cli_production_wildcard_allowlist_rejected",
+      "ok": true,
+      "detail": {
+        "exitCode": 1,
+        "message": "HSE_ADMIN_API_ALLOWED_HOSTS 含非法或不受支持的条目: *.example.com"
+      }
+    },
+    {
+      "name": "cli_production_unlisted_host_rejected",
+      "ok": true,
+      "detail": {
+        "exitCode": 1,
+        "message": "production 目标未登记在 HSE_ADMIN_API_ALLOWED_HOSTS: other.example.com"
+      }
+    },
+    {
+      "name": "cli_rejects_http_redirect",
+      "ok": false,
+      "detail": {
+        "exitCode": 1,
+        "message": "执行失败：请求超时，已终止"
+      }
+    }
+  ],
+  "failures": [
+    {
+      "name": "cli_rejects_http_redirect",
+      "detail": {
+        "exitCode": 1,
+        "message": "执行失败：请求超时，已终止"
+      }
+    }
+  ],
+  "finishedAt": "2026-12-29T05:27:53.024Z",
+  "summary": {
+    "total": 9,
+    "passed": 8,
+    "failed": 1
+  }
+}

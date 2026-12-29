@@ -1,0 +1,344 @@
+attachment_storage_gc_tasks|id|bigint|NO|nextval('attachment_storage_gc_tasks_id_seq'::regclass)
+attachment_storage_gc_tasks|task_type|character varying|NO|'compensate_delete'::character varying
+attachment_storage_gc_tasks|bucket|character varying|NO|
+attachment_storage_gc_tasks|object_key|character varying|NO|
+attachment_storage_gc_tasks|attachment_id|bigint|YES|
+attachment_storage_gc_tasks|reason|character varying|NO|'unknown'::character varying
+attachment_storage_gc_tasks|status|character varying|NO|'pending'::character varying
+attachment_storage_gc_tasks|attempts|integer|NO|0
+attachment_storage_gc_tasks|next_retry_at|timestamp with time zone|NO|now()
+attachment_storage_gc_tasks|locked_at|timestamp with time zone|YES|
+attachment_storage_gc_tasks|locked_by|character varying|YES|
+attachment_storage_gc_tasks|last_error|text|YES|
+attachment_storage_gc_tasks|created_at|timestamp with time zone|NO|now()
+attachment_storage_gc_tasks|updated_at|timestamp with time zone|NO|now()
+biz_attachments|id|bigint|NO|nextval('biz_attachments_id_seq'::regclass)
+biz_attachments|biz_type|character varying|YES|
+biz_attachments|biz_id|bigint|YES|
+biz_attachments|slot|character varying|YES|
+biz_attachments|sort_no|integer|NO|0
+biz_attachments|storage_provider|character varying|NO|'cos'::character varying
+biz_attachments|bucket|character varying|NO|
+biz_attachments|object_key|character varying|NO|
+biz_attachments|original_name|character varying|YES|
+biz_attachments|mime_type|character varying|NO|
+biz_attachments|size_bytes|bigint|NO|
+biz_attachments|sha256|character|NO|
+biz_attachments|width|integer|YES|
+biz_attachments|height|integer|YES|
+biz_attachments|status|character varying|NO|'staging'::character varying
+biz_attachments|uploader_user_id|integer|NO|
+biz_attachments|uploader_employee_id|bigint|YES|
+biz_attachments|legacy_feishu_file_token|character varying|YES|
+biz_attachments|legacy_source_base|character varying|YES|
+biz_attachments|migration_batch_id|character varying|YES|
+biz_attachments|bound_at|timestamp with time zone|YES|
+biz_attachments|created_at|timestamp with time zone|NO|now()
+biz_attachments|updated_at|timestamp with time zone|NO|now()
+employee|id|bigint|NO|nextval('employee_id_seq'::regclass)
+employee|name|character varying|YES|
+employee|employee_code|character varying|YES|
+employee|is_deleted|boolean|NO|false
+employee|town|character varying|YES|
+employee|department|character varying|YES|
+employee|position|character varying|YES|
+employee|phone|character varying|YES|
+employee|created_at|timestamp with time zone|NO|now()
+employee|updated_at|timestamp with time zone|NO|now()
+employee_induction_records|employee_id|bigint|NO|
+employee_induction_records|employee_code_snapshot|character varying|YES|
+employee_induction_records|employee_name_snapshot|character varying|YES|
+employee_induction_records|dept_snapshot|character varying|YES|
+employee_induction_records|town|character varying|YES|
+employee_induction_records|team_snapshot|character varying|YES|
+employee_induction_records|job_snapshot|character varying|YES|
+employee_induction_records|completion_state|character varying|NO|'completed'::character varying
+employee_induction_records|completion_method|character varying|NO|
+employee_induction_records|completion_method_label|character varying|YES|
+employee_induction_records|completed_date|date|NO|
+employee_induction_records|source_activity_id|bigint|YES|
+employee_induction_records|manual_operator_user_id|integer|YES|
+employee_induction_records|manual_operator_name|character varying|YES|
+employee_induction_records|manual_at|timestamp with time zone|YES|
+employee_induction_records|remark|character varying|YES|
+employee_induction_records|record_status|character varying|NO|'active'::character varying
+employee_induction_records|sync_revision|bigint|NO|1
+employee_induction_records|migration_batch_id|character varying|YES|
+employee_induction_records|created_at|timestamp with time zone|NO|now()
+employee_induction_records|updated_at|timestamp with time zone|NO|now()
+external_record_map|id|bigint|NO|nextval('external_record_map_id_seq'::regclass)
+external_record_map|biz_type|character varying|NO|
+external_record_map|pg_table|character varying|NO|
+external_record_map|pg_id|bigint|NO|
+external_record_map|feishu_app_token|character varying|NO|
+external_record_map|feishu_table_id|character varying|NO|
+external_record_map|feishu_record_id|character varying|YES|
+external_record_map|last_synced_sync_revision|bigint|NO|0
+external_record_map|sync_hash|character varying|YES|
+external_record_map|sync_status|character varying|NO|'pending'::character varying
+external_record_map|attachment_sync_state|jsonb|NO|'{}'::jsonb
+external_record_map|migration_batch_id|character varying|YES|
+external_record_map|last_error|text|YES|
+external_record_map|created_at|timestamp with time zone|NO|now()
+external_record_map|updated_at|timestamp with time zone|NO|now()
+file_records|id|integer|NO|nextval('file_records_id_seq'::regclass)
+file_records|filename|character varying|NO|
+file_records|original_name|character varying|NO|
+file_records|filepath|text|NO|
+file_records|size|bigint|NO|0
+file_records|mime_type|character varying|YES|
+file_records|user_id|character varying|YES|
+file_records|uploaded_by|character varying|YES|
+file_records|created_at|timestamp with time zone|YES|now()
+grid_inspection_records|id|bigint|NO|nextval('grid_inspection_records_id_seq'::regclass)
+grid_inspection_records|area_team|character varying|YES|
+grid_inspection_records|upload_time|character varying|YES|
+grid_inspection_records|inspection_date|date|YES|
+grid_inspection_records|personnel_name|character varying|YES|
+grid_inspection_records|grid_level|character varying|YES|
+grid_inspection_records|position|character varying|YES|
+grid_inspection_records|violator_name|character varying|YES|
+grid_inspection_records|violator_gender|character varying|YES|
+grid_inspection_records|violator_age|character varying|YES|
+grid_inspection_records|vehicle_type|character varying|YES|
+grid_inspection_records|report_status|character varying|YES|
+grid_inspection_records|image_content|character varying|YES|
+grid_inspection_records|violation_behavior|text|YES|
+grid_inspection_records|violation_type_result|character varying|YES|
+grid_inspection_records|need_rectification|character varying|YES|
+grid_inspection_records|rectifier|character varying|YES|
+grid_inspection_records|rectified_photo|character varying|YES|
+grid_inspection_records|schematic|character varying|YES|
+grid_inspection_records|created_at|timestamp with time zone|NO|now()
+grid_inspection_records|updated_at|timestamp with time zone|NO|now()
+grid_inspection_records|is_deleted|boolean|NO|false
+grid_inspection_records|client_request_id|character varying|YES|
+grid_inspection_records|submitter_user_id|integer|YES|
+grid_inspection_records|submitter_employee_id|bigint|YES|
+grid_inspection_records|submitter_name|character varying|YES|
+grid_inspection_records|town|character varying|YES|
+grid_inspection_records|department|character varying|YES|
+grid_inspection_records|status|character varying|NO|'submitted'::character varying
+grid_inspection_records|hazard_id|bigint|YES|
+grid_inspection_records|photos|jsonb|NO|'[]'::jsonb
+grid_inspection_records|payload|jsonb|NO|'{}'::jsonb
+grid_inspection_records|deleted_at|timestamp with time zone|YES|
+hazards|id|bigint|NO|nextval('hazards_id_seq'::regclass)
+hazards|no|integer|YES|
+hazards|hazard_date|date|YES|
+hazards|township|character varying|YES|
+hazards|category|character varying|YES|
+hazards|level|character varying|YES|'一般'::character varying
+hazards|description|text|NO|
+hazards|location|character varying|YES|
+hazards|measure|text|YES|
+hazards|deadline|date|YES|
+hazards|checker|character varying|YES|
+hazards|responsible_dept|character varying|YES|
+hazards|fixer|character varying|YES|
+hazards|fix_date|date|YES|
+hazards|status|character varying|YES|'未完成'::character varying
+hazards|verify_user|character varying|YES|
+hazards|verify_date|date|YES|
+hazards|remark|character varying|YES|
+hazards|created_at|timestamp with time zone|NO|now()
+hazards|updated_at|timestamp with time zone|NO|now()
+hazards|is_deleted|boolean|NO|false
+hazards|client_request_id|character varying|YES|
+hazards|source|character varying|YES|
+hazards|submitter_user_id|integer|YES|
+hazards|submitter_employee_id|bigint|YES|
+hazards|submitter_name|character varying|YES|
+hazards|submitter_dept|character varying|YES|
+hazards|assigned_to_employee_id|bigint|YES|
+hazards|assigned_by_employee_id|bigint|YES|
+hazards|assign_note|character varying|YES|
+hazards|assigned_at|timestamp with time zone|YES|
+hazards|rectify_note|text|YES|
+hazards|rectify_photos|jsonb|NO|'[]'::jsonb
+hazards|rectified_at|timestamp with time zone|YES|
+hazards|review_note|character varying|YES|
+hazards|review_result|character varying|YES|
+hazards|reviewer_employee_id|bigint|YES|
+hazards|reviewed_at|timestamp with time zone|YES|
+hazards|patrol_record_id|bigint|YES|
+hazards|ai_fill|jsonb|NO|'{}'::jsonb
+hazards|deleted_at|timestamp with time zone|YES|
+hse_material_price|id|integer|NO|nextval('hse_material_price_id_seq'::regclass)
+hse_material_price|category|character varying|NO|'fire'::character varying
+hse_material_price|name|character varying|NO|
+hse_material_price|spec|character varying|YES|''::character varying
+hse_material_price|unit_price|numeric|YES|0
+hse_material_price|measure_item|character varying|YES|''::character varying
+hse_material_price|budget_subject|character varying|YES|''::character varying
+hse_material_price|created_by|character varying|YES|''::character varying
+hse_material_price|created_at|timestamp without time zone|YES|CURRENT_TIMESTAMP
+hse_material_price|updated_at|timestamp without time zone|YES|CURRENT_TIMESTAMP
+hse_material_price|is_deleted|boolean|YES|false
+legacy_migration_batches|batch_id|character varying|NO|
+legacy_migration_batches|source_file|text|NO|
+legacy_migration_batches|source_sha256|character|NO|
+legacy_migration_batches|dry_run|boolean|NO|false
+legacy_migration_batches|status|character varying|NO|'running'::character varying
+legacy_migration_batches|total_lines|integer|NO|0
+legacy_migration_batches|processed_lines|integer|NO|0
+legacy_migration_batches|staged_count|integer|NO|0
+legacy_migration_batches|orphan_count|integer|NO|0
+legacy_migration_batches|failed_count|integer|NO|0
+legacy_migration_batches|checkpoint_line|integer|NO|0
+legacy_migration_batches|last_error|text|YES|
+legacy_migration_batches|started_at|timestamp with time zone|NO|now()
+legacy_migration_batches|updated_at|timestamp with time zone|NO|now()
+legacy_migration_batches|completed_at|timestamp with time zone|YES|
+legacy_migration_failures|id|bigint|NO|nextval('legacy_migration_failures_id_seq'::regclass)
+legacy_migration_failures|batch_id|character varying|NO|
+legacy_migration_failures|line_no|integer|NO|
+legacy_migration_failures|entity|character varying|YES|
+legacy_migration_failures|legacy_id|character varying|YES|
+legacy_migration_failures|error_code|character varying|NO|
+legacy_migration_failures|error_message|text|NO|
+legacy_migration_failures|raw_sha256|character|YES|
+legacy_migration_failures|created_at|timestamp with time zone|NO|now()
+legacy_migration_records|id|bigint|NO|nextval('legacy_migration_records_id_seq'::regclass)
+legacy_migration_records|batch_id|character varying|NO|
+legacy_migration_records|source|character varying|NO|
+legacy_migration_records|entity|character varying|NO|
+legacy_migration_records|legacy_id|character varying|NO|
+legacy_migration_records|legacy_parent_id|character varying|YES|
+legacy_migration_records|normalized|jsonb|NO|
+legacy_migration_records|payload_sha256|character|NO|
+legacy_migration_records|target_table|character varying|YES|
+legacy_migration_records|target_pg_id|bigint|YES|
+legacy_migration_records|status|character varying|NO|'staged'::character varying
+legacy_migration_records|first_seen_line|integer|NO|
+legacy_migration_records|created_at|timestamp with time zone|NO|now()
+legacy_migration_records|updated_at|timestamp with time zone|NO|now()
+login_attempts|id|bigint|NO|nextval('login_attempts_id_seq'::regclass)
+login_attempts|username|character varying|YES|
+login_attempts|ip_address|character varying|YES|
+login_attempts|success|boolean|NO|false
+login_attempts|attempt_time|timestamp with time zone|NO|now()
+migration_010_created_objects|object_type|character varying|NO|
+migration_010_created_objects|object_name|character varying|NO|
+migration_010_created_objects|created_at|timestamp with time zone|NO|now()
+migration_010_created_objects|definition_fingerprint|text|YES|
+mobile_dispatch_tasks|id|bigint|NO|nextval('mobile_dispatch_tasks_id_seq'::regclass)
+mobile_dispatch_tasks|record_type|character varying|NO|
+mobile_dispatch_tasks|record_id|bigint|NO|
+mobile_dispatch_tasks|title|character varying|YES|
+mobile_dispatch_tasks|description|text|YES|
+mobile_dispatch_tasks|assigner_employee_id|bigint|NO|
+mobile_dispatch_tasks|assigner_name|character varying|YES|
+mobile_dispatch_tasks|assignee_employee_id|bigint|NO|
+mobile_dispatch_tasks|assignee_name|character varying|YES|
+mobile_dispatch_tasks|town|character varying|YES|
+mobile_dispatch_tasks|status|character varying|NO|'pending'::character varying
+mobile_dispatch_tasks|note|character varying|YES|
+mobile_dispatch_tasks|complete_note|character varying|YES|
+mobile_dispatch_tasks|due_date|date|YES|
+mobile_dispatch_tasks|client_request_id|character varying|YES|
+mobile_dispatch_tasks|completed_at|timestamp with time zone|YES|
+mobile_dispatch_tasks|created_at|timestamp with time zone|NO|now()
+mobile_dispatch_tasks|updated_at|timestamp with time zone|NO|now()
+pg_sync_outbox|id|bigint|NO|nextval('pg_sync_outbox_id_seq'::regclass)
+pg_sync_outbox|aggregate_type|character varying|NO|
+pg_sync_outbox|aggregate_id|bigint|NO|
+pg_sync_outbox|sync_revision|bigint|NO|
+pg_sync_outbox|event_type|character varying|NO|'upsert'::character varying
+pg_sync_outbox|status|character varying|NO|'pending'::character varying
+pg_sync_outbox|attempts|integer|NO|0
+pg_sync_outbox|reclaim_count|integer|NO|0
+pg_sync_outbox|next_retry_at|timestamp with time zone|NO|now()
+pg_sync_outbox|locked_at|timestamp with time zone|YES|
+pg_sync_outbox|locked_by|character varying|YES|
+pg_sync_outbox|payload|jsonb|NO|'{}'::jsonb
+pg_sync_outbox|last_error|text|YES|
+pg_sync_outbox|created_at|timestamp with time zone|NO|now()
+pg_sync_outbox|processed_at|timestamp with time zone|YES|
+schema_migrations|version|character varying|NO|
+schema_migrations|name|character varying|NO|
+schema_migrations|sha256|character|NO|
+schema_migrations|execution_ms|integer|NO|0
+schema_migrations|applied_at|timestamp with time zone|NO|now()
+sys_operation_log|id|integer|NO|nextval('sys_operation_log_id_seq'::regclass)
+sys_operation_log|user_id|integer|NO|
+sys_operation_log|username|character varying|NO|''::character varying
+sys_operation_log|action|character varying|NO|''::character varying
+sys_operation_log|module|character varying|NO|'system'::character varying
+sys_operation_log|description|text|YES|
+sys_operation_log|ip_address|character varying|YES|
+sys_operation_log|user_agent|character varying|YES|
+sys_operation_log|status_code|integer|YES|200
+sys_operation_log|detail|jsonb|YES|
+sys_operation_log|created_at|timestamp with time zone|NO|now()
+token_blacklist|token_jti|character varying|NO|
+token_blacklist|user_id|integer|YES|
+token_blacklist|expires_at|timestamp with time zone|YES|
+token_blacklist|created_at|timestamp with time zone|NO|now()
+training_activity_records|id|bigint|NO|nextval('training_activity_records_id_seq'::regclass)
+training_activity_records|biz_uuid|uuid|NO|gen_random_uuid()
+training_activity_records|record_no|character varying|NO|
+training_activity_records|batch_no|character varying|NO|
+training_activity_records|activity_kind|character varying|NO|
+training_activity_records|training_category|character varying|YES|
+training_activity_records|state_code|character varying|NO|
+training_activity_records|no_reason|character varying|YES|
+training_activity_records|submitter_user_id|integer|YES|
+training_activity_records|submitter_employee_id|bigint|NO|
+training_activity_records|submitter_name|character varying|YES|
+training_activity_records|submitter_dept|character varying|NO|
+training_activity_records|submitter_role_label|character varying|YES|
+training_activity_records|town|character varying|NO|
+training_activity_records|month|character|NO|
+training_activity_records|train_date|date|YES|
+training_activity_records|week_start|date|YES|
+training_activity_records|week_end|date|YES|
+training_activity_records|subject_employee_id|bigint|YES|
+training_activity_records|subject_code_snapshot|character varying|YES|
+training_activity_records|subject_name_snapshot|character varying|YES|
+training_activity_records|hire_date_snapshot|date|YES|
+training_activity_records|review_status|character varying|NO|'pending'::character varying
+training_activity_records|record_status|character varying|NO|'active'::character varying
+training_activity_records|version|integer|NO|1
+training_activity_records|origin_activity_id|bigint|YES|
+training_activity_records|reviewer_employee_id|bigint|YES|
+training_activity_records|reviewer_name|character varying|YES|
+training_activity_records|reviewed_at|timestamp with time zone|YES|
+training_activity_records|reject_reason|character varying|YES|
+training_activity_records|review_note|character varying|YES|
+training_activity_records|client_request_id|character varying|NO|
+training_activity_records|remark|character varying|YES|
+training_activity_records|sync_revision|bigint|NO|1
+training_activity_records|migration_batch_id|character varying|YES|
+training_activity_records|created_at|timestamp with time zone|NO|now()
+training_activity_records|updated_at|timestamp with time zone|NO|now()
+users|id|integer|NO|nextval('users_id_seq'::regclass)
+users|username|character varying|NO|
+users|password_hash|character varying|NO|
+users|real_name|character varying|YES|
+users|role|character varying|NO|'viewer'::character varying
+users|department|character varying|YES|
+users|phone|character varying|YES|
+users|email|character varying|YES|
+users|avatar|text|YES|
+users|is_active|boolean|NO|true
+users|employee_id|bigint|YES|
+users|last_login_at|timestamp with time zone|YES|
+users|created_at|timestamp with time zone|NO|now()
+users|updated_at|timestamp with time zone|NO|now()
+wechat_user_bindings|id|bigint|NO|nextval('wechat_user_bindings_id_seq'::regclass)
+wechat_user_bindings|appid|character varying|NO|
+wechat_user_bindings|openid|character varying|NO|
+wechat_user_bindings|unionid|character varying|YES|
+wechat_user_bindings|user_id|integer|NO|
+wechat_user_bindings|employee_id|bigint|NO|
+wechat_user_bindings|bind_status|character varying|NO|'active'::character varying
+wechat_user_bindings|bind_method|character varying|NO|'password'::character varying
+wechat_user_bindings|bound_at|timestamp with time zone|NO|now()
+wechat_user_bindings|unbound_at|timestamp with time zone|YES|
+wechat_user_bindings|unbound_by|integer|YES|
+wechat_user_bindings|unbind_reason|text|YES|
+wechat_user_bindings|session_invalid_before|timestamp with time zone|YES|
+wechat_user_bindings|last_login_at|timestamp with time zone|YES|
+wechat_user_bindings|created_at|timestamp with time zone|NO|now()
+wechat_user_bindings|updated_at|timestamp with time zone|NO|now()

@@ -1,0 +1,22 @@
+# exitCode=0
+# stdout/stderr (redacted):
+{
+  "target": {
+    "env": "local",
+    "host": "127.0.0.1"
+  },
+  "httpStatus": 200,
+  "code": 0,
+  "message": "作废成功",
+  "data": {
+    "id": "35",
+    "recordStatus": "voided",
+    "syncRevision": 2,
+    "outbox": {
+      "enqueued": true,
+      "id": "5",
+      "deduplicated": false
+    }
+  }
+}
+

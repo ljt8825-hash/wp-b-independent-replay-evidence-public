@@ -1,0 +1,198 @@
+PASS __tests__/r04-t2-permission-matrix-contract.unit.test.js
+  T2-1 手机端角色默认权限矩阵快照与关键边界（r03Contracts）
+    √ 完整角色×权限矩阵 toEqual 显式字面量快照（各角色权限排序后比对） (3 ms)
+    √ 角色键集合精确为 8 个角色；system_admin 不在默认矩阵中；权限码均属于 MOBILE_PERMISSION_CODES 且无重复 (5 ms)
+    √ admin 与 hse_manager 持有全部 14 个手机端权限码
+    √ township_manager 边界：有 patrol:assign/review 与 hazard:report，缺 activity:review、hazard:assign、hazard:review (1 ms)
+    √ manager 边界：有 hazard:report 与 submit-town，缺 patrol:assign/review、activity:review、hazard:assign/review (1 ms)
+    √ production 边界：缺 hazard:report（移动端隐患上报）、activity:submit-town 及各类 review/assign (2 ms)
+    √ grid_inspector 边界：6 个巡查/查看/整改码，缺 hazard:report 与培训提交；group_admin 仅 3 个 view；viewer 为空数组 (1 ms)
+    √ PC 合并现状（auth.js:519-525）：手机端码并入既有角色，system_admin 仍保持 [*] 通配，未扩大既有码 (7 ms)
+  T2-1b 运行时移动端 capabilities（mobilePermissionService.js，/me 与 /menus 实际下发口径）
+    √ resolveMobileCapabilities 对默认矩阵 8 角色下发的 permissions 与 MOBILE_ROLE_DEFAULT_PERMISSIONS 一致 (1 ms)
+    √ system_admin 通过 [*] 展开全部 14 个移动端码；viewer 权限与菜单为空但 personas 回落 EMPLOYEE (1 ms)
+    √ hasMobilePermission 与菜单 hasAnyPermission 现状：group_admin 仅持 view 码也会看到 4 个菜单项 (1 ms)
+  T2-2 mobileAuthGuard 身份链与微信绑定门禁
+    √ 正常有效身份与 active 绑定放行：严格走 req.user.id → users.employee_id → employee.id 且设置正确 employeeId/actor (4 ms)
+    √ 未登录 / req.user 缺失 / req.user.id 缺失：401 且不查库 (1 ms)
+    √ 导出的单例 mobileAuthGuard 同样对未登录返回 401 且不触达 pool (1 ms)
+    √ 账号停用/删除（users.is_active=false 查无记录）→ 401 AUTH_USER_NOT_FOUND (1 ms)
+    √ 账号未绑定员工档案（users.employee_id 为 null）→ 403 EMPLOYEE_NOT_BOUND，拒绝且无姓名回退 (1 ms)
+    √ 员工已软删（employee.is_deleted=true）→ 409 EMPLOYEE_DELETED (1 ms)
+    √ 员工档案不存在（employee 查无记录）→ 409 EMPLOYEE_NOT_FOUND
+    √ 无微信绑定记录 → 401 WECHAT_BINDING_REQUIRED (1 ms)
+    √ 微信绑定非 active（bind_status=revoked）或二次复核 active 绑定不存在 → 401 WECHAT_BINDING_REVOKED (1 ms)
+    √ iat < bound_at 旧 token → 401 WECHAT_TOKEN_BEFORE_BINDING；边界 iat == floor(bound_at/1000) 放行 (1 ms)
+    √ 缺 Bearer 头或无 iat 的 token 按旧 token fail-closed：401 WECHAT_TOKEN_BEFORE_BINDING (1 ms)
+    √ 绑定员工快照与实时 employeeId 不一致 → 409 EMPLOYEE_MISMATCH
+    √ 近 15 分钟失败次数达到上限 → 423 ACCOUNT_LOCKED；查询异常 → 503 不放行 (1 ms)
+  T2-3 requirePermission 权限码门禁
+    √ 有权限角色调用 next() 放行（admin / hse_manager / system_admin 通配）
+    √ 按手机端默认矩阵放行的细分角色权限（production / township_manager 正向用例） (1 ms)
+    √ 无权限角色返回 403 与确切 message（不调用 next） (2 ms)
+    √ 未认证（req.user 为空）返回 401（按源码实际），不调用 next
+  T2-4 乡镇数据范围过滤（已导出函数 + mock db 预置行）
+    √ canViewBoundBusiness(training_activity)：非全局角色同乡镇允许（true），跨乡镇拒绝（false）且以库内 users.department 为准 (2 ms)
+    √ canViewBoundBusiness(training_activity)：参与者本人可查看；全局角色（admin/hse_manager/system_admin）跨乡镇允许；异常 fail-closed (1 ms)
+    √ canViewBoundBusiness(patrol)：非全局上传者跨乡镇同样拒绝（false），同乡镇允许；全局审核角色允许
+    √ getAttachmentDownloadUrl：跨乡镇访问 bound 附件抛 403 ATTACHMENT_FORBIDDEN 且不签发 COS URL；同乡镇放行 (2 ms)
+    √ reviewActivityInTx 乡镇范围（assertActivityRowScope）：非全局跨镇 403 TOWN_SCOPE_FORBIDDEN、同镇允许；全局角色 allowedTowns 默认不限制 (1 ms)
+    √ 现状契约（不修改业务规则）：非全局审核角色未显式给 allowedTowns/rowScopeFilter 时 fail-closed 抛 400 BUSINESS_DECISION_REQUIRED（GBD-16 未裁决） (1 ms)
+  T2-5 submitter/reviewer 防自审现状契约（不修改业务规则）
+    √ 现状契约（不修改业务规则）：reviewActivityInTx 不拦截 submitter_employee_id === actor.employeeId，自提交自审核可通过
+    √ 现状契约（不修改业务规则）：reviewActivityWithOutbox 独立事务入口同样无防自审拦截，自审通过并 COMMIT/release (1 ms)
+    √ 现状契约（不修改业务规则）：非全局角色若显式被授予 activity:review 权限且同乡镇，自审同样不被拦截（非全局角色豁免导致）
+    √ 现状权限边界：township_manager 默认矩阵无 activity:review 会在审核前 403 FORBIDDEN（零 SQL）；reviewer_employee_id 只取 actor.employeeId (1 ms)
+    √ 现状契约（不修改业务规则）：reviewActivityInTx 源码段（:917-1024）不含 submitter 与 reviewer 的防自审比对 (24 ms)
+  T2-6 安环部门中文硬编码门禁现状
+    √ 行为验证：检查中心执行门禁按 role === hse_manager 拦截（403），提示文案硬编码「安环管理部」但与实际 department 无关 (3 ms)
+    √ 现状硬编码证据记录，不修改规则：server 非测试源码中含「安环」的可执行字符串字面量仅 hse-inspection-center.js:13 一处（且判定用 role 而非中文 dept） (80 ms)
+    √ 现状硬编码证据记录，不修改规则：PC /api/hazards 使用 PC 权限码 requirePermission，无「安环管理部」部门门禁 (1 ms)
+    √ 现状硬编码证据记录，不修改规则：旧 CF Worker index.js hazardGate（:3104-3112）硬编码 department === '安环管理部'，且不校验 role (25 ms)
+    √ 现状硬编码证据记录，不修改规则：历史保全证据夹具 training.js isAuditor（原:159-162）硬编码「安环管理部」+ 角色双校验（与 hazardGate 口径不一致） (9 ms)
+
+PASS __tests__/r03-outbox-worker.unit.test.js
+  syncOutboxService.enqueueOutbox（同事务写入 + 部分唯一索引去重）
+    √ 只在传入 client 内写入；同 active 版本去重，done 后可再次投递同 revision (3 ms)
+    √ 非法参数抛 ContractError(400, INVALID_OUTBOX_EVENT) 且不写库 (2 ms)
+  FeishuSyncClient：目标白名单 fail-closed 与错误脱敏
+    √ test 模式拒绝正式生产表（含周例会跨 base 正式表） (33 ms)
+    √ allowedTargets 为空或非显式包含目标时一律拒绝一切写飞书目标 (2 ms)
+    √ prod 模式拒绝测试黑名单表（如 tblxHeIFr2KJBhZT）
+    √ Worker 层面命中生产表保护时直接 dead 且零远端调用；sanitizeErrorMessage 脱敏截断 (4 ms)
+  Worker：Search-Before-Create fail-closed、幂等与崩溃恢复
+    √ 1. searchRecords 超时/报错时绝不 create，事件进入 retry_wait 且 next_retry_at 在未来 (2 ms)
+    √ 1b. search 返回无 items 数组的异常对象同样 fail-closed 不 create (2 ms)
+    √ 2. 首次 0 命中 create 成功 + map 写入 + outbox done；重复投递命中幂等短路 create 仍为 1 (3 ms)
+    √ 3. 远端 create 成功但本地持久化前崩溃 -> 重试先 Search 命中找回同一 record_id，create 总数仍 1 (2 ms)
+    √ 3b. Mock failNextAfterWrite 模拟响应丢失：重试通过 Search 恢复不重复建 (2 ms)
+    √ 3c. 非创建分支：Search 命中 1 条对齐并回填；命中多条标 manual_review 且 outbox done；已有 map 远端 404 不重建 (5 ms)
+  Worker：租约领取、回收、并发互斥与 locked_by 守卫
+    √ 4a. 超时 processing 租约可被回收且 reclaim_count + 1，attempts 每次领取 +1
+    √ 4b. 不同 workerId 并发 claim / runOnce 不重复领取同一行（SKIP LOCKED + 状态守卫） (1 ms)
+    √ 4c. A 领取后假死被 B 租约过期接管完成；A 迟到成功/失败均因 locked_by 守卫返回 lease_lost 不覆盖 (2 ms)
+  Worker：指数退避、死信与重放
+    √ 5. 可重试错误按指数退避（固定 random 消除 jitter），达到 maxAttempts 进 dead；不可重试首次即 dead (3 ms)
+    √ 5b. HTTP 状态码默认可重试分类（4xx 非 429 dead、429 与 5xx retry_wait） (3 ms)
+    √ 6. replayOutbox 仅重放 dead 并完整重置；混入非 dead/不存在 id 整体回滚抛错 (3 ms)
+  activityService：同事务绑定附件与 Outbox + 幂等与权限校验
+    √ 正常提交：活动行 + 附件绑定 + Outbox 同事务成功，clientRequestId 重放不重复建行/入队 (5 ms)
+    √ 8. bindAttachments 抛错时整个事务 ROLLBACK，业务行与 Outbox 均为 0 (2 ms)
+    √ 权限矩阵与字段校验：不足权限 403 FORBIDDEN，非法字段 400 且不产生任何写入 (2 ms)
+  outboxAdmin 路由与 getOutboxStats
+    √ 路由强制 admin/system_admin 角色；/stats、/dead（id 字符串化）、/replay（错误码映射） (54 ms)
+
+PASS __tests__/fix01-attachment-authz.unit.test.js
+  FIX01 WP-A 附件授权闭环（A4-1 ~ A4-10）
+    √ A4-1 合法巡查审核权限+本乡镇归属读 patrol bound 附件允许（含同乡镇隐患审核正向对照） (16 ms)
+    √ A4-2 只有巡查审核权限读取隐患附件拒绝（非上传者与上传者本人、真实角色权限与 JWT 声明注入防护） (24 ms)
+    √ A4-3 只有隐患审核权限读取巡查附件拒绝（含 uploader 本人与 admin 受限权限仍类型隔离） (17 ms)
+    √ A4-4 绑定业务记录不存在拒绝（含 uploader/admin、42P01 undefined_table 与无 code 连接异常 fail-closed） (39 ms)
+    √ A4-5 有正确模块权限但不属于授权乡镇或记录范围拒绝（含归属字段缺失、软删与 department 查询异常） (49 ms)
+    √ A4-6 未识别业务类型一律拒绝（含 __proto__/constructor/大小写/空值，uploader 与 admin 均 403） (55 ms)
+    √ A4-7 staging 本人可预览且不构成跨业务旁路（他人 403、不可绑定、bound 后按业务权限判定） (40 ms)
+    √ A4-8 普通有效 JWT 用户直接访问隐患静态图片不得放行（孤儿/有归属未绑业务/viewer 有归属有引用仍 403） (30 ms)
+    √ A4-9 静态图片未绑定业务记录/查不到归属/业务记录不存在或 42P01 表不存在默认 403 (32 ms)
+    √ A4-10 合法归属与权限、同乡镇非上传审核者、st 能力令牌保留，/uploads/insurance 前置 401/403/410 不回归 (53 ms)
+    √ 补充：employee_induction 与 training_activity 参与者/全局角色边界、townOfDept 口径自检 (20 ms)
+
+PASS __tests__/r04-t5-reconcile-cli.unit.test.js
+  源码静态安全约束（只读、无补发调用、无飞书/HTTP、无 dotenv）
+    √ 源码不引用补发函数、不加载 feishu 客户端、无网络调用、不读环境库名 (1 ms)
+  连接前强制数据库名校验（fail-closed）
+    √ 非法库名场景：safety_dashboard 生产库名 → exit 2、stdout 合法 JSON、clientFactory 调用 0 次 (2 ms)
+    √ 非法库名场景：生产/业务库名 prod_hse → exit 2、stdout 合法 JSON、clientFactory 调用 0 次 (1 ms)
+    √ 非法库名场景：业务库名 hse_dashboard → exit 2、stdout 合法 JSON、clientFactory 调用 0 次 (1 ms)
+    √ 非法库名场景：空字符串库名 → exit 2、stdout 合法 JSON、clientFactory 调用 0 次
+    √ 非法库名场景：缺少 --db 参数 → exit 2、stdout 合法 JSON、clientFactory 调用 0 次 (1 ms)
+    √ 非法库名场景：只有 test 没有下划线后缀 → exit 2、stdout 合法 JSON、clientFactory 调用 0 次 (1 ms)
+    √ 非法库名场景：test 后无下划线 → exit 2、stdout 合法 JSON、clientFactory 调用 0 次 (1 ms)
+    √ 非法库名场景：连字符不符正则 → exit 2、stdout 合法 JSON、clientFactory 调用 0 次
+    √ 非法库名场景：大写 TEST_ 前缀不符 → exit 2、stdout 合法 JSON、clientFactory 调用 0 次
+    √ 非法库名场景：含中文库名 → exit 2、stdout 合法 JSON、clientFactory 调用 0 次 (1 ms)
+    √ 非法库名场景：--db 后缺值 → exit 2、stdout 合法 JSON、clientFactory 调用 0 次 (1 ms)
+    √ 非法库名场景：系统库 postgres → exit 2、stdout 合法 JSON、clientFactory 调用 0 次
+    √ isValidTestDatabaseName 纯函数边界校验 (1 ms)
+    √ runReconciliationCheck 直接调用同样在构造 client 前拒绝非法库名 (1 ms)
+    √ 子进程真实执行 --db safety_dashboard：exit 2 且 stdout 可 JSON.parse (73 ms)
+    √ 子进程真实执行缺省 --db：即使 env 带 DB_NAME 也拒绝且 database=null (73 ms)
+    √ 子进程 --help 输出到 stderr，stdout 保持为空且退出码 0 (70 ms)
+  只读对账主流程（注入 mock queryable）
+    √ 调用 scanReconciliationDiffs 恰好 1 次、补发 spy 0 次、全部 SQL 只读、stdout JSON 与 stderr 中文摘要 (8 ms)
+    √ 无差异场景：exit 0 且 hasDiffs=false（差异本身不算 CLI 失败，无差异也正常退出 0） (1 ms)
+    √ 连接后 current_database() 与 --db 不一致：立即终止、不开扫描、非 0 退出并 end() (1 ms)
+    √ SHOW transaction_read_only 非 on 时拒绝执行扫描并回滚关闭连接 (1 ms)
+
+PASS __tests__/fixup01-miniprogram-env-isolation.unit.test.js
+  FIXUP01 WP-A 小程序 API 环境隔离
+    √ 默认构建环境为 local，API_BASE 指向本机回环地址，绝不是生产域名（devtools/mock develop 运行时） (88 ms)
+    √ 环境配置解析 fail-closed：未知环境、缺失基址、运行时版本缺失/不匹配、生产未显式启用均抛错 (51 ms)
+    √ local/test 禁止生产域名与任何公网地址（localApiBase/testApiBase 与生产域名/子域/公网 IP 全部拒绝） (26 ms)
+    √ 运行时环境未知或缺失时模块加载即抛错（fail-closed），不会生成可用 API_BASE (30 ms)
+    √ 统一 URL 构建只允许站内 /api/ 路径：拒绝绝对外链、协议相对、路径穿越、反斜杠与非 api 路径 (24 ms)
+    √ 附件短时下载 URL 校验：local 仅允许回环/私网 Mock COS，拒绝生产域名与公网地址 (21 ms)
+    √ 源码级统一入口：request/client 不再直接拼接 API_BASE，全部登录/刷新/绑定/业务/上传/下载走 buildApiUrl；prod 域名仅存在于 production 配置常量 (11 ms)
+    √ 真实请求入口：request 使用当前环境（local）发送 URL；外部绝对路径在发出 wx.request 前即被拒绝 (97 ms)
+
+PASS __tests__/r04-t0b-pkg1-outbox-tx.unit.test.js
+  PKG-1 assertTransactionClient：Pool 拒绝边界与合法 client 放行
+    √ 真实 pg.Pool 实例被 assertTransactionClient 与 enqueueOutbox 拒绝（OUTBOX_TX_CLIENT_REQUIRED），且不触发任何 query (13 ms)
+    √ 结构特征为 Pool 的对象（connect+end 无 release / _clients 数组 / constructor.name=Pool）被拒绝 (2 ms)
+    √ 缺少 query / null / undefined 一律抛 OUTBOX_TX_CLIENT_REQUIRED (2 ms)
+    √ 不误伤轻量 mock `{ query: jest.fn() }`、带 release 的 PoolClient（即使同时有 connect/end）、基线无 end 的 fake pool (1 ms)
+    √ replayOutbox 内部取出的 client 也强制要求事务 client：若 connect 返回 Pool 则拒绝 BEGIN 并安全结束 (46 ms)
+    √ enqueueOutbox 在合法 client 上正常写入与去重；参数非法仍报 INVALID_OUTBOX_EVENT (1 ms)
+  PKG-1 outboxPublishers：四域纯函数入队参数透传与固定枚举
+    √ enqueueActivityOutbox 固定 aggregateType=activity，在传入 client 上调用 enqueueOutbox 并透传参数 (1 ms)
+    √ enqueueInductionLedgerOutbox 固定 aggregateType=induction_ledger，在传入 client 上调用 enqueueOutbox 并透传参数
+    √ enqueuePatrolOutbox 固定 aggregateType=patrol，在传入 client 上调用 enqueueOutbox 并透传参数 (1 ms)
+    √ enqueueHazardOutbox 固定 aggregateType=hazard，在传入 client 上调用 enqueueOutbox 并透传参数
+    √ 显式注入 enqueueFn 时原样透传 (client, event)，不做字段映射猜测 (1 ms)
+
+PASS __tests__/fixup01-activity-void-route.unit.test.js
+  FIXUP01 WP-B 活动作废路由（真实 activityService + Mock PG）
+    √ 管理员作废 active 活动：FOR UPDATE 行锁 → UPDATE voided/sync_revision+1 → 同事务 Outbox void → 200 (2 ms)
+    √ 缺少身份 401；无审核权限（grid_inspector）403 且不连接数据库
+    √ 非法 ID → 400 INVALID_ACTIVITY_ID；记录不存在 → 404 ACTIVITY_NOT_FOUND；已作废 → 409 ACTIVITY_ALREADY_VOIDED
+    √ 同事务 Outbox 写入失败 → 整体 ROLLBACK、不产生成功响应（PG 正式状态不脏写） (1 ms)
+
+PASS __tests__/fixup01-activity-void-audit.unit.test.js
+  FIXUP01 WP-B 契约审计 cutover_ready 与迁移矩阵缺口门禁
+    √ 矩阵存在未解决必需业务路由缺口（v1Exists=false / 提议路径 / 非 V1_AVAILABLE）→ cutover_ready=false 且列明缺口 (25 ms)
+    √ 仅 v1Exists=true 但 targetRouteIsProposal 仍为 true 或 mappingStatus 非 V1_AVAILABLE → 仍阻断 (24 ms)
+    √ 矩阵缺口全部解决且 summary 一致 → cutover_ready=true；summary 不一致仍 fail-closed (23 ms)
+    √ 真实仓库：activity-void 已挂载且矩阵 24/24 V1_AVAILABLE，无缺口，cutover_ready=true (643 ms)
+
+PASS __tests__/fix08-wp-g-fixes.unit.test.js
+  FIX08 WP-G attachmentStorage COS_MOCK_BASE_URL
+    √ mock driver honors explicit COS_MOCK_BASE_URL loopback (1 ms)
+    √ mock driver default base URL unchanged and production refuses mock (14 ms)
+  FIX08 WP-G legacy migration record_status preservation
+    √ preserves historical voided status voided (1 ms)
+    √ preserves historical voided status 已作废 (1 ms)
+    √ defaults active on first import and accepts explicit active (1 ms)
+    √ missing status on first import is distinguishable from explicit active
+    √ unknown recordStatus fails closed before any insert (1 ms)
+
+PASS __tests__/r04-legacy-feishu-write-guard.unit.test.js
+  旧 Cloudflare Worker 飞书写入口默认停用保护
+    √ 未显式开启 LEGACY_FEISHU_WRITE_ENABLED 时 createRecords/updateRecord/batchDelete 均拒绝执行 (106 ms)
+    √ assertLegacyFeishuWriteEnabled 默认抛错，仅在明确 true 时放行且不发起网络请求 (70 ms)
+
+PASS __tests__/fixup03-void-activity-cli-security.unit.test.js
+  FIXUP03 受控 CLI 目标地址安全限制
+    √ local/test 允许 loopback 的 http/https（127.0.0.1、localhost、[::1]） (1 ms)
+    √ local/test 拒绝非 loopback、生产域名、带凭据/query/hash/非根路径 (11 ms)
+    √ 环境不明、缺失或未知时 fail-closed (1 ms)
+    √ production 必须同时满足 env=production、HTTPS、精确白名单、--confirm-production (2 ms)
+    √ 白名单禁止通配符、IP 段、IP 字面量、协议/端口/路径/空白 (3 ms)
+    √ 白名单大小写/空白归一化与精确匹配 (1 ms)
+    √ parseArgs 仅识别显式 --confirm-production，参数缺失不产生误确认
+    √ 错误输出脱敏，不回显凭据/令牌 (1 ms)
+
+Test Suites: 11 passed, 11 total
+Tests:       143 passed, 143 total
+Snapshots:   0 total
+Time:        7.226 s
+Ran all test suites matching __tests__/fixup03-void-activity-cli-security.unit.test.js|__tests__/fixup01-activity-void-route.unit.test.js|__tests__/fixup01-activity-void-audit.unit.test.js|__tests__/r04-t2-permission-matrix-contract.unit.test.js|__tests__/fixup01-miniprogram-env-isolation.unit.test.js|__tests__/r03-outbox-worker.unit.test.js|__tests__/r04-t0b-pkg1-outbox-tx.unit.test.js|__tests__/r04-legacy-feishu-write-guard.unit.test.js|__tests__/fix01-attachment-authz.unit.test.js|__tests__/fix08-wp-g-fixes.unit.test.js|__tests__/r04-t5-reconcile-cli.unit.test.js.
+Test results written to: ..\..\..\evidence\wp-b\jest-core-targeted.json

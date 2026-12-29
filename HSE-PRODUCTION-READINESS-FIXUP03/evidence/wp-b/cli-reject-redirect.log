@@ -1,0 +1,4 @@
+# exitCode=1
+# stdout/stderr (redacted):
+执行失败：目标响应发生重定向，已拒绝跟随
+

@@ -1,0 +1,17 @@
+{
+  "bundleName": "HSE-CANDIDATE-FIXUP02-FIX09.bundle",
+  "bundleSize": 119799810,
+  "bundleSha256": "22f39c86af45c3a2ea631da097d4c4d088d0642864b9cf2644ed0653347fc7d2",
+  "expectedSha256": "22f39c86af45c3a2ea631da097d4c4d088d0642864b9cf2644ed0653347fc7d2",
+  "shaMatches": true,
+  "head": "33374a5dd0c768e60d17ece48b5f53a35556099a",
+  "tree": "14701d028b7df3fa120bc5f0a69e5346a5b02e1d",
+  "parent": "cff96eaf72c390ea54f54c3c5724a1e19482e7c5",
+  "branch": "local/hse-production-readiness-fixup02-fix09",
+  "trackedFiles": 9042,
+  "worktreeStatusCount": 0,
+  "bundleVerifyExit": 0,
+  "bareFetchExit": 0,
+  "cloneExit": 0,
+  "note": "WP-A 独立复现：从私有 Release 下载 bundle，到全新 bare 导入，再普通 clone；不修改 FIXUP02 bundle"
+}

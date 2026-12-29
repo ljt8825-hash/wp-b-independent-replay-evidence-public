@@ -1,0 +1,322 @@
+diff --git a/server/__tests__/fixup03-void-activity-cli-security.unit.test.js b/server/__tests__/fixup03-void-activity-cli-security.unit.test.js
+new file mode 100644
+index 0000000..d63c1b9
+--- /dev/null
++++ b/server/__tests__/fixup03-void-activity-cli-security.unit.test.js
+@@ -0,0 +1,78 @@
++'use strict';
++
++const { parseArgs, parseAllowedHosts, resolveTargetConfig, safeErrorMessage } = require('../scripts/void-activity.cjs');
++
++const baseLocal = { baseRaw: 'http://127.0.0.1:3000', envRaw: 'local', confirmProduction: false };
++const baseProd = {
++  baseRaw: 'https://admin.example.com', envRaw: 'production',
++  allowedHostsRaw: 'admin.example.com,backup.example.com', confirmProduction: true,
++};
++
++describe('FIXUP03 受控 CLI 目标地址安全限制', () => {
++  test('local/test 允许 loopback 的 http/https（127.0.0.1、localhost、[::1]）', () => {
++    for (const envRaw of ['local', 'test']) {
++      for (const baseRaw of ['http://127.0.0.1:3000', 'http://localhost:3100/', 'https://[::1]:3443']) {
++        const r = resolveTargetConfig({ baseRaw, envRaw, confirmProduction: false });
++        expect(r.env).toBe(envRaw);
++        expect(r.isLoopback).toBe(true);
++        expect(r.origin).toBe(new URL(baseRaw).origin);
++      }
++    }
++  });
++
++  test('local/test 拒绝非 loopback、生产域名、带凭据/query/hash/非根路径', () => {
++    const badBases = [
++      'https://njbkxxhpt.cn', 'https://api.njbkxxhpt.cn', 'http://192.168.1.10:3000',
++      'https://admin.example.com', 'http://127.0.0.1:3000/admin', 'http://127.0.0.1:3000/?x=1',
++      'http://127.0.0.1:3000/#x', 'http://user:pass@127.0.0.1:3000', 'ftp://127.0.0.1:3000',
++    ];
++    for (const envRaw of ['local', 'test']) {
++      for (const baseRaw of badBases) {
++        expect(() => resolveTargetConfig({ baseRaw, envRaw, confirmProduction: true })).toThrow();
++      }
++    }
++  });
++
++  test('环境不明、缺失或未知时 fail-closed', () => {
++    expect(() => resolveTargetConfig({ ...baseLocal, envRaw: '' })).toThrow(/HSE_ADMIN_ENV/);
++    expect(() => resolveTargetConfig({ ...baseLocal, envRaw: 'staging' })).toThrow(/HSE_ADMIN_ENV/);
++    expect(() => resolveTargetConfig({ ...baseLocal, baseRaw: '' })).toThrow(/HSE_ADMIN_API_BASE/);
++  });
++
++  test('production 必须同时满足 env=production、HTTPS、精确白名单、--confirm-production', () => {
++    expect(resolveTargetConfig(baseProd)).toMatchObject({ env: 'production', hostname: 'admin.example.com', origin: 'https://admin.example.com' });
++    expect(() => resolveTargetConfig({ ...baseProd, confirmProduction: false })).toThrow(/confirm-production/);
++    expect(() => resolveTargetConfig({ ...baseProd, baseRaw: 'http://admin.example.com' })).toThrow(/HTTPS/);
++    expect(() => resolveTargetConfig({ ...baseProd, allowedHostsRaw: '' })).toThrow(/HSE_ADMIN_API_ALLOWED_HOSTS/);
++    expect(() => resolveTargetConfig({ ...baseProd, allowedHostsRaw: 'other.example.com' })).toThrow(/未登记/);
++    expect(() => resolveTargetConfig({ ...baseProd, baseRaw: 'https://sub.admin.example.com' })).toThrow(/未登记/);
++  });
++
++  test('白名单禁止通配符、IP 段、IP 字面量、协议/端口/路径/空白', () => {
++    for (const raw of ['*.example.com', 'admin.*.com', '10.0.0.0/8', '10.0.0.1', 'https://admin.example.com', 'admin.example.com:443', 'admin.example.com/path', ' admin.example.com , bad host ']) {
++      expect(() => parseAllowedHosts(raw)).toThrow(/非法或不受支持/);
++      expect(() => resolveTargetConfig({ ...baseProd, allowedHostsRaw: raw })).toThrow(/非法或不受支持/);
++    }
++  });
++
++  test('白名单大小写/空白归一化与精确匹配', () => {
++    expect([...parseAllowedHosts(' Admin.Example.COM , backup.example.com ')]).toEqual(['admin.example.com', 'backup.example.com']);
++    expect(resolveTargetConfig({ ...baseProd, baseRaw: 'https://ADMIN.example.com', allowedHostsRaw: 'admin.example.com' }).hostname).toBe('admin.example.com');
++  });
++
++  test('parseArgs 仅识别显式 --confirm-production，参数缺失不产生误确认', () => {
++    expect(parseArgs(['--id', '12', '--reason', '测试'])).toMatchObject({ id: '12', reason: '测试', confirmProduction: false });
++    expect(parseArgs(['--id', '12', '--confirm-production']).confirmProduction).toBe(true);
++  });
++
++  test('错误输出脱敏，不回显凭据/令牌', () => {
++    const redirectErr = safeErrorMessage(Object.assign(new Error('redirect'), {}));
++    expect(redirectErr).toContain('重定向');
++    const undiciRedirect = new TypeError('fetch failed');
++    undiciRedirect.cause = new Error('unexpected redirect');
++    expect(safeErrorMessage(undiciRedirect)).toContain('重定向');
++    expect(safeErrorMessage(Object.assign(new Error('boom'), { name: 'TimeoutError' }))).toContain('超时');
++    expect(safeErrorMessage(new Error('connect ECONNREFUSED http://user:secret@host'))).not.toContain('secret');
++    expect(safeErrorMessage(new Error('connect ECONNREFUSED http://user:secret@host'))).toBe('网络请求失败或响应非法');
++  });
++});
+\ No newline at end of file
+diff --git a/server/scripts/void-activity.cjs b/server/scripts/void-activity.cjs
+index 477b0bc..ae434c2 100644
+--- a/server/scripts/void-activity.cjs
++++ b/server/scripts/void-activity.cjs
+@@ -2,78 +2,187 @@
+ 'use strict';
+ 
+ /**
+- * FIXUP02 WP-D：PC 管理端最小可用的培训活动作废入口（受控 CLI）。
++ * FIXUP03 WP-B：PC 管理端最小可用的培训活动作废入口（受控 CLI）。
+  * 仅通过 Express 正式 API 操作：POST /api/auth/login -> POST /api/training/activities/:id/void，
+  * 不直连 PostgreSQL、不绕过角色/权限/事务/Outbox/审计。
+  *
+- * 用法（PowerShell）：
++ * 目标地址安全边界（fail-closed）：
++ * - HSE_ADMIN_API_BASE 必须显式设置，且只能是纯 origin（无凭据/query/hash/非根路径）；
++ * - HSE_ADMIN_ENV 必须显式设置为 local / test / production；
++ * - local/test 仅允许 loopback（127.0.0.1 / localhost / [::1]）；
++ * - production 必须同时满足：HSE_ADMIN_ENV=production、HTTPS、
++ *   hostname 精确命中 HSE_ADMIN_API_ALLOWED_HOSTS（禁止通配符/IP 段）、显式 --confirm-production；
++ * - 请求禁止跟随重定向，统一设置超时；输出不包含密码、token、Authorization。
++ *
++ * 用法（PowerShell，本机/测试示例）：
+  *   $env:HSE_ADMIN_API_BASE='http://127.0.0.1:3000'
++ *   $env:HSE_ADMIN_ENV='local'
+  *   $env:HSE_ADMIN_USERNAME='<hse_manager 或 admin 账号>'
+  *   $env:HSE_ADMIN_PASSWORD='<密码，仅通过环境变量传入>'
+  *   node scripts/void-activity.cjs --id <activityId> --reason '<作废原因>'
+  */
++const REQUEST_TIMEOUT_MS = 15000;
++const ALLOWED_ENVS = new Set(['local', 'test', 'production']);
++const LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '::1']);
++
++function configError(message) {
++  const err = new Error(message);
++  err.code = 'CLI_CONFIG_ERROR';
++  return err;
++}
++
+ function parseArgs(argv) {
+-  const out = {};
++  const out = { confirmProduction: false };
+   for (let i = 0; i < argv.length; i += 1) {
+     if (argv[i] === '--id') out.id = argv[++i];
+     else if (argv[i] === '--reason') out.reason = argv[++i];
++    else if (argv[i] === '--confirm-production') out.confirmProduction = true;
+     else if (argv[i] === '--help' || argv[i] === '-h') out.help = true;
+   }
+   return out;
+ }
+-function fail(message, code = 1) {
+-  console.error(message);
+-  process.exit(code);
++
++function normalizeHostname(hostname) {
++  const h = String(hostname || '').trim().toLowerCase();
++  if (h.startsWith('[') && h.endsWith(']')) return h.slice(1, -1);
++  return h;
++}
++
++function parseAllowedHosts(raw) {
++  if (!raw || !String(raw).trim()) throw configError('production 必须设置 HSE_ADMIN_API_ALLOWED_HOSTS（hostname 精确白名单）');
++  const hosts = String(raw).split(',').map((item) => item.trim().toLowerCase()).filter(Boolean);
++  if (hosts.length === 0) throw configError('HSE_ADMIN_API_ALLOWED_HOSTS 不能为空');
++  const validHostname = /^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)(\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/;
++  for (const host of hosts) {
++    // 禁止通配符、CIDR/IP 段、协议、端口、路径、空白和 IP 字面量；只接受精确 DNS hostname。
++    if (/[*\/\\:?#@\s]/.test(host) || /^\d{1,3}(?:\.\d{1,3}){3}$/.test(host) || !validHostname.test(host)) {
++      throw configError(`HSE_ADMIN_API_ALLOWED_HOSTS 含非法或不受支持的条目: ${host}`);
++    }
++  }
++  return new Set(hosts);
+ }
++
++function resolveTargetConfig({ baseRaw, envRaw, allowedHostsRaw, confirmProduction }) {
++  if (!baseRaw || !String(baseRaw).trim()) throw configError('必须显式设置 HSE_ADMIN_API_BASE，禁止默认连接任何环境');
++  const env = String(envRaw || '').trim().toLowerCase();
++  if (!ALLOWED_ENVS.has(env)) throw configError('必须显式设置 HSE_ADMIN_ENV 为 local / test / production');
++
++  const raw = String(baseRaw).trim();
++  if (/[?#]/.test(raw)) throw configError('HSE_ADMIN_API_BASE 不得包含 query 或 hash');
++  let url;
++  try { url = new URL(raw); } catch (_) { throw configError('HSE_ADMIN_API_BASE 不是合法 URL'); }
++  if (!['http:', 'https:'].includes(url.protocol)) throw configError('HSE_ADMIN_API_BASE 仅支持 http/https');
++  if (url.username || url.password) throw configError('HSE_ADMIN_API_BASE 不得包含用户名或密码');
++  if (url.pathname !== '/') throw configError('HSE_ADMIN_API_BASE 只接受纯 origin，不得包含非根路径');
++
++  const hostname = normalizeHostname(url.hostname);
++  const isLoopback = LOOPBACK_HOSTS.has(hostname);
++  if (env === 'local' || env === 'test') {
++    if (!isLoopback) throw configError(`${env} 环境仅允许 loopback 目标（127.0.0.1 / localhost / [::1]），拒绝 ${hostname}`);
++    return { env, hostname, origin: url.origin, isLoopback: true };
++  }
++
++  // production：HTTPS + 显式确认 + 精确 hostname 白名单；任何一项缺失/不匹配都 fail-closed。
++  if (confirmProduction !== true) throw configError('production 目标必须显式传入 --confirm-production');
++  if (url.protocol !== 'https:') throw configError('production 目标必须使用 HTTPS');
++  const allowedHosts = parseAllowedHosts(allowedHostsRaw);
++  if (!allowedHosts.has(hostname)) throw configError(`production 目标未登记在 HSE_ADMIN_API_ALLOWED_HOSTS: ${hostname}`);
++  return { env, hostname, origin: url.origin, isLoopback };
++}
++
+ async function requestJson(url, options) {
+-  const res = await fetch(url, options);
++  const res = await fetch(url, {
++    ...options,
++    redirect: 'error',
++    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
++  });
+   let body = null;
+   try { body = await res.json(); } catch (_) {}
+   return { status: res.status, body };
+ }
++
++function safeErrorMessage(err) {
++  if (err && err.code === 'CLI_CONFIG_ERROR') return err.message;
++  if (err && (err.name === 'TimeoutError' || err.name === 'AbortError')) return '请求超时，已终止';
++  if (err && (err.message === 'redirect' || (err.cause && /redirect/i.test(String(err.cause.message || ''))))) {
++    return '目标响应发生重定向，已拒绝跟随';
++  }
++  return '网络请求失败或响应非法';
++}
++
+ async function main() {
+   const args = parseArgs(process.argv.slice(2));
+   if (args.help) {
+-    console.log('node scripts/void-activity.cjs --id <id> --reason <reason>  (env: HSE_ADMIN_API_BASE, HSE_ADMIN_USERNAME, HSE_ADMIN_PASSWORD)');
++    console.log('node scripts/void-activity.cjs --id <id> [--reason <reason>] [--confirm-production]');
++    console.log('env: HSE_ADMIN_API_BASE, HSE_ADMIN_ENV=local|test|production, HSE_ADMIN_USERNAME, HSE_ADMIN_PASSWORD, HSE_ADMIN_API_ALLOWED_HOSTS(production必填)');
+     return;
+   }
+-  if (!args.id || !/^[1-9]\d*$/.test(String(args.id))) fail('必须提供正整数 --id');
+-  const baseRaw = process.env.HSE_ADMIN_API_BASE;
+-  if (!baseRaw) fail('必须显式设置 HSE_ADMIN_API_BASE，禁止默认连接任何环境');
+-  let base;
+-  try { base = new URL(baseRaw); } catch (_) { fail('HSE_ADMIN_API_BASE 不是合法 URL'); }
+-  if (base.username || base.password) fail('HSE_ADMIN_API_BASE 不得包含用户名或密码');
+-  const isLoopback = ['127.0.0.1', 'localhost', '::1'].includes(base.hostname);
+-  if (!isLoopback && base.protocol !== 'https:') fail('非本机 API 必须使用 HTTPS');
+-  if (!['http:', 'https:'].includes(base.protocol)) fail('HSE_ADMIN_API_BASE 仅支持 http/https');
++  if (!args.id || !/^[1-9]\d*$/.test(String(args.id))) {
++    console.error('必须提供正整数 --id');
++    process.exit(1);
++  }
++  let target;
++  try {
++    target = resolveTargetConfig({
++      baseRaw: process.env.HSE_ADMIN_API_BASE,
++      envRaw: process.env.HSE_ADMIN_ENV,
++      allowedHostsRaw: process.env.HSE_ADMIN_API_ALLOWED_HOSTS,
++      confirmProduction: args.confirmProduction,
++    });
++  } catch (err) {
++    console.error(safeErrorMessage(err));
++    process.exit(1);
++  }
+   const username = process.env.HSE_ADMIN_USERNAME;
+   const password = process.env.HSE_ADMIN_PASSWORD;
+-  if (!username || !password) fail('必须通过环境变量提供 HSE_ADMIN_USERNAME 与 HSE_ADMIN_PASSWORD');
++  if (!username || !password) {
++    console.error('必须通过环境变量提供 HSE_ADMIN_USERNAME 与 HSE_ADMIN_PASSWORD');
++    process.exit(1);
++  }
+ 
+-  const baseUrl = base.toString().replace(/\/+$/, '');
+-  const login = await requestJson(`${baseUrl}/api/auth/login`, {
+-    method: 'POST', headers: { 'Content-Type': 'application/json' },
+-    body: JSON.stringify({ username, password }),
+-  });
+-  const token = login.body && login.body.data && (login.body.data.token || login.body.data.accessToken);
+-  if (login.status !== 200 || !token) fail(`登录失败（HTTP ${login.status}），不输出凭据或令牌`);
+-  const reason = args.reason ? String(args.reason).trim().slice(0, 200) : undefined;
+-  const voidRes = await requestJson(`${baseUrl}/api/training/activities/${args.id}/void`, {
+-    method: 'POST',
+-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+-    body: JSON.stringify(reason ? { voidReason: reason } : {}),
+-  });
+-  const sanitized = {
+-    httpStatus: voidRes.status,
+-    code: voidRes.body && voidRes.body.code,
+-    message: voidRes.body && voidRes.body.message,
+-    errorCode: voidRes.body && voidRes.body.errorCode,
+-    data: voidRes.body && voidRes.body.data ? {
+-      id: voidRes.body.data.id, recordStatus: voidRes.body.data.row && voidRes.body.data.row.record_status,
+-      syncRevision: voidRes.body.data.syncRevision, outbox: voidRes.body.data.outbox,
+-    } : undefined,
+-  };
+-  console.log(JSON.stringify(sanitized, null, 2));
+-  process.exit(voidRes.status >= 200 && voidRes.status < 300 ? 0 : 1);
++  try {
++    const login = await requestJson(`${target.origin}/api/auth/login`, {
++      method: 'POST', headers: { 'Content-Type': 'application/json' },
++      body: JSON.stringify({ username, password }),
++    });
++    const token = login.body && login.body.data && (login.body.data.token || login.body.data.accessToken);
++    if (login.status !== 200 || !token) {
++      console.error(`登录失败（HTTP ${login.status}），不输出凭据或令牌`);
++      process.exit(1);
++    }
++    const reason = args.reason ? String(args.reason).trim().slice(0, 200) : undefined;
++    const voidRes = await requestJson(`${target.origin}/api/training/activities/${args.id}/void`, {
++      method: 'POST',
++      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
++      body: JSON.stringify(reason ? { voidReason: reason } : {}),
++    });
++    const sanitized = {
++      target: { env: target.env, host: target.hostname },
++      httpStatus: voidRes.status,
++      code: voidRes.body && voidRes.body.code,
++      message: voidRes.body && voidRes.body.message,
++      errorCode: voidRes.body && voidRes.body.errorCode,
++      data: voidRes.body && voidRes.body.data ? {
++        id: voidRes.body.data.id, recordStatus: voidRes.body.data.row && voidRes.body.data.row.record_status,
++        syncRevision: voidRes.body.data.syncRevision, outbox: voidRes.body.data.outbox,
++      } : undefined,
++    };
++    console.log(JSON.stringify(sanitized, null, 2));
++    process.exit(voidRes.status >= 200 && voidRes.status < 300 ? 0 : 1);
++  } catch (err) {
++    console.error(`执行失败：${safeErrorMessage(err)}`);
++    process.exit(1);
++  }
+ }
+-main().catch((err) => fail(`执行失败：${err && err.message ? err.message : String(err)}`));
++
++if (require.main === module) {
++  main();
++}
++
++module.exports = {
++  REQUEST_TIMEOUT_MS,
++  parseArgs,
++  parseAllowedHosts,
++  resolveTargetConfig,
++  safeErrorMessage,
++};
+\ No newline at end of file

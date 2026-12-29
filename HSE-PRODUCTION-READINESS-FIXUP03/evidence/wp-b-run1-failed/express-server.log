@@ -1,0 +1,38 @@
+[FATAL] import.js: PYTHON_PATH 环境变量未设置，智能导入功能不可用
+2026-12-29 13:27:35.430 [32minfo[39m: [frontend] 未托管 dist，根路径回退重定向至 http://localhost:5173 {"service":"safety-dashboard-server","version":"4.1","env":"development"}
+[warning-center] 定时任务已启动: 每日2点预警扫描, 每小时升级检查
+[MaterialPrice] 数据库表 hse_material_price 已就绪
+[DB] PostgreSQL 连接池初始化成功
+[QueryLogger] 查询日志已启用 (慢查询阈值: 500ms)
+2026-12-29 13:27:35.647 [32minfo[39m: HSE 后端服务启动成功 {"service":"safety-dashboard-server","version":"4.1","env":"development","port":"3103"}
+2026-12-29 13:27:35.648 [32minfo[39m: 服务端口: http://localhost:3103 {"service":"safety-dashboard-server","version":"4.1","env":"development"}
+2026-12-29 13:27:35.648 [32minfo[39m: API文档: http://localhost:3103/api/health {"service":"safety-dashboard-server","version":"4.1","env":"development"}
+2026-12-29 13:27:35.649 [32minfo[39m: 静态文件: http://localhost:3103/ {"service":"safety-dashboard-server","version":"4.1","env":"development"}
+[WebSocket] 服务已启动，路径: /ws
+2026-12-29 13:27:35.649 [32minfo[39m: WebSocket 服务: ws://localhost:3103/ws {"service":"safety-dashboard-server","version":"4.1","env":"development"}
+[health-check] ✅ 定时巡检已启用: 0 2 * * * (Asia/Shanghai)
+[assessment-scheduler] ✅ 定时调度已启用:
+    - 周期创建 30 0 1 * * (Asia/Shanghai)
+    - 每日校验 0 2 * * * (Asia/Shanghai)
+    - 网格校验 0 1 * * * (Asia/Shanghai)
+[wps-pull] SCHEDULER_ENABLED 未显式设为 true，调度器未启动（显式双闸，fail-closed）
+[monthly-ledger-import] ✅ 定时调度已启用: 30 1 1 * * (Asia/Shanghai)
+[training-ledger-auto] ✅ 定时调度已启用: 20 3 1 * * (Asia/Shanghai)
+2026-12-29 13:27:35.797 [32mhttp[39m [8cf1807d95534925]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"development","method":"GET","url":"/api/health","ip":"::ffff:127.0.0.1","userAgent":"node","statusCode":200,"responseTimeMs":11,"contentLength":"138"}
+2026-12-29 13:27:36.110 [32minfo[39m [33583b59eb10469f]: [Auth/Login] 登录流程开始 {"service":"safety-dashboard-server","version":"4.1","env":"development","ip":"::ffff:127.0.0.1","userAgent":"node","db":{"host":"127.0.0.1","port":"5433","user":"<REDACTED>","database":"hse_fixup02_test","passwordConfigured":true,"passwordMasked":"pos***res"},"username":"fup02_mgr","passwordProvided":true}
+2026-12-29 13:27:36.110 [34mdebug[39m [33583b59eb10469f]: [Auth/Login] 开发环境跳过锁定检查 {"service":"safety-dashboard-server","version":"4.1","env":"development","username":"fup02_mgr"}
+2026-12-29 13:27:36.111 [34mdebug[39m [33583b59eb10469f]: [Auth/Login] 执行 SQL {"service":"safety-dashboard-server","version":"4.1","env":"development","context":"login.findUser","sql":"SELECT id, username, password_hash, real_name, role, department, phone, email, avatar, is_active FROM users WHERE username = $1","params":["fup02_mgr"]}
+2026-12-29 13:27:36.159 [34mdebug[39m [33583b59eb10469f]: [Auth/Login] 用户查询完成 {"service":"safety-dashboard-server","version":"4.1","env":"development","username":"fup02_mgr","rowCount":1,"user":{"id":1,"username":"fup02_mgr","realName":"合成测试用户","role":"hse_manager","department":"安环管理部","phone":null,"email":null,"avatar":false,"isActive":true,"passwordHashPresent":true}}
+2026-12-29 13:27:36.159 [34mdebug[39m [33583b59eb10469f]: [Auth/Login] 账户状态正常 {"service":"safety-dashboard-server","version":"4.1","env":"development","userId":1,"username":"fup02_mgr"}
+2026-12-29 13:27:36.235 [34mdebug[39m [33583b59eb10469f]: [Auth/Login] 密码校验完成 {"service":"safety-dashboard-server","version":"4.1","env":"development","username":"fup02_mgr","validPassword":true}
+2026-12-29 13:27:36.235 [34mdebug[39m [33583b59eb10469f]: [Auth/Login] 执行 SQL {"service":"safety-dashboard-server","version":"4.1","env":"development","context":"recordLoginAttempt","sql":"INSERT INTO login_attempts (username, ip_address, success) VALUES ($1, $2, $3)","params":["fup02_mgr","::ffff:127.0.0.1",true]}
+2026-12-29 13:27:36.237 [34mdebug[39m [33583b59eb10469f]: [Auth/Login] 登录尝试已记录 {"service":"safety-dashboard-server","version":"4.1","env":"development","username":"fup02_mgr","ipAddress":"::ffff:127.0.0.1","success":true}
+2026-12-29 13:27:36.237 [34mdebug[39m [33583b59eb10469f]: [Auth/Login] 执行 SQL {"service":"safety-dashboard-server","version":"4.1","env":"development","context":"cleanupLoginAttempts","sql":"DELETE FROM login_attempts WHERE attempt_time < NOW() - INTERVAL '1 day'","params":[]}
+2026-12-29 13:27:36.239 [34mdebug[39m [33583b59eb10469f]: [Auth/Login] 过期登录记录清理完成 {"service":"safety-dashboard-server","version":"4.1","env":"development","rowCount":0}
+2026-12-29 13:27:36.240 [34mdebug[39m [33583b59eb10469f]: [Auth/Login] 执行 SQL {"service":"safety-dashboard-server","version":"4.1","env":"development","context":"login.updateLastLogin","sql":"UPDATE users SET last_login_at = NOW() WHERE id = $1","params":[1]}
+2026-12-29 13:27:36.240 [34mdebug[39m [33583b59eb10469f]: [Auth/Login] 最后登录时间已更新 {"service":"safety-dashboard-server","version":"4.1","env":"development","userId":1}
+2026-12-29 13:27:36.241 [34mdebug[39m [33583b59eb10469f]: [Auth/Login] Token Payload 已准备 {"service":"safety-dashboard-server","version":"4.1","env":"development","id":1,"username":"fup02_mgr","role":"hse_manager","realName":"合成测试用户"}
+2026-12-29 13:27:36.246 [32minfo[39m [33583b59eb10469f]: [Auth/Login] Token 生成完成 {"service":"safety-dashboard-server","version":"4.1","env":"development","accessToken":{"type":"access","generated":true,"length":320,"jti":"227c1fb8-fbc5-407f-a32c-d2206721add6","exp":1798565256,"iat":1798522056},"refreshToken":{"type":"refresh","generated":true,"length":321,"jti":"cd006c84-6787-461d-b4ab-516ff166511d","exp":1799126856,"iat":1798522056},"jwtSecretConfigured":true,"jwtRefreshSecretConfigured":true}
+2026-12-29 13:27:36.248 [32minfo[39m [33583b59eb10469f]: [Auth/Login] 登录流程成功 {"service":"safety-dashboard-server","version":"4.1","env":"development","user":{"id":1,"username":"fup02_mgr","realName":"合成测试用户","role":"hse_manager","department":"安环管理部","phone":null,"email":null,"avatar":null},"durationMs":138}
+2026-12-29 13:27:36.251 [32mhttp[39m [33583b59eb10469f]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"development","method":"POST","url":"/api/auth/login","ip":"::ffff:127.0.0.1","userAgent":"node","statusCode":200,"responseTimeMs":342,"contentLength":"-"}
+2026-12-29 13:27:36.292 [32mhttp[39m [e9a60cbd50db4f84]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"development","method":"POST","url":"/api/training/activities/34/void","ip":"::ffff:127.0.0.1","userAgent":"node","statusCode":200,"responseTimeMs":31,"contentLength":"-"}

@@ -1,0 +1,4 @@
+# exitCode=1
+# stdout/stderr (redacted):
+local 环境仅允许 loopback 目标（127.0.0.1 / localhost / [::1]），拒绝 njbkxxhpt.cn
+

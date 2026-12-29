@@ -1,0 +1,17 @@
+public|attachment_storage_gc_tasks_id_seq
+public|biz_attachments_id_seq
+public|employee_id_seq
+public|external_record_map_id_seq
+public|file_records_id_seq
+public|grid_inspection_records_id_seq
+public|hazards_id_seq
+public|hse_material_price_id_seq
+public|legacy_migration_failures_id_seq
+public|legacy_migration_records_id_seq
+public|login_attempts_id_seq
+public|mobile_dispatch_tasks_id_seq
+public|pg_sync_outbox_id_seq
+public|sys_operation_log_id_seq
+public|training_activity_records_id_seq
+public|users_id_seq
+public|wechat_user_bindings_id_seq

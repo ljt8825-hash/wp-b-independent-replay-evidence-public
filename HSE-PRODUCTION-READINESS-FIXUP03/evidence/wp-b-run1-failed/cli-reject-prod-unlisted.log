@@ -1,0 +1,4 @@
+# exitCode=1
+# stdout/stderr (redacted):
+production 目标未登记在 HSE_ADMIN_API_ALLOWED_HOSTS: other.example.com
+

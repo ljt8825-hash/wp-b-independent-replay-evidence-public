@@ -1,0 +1,97 @@
+{
+  "executedAt": "2026-12-29T13:29:14.1498257+08:00",
+  "sourceDb": "hse_fixup02_test",
+  "restoreDb": "hse_fixup03_restore_drill",
+  "dumpFile": "hse_fixup02_test.dump",
+  "dumpSize": 100014,
+  "dumpSha256": "6d1d7c0e8901654ca16f04aa19672054467cff9e4bc85c5d20385f6b1db910b8",
+  "pgDumpExit": 0,
+  "pgRestoreListExit": 0,
+  "pgRestoreListLines": 220,
+  "createdbExit": 0,
+  "pgRestoreExit": 0,
+  "comparisons": [
+    {
+      "item": "tables",
+      "sourceLines": 22,
+      "restoreLines": 22,
+      "match": true
+    },
+    {
+      "item": "indexes",
+      "sourceLines": 75,
+      "restoreLines": 75,
+      "match": false
+    },
+    {
+      "item": "constraints",
+      "sourceLines": 81,
+      "restoreLines": 81,
+      "match": false
+    },
+    {
+      "item": "sequences",
+      "sourceLines": 17,
+      "restoreLines": 17,
+      "match": true
+    },
+    {
+      "item": "sequence_values",
+      "sourceLines": 17,
+      "restoreLines": 17,
+      "match": true
+    },
+    {
+      "item": "migrations",
+      "sourceLines": 7,
+      "restoreLines": 7,
+      "match": true
+    },
+    {
+      "item": "key_counts",
+      "sourceLines": 8,
+      "restoreLines": 8,
+      "match": true
+    },
+    {
+      "item": "outbox_status",
+      "sourceLines": 1,
+      "restoreLines": 1,
+      "match": true
+    }
+  ],
+  "allComparisonsMatch": false,
+  "note": "本机隔离库恢复演练；不是生产备份恢复演练；源库未做修改",
+  "semanticComparisons": [
+    {
+      "item": "index_names",
+      "sourceLines": 75,
+      "restoreLines": 75,
+      "match": true
+    },
+    {
+      "item": "constraint_names_types",
+      "sourceLines": 81,
+      "restoreLines": 81,
+      "match": true
+    },
+    {
+      "item": "table_columns",
+      "sourceLines": 344,
+      "restoreLines": 344,
+      "match": true
+    },
+    {
+      "item": "foreign_keys",
+      "sourceLines": 16,
+      "restoreLines": 16,
+      "match": true
+    }
+  ],
+  "rawDefinitionTextDiffItems": [
+    "indexes",
+    "constraints"
+  ],
+  "rawDiffExplanation": "indexes/constraints 原始 pg_get_* 定义文本存在 PostgreSQL dump/restore 反解析格式差异（IN 列表 vs = ANY(ARRAY[...])）；对象数量、名称、类型、列、外键语义对比全部一致",
+  "allSemanticChecksMatch": true
+}

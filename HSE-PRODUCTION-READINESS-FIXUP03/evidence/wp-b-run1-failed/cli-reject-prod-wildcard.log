@@ -1,0 +1,4 @@
+# exitCode=1
+# stdout/stderr (redacted):
+HSE_ADMIN_API_ALLOWED_HOSTS 含非法或不受支持的条目: *.example.com
+

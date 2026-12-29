@@ -1,0 +1,17 @@
+PASS __tests__/fixup03-void-activity-cli-security.unit.test.js
+  FIXUP03 受控 CLI 目标地址安全限制
+    √ local/test 允许 loopback 的 http/https（127.0.0.1、localhost、[::1]） (5 ms)
+    √ local/test 拒绝非 loopback、生产域名、带凭据/query/hash/非根路径 (12 ms)
+    √ 环境不明、缺失或未知时 fail-closed (1 ms)
+    √ production 必须同时满足 env=production、HTTPS、精确白名单、--confirm-production (3 ms)
+    √ 白名单禁止通配符、IP 段、IP 字面量、协议/端口/路径/空白 (7 ms)
+    √ 白名单大小写/空白归一化与精确匹配
+    √ parseArgs 仅识别显式 --confirm-production，参数缺失不产生误确认
+    √ 错误输出脱敏，不回显凭据/令牌 (1 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       8 passed, 8 total
+Snapshots:   0 total
+Time:        3.477 s
+Ran all test suites matching __tests__/fixup03-void-activity-cli-security.unit.test.js.
+Test results written to: ..\..\..\evidence\wp-b\jest-cli-security.json

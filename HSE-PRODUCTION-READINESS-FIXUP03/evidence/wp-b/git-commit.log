@@ -1,0 +1,3 @@
+[local/hse-production-readiness-fixup03 f2d731e] fix(security): harden void-activity CLI target validation and redirect handling
+ 2 files changed, 231 insertions(+), 44 deletions(-)
+ create mode 100644 server/__tests__/fixup03-void-activity-cli-security.unit.test.js

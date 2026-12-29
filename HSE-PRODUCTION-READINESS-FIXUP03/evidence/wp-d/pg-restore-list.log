@@ -1,0 +1,220 @@
+;
+; Archive created at 2026-12-29 13:29:04
+;     dbname: hse_fixup02_test
+;     TOC Entries: 209
+;     Compression: gzip
+;     Dump Version: 1.16-0
+;     Format: CUSTOM
+;     Integer: 4 bytes
+;     Offset: 8 bytes
+;     Dumped from database version: 17.10
+;     Dumped by pg_dump version: 17.10
+;
+;
+; Selected TOC Entries:
+;
+256; 1255 297660 FUNCTION public tg_attachment_storage_gc_tasks_updated_at() postgres
+237; 1259 297633 TABLE public attachment_storage_gc_tasks postgres
+236; 1259 297632 SEQUENCE public attachment_storage_gc_tasks_id_seq postgres
+5307; 0 0 SEQUENCE OWNED BY public attachment_storage_gc_tasks_id_seq postgres
+231; 1259 297558 TABLE public biz_attachments postgres
+230; 1259 297557 SEQUENCE public biz_attachments_id_seq postgres
+5308; 0 0 SEQUENCE OWNED BY public biz_attachments_id_seq postgres
+220; 1259 297392 TABLE public employee postgres
+219; 1259 297391 SEQUENCE public employee_id_seq postgres
+5309; 0 0 SEQUENCE OWNED BY public employee_id_seq postgres
+227; 1259 297489 TABLE public employee_induction_records postgres
+235; 1259 297611 TABLE public external_record_map postgres
+234; 1259 297610 SEQUENCE public external_record_map_id_seq postgres
+5310; 0 0 SEQUENCE OWNED BY public external_record_map_id_seq postgres
+253; 1259 298035 TABLE public file_records postgres
+252; 1259 298034 SEQUENCE public file_records_id_seq postgres
+5311; 0 0 SEQUENCE OWNED BY public file_records_id_seq postgres
+249; 1259 297767 TABLE public grid_inspection_records postgres
+248; 1259 297766 SEQUENCE public grid_inspection_records_id_seq postgres
+5312; 0 0 SEQUENCE OWNED BY public grid_inspection_records_id_seq postgres
+247; 1259 297753 TABLE public hazards postgres
+246; 1259 297752 SEQUENCE public hazards_id_seq postgres
+5313; 0 0 SEQUENCE OWNED BY public hazards_id_seq postgres
+255; 1259 298046 TABLE public hse_material_price postgres
+254; 1259 298045 SEQUENCE public hse_material_price_id_seq postgres
+5314; 0 0 SEQUENCE OWNED BY public hse_material_price_id_seq postgres
+240; 1259 297681 TABLE public legacy_migration_batches postgres
+244; 1259 297723 TABLE public legacy_migration_failures postgres
+243; 1259 297722 SEQUENCE public legacy_migration_failures_id_seq postgres
+5315; 0 0 SEQUENCE OWNED BY public legacy_migration_failures_id_seq postgres
+242; 1259 297700 TABLE public legacy_migration_records postgres
+241; 1259 297699 SEQUENCE public legacy_migration_records_id_seq postgres
+5316; 0 0 SEQUENCE OWNED BY public legacy_migration_records_id_seq postgres
+222; 1259 297407 TABLE public login_attempts postgres
+221; 1259 297406 SEQUENCE public login_attempts_id_seq postgres
+5317; 0 0 SEQUENCE OWNED BY public login_attempts_id_seq postgres
+245; 1259 297743 TABLE public migration_010_created_objects postgres
+251; 1259 297779 TABLE public mobile_dispatch_tasks postgres
+250; 1259 297778 SEQUENCE public mobile_dispatch_tasks_id_seq postgres
+5318; 0 0 SEQUENCE OWNED BY public mobile_dispatch_tasks_id_seq postgres
+233; 1259 297587 TABLE public pg_sync_outbox postgres
+232; 1259 297586 SEQUENCE public pg_sync_outbox_id_seq postgres
+5319; 0 0 SEQUENCE OWNED BY public pg_sync_outbox_id_seq postgres
+224; 1259 297421 TABLE public schema_migrations postgres
+239; 1259 297663 TABLE public sys_operation_log postgres
+238; 1259 297662 SEQUENCE public sys_operation_log_id_seq postgres
+5320; 0 0 SEQUENCE OWNED BY public sys_operation_log_id_seq postgres
+223; 1259 297415 TABLE public token_blacklist postgres
+226; 1259 297429 TABLE public training_activity_records postgres
+225; 1259 297428 SEQUENCE public training_activity_records_id_seq postgres
+5321; 0 0 SEQUENCE OWNED BY public training_activity_records_id_seq postgres
+218; 1259 297377 TABLE public users postgres
+217; 1259 297376 SEQUENCE public users_id_seq postgres
+5322; 0 0 SEQUENCE OWNED BY public users_id_seq postgres
+229; 1259 297523 TABLE public wechat_user_bindings postgres
+228; 1259 297522 SEQUENCE public wechat_user_bindings_id_seq postgres
+5323; 0 0 SEQUENCE OWNED BY public wechat_user_bindings_id_seq postgres
+4897; 2604 297636 DEFAULT public attachment_storage_gc_tasks id postgres
+4877; 2604 297561 DEFAULT public biz_attachments id postgres
+4848; 2604 297395 DEFAULT public employee id postgres
+4891; 2604 297614 DEFAULT public external_record_map id postgres
+4947; 2604 298038 DEFAULT public file_records id postgres
+4936; 2604 297770 DEFAULT public grid_inspection_records id postgres
+4928; 2604 297756 DEFAULT public hazards id postgres
+4950; 2604 298049 DEFAULT public hse_material_price id postgres
+4925; 2604 297726 DEFAULT public legacy_migration_failures id postgres
+4921; 2604 297703 DEFAULT public legacy_migration_records id postgres
+4852; 2604 297410 DEFAULT public login_attempts id postgres
+4943; 2604 297782 DEFAULT public mobile_dispatch_tasks id postgres
+4883; 2604 297590 DEFAULT public pg_sync_outbox id postgres
+4905; 2604 297666 DEFAULT public sys_operation_log id postgres
+4858; 2604 297432 DEFAULT public training_activity_records id postgres
+4843; 2604 297380 DEFAULT public users id postgres
+4871; 2604 297526 DEFAULT public wechat_user_bindings id postgres
+5282; 0 297633 TABLE DATA public attachment_storage_gc_tasks postgres
+5276; 0 297558 TABLE DATA public biz_attachments postgres
+5265; 0 297392 TABLE DATA public employee postgres
+5272; 0 297489 TABLE DATA public employee_induction_records postgres
+5280; 0 297611 TABLE DATA public external_record_map postgres
+5298; 0 298035 TABLE DATA public file_records postgres
+5294; 0 297767 TABLE DATA public grid_inspection_records postgres
+5292; 0 297753 TABLE DATA public hazards postgres
+5300; 0 298046 TABLE DATA public hse_material_price postgres
+5285; 0 297681 TABLE DATA public legacy_migration_batches postgres
+5289; 0 297723 TABLE DATA public legacy_migration_failures postgres
+5287; 0 297700 TABLE DATA public legacy_migration_records postgres
+5267; 0 297407 TABLE DATA public login_attempts postgres
+5290; 0 297743 TABLE DATA public migration_010_created_objects postgres
+5296; 0 297779 TABLE DATA public mobile_dispatch_tasks postgres
+5278; 0 297587 TABLE DATA public pg_sync_outbox postgres
+5269; 0 297421 TABLE DATA public schema_migrations postgres
+5284; 0 297663 TABLE DATA public sys_operation_log postgres
+5268; 0 297415 TABLE DATA public token_blacklist postgres
+5271; 0 297429 TABLE DATA public training_activity_records postgres
+5263; 0 297377 TABLE DATA public users postgres
+5274; 0 297523 TABLE DATA public wechat_user_bindings postgres
+5324; 0 0 SEQUENCE SET public attachment_storage_gc_tasks_id_seq postgres
+5325; 0 0 SEQUENCE SET public biz_attachments_id_seq postgres
+5326; 0 0 SEQUENCE SET public employee_id_seq postgres
+5327; 0 0 SEQUENCE SET public external_record_map_id_seq postgres
+5328; 0 0 SEQUENCE SET public file_records_id_seq postgres
+5329; 0 0 SEQUENCE SET public grid_inspection_records_id_seq postgres
+5330; 0 0 SEQUENCE SET public hazards_id_seq postgres
+5331; 0 0 SEQUENCE SET public hse_material_price_id_seq postgres
+5332; 0 0 SEQUENCE SET public legacy_migration_failures_id_seq postgres
+5333; 0 0 SEQUENCE SET public legacy_migration_records_id_seq postgres
+5334; 0 0 SEQUENCE SET public login_attempts_id_seq postgres
+5335; 0 0 SEQUENCE SET public mobile_dispatch_tasks_id_seq postgres
+5336; 0 0 SEQUENCE SET public pg_sync_outbox_id_seq postgres
+5337; 0 0 SEQUENCE SET public sys_operation_log_id_seq postgres
+5338; 0 0 SEQUENCE SET public training_activity_records_id_seq postgres
+5339; 0 0 SEQUENCE SET public users_id_seq postgres
+5340; 0 0 SEQUENCE SET public wechat_user_bindings_id_seq postgres
+5051; 2606 297650 CONSTRAINT public attachment_storage_gc_tasks attachment_storage_gc_tasks_pkey postgres
+5030; 2606 297576 CONSTRAINT public biz_attachments biz_attachments_object_key_key postgres
+5032; 2606 297574 CONSTRAINT public biz_attachments biz_attachments_pkey postgres
+5020; 2606 297504 CONSTRAINT public employee_induction_records employee_induction_records_pkey postgres
+4999; 2606 297400 CONSTRAINT public employee employee_pkey postgres
+5044; 2606 297626 CONSTRAINT public external_record_map external_record_map_pkey postgres
+5097; 2606 298044 CONSTRAINT public file_records file_records_pkey postgres
+5086; 2606 297777 CONSTRAINT public grid_inspection_records grid_inspection_records_pkey postgres
+5080; 2606 297765 CONSTRAINT public hazards hazards_pkey postgres
+5099; 2606 298062 CONSTRAINT public hse_material_price hse_material_price_pkey postgres
+5064; 2606 297698 CONSTRAINT public legacy_migration_batches legacy_migration_batches_pkey postgres
+5074; 2606 297731 CONSTRAINT public legacy_migration_failures legacy_migration_failures_pkey postgres
+5069; 2606 297711 CONSTRAINT public legacy_migration_records legacy_migration_records_pkey postgres
+5001; 2606 297414 CONSTRAINT public login_attempts login_attempts_pkey postgres
+5078; 2606 297751 CONSTRAINT public migration_010_created_objects migration_010_created_objects_pkey postgres
+5094; 2606 297791 CONSTRAINT public mobile_dispatch_tasks mobile_dispatch_tasks_pkey postgres
+5041; 2606 297605 CONSTRAINT public pg_sync_outbox pg_sync_outbox_pkey postgres
+5005; 2606 297427 CONSTRAINT public schema_migrations schema_migrations_pkey postgres
+5062; 2606 297675 CONSTRAINT public sys_operation_log sys_operation_log_pkey postgres
+5003; 2606 297420 CONSTRAINT public token_blacklist token_blacklist_pkey postgres
+5012; 2606 297454 CONSTRAINT public training_activity_records training_activity_records_biz_uuid_key postgres
+5014; 2606 297458 CONSTRAINT public training_activity_records training_activity_records_client_request_id_key postgres
+5016; 2606 297452 CONSTRAINT public training_activity_records training_activity_records_pkey postgres
+5018; 2606 297456 CONSTRAINT public training_activity_records training_activity_records_record_no_key postgres
+5048; 2606 297628 CONSTRAINT public external_record_map uq_external_map_pg_target postgres
+5076; 2606 297733 CONSTRAINT public legacy_migration_failures uq_legacy_migration_failure_batch_line postgres
+5071; 2606 297713 CONSTRAINT public legacy_migration_records uq_legacy_migration_source_entity_id postgres
+5025; 2606 297539 CONSTRAINT public wechat_user_bindings uq_wx_binding_app_openid postgres
+4995; 2606 297388 CONSTRAINT public users users_pkey postgres
+4997; 2606 297390 CONSTRAINT public users users_username_key postgres
+5028; 2606 297537 CONSTRAINT public wechat_user_bindings wechat_user_bindings_pkey postgres
+5052; 1259 297659 INDEX public idx_attachment_storage_gc_tasks_attachment_id postgres
+5053; 1259 297657 INDEX public idx_attachment_storage_gc_tasks_due postgres
+5054; 1259 297658 INDEX public idx_attachment_storage_gc_tasks_lease postgres
+5033; 1259 297583 INDEX public idx_biz_attachments_biz postgres
+5034; 1259 297585 INDEX public idx_biz_attachments_orphan_scan postgres
+5035; 1259 297584 INDEX public idx_biz_attachments_uploader postgres
+5021; 1259 297521 INDEX public idx_eir_source_activity postgres
+5022; 1259 297520 INDEX public idx_eir_town postgres
+5045; 1259 297630 INDEX public idx_external_record_map_batch postgres
+5046; 1259 297631 INDEX public idx_external_record_map_pg postgres
+5087; 1259 297802 INDEX public idx_gir_submitter postgres
+5088; 1259 297803 INDEX public idx_gir_town postgres
+5081; 1259 297800 INDEX public idx_hazards_assignee postgres
+5082; 1259 297799 INDEX public idx_hazards_submitter postgres
+5083; 1259 297798 INDEX public idx_hazards_township postgres
+5072; 1259 297739 INDEX public idx_legacy_migration_failures_code postgres
+5065; 1259 297719 INDEX public idx_legacy_migration_records_batch postgres
+5066; 1259 297720 INDEX public idx_legacy_migration_records_entity_status postgres
+5067; 1259 297721 INDEX public idx_legacy_migration_records_parent postgres
+5090; 1259 297805 INDEX public idx_mobile_dispatch_assignee postgres
+5091; 1259 297806 INDEX public idx_mobile_dispatch_assigner postgres
+5092; 1259 297807 INDEX public idx_mobile_dispatch_record postgres
+5056; 1259 297678 INDEX public idx_operation_log_action postgres
+5057; 1259 297679 INDEX public idx_operation_log_created_at postgres
+5058; 1259 297677 INDEX public idx_operation_log_module postgres
+5059; 1259 297680 INDEX public idx_operation_log_user_action postgres
+5060; 1259 297676 INDEX public idx_operation_log_user_id postgres
+5037; 1259 297608 INDEX public idx_pg_sync_outbox_agg_rev postgres
+5038; 1259 297609 INDEX public idx_pg_sync_outbox_lease postgres
+5039; 1259 297607 INDEX public idx_pg_sync_outbox_status_retry postgres
+5006; 1259 297488 INDEX public idx_tar_batch_no postgres
+5007; 1259 297484 INDEX public idx_tar_kind_month postgres
+5008; 1259 297486 INDEX public idx_tar_review_status postgres
+5009; 1259 297487 INDEX public idx_tar_submitter postgres
+5010; 1259 297485 INDEX public idx_tar_town_month postgres
+5023; 1259 297556 INDEX public idx_wx_binding_employee postgres
+5055; 1259 297656 INDEX public ux_attachment_storage_gc_tasks_active_object postgres
+5036; 1259 297582 INDEX public ux_biz_attachments_object_key postgres
+5049; 1259 297629 INDEX public ux_external_record_map_feishu_rec postgres
+5089; 1259 297801 INDEX public ux_gir_client_request_id postgres
+5084; 1259 297797 INDEX public ux_hazards_client_request_id postgres
+5095; 1259 297804 INDEX public ux_mobile_dispatch_client_request_id postgres
+5042; 1259 297606 INDEX public ux_pg_sync_outbox_active_dedup postgres
+5026; 1259 297555 INDEX public ux_wx_binding_app_user_active postgres
+5116; 2620 297661 TRIGGER public attachment_storage_gc_tasks trg_attachment_storage_gc_tasks_updated_at postgres
+5113; 2606 297651 FK CONSTRAINT public attachment_storage_gc_tasks attachment_storage_gc_tasks_attachment_id_fkey postgres
+5112; 2606 297577 FK CONSTRAINT public biz_attachments biz_attachments_uploader_user_id_fkey postgres
+5106; 2606 297505 FK CONSTRAINT public employee_induction_records employee_induction_records_employee_id_fkey postgres
+5107; 2606 297515 FK CONSTRAINT public employee_induction_records employee_induction_records_manual_operator_user_id_fkey postgres
+5108; 2606 297510 FK CONSTRAINT public employee_induction_records employee_induction_records_source_activity_id_fkey postgres
+5100; 2606 297401 FK CONSTRAINT public users fk_users_employee postgres
+5115; 2606 297734 FK CONSTRAINT public legacy_migration_failures legacy_migration_failures_batch_id_fkey postgres
+5114; 2606 297714 FK CONSTRAINT public legacy_migration_records legacy_migration_records_batch_id_fkey postgres
+5101; 2606 297474 FK CONSTRAINT public training_activity_records training_activity_records_origin_activity_id_fkey postgres
+5102; 2606 297479 FK CONSTRAINT public training_activity_records training_activity_records_reviewer_employee_id_fkey postgres
+5103; 2606 297469 FK CONSTRAINT public training_activity_records training_activity_records_subject_employee_id_fkey postgres
+5104; 2606 297464 FK CONSTRAINT public training_activity_records training_activity_records_submitter_employee_id_fkey postgres
+5105; 2606 297459 FK CONSTRAINT public training_activity_records training_activity_records_submitter_user_id_fkey postgres
+5109; 2606 297545 FK CONSTRAINT public wechat_user_bindings wechat_user_bindings_employee_id_fkey postgres
+5110; 2606 297550 FK CONSTRAINT public wechat_user_bindings wechat_user_bindings_unbound_by_fkey postgres
+5111; 2606 297540 FK CONSTRAINT public wechat_user_bindings wechat_user_bindings_user_id_fkey postgres

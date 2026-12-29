@@ -1,0 +1,10 @@
+PASS express_health_ok {"base":"http://127.0.0.1:3103"}
+PASS cli_local_loopback_success_pg_void_outbox_sanitized {"exitCode":0,"target":{"env":"local","host":"127.0.0.1"},"recordStatus":"voided","syncRevision":"2","outboxCount":1,"sanitized":true}
+PASS cli_missing_env_rejected {"exitCode":1,"message":"必须显式设置 HSE_ADMIN_ENV 为 local / test / production"}
+PASS cli_local_rejects_production_domain {"exitCode":1,"message":"local 环境仅允许 loopback 目标（127.0.0.1 / localhost / [::1]），拒绝 njbkxxhpt.cn"}
+PASS cli_production_http_rejected {"exitCode":1,"message":"production 目标必须使用 HTTPS"}
+PASS cli_production_missing_confirm_rejected {"exitCode":1,"message":"production 目标必须显式传入 --confirm-production"}
+PASS cli_production_wildcard_allowlist_rejected {"exitCode":1,"message":"HSE_ADMIN_API_ALLOWED_HOSTS 含非法或不受支持的条目: *.example.com"}
+PASS cli_production_unlisted_host_rejected {"exitCode":1,"message":"production 目标未登记在 HSE_ADMIN_API_ALLOWED_HOSTS: other.example.com"}
+FAIL cli_rejects_http_redirect {"exitCode":1,"message":"执行失败：请求超时，已终止"}
+SUMMARY_CLI_E2E {"total":9,"passed":8,"failed":1}
