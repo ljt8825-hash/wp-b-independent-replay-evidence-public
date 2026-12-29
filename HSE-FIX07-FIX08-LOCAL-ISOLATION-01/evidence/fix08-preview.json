@@ -1,0 +1,42 @@
+{
+  "task": "FIX08 native isolated preview",
+  "date": "2026-12-29",
+  "postgres": {
+    "data_directory": "F:\\hse-fix08-preview\\pgdata",
+    "port": 55432,
+    "listen": "127.0.0.1",
+    "version": "PostgreSQL 17.10",
+    "initdb_exit": 0,
+    "start_exit": 0,
+    "stop_mode": "immediate",
+    "stopped": true,
+    "port_55432_listening_after_stop": 0
+  },
+  "express": {
+    "config": "F:\\hse-fix08-preview\\express\\test-config.json",
+    "launcher": "F:\\hse-fix08-preview\\express\\run-express.cjs",
+    "port": 15666,
+    "first_pid": 36476,
+    "first_health_http": 200,
+    "db_identity": {"db": "test_hse_fix08", "user": "postgres", "port": 55432, "data_dir": "F:/hse-fix08-preview/pgdata"},
+    "stop_port_listen": 0,
+    "restart_pid": 38192,
+    "restart_health_http": 200,
+    "warning": "[FATAL] import.js: PYTHON_PATH 环境变量未设置，智能导入功能不可用",
+    "stopped": true
+  },
+  "worker": {
+    "entry": "server/workers/feishuOutboxWorker.js",
+    "entry_confirmed": true,
+    "mock_client_module": "F:\\hse-fix08-preview\\worker\\mock-feishu-client.cjs",
+    "first_pid": 51808,
+    "synthetic_event": {"id": 1, "aggregate_type": "activity", "aggregate_id": 999999, "sync_revision": 1},
+    "after_first_poll": {"status": "retry_wait", "attempts": 1, "locked": false, "error_code": "AGGREGATE_ROW_NOT_FOUND"},
+    "stop_worker_process_count": 0,
+    "restart_pid": 52164,
+    "after_restart_poll": {"status": "retry_wait", "attempts": 3, "locked": false},
+    "stopped": true
+  },
+  "compose_accepted": false,
+  "status": "PASS_WITH_GAPS"
+}

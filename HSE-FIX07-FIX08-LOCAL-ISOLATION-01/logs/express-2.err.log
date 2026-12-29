@@ -1,0 +1,2 @@
+[CONFIG] 以下推荐变量未设置，将使用默认值: CORS_ORIGINS
+[FATAL] import.js: PYTHON_PATH 环境变量未设置，智能导入功能不可用

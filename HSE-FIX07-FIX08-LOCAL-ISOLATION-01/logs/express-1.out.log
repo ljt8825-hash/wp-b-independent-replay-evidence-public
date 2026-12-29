@@ -1,0 +1,6 @@
+2026-12-29 09:12:17.724 [32minfo[39m: [frontend] 未托管 dist，根路径回退重定向至 http://localhost:5173 {"service":"safety-dashboard-server","version":"4.1","env":"test"}
+[preview-express] DB_IDENTITY {"db":"test_hse_fix08","usr":"postgres","port":55432,"data_dir":"F:/hse-fix08-preview/pgdata"}
+[preview-express] EXPRESS_READY http://127.0.0.1:15666
+[FileRecords] 数据库表 file_records 已就绪
+[MaterialPrice] 数据库表 hse_material_price 已就绪
+2026-12-29 09:12:25.340 [32mhttp[39m [2cd2954b23984d9b]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/api/health","ip":"127.0.0.1","userAgent":"Mozilla/5.0 (Windows NT 10.0; Microsoft Windows 10.0.26300; zh-CN) PowerShell/7.6.4","statusCode":200,"responseTimeMs":8,"contentLength":"132"}

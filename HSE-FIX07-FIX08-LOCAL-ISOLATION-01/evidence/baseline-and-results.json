@@ -1,0 +1,44 @@
+{
+  "task": "HSE-FIX07-FIX08-LOCAL-ISOLATION-01",
+  "date": "2026-12-29",
+  "baseline": {
+    "commit": "e8c9e01c390248666f98b08cabb4f9106ec3f00d",
+    "tree": "5ef2f0eb86c6c06797cc930821bc9e2b38de2aeb",
+    "parent": "9899c5d288db9f1e7b22e5edbfa34e68e0395dc7",
+    "expected_match": true,
+    "checkout_dir": "F:\\hse-fix07-test\\worktrees\\fix07",
+    "worktree_status_lines": 0,
+    "tracked_server_env": false
+  },
+  "node": {
+    "node_exe": "C:\\Program Files\\nodejs\\node.exe",
+    "version": "v24.18.0",
+    "npm": "11.16.0"
+  },
+  "npm_ci": {
+    "exit_code": 0,
+    "packages_added": 554,
+    "allow_scripts_warnings": ["bcrypt@6.0.0", "esbuild@0.28.1", "unrs-resolver@1.12.2"]
+  },
+  "build": {
+    "npm_run_build_exit": 0,
+    "worker_node_check_exit": 0
+  },
+  "gate_audit": {
+    "missing_flags_exit": 1,
+    "safety_dashboard_exit": 1,
+    "test_hse_fix07_55432_exit": 0
+  },
+  "database": {
+    "port": 55432,
+    "host": "127.0.0.1",
+    "data_directory": "F:/hse-fix08-preview/pgdata",
+    "version": "PostgreSQL 17.10",
+    "databases": ["test_hse_fix07", "test_hse_fix08"],
+    "r03_pg_suites": 5,
+    "r03_pg_tests": 46,
+    "r03_pg_failed": 46,
+    "r03_pg_failure_cause": "baseline schema prerequisite missing: column employee.department does not exist"
+  },
+  "status": "PASS_WITH_GAPS"
+}

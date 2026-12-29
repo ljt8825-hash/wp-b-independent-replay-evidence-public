@@ -1,0 +1,1135 @@
+[integration-gate] OK: 数据库门控通过
+  console.warn
+    [CONFIG] 以下推荐变量未设置，将使用默认值: CORS_ORIGINS
+
+    [0m [90m 72 |[39m   [36mconst[39m missingRecommended [33m=[39m [33mRECOMMENDED_ENV_VARS[39m[33m.[39mfilter(key [33m=>[39m [33m![39mprocess[33m.[39menv[key])[33m;[39m
+     [90m 73 |[39m   [36mif[39m (missingRecommended[33m.[39mlength [33m>[39m [35m0[39m) {
+    [31m[1m>[22m[39m[90m 74 |[39m     console[33m.[39mwarn([32m`[CONFIG] 以下推荐变量未设置，将使用默认值: ${missingRecommended.join(', ')}`[39m)[33m;[39m
+     [90m    |[39m             [31m[1m^[22m[39m
+     [90m 75 |[39m   }
+     [90m 76 |[39m
+     [90m 77 |[39m   [90m// 4. 校验密钥强度[39m[0m
+
+      at warn (utils/validateEnv.js:74:13)
+      at Object.validateEnv (routes/auth.js:19:1)
+      at Object.require (app.js:40:20)
+      at Object.require (__tests__/r03-pg/r03Closure.integration.test.js:24:17)
+
+  console.error
+    [FATAL] import.js: PYTHON_PATH 环境变量未设置，智能导入功能不可用
+
+    [0m [90m 17 |[39m [36mconst[39m [33mPYTHON_PATH[39m [33m=[39m process[33m.[39menv[33m.[39m[33mPYTHON_PATH[39m[33m;[39m
+     [90m 18 |[39m [36mif[39m ([33m![39m[33mPYTHON_PATH[39m) {
+    [31m[1m>[22m[39m[90m 19 |[39m   console[33m.[39merror([32m'[FATAL] import.js: PYTHON_PATH 环境变量未设置，智能导入功能不可用'[39m)[33m;[39m
+     [90m    |[39m           [31m[1m^[22m[39m
+     [90m 20 |[39m }
+     [90m 21 |[39m [90m// 解析脚本路径[39m
+     [90m 22 |[39m [36mconst[39m [33mPARSER_SCRIPT[39m [33m=[39m path[33m.[39mjoin(__dirname[33m,[39m [32m'..'[39m[33m,[39m [32m'..'[39m[33m,[39m [32m'scripts'[39m[33m,[39m [32m'import_parser.py'[39m)[33m;[39m[0m
+
+      at Object.error (services/importShared.js:19:11)
+      at Object.require (services/importExcelService.js:18:16)
+      at Object.require (controllers/import.js:11:28)
+      at Object.require (routes/import/main.js:22:5)
+      at Object.require (routes/import.js:31:17)
+      at Object.require (app.js:46:22)
+      at Object.require (__tests__/r03-pg/r03Closure.integration.test.js:24:17)
+
+2026-12-29 09:10:21.456 [32minfo[39m: [frontend] 未托管 dist，根路径回退重定向至 http://localhost:5173 {"service":"safety-dashboard-server","version":"4.1","env":"test"}
+  console.warn
+    [MaterialPrice] 数据库表初始化失败: Connection terminated due to connection timeout
+
+    [0m [90m 47 |[39m     console[33m.[39mlog([32m'[MaterialPrice] 数据库表 hse_material_price 已就绪'[39m)[33m;[39m
+     [90m 48 |[39m   } [36mcatch[39m (err) {
+    [31m[1m>[22m[39m[90m 49 |[39m     console[33m.[39mwarn([32m'[MaterialPrice] 数据库表初始化失败:'[39m[33m,[39m err[33m.[39mmessage)[33m;[39m
+     [90m    |[39m             [31m[1m^[22m[39m
+     [90m 50 |[39m   }
+     [90m 51 |[39m })()[33m;[39m
+     [90m 52 |[39m[0m
+
+      at warn (routes/hse-material-price.js:49:13)
+
+  console.warn
+    [FileRecords] 数据库表初始化失败（内存模式）: Connection terminated due to connection timeout
+
+    [0m [90m 70 |[39m     console[33m.[39mlog([32m'[FileRecords] 数据库表 file_records 已就绪'[39m)[33m;[39m
+     [90m 71 |[39m   } [36mcatch[39m (err) {
+    [31m[1m>[22m[39m[90m 72 |[39m     console[33m.[39mwarn([32m'[FileRecords] 数据库表初始化失败（内存模式）:'[39m[33m,[39m err[33m.[39mmessage)[33m;[39m
+     [90m    |[39m             [31m[1m^[22m[39m
+     [90m 73 |[39m   }
+     [90m 74 |[39m })()[33m;[39m
+     [90m 75 |[39m[0m
+
+      at warn (routes/file-records.js:72:13)
+
+  console.log
+    [CLOSURE TEST PG IDENTITY] {"database":"test_hse_fix07","user":"postgres","serverAddr":"127.0.0.1/32","version":"PostgreSQL 17.10"}
+
+      at Object.log (__tests__/r03-pg/r03Closure.integration.test.js:110:11)
+
+  console.warn
+    [closure afterAll cleanup warn] column "user_id" does not exist
+
+    [0m [90m 143 |[39m     }
+     [90m 144 |[39m   } [36mcatch[39m (e) {
+    [31m[1m>[22m[39m[90m 145 |[39m     console[33m.[39mwarn([32m'[closure afterAll cleanup warn]'[39m[33m,[39m e[33m.[39mmessage)[33m;[39m
+     [90m     |[39m             [31m[1m^[22m[39m
+     [90m 146 |[39m   } [36mfinally[39m {
+     [90m 147 |[39m     [36mawait[39m pool[33m.[39mend()[33m.[39m[36mcatch[39m(() [33m=>[39m {})[33m;[39m
+     [90m 148 |[39m   }[0m
+
+      at Object.warn (__tests__/r03-pg/r03Closure.integration.test.js:145:13)
+
+FAIL __tests__/r03-pg/r03Closure.integration.test.js (11.63 s)
+  WP-B 真实 PG：微信绑定与移动端认证闭环
+    × 未绑定微信的 Vben PC 真实 JWT 不得访问 /api/mobile/v1 任何接口，但 PC 登录本身正常 (361 ms)
+    × 管理员解绑（不拉黑 jti）+ 跨秒重绑：旧 access/refresh 均拒，新 token 可用，解绑/重绑审计齐全 (51 ms)
+    × 账号锁定实时生效：/mobile/v1、/login、/refresh 三端均 423，清理失败记录后恢复 (47 ms)
+    × 员工停用/软删与 /refresh 员工不一致 409 审计真实落库，恢复后正常 (50 ms)
+  WP-C 真实 PG：活动提交真实性与幂等安全闭环
+    × 普通乡镇角色伪造跨乡镇 town 403 零写入；省略 town 自动取服务端部门换算乡镇 (45 ms)
+    × 伪造部门与伪造提交人 HTTP 全部 403，零业务与零 Outbox 写入 (47 ms)
+    × 跨用户幂等键 409 不泄露他人字段；同用户重放与并发只产生 1 行业务与 1 条 Outbox (45 ms)
+    × 附件跨用户绑定整事务回滚 + subject 快照以 DB 为准 + 非全局跨乡镇入职拒绝 (48 ms)
+  WP-D 真实 PG：受控目标映射、缺映射不死信、防重与版本防倒退（Mock 飞书）
+    × 五类活动按 PG activity_kind 路由到 5 个独立受控测试表，payload 非空摘要但字段全取自 PG (52 ms)
+    × 缺少目标映射绝不永久 dead、零远端调用、首次审计仅 1 条，补上映射后自动恢复 done (57 ms)
+    × 事件 payload 注入目标表/字段/幂等键被忽略；受控映射误配生产表立即 dead 且零远端写入 (50 ms)
+    × 飞书 create 响应超时丢失恢复不重复建 + PG 高版本不被滞后事件回退 (83 ms)
+  WP-A 真实 fullApp：/uploads 受控静态与 /api/files 越权/路径穿越闭环
+    × 匿名访问 /uploads 业务图片被拒 401（含真实存在文件），普通 JWT 读孤儿图片 403 而 st 令牌可读，脚本/HTML 一律 403 (54 ms)
+    × /api/files 上传响应不泄露服务器绝对 path；非属主删除 403，路径穿越 400 且不碰服务器文件，属主删除 200 (45 ms)
+
+  ● WP-B 真实 PG：微信绑定与移动端认证闭环 › 未绑定微信的 Vben PC 真实 JWT 不得访问 /api/mobile/v1 任何接口，但 PC 登录本身正常
+
+    error: column "department" of relation "employee" does not exist
+
+      51 |
+      52 | async function makeEmployee(employeeCode, name, department = '青山镇片区') {
+    > 53 |   const r = await pool.query(
+         |             ^
+      54 |     'INSERT INTO public.employee (employee_code, name, department) VALUES ($1, $2, $3) RETURNING id',
+      55 |     [employeeCode, name, department]
+      56 |   );
+
+      at node_modules/pg-pool/index.js:45:11
+      at makeEmployee (__tests__/r03-pg/r03Closure.integration.test.js:53:13)
+      at Object.<anonymous> (__tests__/r03-pg/r03Closure.integration.test.js:153:19)
+
+  ● WP-B 真实 PG：微信绑定与移动端认证闭环 › 管理员解绑（不拉黑 jti）+ 跨秒重绑：旧 access/refresh 均拒，新 token 可用，解绑/重绑审计齐全
+
+    error: column "department" of relation "employee" does not exist
+
+      51 |
+      52 | async function makeEmployee(employeeCode, name, department = '青山镇片区') {
+    > 53 |   const r = await pool.query(
+         |             ^
+      54 |     'INSERT INTO public.employee (employee_code, name, department) VALUES ($1, $2, $3) RETURNING id',
+      55 |     [employeeCode, name, department]
+      56 |   );
+
+      at node_modules/pg-pool/index.js:45:11
+      at makeEmployee (__tests__/r03-pg/r03Closure.integration.test.js:53:13)
+      at Object.<anonymous> (__tests__/r03-pg/r03Closure.integration.test.js:169:19)
+
+  ● WP-B 真实 PG：微信绑定与移动端认证闭环 › 账号锁定实时生效：/mobile/v1、/login、/refresh 三端均 423，清理失败记录后恢复
+
+    error: column "department" of relation "employee" does not exist
+
+      51 |
+      52 | async function makeEmployee(employeeCode, name, department = '青山镇片区') {
+    > 53 |   const r = await pool.query(
+         |             ^
+      54 |     'INSERT INTO public.employee (employee_code, name, department) VALUES ($1, $2, $3) RETURNING id',
+      55 |     [employeeCode, name, department]
+      56 |   );
+
+      at node_modules/pg-pool/index.js:45:11
+      at makeEmployee (__tests__/r03-pg/r03Closure.integration.test.js:53:13)
+      at Object.<anonymous> (__tests__/r03-pg/r03Closure.integration.test.js:213:19)
+
+  ● WP-B 真实 PG：微信绑定与移动端认证闭环 › 员工停用/软删与 /refresh 员工不一致 409 审计真实落库，恢复后正常
+
+    error: column "department" of relation "employee" does not exist
+
+      51 |
+      52 | async function makeEmployee(employeeCode, name, department = '青山镇片区') {
+    > 53 |   const r = await pool.query(
+         |             ^
+      54 |     'INSERT INTO public.employee (employee_code, name, department) VALUES ($1, $2, $3) RETURNING id',
+      55 |     [employeeCode, name, department]
+      56 |   );
+
+      at node_modules/pg-pool/index.js:45:11
+      at makeEmployee (__tests__/r03-pg/r03Closure.integration.test.js:53:13)
+      at Object.<anonymous> (__tests__/r03-pg/r03Closure.integration.test.js:241:19)
+
+  ● WP-C 真实 PG：活动提交真实性与幂等安全闭环 › 普通乡镇角色伪造跨乡镇 town 403 零写入；省略 town 自动取服务端部门换算乡镇
+
+    error: column "department" of relation "employee" does not exist
+
+      51 |
+      52 | async function makeEmployee(employeeCode, name, department = '青山镇片区') {
+    > 53 |   const r = await pool.query(
+         |             ^
+      54 |     'INSERT INTO public.employee (employee_code, name, department) VALUES ($1, $2, $3) RETURNING id',
+      55 |     [employeeCode, name, department]
+      56 |   );
+
+      at node_modules/pg-pool/index.js:45:11
+      at makeEmployee (__tests__/r03-pg/r03Closure.integration.test.js:53:13)
+      at Object.<anonymous> (__tests__/r03-pg/r03Closure.integration.test.js:270:19)
+
+  ● WP-C 真实 PG：活动提交真实性与幂等安全闭环 › 伪造部门与伪造提交人 HTTP 全部 403，零业务与零 Outbox 写入
+
+    error: column "department" of relation "employee" does not exist
+
+      51 |
+      52 | async function makeEmployee(employeeCode, name, department = '青山镇片区') {
+    > 53 |   const r = await pool.query(
+         |             ^
+      54 |     'INSERT INTO public.employee (employee_code, name, department) VALUES ($1, $2, $3) RETURNING id',
+      55 |     [employeeCode, name, department]
+      56 |   );
+
+      at node_modules/pg-pool/index.js:45:11
+      at makeEmployee (__tests__/r03-pg/r03Closure.integration.test.js:53:13)
+      at Object.<anonymous> (__tests__/r03-pg/r03Closure.integration.test.js:296:16)
+
+  ● WP-C 真实 PG：活动提交真实性与幂等安全闭环 › 跨用户幂等键 409 不泄露他人字段；同用户重放与并发只产生 1 行业务与 1 条 Outbox
+
+    error: column "department" of relation "employee" does not exist
+
+      51 |
+      52 | async function makeEmployee(employeeCode, name, department = '青山镇片区') {
+    > 53 |   const r = await pool.query(
+         |             ^
+      54 |     'INSERT INTO public.employee (employee_code, name, department) VALUES ($1, $2, $3) RETURNING id',
+      55 |     [employeeCode, name, department]
+      56 |   );
+
+      at node_modules/pg-pool/index.js:45:11
+      at makeEmployee (__tests__/r03-pg/r03Closure.integration.test.js:53:13)
+      at Object.<anonymous> (__tests__/r03-pg/r03Closure.integration.test.js:322:16)
+
+  ● WP-C 真实 PG：活动提交真实性与幂等安全闭环 › 附件跨用户绑定整事务回滚 + subject 快照以 DB 为准 + 非全局跨乡镇入职拒绝
+
+    error: column "department" of relation "employee" does not exist
+
+      51 |
+      52 | async function makeEmployee(employeeCode, name, department = '青山镇片区') {
+    > 53 |   const r = await pool.query(
+         |             ^
+      54 |     'INSERT INTO public.employee (employee_code, name, department) VALUES ($1, $2, $3) RETURNING id',
+      55 |     [employeeCode, name, department]
+      56 |   );
+
+      at node_modules/pg-pool/index.js:45:11
+      at makeEmployee (__tests__/r03-pg/r03Closure.integration.test.js:53:13)
+      at Object.<anonymous> (__tests__/r03-pg/r03Closure.integration.test.js:388:16)
+
+  ● WP-D 真实 PG：受控目标映射、缺映射不死信、防重与版本防倒退（Mock 飞书） › 五类活动按 PG activity_kind 路由到 5 个独立受控测试表，payload 非空摘要但字段全取自 PG
+
+    error: column "department" of relation "employee" does not exist
+
+      51 |
+      52 | async function makeEmployee(employeeCode, name, department = '青山镇片区') {
+    > 53 |   const r = await pool.query(
+         |             ^
+      54 |     'INSERT INTO public.employee (employee_code, name, department) VALUES ($1, $2, $3) RETURNING id',
+      55 |     [employeeCode, name, department]
+      56 |   );
+
+      at node_modules/pg-pool/index.js:45:11
+      at makeEmployee (__tests__/r03-pg/r03Closure.integration.test.js:53:13)
+      at Object.<anonymous> (__tests__/r03-pg/r03Closure.integration.test.js:446:19)
+
+  ● WP-D 真实 PG：受控目标映射、缺映射不死信、防重与版本防倒退（Mock 飞书） › 缺少目标映射绝不永久 dead、零远端调用、首次审计仅 1 条，补上映射后自动恢复 done
+
+    error: column "department" of relation "employee" does not exist
+
+      51 |
+      52 | async function makeEmployee(employeeCode, name, department = '青山镇片区') {
+    > 53 |   const r = await pool.query(
+         |             ^
+      54 |     'INSERT INTO public.employee (employee_code, name, department) VALUES ($1, $2, $3) RETURNING id',
+      55 |     [employeeCode, name, department]
+      56 |   );
+
+      at node_modules/pg-pool/index.js:45:11
+      at makeEmployee (__tests__/r03-pg/r03Closure.integration.test.js:53:13)
+      at Object.<anonymous> (__tests__/r03-pg/r03Closure.integration.test.js:496:19)
+
+  ● WP-D 真实 PG：受控目标映射、缺映射不死信、防重与版本防倒退（Mock 飞书） › 事件 payload 注入目标表/字段/幂等键被忽略；受控映射误配生产表立即 dead 且零远端写入
+
+    error: column "department" of relation "employee" does not exist
+
+      51 |
+      52 | async function makeEmployee(employeeCode, name, department = '青山镇片区') {
+    > 53 |   const r = await pool.query(
+         |             ^
+      54 |     'INSERT INTO public.employee (employee_code, name, department) VALUES ($1, $2, $3) RETURNING id',
+      55 |     [employeeCode, name, department]
+      56 |   );
+
+      at node_modules/pg-pool/index.js:45:11
+      at makeEmployee (__tests__/r03-pg/r03Closure.integration.test.js:53:13)
+      at Object.<anonymous> (__tests__/r03-pg/r03Closure.integration.test.js:542:19)
+
+  ● WP-D 真实 PG：受控目标映射、缺映射不死信、防重与版本防倒退（Mock 飞书） › 飞书 create 响应超时丢失恢复不重复建 + PG 高版本不被滞后事件回退
+
+    error: column "department" of relation "employee" does not exist
+
+      51 |
+      52 | async function makeEmployee(employeeCode, name, department = '青山镇片区') {
+    > 53 |   const r = await pool.query(
+         |             ^
+      54 |     'INSERT INTO public.employee (employee_code, name, department) VALUES ($1, $2, $3) RETURNING id',
+      55 |     [employeeCode, name, department]
+      56 |   );
+
+      at node_modules/pg-pool/index.js:45:11
+      at makeEmployee (__tests__/r03-pg/r03Closure.integration.test.js:53:13)
+      at Object.<anonymous> (__tests__/r03-pg/r03Closure.integration.test.js:592:19)
+
+  ● WP-A 真实 fullApp：/uploads 受控静态与 /api/files 越权/路径穿越闭环 › 匿名访问 /uploads 业务图片被拒 401（含真实存在文件），普通 JWT 读孤儿图片 403 而 st 令牌可读，脚本/HTML 一律 403
+
+    error: column "department" of relation "employee" does not exist
+
+      51 |
+      52 | async function makeEmployee(employeeCode, name, department = '青山镇片区') {
+    > 53 |   const r = await pool.query(
+         |             ^
+      54 |     'INSERT INTO public.employee (employee_code, name, department) VALUES ($1, $2, $3) RETURNING id',
+      55 |     [employeeCode, name, department]
+      56 |   );
+
+      at node_modules/pg-pool/index.js:45:11
+      at makeEmployee (__tests__/r03-pg/r03Closure.integration.test.js:53:13)
+      at Object.<anonymous> (__tests__/r03-pg/r03Closure.integration.test.js:644:19)
+
+  ● WP-A 真实 fullApp：/uploads 受控静态与 /api/files 越权/路径穿越闭环 › /api/files 上传响应不泄露服务器绝对 path；非属主删除 403，路径穿越 400 且不碰服务器文件，属主删除 200
+
+    error: column "department" of relation "employee" does not exist
+
+      51 |
+      52 | async function makeEmployee(employeeCode, name, department = '青山镇片区') {
+    > 53 |   const r = await pool.query(
+         |             ^
+      54 |     'INSERT INTO public.employee (employee_code, name, department) VALUES ($1, $2, $3) RETURNING id',
+      55 |     [employeeCode, name, department]
+      56 |   );
+
+      at node_modules/pg-pool/index.js:45:11
+      at makeEmployee (__tests__/r03-pg/r03Closure.integration.test.js:53:13)
+      at Object.<anonymous> (__tests__/r03-pg/r03Closure.integration.test.js:683:16)
+
+  console.warn
+    [CONFIG] 以下推荐变量未设置，将使用默认值: CORS_ORIGINS
+
+    [0m [90m 72 |[39m   [36mconst[39m missingRecommended [33m=[39m [33mRECOMMENDED_ENV_VARS[39m[33m.[39mfilter(key [33m=>[39m [33m![39mprocess[33m.[39menv[key])[33m;[39m
+     [90m 73 |[39m   [36mif[39m (missingRecommended[33m.[39mlength [33m>[39m [35m0[39m) {
+    [31m[1m>[22m[39m[90m 74 |[39m     console[33m.[39mwarn([32m`[CONFIG] 以下推荐变量未设置，将使用默认值: ${missingRecommended.join(', ')}`[39m)[33m;[39m
+     [90m    |[39m             [31m[1m^[22m[39m
+     [90m 75 |[39m   }
+     [90m 76 |[39m
+     [90m 77 |[39m   [90m// 4. 校验密钥强度[39m[0m
+
+      at warn (utils/validateEnv.js:74:13)
+      at Object.validateEnv (routes/auth.js:19:1)
+      at Object.require (app.js:40:20)
+      at Object.require (__tests__/r03-pg/r03Core.integration.test.js:24:17)
+
+  console.error
+    [FATAL] import.js: PYTHON_PATH 环境变量未设置，智能导入功能不可用
+
+    [0m [90m 17 |[39m [36mconst[39m [33mPYTHON_PATH[39m [33m=[39m process[33m.[39menv[33m.[39m[33mPYTHON_PATH[39m[33m;[39m
+     [90m 18 |[39m [36mif[39m ([33m![39m[33mPYTHON_PATH[39m) {
+    [31m[1m>[22m[39m[90m 19 |[39m   console[33m.[39merror([32m'[FATAL] import.js: PYTHON_PATH 环境变量未设置，智能导入功能不可用'[39m)[33m;[39m
+     [90m    |[39m           [31m[1m^[22m[39m
+     [90m 20 |[39m }
+     [90m 21 |[39m [90m// 解析脚本路径[39m
+     [90m 22 |[39m [36mconst[39m [33mPARSER_SCRIPT[39m [33m=[39m path[33m.[39mjoin(__dirname[33m,[39m [32m'..'[39m[33m,[39m [32m'..'[39m[33m,[39m [32m'scripts'[39m[33m,[39m [32m'import_parser.py'[39m)[33m;[39m[0m
+
+      at Object.error (services/importShared.js:19:11)
+      at Object.require (services/importExcelService.js:18:16)
+      at Object.require (controllers/import.js:11:28)
+      at Object.require (routes/import/main.js:22:5)
+      at Object.require (routes/import.js:31:17)
+      at Object.require (app.js:46:22)
+      at Object.require (__tests__/r03-pg/r03Core.integration.test.js:24:17)
+
+2026-12-29 09:10:25.760 [32minfo[39m: [frontend] 未托管 dist，根路径回退重定向至 http://localhost:5173 {"service":"safety-dashboard-server","version":"4.1","env":"test"}
+  console.log
+    [TEST PG IDENTITY] {"database":"test_hse_fix07","user":"postgres","serverAddr":"127.0.0.1/32","version":"PostgreSQL 17.10"}
+
+      at Object.log (__tests__/r03-pg/r03Core.integration.test.js:85:11)
+
+  console.warn
+    [MaterialPrice] 数据库表初始化失败: Cannot use a pool after calling end on the pool
+
+    [0m [90m 47 |[39m     console[33m.[39mlog([32m'[MaterialPrice] 数据库表 hse_material_price 已就绪'[39m)[33m;[39m
+     [90m 48 |[39m   } [36mcatch[39m (err) {
+    [31m[1m>[22m[39m[90m 49 |[39m     console[33m.[39mwarn([32m'[MaterialPrice] 数据库表初始化失败:'[39m[33m,[39m err[33m.[39mmessage)[33m;[39m
+     [90m    |[39m             [31m[1m^[22m[39m
+     [90m 50 |[39m   }
+     [90m 51 |[39m })()[33m;[39m
+     [90m 52 |[39m[0m
+
+      at warn (routes/hse-material-price.js:49:13)
+
+  console.log
+    [FileRecords] 数据库表 file_records 已就绪
+
+      at log (routes/file-records.js:70:13)
+
+FAIL __tests__/r03-pg/r03Core.integration.test.js
+  R03-A 基座身份与精确白名单 / Vben 登录回归
+    × 匿名白名单精确：unbind/admin/unbind/非白名单子路径一律 401，不加宽泛前缀
+    × Vben PC /api/auth/login、/api/auth/refresh、/api/auth/logout 既有协议在真实 PG 上回归
+    × 既有 POST /api/mobile/auth/login 手机号+密码协议保持不变
+  R03-B 微信 OpenID 绑定、权限、解绑/换绑审计与停用拒绝
+    × 未绑定 OpenID 只拿 5 分钟 bindTicket，绝不能当业务 token 使用；账号密码绑定成功换标准 JWT + 同事务审计
+    × 唯一性冲突：同账号绑第二个微信 409；同微信绑第二账号 409
+    × 令牌刷新旋转、旧 refresh 重放拒绝、解绑后 access/refresh 立即失效且审计，重绑审计
+    × 权限菜单按后端角色收敛：viewer 不获写权限与提交菜单，普通用户 admin/unbind 403
+    × 停用账号/员工软删/绑定员工快照不一致 fail-closed 拒绝访问与登录
+  R03-C 附件 COS Mock、魔数校验、跨用户越权与孤儿清理（真实 PG）
+    × 真实 multipart 上传 JPG/PNG 入私有存储与 biz_attachments staging；拒绝伪造魔数与大小超限
+    × 附件绑定同事务（越权绑定整体回滚业务与 Outbox）+ 跨用户预签名读取越权拦截 + 授权读取签发 ≤600s URL + 孤儿清理
+  R03-D Outbox 同事务、并发 SKIP LOCKED、幂等同步、租约中断恢复、退避死信与重放（真实 PG + Mock 飞书）
+    × FOR UPDATE SKIP LOCKED 两个并发事务各自领取互不重叠 (1 ms)
+    × Search-Before-Create fail-closed（search 超时不 create）→ 恢复后创建 + 重复投递幂等短路
+    × 远端 create 成功但本地落库前进程崩溃 → 重启重跑 Search 找回原 record_id，绝不重复建第二行
+    × 崩溃租约超时回收（reclaim_count 增加）与双 Worker 并发领取不重复处理
+    × 指数退避 → 死信 → 非管理员禁止重放（403）→ 管理员重放（写审计）→ 恢复成功；不可重试 4xx 立即死信且飞书失败不回滚业务
+
+  ● R03-A 基座身份与精确白名单 / Vben 登录回归 › 匿名白名单精确：unbind/admin/unbind/非白名单子路径一律 401，不加宽泛前缀
+
+    error: column u.employee_id does not exist
+
+      90 |   }
+      91 |
+    > 92 |   const bseed = await pool.query('SELECT u.id AS uid, e.id AS eid FROM public.users u JOIN public.employee e ON e.id = u.employee_id LIMIT 1');
+         |                 ^
+      93 |   if (bseed.rows.length) {
+      94 |     baseSeedUserId = Number(bseed.rows[0].uid);
+      95 |     baseSeedEmpId = Number(bseed.rows[0].eid);
+
+      at node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (__tests__/r03-pg/r03Core.integration.test.js:92:17)
+
+  ● R03-A 基座身份与精确白名单 / Vben 登录回归 › Vben PC /api/auth/login、/api/auth/refresh、/api/auth/logout 既有协议在真实 PG 上回归
+
+    error: column u.employee_id does not exist
+
+      90 |   }
+      91 |
+    > 92 |   const bseed = await pool.query('SELECT u.id AS uid, e.id AS eid FROM public.users u JOIN public.employee e ON e.id = u.employee_id LIMIT 1');
+         |                 ^
+      93 |   if (bseed.rows.length) {
+      94 |     baseSeedUserId = Number(bseed.rows[0].uid);
+      95 |     baseSeedEmpId = Number(bseed.rows[0].eid);
+
+      at node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (__tests__/r03-pg/r03Core.integration.test.js:92:17)
+
+  ● R03-A 基座身份与精确白名单 / Vben 登录回归 › 既有 POST /api/mobile/auth/login 手机号+密码协议保持不变
+
+    error: column u.employee_id does not exist
+
+      90 |   }
+      91 |
+    > 92 |   const bseed = await pool.query('SELECT u.id AS uid, e.id AS eid FROM public.users u JOIN public.employee e ON e.id = u.employee_id LIMIT 1');
+         |                 ^
+      93 |   if (bseed.rows.length) {
+      94 |     baseSeedUserId = Number(bseed.rows[0].uid);
+      95 |     baseSeedEmpId = Number(bseed.rows[0].eid);
+
+      at node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (__tests__/r03-pg/r03Core.integration.test.js:92:17)
+
+  ● R03-B 微信 OpenID 绑定、权限、解绑/换绑审计与停用拒绝 › 未绑定 OpenID 只拿 5 分钟 bindTicket，绝不能当业务 token 使用；账号密码绑定成功换标准 JWT + 同事务审计
+
+    error: column u.employee_id does not exist
+
+      90 |   }
+      91 |
+    > 92 |   const bseed = await pool.query('SELECT u.id AS uid, e.id AS eid FROM public.users u JOIN public.employee e ON e.id = u.employee_id LIMIT 1');
+         |                 ^
+      93 |   if (bseed.rows.length) {
+      94 |     baseSeedUserId = Number(bseed.rows[0].uid);
+      95 |     baseSeedEmpId = Number(bseed.rows[0].eid);
+
+      at node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (__tests__/r03-pg/r03Core.integration.test.js:92:17)
+
+  ● R03-B 微信 OpenID 绑定、权限、解绑/换绑审计与停用拒绝 › 唯一性冲突：同账号绑第二个微信 409；同微信绑第二账号 409
+
+    error: column u.employee_id does not exist
+
+      90 |   }
+      91 |
+    > 92 |   const bseed = await pool.query('SELECT u.id AS uid, e.id AS eid FROM public.users u JOIN public.employee e ON e.id = u.employee_id LIMIT 1');
+         |                 ^
+      93 |   if (bseed.rows.length) {
+      94 |     baseSeedUserId = Number(bseed.rows[0].uid);
+      95 |     baseSeedEmpId = Number(bseed.rows[0].eid);
+
+      at node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (__tests__/r03-pg/r03Core.integration.test.js:92:17)
+
+  ● R03-B 微信 OpenID 绑定、权限、解绑/换绑审计与停用拒绝 › 令牌刷新旋转、旧 refresh 重放拒绝、解绑后 access/refresh 立即失效且审计，重绑审计
+
+    error: column u.employee_id does not exist
+
+      90 |   }
+      91 |
+    > 92 |   const bseed = await pool.query('SELECT u.id AS uid, e.id AS eid FROM public.users u JOIN public.employee e ON e.id = u.employee_id LIMIT 1');
+         |                 ^
+      93 |   if (bseed.rows.length) {
+      94 |     baseSeedUserId = Number(bseed.rows[0].uid);
+      95 |     baseSeedEmpId = Number(bseed.rows[0].eid);
+
+      at node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (__tests__/r03-pg/r03Core.integration.test.js:92:17)
+
+  ● R03-B 微信 OpenID 绑定、权限、解绑/换绑审计与停用拒绝 › 权限菜单按后端角色收敛：viewer 不获写权限与提交菜单，普通用户 admin/unbind 403
+
+    error: column u.employee_id does not exist
+
+      90 |   }
+      91 |
+    > 92 |   const bseed = await pool.query('SELECT u.id AS uid, e.id AS eid FROM public.users u JOIN public.employee e ON e.id = u.employee_id LIMIT 1');
+         |                 ^
+      93 |   if (bseed.rows.length) {
+      94 |     baseSeedUserId = Number(bseed.rows[0].uid);
+      95 |     baseSeedEmpId = Number(bseed.rows[0].eid);
+
+      at node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (__tests__/r03-pg/r03Core.integration.test.js:92:17)
+
+  ● R03-B 微信 OpenID 绑定、权限、解绑/换绑审计与停用拒绝 › 停用账号/员工软删/绑定员工快照不一致 fail-closed 拒绝访问与登录
+
+    error: column u.employee_id does not exist
+
+      90 |   }
+      91 |
+    > 92 |   const bseed = await pool.query('SELECT u.id AS uid, e.id AS eid FROM public.users u JOIN public.employee e ON e.id = u.employee_id LIMIT 1');
+         |                 ^
+      93 |   if (bseed.rows.length) {
+      94 |     baseSeedUserId = Number(bseed.rows[0].uid);
+      95 |     baseSeedEmpId = Number(bseed.rows[0].eid);
+
+      at node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (__tests__/r03-pg/r03Core.integration.test.js:92:17)
+
+  ● R03-C 附件 COS Mock、魔数校验、跨用户越权与孤儿清理（真实 PG） › 真实 multipart 上传 JPG/PNG 入私有存储与 biz_attachments staging；拒绝伪造魔数与大小超限
+
+    error: column u.employee_id does not exist
+
+      90 |   }
+      91 |
+    > 92 |   const bseed = await pool.query('SELECT u.id AS uid, e.id AS eid FROM public.users u JOIN public.employee e ON e.id = u.employee_id LIMIT 1');
+         |                 ^
+      93 |   if (bseed.rows.length) {
+      94 |     baseSeedUserId = Number(bseed.rows[0].uid);
+      95 |     baseSeedEmpId = Number(bseed.rows[0].eid);
+
+      at node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (__tests__/r03-pg/r03Core.integration.test.js:92:17)
+
+  ● R03-C 附件 COS Mock、魔数校验、跨用户越权与孤儿清理（真实 PG） › 附件绑定同事务（越权绑定整体回滚业务与 Outbox）+ 跨用户预签名读取越权拦截 + 授权读取签发 ≤600s URL + 孤儿清理
+
+    error: column u.employee_id does not exist
+
+      90 |   }
+      91 |
+    > 92 |   const bseed = await pool.query('SELECT u.id AS uid, e.id AS eid FROM public.users u JOIN public.employee e ON e.id = u.employee_id LIMIT 1');
+         |                 ^
+      93 |   if (bseed.rows.length) {
+      94 |     baseSeedUserId = Number(bseed.rows[0].uid);
+      95 |     baseSeedEmpId = Number(bseed.rows[0].eid);
+
+      at node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (__tests__/r03-pg/r03Core.integration.test.js:92:17)
+
+  ● R03-D Outbox 同事务、并发 SKIP LOCKED、幂等同步、租约中断恢复、退避死信与重放（真实 PG + Mock 飞书） › FOR UPDATE SKIP LOCKED 两个并发事务各自领取互不重叠
+
+    error: column u.employee_id does not exist
+
+      90 |   }
+      91 |
+    > 92 |   const bseed = await pool.query('SELECT u.id AS uid, e.id AS eid FROM public.users u JOIN public.employee e ON e.id = u.employee_id LIMIT 1');
+         |                 ^
+      93 |   if (bseed.rows.length) {
+      94 |     baseSeedUserId = Number(bseed.rows[0].uid);
+      95 |     baseSeedEmpId = Number(bseed.rows[0].eid);
+
+      at node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (__tests__/r03-pg/r03Core.integration.test.js:92:17)
+
+  ● R03-D Outbox 同事务、并发 SKIP LOCKED、幂等同步、租约中断恢复、退避死信与重放（真实 PG + Mock 飞书） › Search-Before-Create fail-closed（search 超时不 create）→ 恢复后创建 + 重复投递幂等短路
+
+    error: column u.employee_id does not exist
+
+      90 |   }
+      91 |
+    > 92 |   const bseed = await pool.query('SELECT u.id AS uid, e.id AS eid FROM public.users u JOIN public.employee e ON e.id = u.employee_id LIMIT 1');
+         |                 ^
+      93 |   if (bseed.rows.length) {
+      94 |     baseSeedUserId = Number(bseed.rows[0].uid);
+      95 |     baseSeedEmpId = Number(bseed.rows[0].eid);
+
+      at node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (__tests__/r03-pg/r03Core.integration.test.js:92:17)
+
+  ● R03-D Outbox 同事务、并发 SKIP LOCKED、幂等同步、租约中断恢复、退避死信与重放（真实 PG + Mock 飞书） › 远端 create 成功但本地落库前进程崩溃 → 重启重跑 Search 找回原 record_id，绝不重复建第二行
+
+    error: column u.employee_id does not exist
+
+      90 |   }
+      91 |
+    > 92 |   const bseed = await pool.query('SELECT u.id AS uid, e.id AS eid FROM public.users u JOIN public.employee e ON e.id = u.employee_id LIMIT 1');
+         |                 ^
+      93 |   if (bseed.rows.length) {
+      94 |     baseSeedUserId = Number(bseed.rows[0].uid);
+      95 |     baseSeedEmpId = Number(bseed.rows[0].eid);
+
+      at node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (__tests__/r03-pg/r03Core.integration.test.js:92:17)
+
+  ● R03-D Outbox 同事务、并发 SKIP LOCKED、幂等同步、租约中断恢复、退避死信与重放（真实 PG + Mock 飞书） › 崩溃租约超时回收（reclaim_count 增加）与双 Worker 并发领取不重复处理
+
+    error: column u.employee_id does not exist
+
+      90 |   }
+      91 |
+    > 92 |   const bseed = await pool.query('SELECT u.id AS uid, e.id AS eid FROM public.users u JOIN public.employee e ON e.id = u.employee_id LIMIT 1');
+         |                 ^
+      93 |   if (bseed.rows.length) {
+      94 |     baseSeedUserId = Number(bseed.rows[0].uid);
+      95 |     baseSeedEmpId = Number(bseed.rows[0].eid);
+
+      at node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (__tests__/r03-pg/r03Core.integration.test.js:92:17)
+
+  ● R03-D Outbox 同事务、并发 SKIP LOCKED、幂等同步、租约中断恢复、退避死信与重放（真实 PG + Mock 飞书） › 指数退避 → 死信 → 非管理员禁止重放（403）→ 管理员重放（写审计）→ 恢复成功；不可重试 4xx 立即死信且飞书失败不回滚业务
+
+    error: column u.employee_id does not exist
+
+      90 |   }
+      91 |
+    > 92 |   const bseed = await pool.query('SELECT u.id AS uid, e.id AS eid FROM public.users u JOIN public.employee e ON e.id = u.employee_id LIMIT 1');
+         |                 ^
+      93 |   if (bseed.rows.length) {
+      94 |     baseSeedUserId = Number(bseed.rows[0].uid);
+      95 |     baseSeedEmpId = Number(bseed.rows[0].eid);
+
+      at node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (__tests__/r03-pg/r03Core.integration.test.js:92:17)
+
+  console.warn
+    [CONFIG] 以下推荐变量未设置，将使用默认值: CORS_ORIGINS
+
+    [0m [90m 72 |[39m   [36mconst[39m missingRecommended [33m=[39m [33mRECOMMENDED_ENV_VARS[39m[33m.[39mfilter(key [33m=>[39m [33m![39mprocess[33m.[39menv[key])[33m;[39m
+     [90m 73 |[39m   [36mif[39m (missingRecommended[33m.[39mlength [33m>[39m [35m0[39m) {
+    [31m[1m>[22m[39m[90m 74 |[39m     console[33m.[39mwarn([32m`[CONFIG] 以下推荐变量未设置，将使用默认值: ${missingRecommended.join(', ')}`[39m)[33m;[39m
+     [90m    |[39m             [31m[1m^[22m[39m
+     [90m 75 |[39m   }
+     [90m 76 |[39m
+     [90m 77 |[39m   [90m// 4. 校验密钥强度[39m[0m
+
+      at warn (utils/validateEnv.js:74:13)
+      at Object.validateEnv (routes/auth.js:19:1)
+      at Object.require (app.js:40:20)
+      at Object.require (__tests__/r03-pg/r03Fix01.integration.test.js:25:17)
+
+  console.error
+    [FATAL] import.js: PYTHON_PATH 环境变量未设置，智能导入功能不可用
+
+    [0m [90m 17 |[39m [36mconst[39m [33mPYTHON_PATH[39m [33m=[39m process[33m.[39menv[33m.[39m[33mPYTHON_PATH[39m[33m;[39m
+     [90m 18 |[39m [36mif[39m ([33m![39m[33mPYTHON_PATH[39m) {
+    [31m[1m>[22m[39m[90m 19 |[39m   console[33m.[39merror([32m'[FATAL] import.js: PYTHON_PATH 环境变量未设置，智能导入功能不可用'[39m)[33m;[39m
+     [90m    |[39m           [31m[1m^[22m[39m
+     [90m 20 |[39m }
+     [90m 21 |[39m [90m// 解析脚本路径[39m
+     [90m 22 |[39m [36mconst[39m [33mPARSER_SCRIPT[39m [33m=[39m path[33m.[39mjoin(__dirname[33m,[39m [32m'..'[39m[33m,[39m [32m'..'[39m[33m,[39m [32m'scripts'[39m[33m,[39m [32m'import_parser.py'[39m)[33m;[39m[0m
+
+      at Object.error (services/importShared.js:19:11)
+      at Object.require (services/importExcelService.js:18:16)
+      at Object.require (controllers/import.js:11:28)
+      at Object.require (routes/import/main.js:22:5)
+      at Object.require (routes/import.js:31:17)
+      at Object.require (app.js:46:22)
+      at Object.require (__tests__/r03-pg/r03Fix01.integration.test.js:25:17)
+
+2026-12-29 09:10:28.964 [32minfo[39m: [frontend] 未托管 dist，根路径回退重定向至 http://localhost:5173 {"service":"safety-dashboard-server","version":"4.1","env":"test"}
+  console.log
+    [FileRecords] 数据库表 file_records 已就绪
+
+      at log (routes/file-records.js:70:13)
+
+  console.log
+    [FIX01 PG IDENTITY] {"database":"test_hse_fix07","user":"postgres","serverAddr":"127.0.0.1/32","version":"PostgreSQL 17.10"}
+
+      at Object.log (__tests__/r03-pg/r03Fix01.integration.test.js:136:11)
+
+  console.log
+    [MaterialPrice] 数据库表 hse_material_price 已就绪
+
+      at log (routes/hse-material-price.js:47:13)
+
+FAIL __tests__/r03-pg/r03Fix01.integration.test.js
+  WP-A 附件授权与静态目录真实 PG 闭环
+    × patrol/hazard 绑定附件跨业务类型互斥、记录存在与软删、乡镇归属校验（含上传者/管理员不可绕过记录不存在） (2 ms)
+    × training_activity 绑定附件记录不存在对 admin 同样拒绝；静态孤儿图普通 JWT 403、归属+业务引用同乡镇放行、insurance 401/410 不变 (2 ms)
+  WP-B 批量上传内存与并发真实 HTTP 集成
+    × 默认限制下合法多文件上传成功；小批次上限下累计超限 413 流式截断且无落盘残留、无路径泄露；文件数超限与非法类型拒绝 (1 ms)
+    × 并发闸口在真实 HTTP 并发下限制 active 不超过上限、队列满返回 429 且结束后槽位归零 (53 ms)
+  WP-C 目标员工 is_deleted 全角色统一拦截真实 PG
+    × 全局角色 admin 与非全局角色提交软删/不存在员工均 404 且业务与 Outbox 零写入；有效员工正常 201 (43 ms)
+  WP-D 幂等键绑定请求内容指纹真实 PG 集成
+    × D3-1 同用户同键同内容幂等返回原记录（含规范化等价：省略 town vs 显式相同 town、附件数组顺序不同）
+    × D3-2~6 同用户同键不同活动类别/月份/乡镇/受训人员/附件集合均返回 409，旧记录与附件绑定不被篡改
+    × D3-7 不同用户使用同一幂等键 409 且不泄露原记录字段
+    × D3-8 真实并发：8 路相同请求（含附件）只产生 1 行业务、1 条 Outbox、1 次非 replay
+    × D3-9 真实并发：8 路同键两两不同内容恰好 1 成功其余全 409；两组同值并发模型仅 1 次非 replay
+    × D3-10 事务中途失败（绑定他人附件失败）整体 ROLLBACK，业务记录与 Outbox 零残留
+
+  ● WP-A 附件授权与静态目录真实 PG 闭环 › patrol/hazard 绑定附件跨业务类型互斥、记录存在与软删、乡镇归属校验（含上传者/管理员不可绕过记录不存在）
+
+    error: column "department" of relation "employee" does not exist
+
+      58 |
+      59 | async function makeEmployee(employeeCode, name, department = '青山镇片区') {
+    > 60 |   const r = await pool.query(
+         |             ^
+      61 |     'INSERT INTO public.employee (employee_code, name, department) VALUES ($1, $2, $3) RETURNING id',
+      62 |     [employeeCode, name, department]
+      63 |   );
+
+      at node_modules/pg-pool/index.js:45:11
+      at makeEmployee (__tests__/r03-pg/r03Fix01.integration.test.js:60:13)
+      at Object.<anonymous> (__tests__/r03-pg/r03Fix01.integration.test.js:202:16)
+
+  ● WP-A 附件授权与静态目录真实 PG 闭环 › training_activity 绑定附件记录不存在对 admin 同样拒绝；静态孤儿图普通 JWT 403、归属+业务引用同乡镇放行、insurance 401/410 不变
+
+    error: column "department" of relation "employee" does not exist
+
+      58 |
+      59 | async function makeEmployee(employeeCode, name, department = '青山镇片区') {
+    > 60 |   const r = await pool.query(
+         |             ^
+      61 |     'INSERT INTO public.employee (employee_code, name, department) VALUES ($1, $2, $3) RETURNING id',
+      62 |     [employeeCode, name, department]
+      63 |   );
+
+      at node_modules/pg-pool/index.js:45:11
+      at makeEmployee (__tests__/r03-pg/r03Fix01.integration.test.js:60:13)
+      at Object.<anonymous> (__tests__/r03-pg/r03Fix01.integration.test.js:266:16)
+
+  ● WP-B 批量上传内存与并发真实 HTTP 集成 › 默认限制下合法多文件上传成功；小批次上限下累计超限 413 流式截断且无落盘残留、无路径泄露；文件数超限与非法类型拒绝
+
+    error: column "department" of relation "employee" does not exist
+
+      58 |
+      59 | async function makeEmployee(employeeCode, name, department = '青山镇片区') {
+    > 60 |   const r = await pool.query(
+         |             ^
+      61 |     'INSERT INTO public.employee (employee_code, name, department) VALUES ($1, $2, $3) RETURNING id',
+      62 |     [employeeCode, name, department]
+      63 |   );
+
+      at node_modules/pg-pool/index.js:45:11
+      at makeEmployee (__tests__/r03-pg/r03Fix01.integration.test.js:60:13)
+      at Object.<anonymous> (__tests__/r03-pg/r03Fix01.integration.test.js:324:16)
+
+  ● WP-B 批量上传内存与并发真实 HTTP 集成 › 并发闸口在真实 HTTP 并发下限制 active 不超过上限、队列满返回 429 且结束后槽位归零
+
+    error: column "department" of relation "employee" does not exist
+
+      58 |
+      59 | async function makeEmployee(employeeCode, name, department = '青山镇片区') {
+    > 60 |   const r = await pool.query(
+         |             ^
+      61 |     'INSERT INTO public.employee (employee_code, name, department) VALUES ($1, $2, $3) RETURNING id',
+      62 |     [employeeCode, name, department]
+      63 |   );
+
+      at node_modules/pg-pool/index.js:45:11
+      at makeEmployee (__tests__/r03-pg/r03Fix01.integration.test.js:60:13)
+      at Object.<anonymous> (__tests__/r03-pg/r03Fix01.integration.test.js:410:16)
+
+  ● WP-C 目标员工 is_deleted 全角色统一拦截真实 PG › 全局角色 admin 与非全局角色提交软删/不存在员工均 404 且业务与 Outbox 零写入；有效员工正常 201
+
+    error: column "department" of relation "employee" does not exist
+
+      58 |
+      59 | async function makeEmployee(employeeCode, name, department = '青山镇片区') {
+    > 60 |   const r = await pool.query(
+         |             ^
+      61 |     'INSERT INTO public.employee (employee_code, name, department) VALUES ($1, $2, $3) RETURNING id',
+      62 |     [employeeCode, name, department]
+      63 |   );
+
+      at node_modules/pg-pool/index.js:45:11
+      at makeEmployee (__tests__/r03-pg/r03Fix01.integration.test.js:60:13)
+      at Object.<anonymous> (__tests__/r03-pg/r03Fix01.integration.test.js:465:18)
+
+  ● WP-D 幂等键绑定请求内容指纹真实 PG 集成 › D3-1 同用户同键同内容幂等返回原记录（含规范化等价：省略 town vs 显式相同 town、附件数组顺序不同）
+
+    error: column "department" of relation "employee" does not exist
+
+      58 |
+      59 | async function makeEmployee(employeeCode, name, department = '青山镇片区') {
+    > 60 |   const r = await pool.query(
+         |             ^
+      61 |     'INSERT INTO public.employee (employee_code, name, department) VALUES ($1, $2, $3) RETURNING id',
+      62 |     [employeeCode, name, department]
+      63 |   );
+
+      at node_modules/pg-pool/index.js:45:11
+      at makeEmployee (__tests__/r03-pg/r03Fix01.integration.test.js:60:13)
+      at Object.<anonymous> (__tests__/r03-pg/r03Fix01.integration.test.js:529:16)
+
+  ● WP-D 幂等键绑定请求内容指纹真实 PG 集成 › D3-2~6 同用户同键不同活动类别/月份/乡镇/受训人员/附件集合均返回 409，旧记录与附件绑定不被篡改
+
+    error: column "department" of relation "employee" does not exist
+
+      58 |
+      59 | async function makeEmployee(employeeCode, name, department = '青山镇片区') {
+    > 60 |   const r = await pool.query(
+         |             ^
+      61 |     'INSERT INTO public.employee (employee_code, name, department) VALUES ($1, $2, $3) RETURNING id',
+      62 |     [employeeCode, name, department]
+      63 |   );
+
+      at node_modules/pg-pool/index.js:45:11
+      at makeEmployee (__tests__/r03-pg/r03Fix01.integration.test.js:60:13)
+      at Object.<anonymous> (__tests__/r03-pg/r03Fix01.integration.test.js:529:16)
+
+  ● WP-D 幂等键绑定请求内容指纹真实 PG 集成 › D3-7 不同用户使用同一幂等键 409 且不泄露原记录字段
+
+    error: column "department" of relation "employee" does not exist
+
+      58 |
+      59 | async function makeEmployee(employeeCode, name, department = '青山镇片区') {
+    > 60 |   const r = await pool.query(
+         |             ^
+      61 |     'INSERT INTO public.employee (employee_code, name, department) VALUES ($1, $2, $3) RETURNING id',
+      62 |     [employeeCode, name, department]
+      63 |   );
+
+      at node_modules/pg-pool/index.js:45:11
+      at makeEmployee (__tests__/r03-pg/r03Fix01.integration.test.js:60:13)
+      at Object.<anonymous> (__tests__/r03-pg/r03Fix01.integration.test.js:529:16)
+
+  ● WP-D 幂等键绑定请求内容指纹真实 PG 集成 › D3-8 真实并发：8 路相同请求（含附件）只产生 1 行业务、1 条 Outbox、1 次非 replay
+
+    error: column "department" of relation "employee" does not exist
+
+      58 |
+      59 | async function makeEmployee(employeeCode, name, department = '青山镇片区') {
+    > 60 |   const r = await pool.query(
+         |             ^
+      61 |     'INSERT INTO public.employee (employee_code, name, department) VALUES ($1, $2, $3) RETURNING id',
+      62 |     [employeeCode, name, department]
+      63 |   );
+
+      at node_modules/pg-pool/index.js:45:11
+      at makeEmployee (__tests__/r03-pg/r03Fix01.integration.test.js:60:13)
+      at Object.<anonymous> (__tests__/r03-pg/r03Fix01.integration.test.js:529:16)
+
+  ● WP-D 幂等键绑定请求内容指纹真实 PG 集成 › D3-9 真实并发：8 路同键两两不同内容恰好 1 成功其余全 409；两组同值并发模型仅 1 次非 replay
+
+    error: column "department" of relation "employee" does not exist
+
+      58 |
+      59 | async function makeEmployee(employeeCode, name, department = '青山镇片区') {
+    > 60 |   const r = await pool.query(
+         |             ^
+      61 |     'INSERT INTO public.employee (employee_code, name, department) VALUES ($1, $2, $3) RETURNING id',
+      62 |     [employeeCode, name, department]
+      63 |   );
+
+      at node_modules/pg-pool/index.js:45:11
+      at makeEmployee (__tests__/r03-pg/r03Fix01.integration.test.js:60:13)
+      at Object.<anonymous> (__tests__/r03-pg/r03Fix01.integration.test.js:529:16)
+
+  ● WP-D 幂等键绑定请求内容指纹真实 PG 集成 › D3-10 事务中途失败（绑定他人附件失败）整体 ROLLBACK，业务记录与 Outbox 零残留
+
+    error: column "department" of relation "employee" does not exist
+
+      58 |
+      59 | async function makeEmployee(employeeCode, name, department = '青山镇片区') {
+    > 60 |   const r = await pool.query(
+         |             ^
+      61 |     'INSERT INTO public.employee (employee_code, name, department) VALUES ($1, $2, $3) RETURNING id',
+      62 |     [employeeCode, name, department]
+      63 |   );
+
+      at node_modules/pg-pool/index.js:45:11
+      at makeEmployee (__tests__/r03-pg/r03Fix01.integration.test.js:60:13)
+      at Object.<anonymous> (__tests__/r03-pg/r03Fix01.integration.test.js:529:16)
+
+  console.warn
+    [CONFIG] 以下推荐变量未设置，将使用默认值: CORS_ORIGINS
+
+    [0m [90m 72 |[39m   [36mconst[39m missingRecommended [33m=[39m [33mRECOMMENDED_ENV_VARS[39m[33m.[39mfilter(key [33m=>[39m [33m![39mprocess[33m.[39menv[key])[33m;[39m
+     [90m 73 |[39m   [36mif[39m (missingRecommended[33m.[39mlength [33m>[39m [35m0[39m) {
+    [31m[1m>[22m[39m[90m 74 |[39m     console[33m.[39mwarn([32m`[CONFIG] 以下推荐变量未设置，将使用默认值: ${missingRecommended.join(', ')}`[39m)[33m;[39m
+     [90m    |[39m             [31m[1m^[22m[39m
+     [90m 75 |[39m   }
+     [90m 76 |[39m
+     [90m 77 |[39m   [90m// 4. 校验密钥强度[39m[0m
+
+      at warn (utils/validateEnv.js:74:13)
+      at Object.validateEnv (routes/auth.js:19:1)
+      at Object.require (app.js:40:20)
+      at Object.require (__tests__/r03-pg/r03Fix02.integration.test.js:27:17)
+
+  console.error
+    [FATAL] import.js: PYTHON_PATH 环境变量未设置，智能导入功能不可用
+
+    [0m [90m 17 |[39m [36mconst[39m [33mPYTHON_PATH[39m [33m=[39m process[33m.[39menv[33m.[39m[33mPYTHON_PATH[39m[33m;[39m
+     [90m 18 |[39m [36mif[39m ([33m![39m[33mPYTHON_PATH[39m) {
+    [31m[1m>[22m[39m[90m 19 |[39m   console[33m.[39merror([32m'[FATAL] import.js: PYTHON_PATH 环境变量未设置，智能导入功能不可用'[39m)[33m;[39m
+     [90m    |[39m           [31m[1m^[22m[39m
+     [90m 20 |[39m }
+     [90m 21 |[39m [90m// 解析脚本路径[39m
+     [90m 22 |[39m [36mconst[39m [33mPARSER_SCRIPT[39m [33m=[39m path[33m.[39mjoin(__dirname[33m,[39m [32m'..'[39m[33m,[39m [32m'..'[39m[33m,[39m [32m'scripts'[39m[33m,[39m [32m'import_parser.py'[39m)[33m;[39m[0m
+
+      at Object.error (services/importShared.js:19:11)
+      at Object.require (services/importExcelService.js:18:16)
+      at Object.require (controllers/import.js:11:28)
+      at Object.require (routes/import/main.js:22:5)
+      at Object.require (routes/import.js:31:17)
+      at Object.require (app.js:46:22)
+      at Object.require (__tests__/r03-pg/r03Fix02.integration.test.js:27:17)
+
+2026-12-29 09:10:30.829 [32minfo[39m: [frontend] 未托管 dist，根路径回退重定向至 http://localhost:5173 {"service":"safety-dashboard-server","version":"4.1","env":"test"}
+  console.log
+    [FileRecords] 数据库表 file_records 已就绪
+
+      at log (routes/file-records.js:70:13)
+
+  console.log
+    [FIX02 PG IDENTITY] {"database":"test_hse_fix07","user":"postgres","version":"PostgreSQL 17.10"}
+
+      at Object.log (__tests__/r03-pg/r03Fix02.integration.test.js:123:11)
+
+  console.error
+    [Files][Audit] sys_operation_log 审计写入失败: column "user_id" of relation "sys_operation_log" does not exist
+
+    [0m [90m 671 |[39m     [36mreturn[39m [36mtrue[39m[33m;[39m
+     [90m 672 |[39m   } [36mcatch[39m (err) {
+    [31m[1m>[22m[39m[90m 673 |[39m     console[33m.[39merror([32m'[Files][Audit] sys_operation_log 审计写入失败:'[39m[33m,[39m err [33m&&[39m err[33m.[39mmessage)[33m;[39m
+     [90m     |[39m             [31m[1m^[22m[39m
+     [90m 674 |[39m     [36mreturn[39m [36mfalse[39m[33m;[39m
+     [90m 675 |[39m   }
+     [90m 676 |[39m }[0m
+
+      at error (middleware/upload.js:673:13)
+      at audit (middleware/uploadStaticAuth.js:356:5)
+      at middleware/uploadStaticAuth.js:527:7
+
+2026-12-29 09:10:31.151 [32mhttp[39m [ceb3d56948b14fc7]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/uploads/images/fix02_st_a_e83447cf.jpg?st=***","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":63,"contentLength":19}
+  console.error
+    [Files][Audit] sys_operation_log 审计写入失败: column "user_id" of relation "sys_operation_log" does not exist
+
+    [0m [90m 671 |[39m     [36mreturn[39m [36mtrue[39m[33m;[39m
+     [90m 672 |[39m   } [36mcatch[39m (err) {
+    [31m[1m>[22m[39m[90m 673 |[39m     console[33m.[39merror([32m'[Files][Audit] sys_operation_log 审计写入失败:'[39m[33m,[39m err [33m&&[39m err[33m.[39mmessage)[33m;[39m
+     [90m     |[39m             [31m[1m^[22m[39m
+     [90m 674 |[39m     [36mreturn[39m [36mfalse[39m[33m;[39m
+     [90m 675 |[39m   }
+     [90m 676 |[39m }[0m
+
+      at error (middleware/upload.js:673:13)
+      at audit (middleware/uploadStaticAuth.js:356:5)
+      at middleware/uploadStaticAuth.js:414:13
+
+2026-12-29 09:10:31.209 [33mwarn[39m [1ad69ea2fab14e76]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/uploads/images/fix02_st_b_e83447cf.jpg?st=***","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":401,"responseTimeMs":53,"contentLength":"71"}
+  console.error
+    [Files][Audit] sys_operation_log 审计写入失败: column "user_id" of relation "sys_operation_log" does not exist
+
+    [0m [90m 671 |[39m     [36mreturn[39m [36mtrue[39m[33m;[39m
+     [90m 672 |[39m   } [36mcatch[39m (err) {
+    [31m[1m>[22m[39m[90m 673 |[39m     console[33m.[39merror([32m'[Files][Audit] sys_operation_log 审计写入失败:'[39m[33m,[39m err [33m&&[39m err[33m.[39mmessage)[33m;[39m
+     [90m     |[39m             [31m[1m^[22m[39m
+     [90m 674 |[39m     [36mreturn[39m [36mfalse[39m[33m;[39m
+     [90m 675 |[39m   }
+     [90m 676 |[39m }[0m
+
+      at error (middleware/upload.js:673:13)
+      at audit (middleware/uploadStaticAuth.js:356:5)
+      at middleware/uploadStaticAuth.js:414:13
+
+2026-12-29 09:10:31.277 [33mwarn[39m [e07337e03d1b4171]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/uploads/hazards/fix02_st_a_e83447cf.jpg?st=***","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":401,"responseTimeMs":62,"contentLength":"71"}
+  console.log
+    [MaterialPrice] 数据库表 hse_material_price 已就绪
+
+      at log (routes/hse-material-price.js:47:13)
+
+  console.error
+    [Files][Audit] sys_operation_log 审计写入失败: column "user_id" of relation "sys_operation_log" does not exist
+
+    [0m [90m 671 |[39m     [36mreturn[39m [36mtrue[39m[33m;[39m
+     [90m 672 |[39m   } [36mcatch[39m (err) {
+    [31m[1m>[22m[39m[90m 673 |[39m     console[33m.[39merror([32m'[Files][Audit] sys_operation_log 审计写入失败:'[39m[33m,[39m err [33m&&[39m err[33m.[39mmessage)[33m;[39m
+     [90m     |[39m             [31m[1m^[22m[39m
+     [90m 674 |[39m     [36mreturn[39m [36mfalse[39m[33m;[39m
+     [90m 675 |[39m   }
+     [90m 676 |[39m }[0m
+
+      at error (middleware/upload.js:673:13)
+      at audit (middleware/uploadStaticAuth.js:356:5)
+      at middleware/uploadStaticAuth.js:414:13
+
+2026-12-29 09:10:31.444 [33mwarn[39m [93f7725cc46348bd]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/uploads/images/fix02_st_a_e83447cf.jpg?st=***","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":401,"responseTimeMs":162,"contentLength":"71"}
+  console.error
+    [Files][Audit] sys_operation_log 审计写入失败: column "user_id" of relation "sys_operation_log" does not exist
+
+    [0m [90m 671 |[39m     [36mreturn[39m [36mtrue[39m[33m;[39m
+     [90m 672 |[39m   } [36mcatch[39m (err) {
+    [31m[1m>[22m[39m[90m 673 |[39m     console[33m.[39merror([32m'[Files][Audit] sys_operation_log 审计写入失败:'[39m[33m,[39m err [33m&&[39m err[33m.[39mmessage)[33m;[39m
+     [90m     |[39m             [31m[1m^[22m[39m
+     [90m 674 |[39m     [36mreturn[39m [36mfalse[39m[33m;[39m
+     [90m 675 |[39m   }
+     [90m 676 |[39m }[0m
+
+      at error (middleware/upload.js:673:13)
+      at audit (middleware/uploadStaticAuth.js:356:5)
+      at middleware/uploadStaticAuth.js:414:13
+
+2026-12-29 09:10:31.458 [33mwarn[39m [0c078f749c6548af]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/uploads/images/fix02_st_b_e83447cf.jpg?st=***","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":401,"responseTimeMs":7,"contentLength":"71"}
+2026-12-29 09:10:31.462 [33mwarn[39m [21e6ae11d0164632]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/uploads/insurance/test.pdf?st=***","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":401,"responseTimeMs":0,"contentLength":"62"}
+FAIL __tests__/r03-pg/r03Fix02.integration.test.js
+  WP-A employee_induction 附件授权真实 PG 集成
+    × PG-A1 本人有效员工允许；员工软删/不存在/乡镇异常对所有身份拒绝；非本人普通员工拒绝且不可伪造 employeeId 参数 (2 ms)
+    × PG-A2 全局审核与非全局审核乡镇边界（真实 PG users.department + employee.department）及真实 PG 查询异常 fail-closed (1 ms)
+    × PG-A3 真实 HTTP /api/mobile/v1/attachments/:id/url（微信绑定 + mobileAuth 守卫 + PG）端到端：本人/admin 200，他人 403，软删目标员工 admin 也 403 (43 ms)
+  WP-B st 静态签名链路真实 fullApp 与 Winston 日志脱敏集成
+    × PG-B1 fullApp 上 st 令牌精确绑定/过期/篡改/路径替换全部按预期工作且日志零明文 st (494 ms)
+
+  ● WP-A employee_induction 附件授权真实 PG 集成 › PG-A1 本人有效员工允许；员工软删/不存在/乡镇异常对所有身份拒绝；非本人普通员工拒绝且不可伪造 employeeId 参数
+
+    error: column "department" of relation "employee" does not exist
+
+      66 |
+      67 | async function makeEmployee(employeeCode, name, department = '青山镇片区') {
+    > 68 |   const r = await pool.query(
+         |             ^
+      69 |     'INSERT INTO public.employee (employee_code, name, department) VALUES ($1, $2, $3) RETURNING id',
+      70 |     [employeeCode, name, department]
+      71 |   );
+
+      at node_modules/pg-pool/index.js:45:11
+      at makeEmployee (__tests__/r03-pg/r03Fix02.integration.test.js:68:13)
+      at Object.<anonymous> (__tests__/r03-pg/r03Fix02.integration.test.js:156:19)
+
+  ● WP-A employee_induction 附件授权真实 PG 集成 › PG-A2 全局审核与非全局审核乡镇边界（真实 PG users.department + employee.department）及真实 PG 查询异常 fail-closed
+
+    error: column "department" of relation "employee" does not exist
+
+      66 |
+      67 | async function makeEmployee(employeeCode, name, department = '青山镇片区') {
+    > 68 |   const r = await pool.query(
+         |             ^
+      69 |     'INSERT INTO public.employee (employee_code, name, department) VALUES ($1, $2, $3) RETURNING id',
+      70 |     [employeeCode, name, department]
+      71 |   );
+
+      at node_modules/pg-pool/index.js:45:11
+      at makeEmployee (__tests__/r03-pg/r03Fix02.integration.test.js:68:13)
+      at Object.<anonymous> (__tests__/r03-pg/r03Fix02.integration.test.js:202:17)
+
+  ● WP-A employee_induction 附件授权真实 PG 集成 › PG-A3 真实 HTTP /api/mobile/v1/attachments/:id/url（微信绑定 + mobileAuth 守卫 + PG）端到端：本人/admin 200，他人 403，软删目标员工 admin 也 403
+
+    error: column "department" of relation "employee" does not exist
+
+      66 |
+      67 | async function makeEmployee(employeeCode, name, department = '青山镇片区') {
+    > 68 |   const r = await pool.query(
+         |             ^
+      69 |     'INSERT INTO public.employee (employee_code, name, department) VALUES ($1, $2, $3) RETURNING id',
+      70 |     [employeeCode, name, department]
+      71 |   );
+
+      at node_modules/pg-pool/index.js:45:11
+      at makeEmployee (__tests__/r03-pg/r03Fix02.integration.test.js:68:13)
+      at Object.<anonymous> (__tests__/r03-pg/r03Fix02.integration.test.js:239:16)
+
+  ● WP-B st 静态签名链路真实 fullApp 与 Winston 日志脱敏集成 › PG-B1 fullApp 上 st 令牌精确绑定/过期/篡改/路径替换全部按预期工作且日志零明文 st
+
+    error: column "department" of relation "employee" does not exist
+
+      66 |
+      67 | async function makeEmployee(employeeCode, name, department = '青山镇片区') {
+    > 68 |   const r = await pool.query(
+         |             ^
+      69 |     'INSERT INTO public.employee (employee_code, name, department) VALUES ($1, $2, $3) RETURNING id',
+      70 |     [employeeCode, name, department]
+      71 |   );
+
+      at node_modules/pg-pool/index.js:45:11
+      at makeEmployee (__tests__/r03-pg/r03Fix02.integration.test.js:68:13)
+      at Object.<anonymous> (__tests__/r03-pg/r03Fix02.integration.test.js:308:20)
+
+  console.warn
+    [CONFIG] 以下推荐变量未设置，将使用默认值: CORS_ORIGINS
+
+    [0m [90m 72 |[39m   [36mconst[39m missingRecommended [33m=[39m [33mRECOMMENDED_ENV_VARS[39m[33m.[39mfilter(key [33m=>[39m [33m![39mprocess[33m.[39menv[key])[33m;[39m
+     [90m 73 |[39m   [36mif[39m (missingRecommended[33m.[39mlength [33m>[39m [35m0[39m) {
+    [31m[1m>[22m[39m[90m 74 |[39m     console[33m.[39mwarn([32m`[CONFIG] 以下推荐变量未设置，将使用默认值: ${missingRecommended.join(', ')}`[39m)[33m;[39m
+     [90m    |[39m             [31m[1m^[22m[39m
+     [90m 75 |[39m   }
+     [90m 76 |[39m
+     [90m 77 |[39m   [90m// 4. 校验密钥强度[39m[0m
+
+      at warn (utils/validateEnv.js:74:13)
+      at Object.validateEnv (routes/auth.js:19:1)
+      at Object.require (__tests__/r03-pg/r04-t0a-logout-revoke.integration.test.js:17:20)
+
+FAIL __tests__/r03-pg/r04-t0a-logout-revoke.integration.test.js
+  R04-T0A 退出登录服务端吊销真实 PG 验证
+    × 退出后旧 accessToken 立即 401、旧 refreshToken 在两条刷新链路均 401，且微信绑定仍为 active、可重新一键登录 (2 ms)
+    × 跨用户 refreshToken 提交到登出接口不会被连带拉黑；旧 PC /auth/refresh 对本人已登出 refreshToken 拒绝 (46 ms)
+
+  ● R04-T0A 退出登录服务端吊销真实 PG 验证 › 退出后旧 accessToken 立即 401、旧 refreshToken 在两条刷新链路均 401，且微信绑定仍为 active、可重新一键登录
+
+    error: column "department" of relation "employee" does not exist
+
+      37 |
+      38 | async function makeEmployee(employeeCode, name, department = '青山镇') {
+    > 39 |   const r = await pool.query(
+         |             ^
+      40 |     'INSERT INTO public.employee (employee_code, name, department) VALUES ($1, $2, $3) RETURNING id',
+      41 |     [employeeCode, name, department]
+      42 |   );
+
+      at node_modules/pg-pool/index.js:45:11
+      at makeEmployee (__tests__/r03-pg/r04-t0a-logout-revoke.integration.test.js:39:13)
+      at Object.<anonymous> (__tests__/r03-pg/r04-t0a-logout-revoke.integration.test.js:108:19)
+
+  ● R04-T0A 退出登录服务端吊销真实 PG 验证 › 跨用户 refreshToken 提交到登出接口不会被连带拉黑；旧 PC /auth/refresh 对本人已登出 refreshToken 拒绝
+
+    error: column "department" of relation "employee" does not exist
+
+      37 |
+      38 | async function makeEmployee(employeeCode, name, department = '青山镇') {
+    > 39 |   const r = await pool.query(
+         |             ^
+      40 |     'INSERT INTO public.employee (employee_code, name, department) VALUES ($1, $2, $3) RETURNING id',
+      41 |     [employeeCode, name, department]
+      42 |   );
+
+      at node_modules/pg-pool/index.js:45:11
+      at makeEmployee (__tests__/r03-pg/r04-t0a-logout-revoke.integration.test.js:39:13)
+      at Object.<anonymous> (__tests__/r03-pg/r04-t0a-logout-revoke.integration.test.js:167:18)
+
+Test Suites: 5 failed, 5 total
+Tests:       46 failed, 46 total
+Snapshots:   0 total
+Time:        20.005 s
+Ran all test suites.

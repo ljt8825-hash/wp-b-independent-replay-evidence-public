@@ -1,0 +1,17 @@
+CREATE TABLE
+COMMENT
+COMMENT
+CREATE TABLE
+COMMENT
+CREATE TABLE
+COMMENT
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+INSERT 0 1
+               status               
+------------------------------------
+ 用户表创建完成，管理员账号已初始化
+(1 row)
+
