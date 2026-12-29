@@ -1,0 +1,61 @@
+PASS __tests__/r03-attachments.unit.test.js
+  attachmentStorage — MockAttachmentStorage
+    √ put/get/delete 语义正确，delete 幂等 (2 ms)
+    √ getSignedUrl 生成带 Expires/Signature 的 URL，不含 secret，TTL 封顶 600 秒且记录到 calls (1 ms)
+    √ failNext 仅让下一次指定方法抛错一次 (22 ms)
+  attachmentStorage — COS XML 签名 / 配置 / 工厂
+    √ signCosAuthorization 固定 nowSec 可复现、40 位 hex、不同 method/key 不同签名、不含 secretKey (1 ms)
+    √ 缺 COS 凭证时构造不崩、首次调用 fail-closed 抛错（不回退 mock、不泄露密钥） (4 ms)
+    √ 对象键拒绝路径穿越（/ 开头、..、反斜杠） (2 ms)
+    √ CosXmlStorage.getSignedUrl 生成正确域名路径与签名参数，不含 SecretKey 且有效期 ≤600s (1 ms)
+    √ CosXmlStorage 通过 https.request 完成 put/get/delete（mock https，零网络） (1 ms)
+    √ CosXmlStorage 非 2xx 响应脱敏拒绝（不泄露 secretKey）
+    √ createStorageFromEnv 驱动选择：生产禁 mock，默认 cos 且惰性校验 (2 ms)
+  validateImageBuffer / buildObjectKey
+    √ 合法 JPG（.jpg/.jpeg）与 PNG 通过并返回规范元数据
+    √ 空文件 / 非 Buffer 拒绝 400 ATTACHMENT_INVALID_TYPE (1 ms)
+    √ 超 5MB 抛 413 ATTACHMENT_TOO_LARGE (1 ms)
+    √ 伪造扩展名（MZ/脚本伪装 .jpg）与三重不一致全部拒绝 (1 ms)
+    √ buildObjectKey 格式规范且不包含用户输入，env 非法拒绝 (9 ms)
+  uploadAttachment — 上传、staging 元数据与补偿删除
+    √ 上传 JPG/PNG 成功进入 staging，object_key 不含原文件名，返回字符串 ID 与 600s 预览签名 URL (2 ms)
+    √ 非法文件（伪造扩展名、魔数不符、超 5MB、空文件、非法槽位）在 storage.put 之前即拒绝 (2 ms)
+    √ DB INSERT 失败 → 补偿 storage.delete 删除对象，原错误上抛并挂 orphanObjectKey (1 ms)
+    √ DB INSERT 失败且补偿删除也失败 → 记录 console.error 但仍抛原 DB 错误并保留 orphanObjectKey
+  bindAttachments / getAttachmentDownloadUrl — 绑定与越权防护
+    √ staging 仅上传者本人可见/可绑定，他人读取与绑定均 403 (2 ms)
+    √ 绑定参数校验：重复 ID / 非法 ID / 非法业务类型 / 不存在附件 / 非法槽位 (1 ms)
+    √ 绑定到 training_activity 成功（仅在传入 client 上 query、不 COMMIT），绑定后按业务关系与权限放行 (33 ms)
+    √ 无效/不存在 ID 与 deleted/orphan 状态返回 400/404 且响应中无 url 字段 (7 ms)
+    √ employee_induction / patrol / hazard 默认可见性收敛与 visibilityChecker 优先级 (2 ms)
+  路由 mobileV1Attachments — POST / 与默认导出安全性
+    √ 模块加载/默认导出 router 不因缺 COS 环境变量崩溃，也不触库
+    √ POST / 上传 JPG/PNG 成功返回 201，multipart 表单 slot 生效 (15 ms)
+    √ POST / 超 5MB 经 multer 或 buffer 校验返回 413 且绝不 put；伪造图片返回 400 且不 put (27 ms)
+    √ POST / 非 ContractError 内部错误返回 500 通用文案，不回传 SQL/堆栈/密钥 (5 ms)
+  cleanupOrphanAttachments — 孤立附件清理
+    √ 仅清理超期 staging（删 COS + 标记 orphan），不动新 staging 与 bound，单行失败继续 (1 ms)
+
+2026-12-29 11:01:12.223 [33mwarn[39m: [fail-closed] crosswalk resolve_via_crosswalk_table not_configured (CROSSWALK_NOT_CONFIGURED) {"service":"safety-dashboard-server","version":"4.1","env":"test","component":"crosswalk","operation":"resolve_via_crosswalk_table","errorCode":"CROSSWALK_NOT_CONFIGURED","outcome":"not_configured","failureCategory":"data_mapping","dedupWindowSec":60,"dedupSuppressed":0,"tableConfigured":false,"source":"service:crosswalk"}
+2026-12-29 11:01:12.241 [33mwarn[39m: [fail-closed] org_mapping resolve_mapping no_approved_active_row (ORG_MAP_NO_APPROVED_ACTIVE_ROW) {"service":"safety-dashboard-server","version":"4.1","env":"test","component":"org_mapping","operation":"resolve_mapping","errorCode":"ORG_MAP_NO_APPROVED_ACTIVE_ROW","outcome":"no_approved_active_row","failureCategory":"data_mapping","dedupWindowSec":60,"dedupSuppressed":0,"tableConfigured":true,"rowCountObserved":0,"source":"service:attachment_acl"}
+2026-12-29 11:01:12.248 [31merror[39m: [fail-closed] org_mapping resolve_mapping query_failed (ORG_MAP_QUERY_FAILED) {"service":"safety-dashboard-server","version":"4.1","env":"test","component":"org_mapping","operation":"resolve_mapping","errorCode":"ORG_MAP_QUERY_FAILED","outcome":"query_failed","failureCategory":"infrastructure","dedupWindowSec":60,"dedupSuppressed":0,"sqlState":"42P01","tableConfigured":true,"source":"service:attachment_acl"}
+2026-12-29 11:01:12.256 [33mwarn[39m: [fail-closed] org_mapping resolve_mapping multiple_active_rows_conflict (ORG_MAP_MULTIPLE_ACTIVE_ROWS) {"service":"safety-dashboard-server","version":"4.1","env":"test","component":"org_mapping","operation":"resolve_mapping","errorCode":"ORG_MAP_MULTIPLE_ACTIVE_ROWS","outcome":"multiple_active_rows_conflict","failureCategory":"data_conflict","dedupWindowSec":60,"dedupSuppressed":0,"tableConfigured":true,"rowCountObserved":2,"source":"service:attachment_acl"}
+PASS __tests__/fix01-attachment-authz.unit.test.js
+  FIX01 WP-A 附件授权闭环（A4-1 ~ A4-10）
+    √ A4-1 合法巡查审核权限+本乡镇归属读 patrol bound 附件允许（含同乡镇隐患审核正向对照） (12 ms)
+    √ A4-2 只有巡查审核权限读取隐患附件拒绝（非上传者与上传者本人、真实角色权限与 JWT 声明注入防护） (14 ms)
+    √ A4-3 只有隐患审核权限读取巡查附件拒绝（含 uploader 本人与 admin 受限权限仍类型隔离） (14 ms)
+    √ A4-4 绑定业务记录不存在拒绝（含 uploader/admin、42P01 undefined_table 与无 code 连接异常 fail-closed） (31 ms)
+    √ A4-5 有正确模块权限但不属于授权乡镇或记录范围拒绝（含归属字段缺失、软删与 department 查询异常） (174 ms)
+    √ A4-6 未识别业务类型一律拒绝（含 __proto__/constructor/大小写/空值，uploader 与 admin 均 403） (41 ms)
+    √ A4-7 staging 本人可预览且不构成跨业务旁路（他人 403、不可绑定、bound 后按业务权限判定） (28 ms)
+    √ A4-8 普通有效 JWT 用户直接访问隐患静态图片不得放行（孤儿/有归属未绑业务/viewer 有归属有引用仍 403） (24 ms)
+    √ A4-9 静态图片未绑定业务记录/查不到归属/业务记录不存在或 42P01 表不存在默认 403 (23 ms)
+    √ A4-10 合法归属与权限、同乡镇非上传审核者、st 能力令牌保留，/uploads/insurance 前置 401/403/410 不回归 (44 ms)
+    √ 补充：employee_induction 与 training_activity 参与者/全局角色边界、townOfDept 口径自检 (15 ms)
+
+Test Suites: 2 passed, 2 total
+Tests:       40 passed, 40 total
+Snapshots:   0 total
+Time:        1.707 s, estimated 2 s
+Ran all test suites matching __tests__/fix01-attachment-authz.unit.test.js|__tests__/r03-attachments.unit.test.js.

@@ -1,0 +1,39 @@
+2026-12-29 10:49:52.728 [33mwarn[39m: [fail-closed] org_mapping resolve_mapping no_approved_active_row (ORG_MAP_NO_APPROVED_ACTIVE_ROW) {"service":"safety-dashboard-server","version":"4.1","env":"test","component":"org_mapping","operation":"resolve_mapping","errorCode":"ORG_MAP_NO_APPROVED_ACTIVE_ROW","outcome":"no_approved_active_row","failureCategory":"data_mapping","dedupWindowSec":60,"dedupSuppressed":0,"tableConfigured":true,"rowCountObserved":0,"source":"service:attachment_acl"}
+2026-12-29 10:49:52.730 [33mwarn[39m: [fail-closed] org_mapping resolve_mapping multiple_active_rows_conflict (ORG_MAP_MULTIPLE_ACTIVE_ROWS) {"service":"safety-dashboard-server","version":"4.1","env":"test","component":"org_mapping","operation":"resolve_mapping","errorCode":"ORG_MAP_MULTIPLE_ACTIVE_ROWS","outcome":"multiple_active_rows_conflict","failureCategory":"data_conflict","dedupWindowSec":60,"dedupSuppressed":0,"tableConfigured":true,"rowCountObserved":2,"source":"service:attachment_acl"}
+2026-12-29 10:49:52.732 [31merror[39m: [fail-closed] org_mapping resolve_user_employee_lookup query_failed (USER_EMPLOYEE_LOOKUP_FAILED) {"service":"safety-dashboard-server","version":"4.1","env":"test","component":"org_mapping","operation":"resolve_user_employee_lookup","errorCode":"USER_EMPLOYEE_LOOKUP_FAILED","outcome":"query_failed","failureCategory":"infrastructure","dedupWindowSec":60,"dedupSuppressed":0,"sqlState":"42P01","source":"service:attachment_acl"}
+2026-12-29 10:49:52.769 [32mhttp[39m [167bb1901946478b]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/uploads/images/a.jpg?st=***","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":6,"contentLength":4}
+2026-12-29 10:49:52.774 [33mwarn[39m [0794e41579f24389]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/uploads/images/b.jpg?st=***","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":401,"responseTimeMs":1,"contentLength":"71"}
+2026-12-29 10:49:52.779 [33mwarn[39m [9418fa9eaabc47b4]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/uploads/hazards/h.jpg?st=***","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":401,"responseTimeMs":1,"contentLength":"71"}
+2026-12-29 10:49:52.783 [33mwarn[39m [b168b0e0b7b1442c]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/uploads/documents/d.pdf?st=***","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":401,"responseTimeMs":0,"contentLength":"71"}
+2026-12-29 10:49:52.808 [33mwarn[39m [3067a375358d4b5f]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/uploads/images/%2e%2e%2fserver%2fapp.js?st=***","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":400,"responseTimeMs":0,"contentLength":"83"}
+2026-12-29 10:49:52.814 [33mwarn[39m [04a6b25ec8214a77]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/uploads/images/a.jpg?st=***","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":401,"responseTimeMs":0,"contentLength":"71"}
+2026-12-29 10:49:52.818 [33mwarn[39m [16d26ed7d8724b8b]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/uploads/images/a.jpg?st=***","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":401,"responseTimeMs":0,"contentLength":"71"}
+2026-12-29 10:49:52.821 [33mwarn[39m [aa22ad0268f94c27]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/uploads/images/a.jpg?st=***","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":401,"responseTimeMs":0,"contentLength":"71"}
+2026-12-29 10:49:52.830 [33mwarn[39m [81b84cafe71a4804]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/uploads/images/a.jpg?st=***","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":401,"responseTimeMs":4,"contentLength":"68"}
+2026-12-29 10:49:52.836 [33mwarn[39m [a5014e6370df4bc2]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/uploads/images/a.jpg?st=***","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":401,"responseTimeMs":0,"contentLength":"56"}
+2026-12-29 10:49:52.838 [33mwarn[39m [889fe26d24544143]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/uploads/insurance/p.pdf?st=***","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":401,"responseTimeMs":0,"contentLength":"39"}
+2026-12-29 10:49:52.841 [33mwarn[39m [c9b5f3cdf210469b]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/uploads/insurance/p.pdf?st=***","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":410,"responseTimeMs":0,"contentLength":"45"}
+PASS __tests__/fix02-induction-and-st.unit.test.js
+  WP-A employee_induction 附件授权闭环（9 类要求场景 + 补充安全边界）
+    √ WP-A-1 本人访问有效员工记录：允许（canViewBoundBusiness=true 且 getAttachmentDownloadUrl 签发 URL） (5 ms)
+    √ WP-A-2 本人对应员工已软删除：拒绝（is_deleted=true 与字符串 t 均拒绝，HTTP 403 契约） (2 ms)
+    √ WP-A-3 员工记录不存在：拒绝（含本人参数伪造 biz_id 不存在）
+    √ WP-A-4 全局审核人员访问有效员工记录：按真实全局审核权限允许（受限 permissions 不含审核码则拒绝） (1 ms)
+    √ WP-A-5 非全局审核人员访问同乡镇员工：按权威映射乡镇一致允许（忽略部门文字/后缀及参数 employeeId 伪造） (1 ms)
+    √ WP-A-6 非全局审核人员访问其他乡镇员工：拒绝 (1 ms)
+    √ WP-A-7 普通员工访问他人记录：拒绝；不可借传入 employeeId 参数或宽泛审核/查看权限越权 (1 ms)
+    √ WP-A-8 权威映射缺失/未审核/冲突拒绝非全局审核；本人与全局审核不依赖部门文字或员工 department 有效性 (7 ms)
+    √ WP-A-9 数据库查询异常 / 权限信息缺失 / 用户停用：一律 fail-closed 拒绝且不抛出 (1 ms)
+    √ 补充边界：非法 biz_type（含原型键）在 WP-A 后仍一律拒绝；uploader 本人绑定后无权限不自动旁路
+  WP-B st 静态签名令牌链路与日志脱敏审计测试
+    √ WP-B-1 有效 st 绑定精确路径可读 200；替换为其他文件、其他业务目录或目录穿越一律拒绝 (73 ms)
+    √ WP-B-2 签名篡改、密钥错误、过期与 TTL 上限 300s 强制校验 fail-closed (12 ms)
+    √ WP-B-3 携带无效 st 或无效 Bearer 不得绕过各自鉴权分支（无回退旁路）；st 不能突破保险前置拦截 (20 ms)
+    √ WP-B-4 sanitizeUrlForLog 纯函数脱敏 st/token 等敏感查询参数且不因畸形编码抛错
+    √ WP-B-5 真实 createRequestLogger + 静态中间件联动：200/401 响应写 Winston 日志时 URL 中的 st 已脱敏 (12 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       15 passed, 15 total
+Snapshots:   0 total
+Time:        1.482 s
+Ran all test suites matching __tests__/fix02-induction-and-st.unit.test.js.

@@ -1,0 +1,12 @@
+  PASS  F-01 培训完成数真实查询：WP-D 的 3 条 seed（wpd- 前缀归 D 线 employee）→ 本线 employee 真实 0
+  PASS  F-02 本线真实写入 1 条 daily_training → 计数变 1（数据真实可读写）
+  PASS  F-03 用户隔离：employee2 的新员工计数仍为 0（互不泄露）
+  PASS  F-04 巡查计数（036 表本轮已真实建表）：B 线 seed 数据按人隔离查询
+  PASS  F-05 三级教育状态：无记录 → NO_RECORD（真实状态）；有快照行 → completion_state 如实返回
+  PASS  F-06 个人档案：users+employee 关联真实返回；未绑定微信 → wechat_bound=false
+  PASS  F-07 NOT_PROVISIONED 诚实降级：hazards 表不在测试库 → 503 错误（绝不显示为 0）
+  PASS  F-08 适配器四态：真实数/真实 0/NOT_CONFIGURED/UNAVAILABLE 与 liveAdapter 聚合对齐
+  PASS  F-09 pendingTodos 口径未定义 → PARTIAL 登记如实（映射表不动、不伪装可用）
+  PASS  F-10 mock 不接入生产：home-impl.js 保持原样（静态断言）
+
+SUMMARY: total=10 pass=10 fail=0

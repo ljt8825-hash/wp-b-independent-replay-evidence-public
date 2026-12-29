@@ -1,0 +1,11 @@
+  PASS  C-01 状态机合法流转 + 审计真实留痕（open→confirmed）
+  PASS  C-02 非法流转拒绝：open→closed 直跳被状态机 409 拒绝，审计零写入
+  PASS  C-03 权限门禁：无 permissionChecker → 403 PERMISSION_RULE_PENDING_C03，审计零写入
+  PASS  C-04 版本冲突：expectedVersion 过期 → 409，不产生留痕
+  PASS  C-05 并发留痕保护：同 hazard 两事务并行写 seq → 后者 UNIQUE 冲突 409（append-only 无覆盖）
+  PASS  C-06 AI 建议隔离：confirmAiSuggestion 走建议表 repository，零调用状态机（结构断言）
+  PASS  C-07 AI 建议确认：建议表状态变更走注入 repository，正式记录 status 不变
+  PASS  C-08 终态保护：closed 记录再流转 → 409，审计零写入
+  PASS  C-09 缺表 fail-closed：审计表缺失场景 → STORAGE_NOT_PROVISIONED(503)（用不存在表直测 queryOne）
+
+SUMMARY: total=9 pass=9 fail=0

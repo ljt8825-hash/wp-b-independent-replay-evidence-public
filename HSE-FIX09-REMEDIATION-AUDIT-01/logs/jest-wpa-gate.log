@@ -1,0 +1,20 @@
+PASS __tests__/db-security-gate.unit.test.js
+  WP-A integration gate fail-closed
+    √ 合法本机隔离实例放行 (2 ms)
+    √ 远程 DB_HOST 拒绝
+    √ 未指定 DB_HOST 拒绝（不得隐式回落） (1 ms)
+    √ 未指定 DB_PORT 拒绝（不得默认回落 5432）
+    √ 5432 非批准测试实例拒绝，即使库名为 test_ 前缀 (1 ms)
+    √ 未批准的其他端口拒绝
+    √ 非 test_ 数据库拒绝（含以 remote host 掩盖）
+    √ 缺少显式授权 / NODE_ENV 非 test 拒绝
+    √ 连接后身份完全一致放行
+    √ 连接后身份不一致全部拒绝：库名/端口/地址/实例目录 (1 ms)
+    √ 数据目录白名单不可通过环境变量覆盖（防止绕过实例身份约束）
+    √ verifyConnectedTestDatabase 只查询身份字段且不在错误信息中泄露密码 (1 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       12 passed, 12 total
+Snapshots:   0 total
+Time:        1.104 s
+Ran all test suites matching __tests__/db-security-gate.unit.test.js.
