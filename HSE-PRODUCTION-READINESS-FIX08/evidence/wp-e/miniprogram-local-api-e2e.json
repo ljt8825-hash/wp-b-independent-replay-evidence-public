@@ -1,0 +1,173 @@
+{
+  "wp": "WP-E",
+  "startedAt": "2026-12-29T02:51:25.971Z",
+  "checks": [
+    {
+      "name": "mp_default_env_local_and_loopback_api_base",
+      "ok": true,
+      "detail": {
+        "env": "local",
+        "productionEnabled": false,
+        "apiBase": "http://127.0.0.1:3000"
+      }
+    },
+    {
+      "name": "mp_wechat_devtools_runtime_develop_matches_local",
+      "ok": true,
+      "detail": {
+        "apiEnv": "local",
+        "runtimeEnv": "develop"
+      }
+    },
+    {
+      "name": "mp_buildApiUrl_only_internal_api_paths_on_local_base",
+      "ok": true,
+      "detail": {
+        "me": "http://127.0.0.1:3000/api/mobile/v1/me",
+        "voidPath": "http://127.0.0.1:3000/api/mobile/v1/activities/1/void"
+      }
+    },
+    {
+      "name": "mp_client_cannot_concatenate_external_urls",
+      "ok": true,
+      "detail": {
+        "absoluteProdUrl": "MP_API_PATH_INVALID",
+        "protocolRelative": "MP_API_PATH_INVALID",
+        "nonApiPath": "MP_API_PATH_INVALID",
+        "pathTraversal": "MP_API_PATH_INVALID"
+      }
+    },
+    {
+      "name": "mp_local_download_url_allows_only_private_rejects_prod_public",
+      "ok": true,
+      "detail": {
+        "localAllowed": true,
+        "prodRejected": "MP_DOWNLOAD_URL_FORBIDDEN",
+        "publicRejected": "MP_DOWNLOAD_URL_FORBIDDEN"
+      }
+    },
+    {
+      "name": "mp_fail_closed_matrix_local_test_unknown_mismatch_missing",
+      "ok": true,
+      "detail": {
+        "localProdHost": "MP_API_PRODUCTION_HOST_FORBIDDEN",
+        "testProdHost": "MP_API_PRODUCTION_HOST_FORBIDDEN",
+        "localProdSubdomain": "MP_API_PRODUCTION_HOST_FORBIDDEN",
+        "localPublicIp": "MP_API_PUBLIC_HOST_FORBIDDEN",
+        "missingBase": "MP_API_BASE_MISSING",
+        "unknownEnv": "MP_API_ENV_UNKNOWN",
+        "runtimeMissing": "MP_API_RUNTIME_ENV_UNKNOWN",
+        "runtimeMismatch": "MP_API_ENV_MISMATCH",
+        "productionDisabled": "MP_API_PRODUCTION_NOT_ENABLED",
+        "productionDevtoolsNotRelease": "MP_API_ENV_MISMATCH",
+        "productionInsecureHttp": "MP_API_PRODUCTION_HTTPS_REQUIRED"
+      }
+    },
+    {
+      "name": "mp_test_and_production_separate_explicit_configs",
+      "ok": true,
+      "detail": {
+        "testBase": "http://127.0.0.1:3100",
+        "prodBase": "https://njbkxxhpt.cn",
+        "productionRequiresExplicitEnabled": true
+      }
+    },
+    {
+      "name": "mp_module_load_fail_closed_when_runtime_unknown_or_mismatch",
+      "ok": true,
+      "detail": {
+        "noRuntime": "MP_API_RUNTIME_ENV_UNKNOWN",
+        "releaseOnLocalBuild": "MP_API_ENV_MISMATCH"
+      }
+    },
+    {
+      "name": "mp_production_host_only_in_config_ts",
+      "ok": true,
+      "detail": {
+        "productionHostFiles": [
+          "utils/config.ts"
+        ]
+      }
+    },
+    {
+      "name": "mp_all_api_entries_unified_env_config",
+      "ok": true,
+      "detail": {
+        "requestUsesBuildApiUrl": true,
+        "refreshUsesBuildApiUrl": true,
+        "uploadLegacyRequestUsesBuildApiUrl": true,
+        "downloadInfoUsesBuildApiUrl": true,
+        "downloadUsesAssertAllowed": true,
+        "clientUploadUsesBuildApiUrl": true,
+        "noDirectWxRequestElsewhere": true
+      }
+    },
+    {
+      "name": "mp_void_entry_scan_informational",
+      "ok": true,
+      "detail": {
+        "hits": [],
+        "entryPresent": false
+      }
+    },
+    {
+      "name": "mp_d_original_baseline_readonly_snapshot",
+      "ok": true,
+      "detail": {
+        "files": 157,
+        "bytes": 1329792,
+        "treeDigestSha256": "4a67da66e08cc002af849b83636eeccf919ba1f89b844dc61cdf1185e6165e8f"
+      }
+    },
+    {
+      "name": "local_express_login_via_mp_local_api_base",
+      "ok": true,
+      "detail": {
+        "localApiBase": "http://127.0.0.1:3000",
+        "mgrLoginStatus": 200,
+        "prodLoginStatus": 200
+      }
+    },
+    {
+      "name": "local_express_v1_me_valid_200_invalid_or_missing_401",
+      "ok": true,
+      "detail": {
+        "valid": 200,
+        "noToken": 401,
+        "invalidToken": 401
+      }
+    },
+    {
+      "name": "legacy_mobile_endpoint_not_used_or_404",
+      "ok": true,
+      "detail": {
+        "legacyUploadStatus": 404,
+        "note": "小程序 client.ts 本地拒绝旧 /api/mobile/*；服务端该旧路径不提供"
+      }
+    }
+  ],
+  "gaps": [
+    {
+      "code": "MP_ACTIVITY_VOID_UI_ENTRY_ABSENT",
+      "severity": "P2_PRODUCT_GAP",
+      "detail": "FIXUP01 仅新增 Express POST /api/mobile/v1/activities/:id/void 与权限校验；当前小程序副本未发现调用该接口的 API 封装或页面入口。本轮未伪造 UI 入口，真实微信端作废入口待产品确认后实现。"
+    }
+  ],
+  "failures": [],
+  "dOriginalReadOnlyBaseline": {
+    "root": "D:\\WeChatProjects\\miniprogram-1",
+    "files": 157,
+    "bytes": 1329792,
+    "treeDigestSha256": "4a67da66e08cc002af849b83636eeccf919ba1f89b844dc61cdf1185e6165e8f"
+  },
+  "expressShutdown": {
+    "exitCode": "terminated_confirmed_process_gone",
+    "processAliveAfterStop": false
+  },
+  "finishedAt": "2026-12-29T02:51:30.531Z",
+  "summary": {
+    "total": 15,
+    "passed": 15,
+    "failed": 0
+  }
+}

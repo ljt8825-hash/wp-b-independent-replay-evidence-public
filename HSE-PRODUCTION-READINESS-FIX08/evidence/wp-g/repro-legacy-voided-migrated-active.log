@@ -1,0 +1,44 @@
+{
+  "batch_id": "fix08-repro-voided",
+  "status": "completed",
+  "last_error": null,
+  "source_sha256": "59bd76fa62257131147bd8b7e531ae670cb6fd3aea0787d5953026eddd684a5d",
+  "total_lines": 1,
+  "processed_lines": 1,
+  "checkpoint_line": 1,
+  "record_status_counts": [
+    {
+      "source": "h5",
+      "entity": "activity",
+      "status": "mapped",
+      "n": 1
+    }
+  ],
+  "failure_code_counts": [],
+  "failure_details": [],
+  "orphans": [],
+  "formal_target": {
+    "mapped_records_total": 1,
+    "by_table": {
+      "training_activity_records": {
+        "mapped_records": 1,
+        "distinct_targets": 1
+      }
+    }
+  },
+  "totals": {
+    "staged": 1,
+    "orphan": 0,
+    "failed": 0
+  },
+  "reconciled": true,
+  "totalLines": 1,
+  "uniqueRecords": 1,
+  "duplicateLines": 0,
+  "formal": true
+}
+        record_no         |         client_request_id         | record_status | sync_revision 
+--------------------------+-----------------------------------+---------------+---------------
+ LEG-56fe61f0170acb13aa61 | legacy:h5:activity:leg-voided-001 | active        |             1
+(1 row)
+

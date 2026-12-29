@@ -1,0 +1,2 @@
+const { createStorageFromEnv } = require('F:/HSE-FIX08-LOCAL-TEST/worktrees/fix08/server/services/attachmentStorage');
+(async()=>{ const s=createStorageFromEnv({NODE_ENV:'development',ATTACHMENT_STORAGE_DRIVER:'mock',COS_BUCKET:'test-private-bucket',COS_MOCK_BASE_URL:'http://127.0.0.1:9000'}); const u=await s.getSignedUrl({bucket:'test-private-bucket',key:'training_activity/fix08/a.jpg',expiresInSeconds:600}); console.log(JSON.stringify({driver:s.provider,requestedBaseUrl:'http://127.0.0.1:9000',actualSignedUrl:u,localMiniprogramAllowed:false})); })();

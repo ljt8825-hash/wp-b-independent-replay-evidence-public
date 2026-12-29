@@ -1,0 +1,40 @@
+# FIX08 Express with unreachable PG port 2026-12-29T02:44:20.727Z
+[FATAL] import.js: PYTHON_PATH 环境变量未设置，智能导入功能不可用
+2026-12-29 10:44:21.888 [32minfo[39m: [frontend] 未托管 dist，根路径回退重定向至 http://localhost:5173 {"service":"safety-dashboard-server","version":"4.1","env":"development"}
+[warning-center] 定时任务已启动: 每日2点预警扫描, 每小时升级检查
+[file-records] 表初始化跳过: connect ECONNREFUSED 127.0.0.1:59999
+[MaterialPrice] 数据库表初始化失败: connect ECONNREFUSED 127.0.0.1:59999
+
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+[DB][严重] PostgreSQL 连接失败，开发环境已进入「内存降级模式」。
+           原因: connect ECONNREFUSED 127.0.0.1:59999
+           影响: isConnected() 返回 false，全部读接口静默返回空数据
+                 （HTTP 200 + 空数组/零值），前端显示「暂无数据」而非报错。
+                 【请勿把「空数据」误判为业务上没有数据！】
+           范围: 仅开发环境。生产环境 isConnected() 恒为 true，
+                 DB 故障会正常抛出错误，不受此降级影响。
+           修复: 确认 PostgreSQL 可用后重启后端。
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+[QueryLogger] 查询日志已启用 (慢查询阈值: 500ms)
+2026-12-29 10:44:21.991 [32minfo[39m: HSE 后端服务启动成功 {"service":"safety-dashboard-server","version":"4.1","env":"development","port":"3081"}
+2026-12-29 10:44:21.991 [32minfo[39m: 服务端口: http://localhost:3081 {"service":"safety-dashboard-server","version":"4.1","env":"development"}
+2026-12-29 10:44:21.991 [32minfo[39m: API文档: http://localhost:3081/api/health {"service":"safety-dashboard-server","version":"4.1","env":"development"}
+2026-12-29 10:44:21.991 [32minfo[39m: 静态文件: http://localhost:3081/ {"service":"safety-dashboard-server","version":"4.1","env":"development"}
+[WebSocket] 服务已启动，路径: /ws
+2026-12-29 10:44:21.992 [32minfo[39m: WebSocket 服务: ws://localhost:3081/ws {"service":"safety-dashboard-server","version":"4.1","env":"development"}
+[health-check] ✅ 定时巡检已启用: 0 2 * * * (Asia/Shanghai)
+[assessment-scheduler] ✅ 定时调度已启用:
+    - 周期创建 30 0 1 * * (Asia/Shanghai)
+    - 每日校验 0 2 * * * (Asia/Shanghai)
+    - 网格校验 0 1 * * * (Asia/Shanghai)
+[wps-pull] SCHEDULER_ENABLED 未显式设为 true，调度器未启动（显式双闸，fail-closed）
+[monthly-ledger-import] ✅ 定时调度已启用: 30 1 1 * * (Asia/Shanghai)
+[training-ledger-auto] ✅ 定时调度已启用: 20 3 1 * * (Asia/Shanghai)
+2026-12-29 10:44:22.102 [32minfo[39m [6d43577c2257499b]: [Auth/Login] 登录流程开始 {"service":"safety-dashboard-server","version":"4.1","env":"development","ip":"::ffff:127.0.0.1","userAgent":"node","db":{"host":"127.0.0.1","port":"59999","user":"postgres","database":"hse_fix08_test","passwordConfigured":true,"passwordMasked":"pos***res"},"username":"fix08_mgr","passwordProvided":true}
+2026-12-29 10:44:22.102 [34mdebug[39m [6d43577c2257499b]: [Auth/Login] 开发环境跳过锁定检查 {"service":"safety-dashboard-server","version":"4.1","env":"development","username":"fix08_mgr"}
+2026-12-29 10:44:22.102 [34mdebug[39m [6d43577c2257499b]: [Auth/Login] 执行 SQL {"service":"safety-dashboard-server","version":"4.1","env":"development","context":"login.findUser","sql":"SELECT id, username, password_hash, real_name, role, department, phone, email, avatar, is_active FROM users WHERE username = $1","params":["fix08_mgr"]}
+[查询错误] 0ms | SELECT id, username, password_hash, real_name, role, department, phone, email, avatar, is_active FROM users WHERE username = $1 | 错误: connect ECONNREFUSED 127.0.0.1:59999
+2026-12-29 10:44:22.104 [31merror[39m [6d43577c2257499b]: [Auth/Login] 登录异常 {"service":"safety-dashboard-server","version":"4.1","env":"development","error":"connect ECONNREFUSED 127.0.0.1:59999","stack":"Error: connect ECONNREFUSED 127.0.0.1:59999\n    at F:\\hse-sprint06\\nm\\node_modules\\pg-pool\\index.js:45:11\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async F:\\HSE-FIX08-LOCAL-TEST\\worktrees\\fix08\\server\\routes\\auth.js:306:24","durationMs":3,"db":{"host":"127.0.0.1","port":"59999","user":"postgres","database":"hse_fix08_test","passwordConfigured":true,"passwordMasked":"pos***res"}}
+2026-12-29 10:44:22.107 [31merror[39m [6d43577c2257499b]: 请求处理失败 {"service":"safety-dashboard-server","version":"4.1","env":"development","method":"POST","url":"/api/auth/login","ip":"::ffff:127.0.0.1","userAgent":"node","statusCode":500,"responseTimeMs":22,"contentLength":"89"}
+2026-12-29 10:44:22.112 [32mhttp[39m [8e1ba1d6364443bc]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"development","method":"GET","url":"/api/health","ip":"::ffff:127.0.0.1","userAgent":"node","statusCode":200,"responseTimeMs":2,"contentLength":"137"}

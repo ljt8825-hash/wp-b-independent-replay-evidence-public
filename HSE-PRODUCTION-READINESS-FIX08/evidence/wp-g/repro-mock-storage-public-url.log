@@ -1,0 +1,1 @@
+{"driver":"mock","requestedBaseUrl":"http://127.0.0.1:9000","actualSignedUrl":"https://mock-cos.local/test-private-bucket/training_activity/fix08/a.jpg?Expires=1798513159&Signature=5b5f9027f8df7c762c6371be8db8bde3dde489f288373c48c99d2853924c962a","localMiniprogramAllowed":false}

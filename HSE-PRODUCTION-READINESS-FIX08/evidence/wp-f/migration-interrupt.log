@@ -1,0 +1,7 @@
+# args: --input F:\HSE-FIX08-LOCAL-TEST\tools\wp-f-synthetic-legacy.jsonl --batch-id fix08-mig-interrupt --formal --fail-after 4
+# exitCode: 1
+--- stdout ---
+
+--- stderr ---
+[SIMULATED_INTERRUPTION] SIMULATED_INTERRUPTION after 4 records
+

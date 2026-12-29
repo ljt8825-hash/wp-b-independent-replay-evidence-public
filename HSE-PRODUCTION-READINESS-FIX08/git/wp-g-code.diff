@@ -1,0 +1,149 @@
+diff --git a/server/__tests__/fix08-wp-g-fixes.unit.test.js b/server/__tests__/fix08-wp-g-fixes.unit.test.js
+new file mode 100644
+index 0000000..41e0cb9
+--- /dev/null
++++ b/server/__tests__/fix08-wp-g-fixes.unit.test.js
+@@ -0,0 +1,70 @@
++'use strict';
++
++/**
++ * FIX08 WP-G 专项回归测试：
++ * 1) MockAttachmentStorage 支持 COS_MOCK_BASE_URL（本机回环地址），不改变默认 mock-cos.local，生产禁 mock；
++ * 2) r04 历史迁移保留作废记录状态（voided / 已作废），未知状态 fail-closed 且不写业务表。
++ */
++const { createStorageFromEnv, MockAttachmentStorage } = require('../services/attachmentStorage');
++const { applyFormalActivity } = require('../scripts/r04-legacy-migration');
++
++describe('FIX08 WP-G attachmentStorage COS_MOCK_BASE_URL', () => {
++  test('mock driver honors explicit COS_MOCK_BASE_URL loopback', async () => {
++    const storage = createStorageFromEnv({
++      NODE_ENV: 'development',
++      ATTACHMENT_STORAGE_DRIVER: 'mock',
++      COS_BUCKET: 'fix08-mock-bucket',
++      COS_MOCK_BASE_URL: 'http://127.0.0.1:9000',
++    });
++    expect(storage).toBeInstanceOf(MockAttachmentStorage);
++    const url = await storage.getSignedUrl({ bucket: 'fix08-mock-bucket', key: 'training_activity/a.jpg', expiresInSeconds: 60 });
++    expect(url.startsWith('http://127.0.0.1:9000/fix08-mock-bucket/training_activity/a.jpg?')).toBe(true);
++  });
++
++  test('mock driver default base URL unchanged and production refuses mock', () => {
++    const storage = createStorageFromEnv({ NODE_ENV: 'test', ATTACHMENT_STORAGE_DRIVER: 'mock' });
++    expect(storage.baseUrl).toBe('https://mock-cos.local');
++    expect(() => createStorageFromEnv({ NODE_ENV: 'production', ATTACHMENT_STORAGE_DRIVER: 'mock' })).toThrow('生产环境默认禁止启用 mock 附件存储驱动');
++  });
++});
++
++describe('FIX08 WP-G legacy migration record_status preservation', () => {
++  function fakeClient(capture) {
++    return {
++      query: jest.fn(async (sql, params) => {
++        if (/FROM public\.employee/.test(sql)) return { rows: [{ id: 11, employee_code: 'E001', name: '测试员工', department: '宁津镇' }] };
++        if (/INSERT INTO public\.training_activity_records/.test(sql)) { capture.insertSql = sql; capture.insertParams = params; return { rows: [{ id: 321 }] }; }
++        if (/UPDATE public\.legacy_migration_records/.test(sql)) return { rows: [] };
++        return { rows: [] };
++      }),
++    };
++  }
++  function item(payload, legacyId = 'legacy-1') {
++    return { source: 'h5', entity: 'activity', legacyId, normalized: { payload } };
++  }
++  const base = { clientRequestId: 'r1', activityKind: 'daily_training', stateCode: 'uploaded', month: '2026-11', town: '宁津镇', employeeCode: 'E001' };
++
++  test.each([['voided'], ['已作废']])('preserves historical voided status %s', async (recordStatus) => {
++    const cap = {};
++    const res = await applyFormalActivity(fakeClient(cap), { batchId: 'b1', v: item({ ...base, recordStatus }), lineNo: 1 });
++    expect(res).toMatchObject({ ok: true, pgId: 321 });
++    expect(cap.insertParams[cap.insertParams.length - 1]).toBe('voided');
++    expect(cap.insertSql).toContain('record_status = EXCLUDED.record_status');
++  });
++
++  test('defaults active and accepts explicit active', async () => {
++    for (const payload of [base, { ...base, recordStatus: 'active' }]) {
++      const cap = {};
++      const res = await applyFormalActivity(fakeClient(cap), { batchId: 'b1', v: item(payload), lineNo: 1 });
++      expect(res.ok).toBe(true);
++      expect(cap.insertParams[cap.insertParams.length - 1]).toBe('active');
++    }
++  });
++
++  test('unknown recordStatus fails closed before any insert', async () => {
++    const cap = {};
++    const res = await applyFormalActivity(fakeClient(cap), { batchId: 'b1', v: item({ ...base, recordStatus: 'archived' }), lineNo: 1 });
++    expect(res).toMatchObject({ ok: false, code: 'INVALID_RECORD_STATUS' });
++    expect(cap.insertSql).toBeUndefined();
++  });
++});
+\ No newline at end of file
+diff --git a/server/scripts/r04-legacy-migration.cjs b/server/scripts/r04-legacy-migration.cjs
+index a0f3b46..6ba21db 100644
+--- a/server/scripts/r04-legacy-migration.cjs
++++ b/server/scripts/r04-legacy-migration.cjs
+@@ -152,6 +152,17 @@ async function applyFormalActivity(client, { batchId, v, lineNo }) {
+     return { ok: false, code: 'EMPLOYEE_MAP_NOT_FOUND', message: `未找到有效员工 employee_code=${p.employeeCode}，禁止按姓名推断` };
+   }
+   const emp = empRes.rows[0];
++  // FIX08 WP-G：历史作废记录（recordStatus/legacyStatus/status = voided/已作废）必须保留为 voided，禁止静默迁移为 active。
++  // 仅接受显式有效/作废值；未知值 fail-closed，避免错误改变历史业务状态。
++  const legacyStatusRaw = p.recordStatus ?? p.record_status ?? p.legacyStatus ?? p.status;
++  const legacyStatus = legacyStatusRaw == null ? '' : String(legacyStatusRaw).trim().toLowerCase();
++  let recordStatus = 'active';
++  if (legacyStatus) {
++    if (['voided', '已作废'].includes(legacyStatus)) recordStatus = 'voided';
++    else if (!['active', 'valid', '有效'].includes(legacyStatus)) {
++      return { ok: false, code: 'INVALID_RECORD_STATUS', message: `不支持的 recordStatus=${legacyStatusRaw}，拒绝迁移以避免改变历史状态` };
++    }
++  }
+   const legacyKey = `${v.source}:${v.entity}:${v.legacyId}`;
+   if (legacyKey.length > 56) {
+     return { ok: false, code: 'LEGACY_KEY_TOO_LONG', message: 'legacy client_request_id 超过 64 字符' };
+@@ -163,7 +174,7 @@ async function applyFormalActivity(client, { batchId, v, lineNo }) {
+        (record_no, batch_no, activity_kind, training_category, state_code, no_reason,
+         submitter_employee_id, submitter_name, submitter_dept, submitter_role_label,
+         town, month, review_status, record_status, client_request_id, remark, migration_batch_id)
+-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,'pending','active',$13,$14,$15)
++     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,'pending',$16,$13,$14,$15)
+      ON CONFLICT (client_request_id) DO UPDATE SET
+        batch_no = EXCLUDED.batch_no,
+        activity_kind = EXCLUDED.activity_kind,
+@@ -175,6 +186,7 @@ async function applyFormalActivity(client, { batchId, v, lineNo }) {
+        submitter_role_label = EXCLUDED.submitter_role_label,
+        town = EXCLUDED.town,
+        month = EXCLUDED.month,
++       record_status = EXCLUDED.record_status,
+        remark = EXCLUDED.remark,
+        migration_batch_id = EXCLUDED.migration_batch_id,
+        updated_at = now()
+@@ -184,7 +196,7 @@ async function applyFormalActivity(client, { batchId, v, lineNo }) {
+       String(p.stateCode), p.stateCode === 'not_held' ? String(p.noReason).slice(0, 100) : null,
+       emp.id, emp.name, emp.department || 'legacy-import', p.roleLabel || null,
+       String(p.town), String(p.month), clientRequestId,
+-      p.remark ? String(p.remark).slice(0, 200) : `migrated from ${legacyKey}`, batchId,
++      p.remark ? String(p.remark).slice(0, 200) : `migrated from ${legacyKey}`, batchId, recordStatus,
+     ]
+   );
+   const pgId = Number(inserted.rows[0].id);
+@@ -580,4 +592,4 @@ async function main() {
+ if (require.main === module) {
+   main().catch((err) => { console.error(err.code ? `[${err.code}] ${err.message}` : (err.message || err)); process.exit(1); });
+ }
+-module.exports = { normalizeRecord, parseJsonl, runMigration, buildReconcile, buildExpected, assertSafeDb };
+\ No newline at end of file
++module.exports = { normalizeRecord, parseJsonl, runMigration, buildReconcile, buildExpected, assertSafeDb, applyFormalActivity };
+\ No newline at end of file
+diff --git a/server/services/attachmentStorage.js b/server/services/attachmentStorage.js
+index 6a95827..3d20f7a 100644
+--- a/server/services/attachmentStorage.js
++++ b/server/services/attachmentStorage.js
+@@ -368,7 +368,10 @@ function createStorageFromEnv(env = process.env) {
+     if (source.NODE_ENV === 'production' && source.ALLOW_MOCK_STORAGE_IN_PROD !== 'true') {
+       throw new Error('生产环境默认禁止启用 mock 附件存储驱动');
+     }
+-    return new MockAttachmentStorage({ bucket: source.COS_BUCKET || 'test-private-bucket' });
++    return new MockAttachmentStorage({
++      bucket: source.COS_BUCKET || 'test-private-bucket',
++      ...(source.COS_MOCK_BASE_URL ? { baseUrl: source.COS_MOCK_BASE_URL } : {}),
++    });
+   }
+   if (driver === 'cos') {
+     return new CosXmlStorage({ env: source });

@@ -1,0 +1,173 @@
+# args: --input F:\HSE-FIX08-LOCAL-TEST\tools\wp-f-synthetic-legacy.jsonl --batch-id fix08-mig-full --formal
+# exitCode: 0
+--- stdout ---
+{
+  "batch_id": "fix08-mig-full",
+  "status": "completed_with_errors",
+  "last_error": null,
+  "source_sha256": "a890b538cd2040452182db6c839a92b0f3e1a53ad0a412b1d352c136a9ef5297",
+  "total_lines": 16,
+  "processed_lines": 16,
+  "checkpoint_line": 16,
+  "record_status_counts": [
+    {
+      "source": "feishu",
+      "entity": "activity",
+      "status": "mapped",
+      "n": 1
+    },
+    {
+      "source": "h5",
+      "entity": "activity",
+      "status": "mapped",
+      "n": 3
+    },
+    {
+      "source": "h5",
+      "entity": "activity",
+      "status": "staged",
+      "n": 2
+    },
+    {
+      "source": "h5",
+      "entity": "attachment",
+      "status": "mapped",
+      "n": 2
+    },
+    {
+      "source": "h5",
+      "entity": "attachment",
+      "status": "orphan",
+      "n": 1
+    },
+    {
+      "source": "h5",
+      "entity": "attachment",
+      "status": "staged",
+      "n": 1
+    }
+  ],
+  "failure_code_counts": [
+    {
+      "error_code": "ATTACHMENT_UPLOADER_REQUIRED",
+      "n": 1
+    },
+    {
+      "error_code": "EMPLOYEE_MAP_NOT_FOUND",
+      "n": 1
+    },
+    {
+      "error_code": "INVALID_ATTACHMENT_SIZE",
+      "n": 1
+    },
+    {
+      "error_code": "INVALID_JSON",
+      "n": 1
+    },
+    {
+      "error_code": "INVALID_MONTH",
+      "n": 1
+    },
+    {
+      "error_code": "INVALID_RECORD_STATUS",
+      "n": 1
+    },
+    {
+      "error_code": "MISSING_LEGACY_ID",
+      "n": 1
+    },
+    {
+      "error_code": "MISSING_REQUIRED_FIELD",
+      "n": 1
+    }
+  ],
+  "failure_details": [
+    {
+      "line_no": 4,
+      "entity": "activity",
+      "legacy_id": null,
+      "error_code": "MISSING_LEGACY_ID",
+      "error_message": "缺少 legacyId"
+    },
+    {
+      "line_no": 5,
+      "entity": null,
+      "legacy_id": null,
+      "error_code": "INVALID_JSON",
+      "error_message": "Expected property name or '}' in JSON at position 1 (line 1 column 2)"
+    },
+    {
+      "line_no": 6,
+      "entity": "activity",
+      "legacy_id": "f08-leg-act-missing-field",
+      "error_code": "MISSING_REQUIRED_FIELD",
+      "error_message": "缺少必填字段: town"
+    },
+    {
+      "line_no": 7,
+      "entity": "activity",
+      "legacy_id": "f08-leg-act-noemp",
+      "error_code": "EMPLOYEE_MAP_NOT_FOUND",
+      "error_message": "未找到有效员工 employee_code=NO_SUCH_EMP，禁止按姓名推断"
+    },
+    {
+      "line_no": 8,
+      "entity": "activity",
+      "legacy_id": "f08-leg-act-badmonth",
+      "error_code": "INVALID_MONTH",
+      "error_message": "month 必须为 YYYY-MM"
+    },
+    {
+      "line_no": 11,
+      "entity": "activity",
+      "legacy_id": "f08-leg-act-badstatus",
+      "error_code": "INVALID_RECORD_STATUS",
+      "error_message": "不支持的 recordStatus=archived，拒绝迁移以避免改变历史状态"
+    },
+    {
+      "line_no": 14,
+      "entity": "attachment",
+      "legacy_id": "f08-leg-att-badsize",
+      "error_code": "INVALID_ATTACHMENT_SIZE",
+      "error_message": "sizeBytes 必须 > 0"
+    },
+    {
+      "line_no": 15,
+      "entity": "attachment",
+      "legacy_id": "f08-leg-att-nouploader",
+      "error_code": "ATTACHMENT_UPLOADER_REQUIRED",
+      "error_message": "正式附件必须提供 uploaderUsername 精确映射 users.id，禁止猜测"
+    }
+  ],
+  "orphans": [
+    {
+      "source": "h5",
+      "entity": "attachment",
+      "legacy_id": "f08-leg-att-orphan",
+      "legacy_parent_id": "f08-leg-act-missing-parent"
+    }
+  ],
+  "formal_target": {
+    "mapped_records_total": 6,
+    "by_table": {
+      "biz_attachments": {
+        "mapped_records": 2,
+        "distinct_targets": 2
+      },
+      "training_activity_records": {
+        "mapped_records": 4,
+        "distinct_targets": 4
+      }
+    }
+  },
+  "totals": {
+    "staged": 9,
+    "orphan": 1,
+    "failed": 8
+  },
+  "reconciled": true,
+  "alreadyCompleted": true
+}
+
+--- stderr ---
+

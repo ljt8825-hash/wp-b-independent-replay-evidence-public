@@ -1,0 +1,25 @@
+PASS c1_pg_business_and_outbox_same_tx {"activityId":1,"outboxId":"1","status":"pending"}
+PASS c2_business_tx_failure_rolls_back_outbox {"errorStatus":404,"errorCode":"ATTACHMENT_NOT_FOUND","outboxBefore":1,"outboxAfter":1}
+PASS c3_feishu_unavailable_business_saved_and_outbox_retry_wait {"activityId":3,"outboxStatus":"retry_wait","attempts":1,"businessPreserved":"active"}
+PASS c3b_consecutive_failures_500_timeout_then_retry_wait {"status":"retry_wait","attempts":2,"error":"[ETIMEDOUT] mock feishu request timeout"}
+PASS c4_worker_recovery_after_failures_sync_done {"workerSummary":{"claimed":1,"done":1,"retry_wait":0,"dead":0,"skipped_duplicate":0,"lease_lost":0,"manual_review":0,"released":0,"results":[{"id":"2","result":"done","status":"done"}]},"outboxStatus":"done","attempts":3,"mapStatus":"synced","feishuRecordId":"mockrec_0001"}
+PASS c5_idempotent_consumption_done_event_not_reprocessed {"claimed":0,"createCallsBefore":1,"createCallsAfter":1}
+PASS c6_duplicate_event_recognized_search_before_create_updates_not_creates {"summary":{"claimed":1,"done":1},"createCalls":1,"updateCalls":1,"sameFeishuRecordId":true}
+PASS c7_invalid_search_shape_retry_wait_no_blind_create {"status":"retry_wait","attempts":1,"error":"[INVALID_SEARCH_RESPONSE] 飞书 search 返回结构异常（缺少 items 数组），拒绝盲目 create","createCalls":1}
+PASS c7_max_attempts_dead_deadletter_audit_and_reason {"status":"dead","attempts":3,"lastError":"超过最大自动尝试次数(3)：mock feishu http 500","processedAt":"2026-12-29T02:46:36.541Z","deadAuditCount":1}
+PASS c7_duplicate_remote_rows_manual_review_no_create {"summary":{"manual_review":1,"done":0},"outboxStatus":"done","mapStatus":"manual_review","createCalls":1}
+PASS c8_reconciliation_detects_display_copy_mismatch_pg_unchanged {"pgRecordNo":"TR20261229-0002","mockDisplayRecordNo":"TAMPERED-DISPLAY-COPY","mismatchDetected":true,"pgUnchanged":true,"reconciliationRow":{"pg_id":"3","ob_rev":"1","map_rev":"1","sync_status":"synced","feishu_record_id":"mockrec_0001"}}
+PASS c8_no_feishu_to_pg_reverse_write_path_in_sync_chain {"scannedFiles":["workers/feishuOutboxWorker.js","services/feishuSyncClient.js","services/syncOutboxService.js"],"reverseWriteHits":[]}
+PASS d1_unauthenticated_void_401 {"status":401}
+PASS d2_no_permission_void_403 {"status":403,"errorCode":"FORBIDDEN"}
+PASS d3_not_found_void_404 {"status":404,"errorCode":"ACTIVITY_NOT_FOUND"}
+PASS d3b_invalid_activity_id_400 {"status":400,"errorCode":"INVALID_ACTIVITY_ID"}
+PASS d4_normal_void_200_status_voided_sync_revision_plus1 {"status":200,"beforeRevision":"1","afterRevision":"2","recordStatus":"voided"}
+PASS d5_void_business_and_outbox_void_same_tx_with_reason {"outboxId":"8","eventType":"void","syncRevision":"2","payload":{"bizUuid":"e609c92c-7e50-4fe6-a90b-f4e50d058ca1","recordNo":"TR20261229-0007","voidReason":"FIX08真实PG作废测试","activityKind":"daily_training","recordStatus":"voided","syncRevision":2,"aggregateType":"activity"},"voidOutboxCount":1}
+PASS d6_repeat_void_409_no_duplicate_event_no_revision_change {"status":409,"errorCode":"ACTIVITY_ALREADY_VOIDED","voidOutboxCount":1,"revision":"2"}
+PASS d7_concurrent_void_only_one_wins_single_outbox {"statuses":[200,409],"voidOutboxCount":1,"syncRevision":"2"}
+PASS d8_for_update_row_lock_blocks_second_tx_until_commit {"blockedWhileExternalTxHeldRowLock":true,"statusAfterRelease":200}
+PASS d9_outbox_insert_failure_rolls_back_void_tx {"status":500,"errorCode":"ACTIVITY_VOID_FAILED","recordStatus":"active","syncRevision":"1","voidOutboxCount":0}
+PASS d9b_after_outbox_failure_recovered_void_succeeds {"status":200,"outboxId":"15"}
+SUMMARY_C {"total":12,"passed":12,"failed":0}
+SUMMARY_D {"total":11,"passed":11,"failed":0}

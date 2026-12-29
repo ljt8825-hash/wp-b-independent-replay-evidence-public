@@ -1,0 +1,127 @@
+{
+  "wp": "WP-D",
+  "startedAt": "2026-12-29T02:46:35.039Z",
+  "db": "hse_fix08_test",
+  "checks": [
+    {
+      "name": "d1_unauthenticated_void_401",
+      "ok": true,
+      "detail": {
+        "status": 401
+      }
+    },
+    {
+      "name": "d2_no_permission_void_403",
+      "ok": true,
+      "detail": {
+        "status": 403,
+        "errorCode": "FORBIDDEN"
+      }
+    },
+    {
+      "name": "d3_not_found_void_404",
+      "ok": true,
+      "detail": {
+        "status": 404,
+        "errorCode": "ACTIVITY_NOT_FOUND"
+      }
+    },
+    {
+      "name": "d3b_invalid_activity_id_400",
+      "ok": true,
+      "detail": {
+        "status": 400,
+        "errorCode": "INVALID_ACTIVITY_ID"
+      }
+    },
+    {
+      "name": "d4_normal_void_200_status_voided_sync_revision_plus1",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "beforeRevision": "1",
+        "afterRevision": "2",
+        "recordStatus": "voided"
+      }
+    },
+    {
+      "name": "d5_void_business_and_outbox_void_same_tx_with_reason",
+      "ok": true,
+      "detail": {
+        "outboxId": "8",
+        "eventType": "void",
+        "syncRevision": "2",
+        "payload": {
+          "bizUuid": "e609c92c-7e50-4fe6-a90b-f4e50d058ca1",
+          "recordNo": "TR20261229-0007",
+          "voidReason": "FIX08真实PG作废测试",
+          "activityKind": "daily_training",
+          "recordStatus": "voided",
+          "syncRevision": 2,
+          "aggregateType": "activity"
+        },
+        "voidOutboxCount": 1
+      }
+    },
+    {
+      "name": "d6_repeat_void_409_no_duplicate_event_no_revision_change",
+      "ok": true,
+      "detail": {
+        "status": 409,
+        "errorCode": "ACTIVITY_ALREADY_VOIDED",
+        "voidOutboxCount": 1,
+        "revision": "2"
+      }
+    },
+    {
+      "name": "d7_concurrent_void_only_one_wins_single_outbox",
+      "ok": true,
+      "detail": {
+        "statuses": [
+          200,
+          409
+        ],
+        "voidOutboxCount": 1,
+        "syncRevision": "2"
+      }
+    },
+    {
+      "name": "d8_for_update_row_lock_blocks_second_tx_until_commit",
+      "ok": true,
+      "detail": {
+        "blockedWhileExternalTxHeldRowLock": true,
+        "statusAfterRelease": 200
+      }
+    },
+    {
+      "name": "d9_outbox_insert_failure_rolls_back_void_tx",
+      "ok": true,
+      "detail": {
+        "status": 500,
+        "errorCode": "ACTIVITY_VOID_FAILED",
+        "recordStatus": "active",
+        "syncRevision": "1",
+        "voidOutboxCount": 0
+      }
+    },
+    {
+      "name": "d9b_after_outbox_failure_recovered_void_succeeds",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "outboxId": "15"
+      }
+    }
+  ],
+  "failures": [],
+  "expressShutdown": {
+    "exitCode": "terminated_confirmed_process_gone",
+    "processAliveAfterStop": false
+  },
+  "finishedAt": "2026-12-29T02:46:39.456Z",
+  "summary": {
+    "total": 11,
+    "passed": 11,
+    "failed": 0
+  }
+}

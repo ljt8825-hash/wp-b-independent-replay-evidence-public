@@ -1,0 +1,165 @@
+{
+  "wp": "WP-C",
+  "startedAt": "2026-12-29T02:46:35.039Z",
+  "db": "hse_fix08_test",
+  "feishuMode": "LOCAL_MOCK_ONLY",
+  "checks": [
+    {
+      "name": "c1_pg_business_and_outbox_same_tx",
+      "ok": true,
+      "detail": {
+        "activityId": 1,
+        "outboxId": "1",
+        "status": "pending"
+      }
+    },
+    {
+      "name": "c2_business_tx_failure_rolls_back_outbox",
+      "ok": true,
+      "detail": {
+        "errorStatus": 404,
+        "errorCode": "ATTACHMENT_NOT_FOUND",
+        "outboxBefore": 1,
+        "outboxAfter": 1
+      }
+    },
+    {
+      "name": "c3_feishu_unavailable_business_saved_and_outbox_retry_wait",
+      "ok": true,
+      "detail": {
+        "activityId": 3,
+        "outboxStatus": "retry_wait",
+        "attempts": 1,
+        "businessPreserved": "active"
+      }
+    },
+    {
+      "name": "c3b_consecutive_failures_500_timeout_then_retry_wait",
+      "ok": true,
+      "detail": {
+        "status": "retry_wait",
+        "attempts": 2,
+        "error": "[ETIMEDOUT] mock feishu request timeout"
+      }
+    },
+    {
+      "name": "c4_worker_recovery_after_failures_sync_done",
+      "ok": true,
+      "detail": {
+        "workerSummary": {
+          "claimed": 1,
+          "done": 1,
+          "retry_wait": 0,
+          "dead": 0,
+          "skipped_duplicate": 0,
+          "lease_lost": 0,
+          "manual_review": 0,
+          "released": 0,
+          "results": [
+            {
+              "id": "2",
+              "result": "done",
+              "status": "done"
+            }
+          ]
+        },
+        "outboxStatus": "done",
+        "attempts": 3,
+        "mapStatus": "synced",
+        "feishuRecordId": "mockrec_0001"
+      }
+    },
+    {
+      "name": "c5_idempotent_consumption_done_event_not_reprocessed",
+      "ok": true,
+      "detail": {
+        "claimed": 0,
+        "createCallsBefore": 1,
+        "createCallsAfter": 1
+      }
+    },
+    {
+      "name": "c6_duplicate_event_recognized_search_before_create_updates_not_creates",
+      "ok": true,
+      "detail": {
+        "summary": {
+          "claimed": 1,
+          "done": 1
+        },
+        "createCalls": 1,
+        "updateCalls": 1,
+        "sameFeishuRecordId": true
+      }
+    },
+    {
+      "name": "c7_invalid_search_shape_retry_wait_no_blind_create",
+      "ok": true,
+      "detail": {
+        "status": "retry_wait",
+        "attempts": 1,
+        "error": "[INVALID_SEARCH_RESPONSE] 飞书 search 返回结构异常（缺少 items 数组），拒绝盲目 create",
+        "createCalls": 1
+      }
+    },
+    {
+      "name": "c7_max_attempts_dead_deadletter_audit_and_reason",
+      "ok": true,
+      "detail": {
+        "status": "dead",
+        "attempts": 3,
+        "lastError": "超过最大自动尝试次数(3)：mock feishu http 500",
+        "processedAt": "2026-12-29T02:46:36.541Z",
+        "deadAuditCount": 1
+      }
+    },
+    {
+      "name": "c7_duplicate_remote_rows_manual_review_no_create",
+      "ok": true,
+      "detail": {
+        "summary": {
+          "manual_review": 1,
+          "done": 0
+        },
+        "outboxStatus": "done",
+        "mapStatus": "manual_review",
+        "createCalls": 1
+      }
+    },
+    {
+      "name": "c8_reconciliation_detects_display_copy_mismatch_pg_unchanged",
+      "ok": true,
+      "detail": {
+        "pgRecordNo": "TR20261229-0002",
+        "mockDisplayRecordNo": "TAMPERED-DISPLAY-COPY",
+        "mismatchDetected": true,
+        "pgUnchanged": true,
+        "reconciliationRow": {
+          "pg_id": "3",
+          "ob_rev": "1",
+          "map_rev": "1",
+          "sync_status": "synced",
+          "feishu_record_id": "mockrec_0001"
+        }
+      }
+    },
+    {
+      "name": "c8_no_feishu_to_pg_reverse_write_path_in_sync_chain",
+      "ok": true,
+      "detail": {
+        "scannedFiles": [
+          "workers/feishuOutboxWorker.js",
+          "services/feishuSyncClient.js",
+          "services/syncOutboxService.js"
+        ],
+        "reverseWriteHits": []
+      }
+    }
+  ],
+  "failures": [],
+  "finishedAt": "2026-12-29T02:46:39.455Z",
+  "summary": {
+    "total": 12,
+    "passed": 12,
+    "failed": 0
+  }
+}

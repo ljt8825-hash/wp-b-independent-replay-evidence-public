@@ -1,0 +1,24 @@
+PASS connected_to_isolated_test_db {"db":"hse_fix08_test","serverVersion":"17.10"}
+PASS express_health_200 {"status":200,"statusField":"ok","databaseExposedAnonymously":false}
+PASS login_hse_manager_200 {"status":200,"role":"hse_manager"}
+PASS login_production_200 {"status":200}
+PASS login_other_users_200 {"nobind":200,"noemp":200}
+PASS mobile_me_no_token_401 {"status":401}
+PASS mobile_me_invalid_token_401 {"status":401}
+PASS mobile_me_expired_token_401 {"status":401}
+PASS wechat_unbound_rejected_401 {"status":401,"errorCode":"WECHAT_BINDING_REQUIRED"}
+PASS user_without_employee_rejected_403 {"status":403,"errorCode":"EMPLOYEE_NOT_BOUND"}
+PASS mobile_me_bound_hse_manager_200 {"status":200}
+PASS mobile_menus_200 {"status":200}
+PASS activity_create_201_pg_business_row {"status":201,"id":"1","recordStatus":"active","syncRevision":"1"}
+PASS activity_create_outbox_same_tx {"outboxCount":1,"eventType":"upsert","status":"pending"}
+PASS activity_idempotent_replay_same_id {"status":201,"idempotentReplay":true,"rows":1,"outboxRows":1}
+PASS rbac_production_submit_forbidden_403 {"status":403,"errorCode":"FORBIDDEN"}
+PASS rbac_production_void_forbidden_403 {"status":403,"errorCode":"FORBIDDEN"}
+PASS transaction_rollback_bad_attachment_no_business_row {"status":404,"errorCode":"ATTACHMENT_NOT_FOUND","rowsLeft":0,"outboxRowsLeft":0}
+PASS concurrent_same_idempotency_key_single_row_outbox {"statuses":[201,201],"ids":["3","3"],"rows":1,"outboxRows":1}
+PASS concurrent_distinct_keys_no_duplicate_record_no {"statuses":[201,201],"rows":2,"distinctRecordNo":2}
+PASS forged_submitter_identity_rejected_403 {"status":403,"errorCode":"FORGED_SUBMITTER_IDENTITY"}
+PASS express_started_and_closed {"exitCode":"terminated_confirmed_port_process_gone"}
+PASS db_down_login_fails_safely_no_sensitive_leak {"status":500,"healthStatus":200,"sensitiveLeak":false,"message":"登录失败，服务器内部错误"}
+SUMMARY {"total":23,"passed":23,"failed":0}

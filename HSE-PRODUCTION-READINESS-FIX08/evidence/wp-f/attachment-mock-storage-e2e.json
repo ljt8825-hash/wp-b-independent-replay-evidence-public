@@ -1,0 +1,108 @@
+{
+  "wp": "WP-F-attachments",
+  "startedAt": "2026-12-29T02:51:25.972Z",
+  "storageMode": "LOCAL_MOCK_OBJECT_STORAGE_HTTP_127_0_0_1_9000",
+  "checks": [
+    {
+      "name": "attachment_upload_201_metadata_persisted_in_pg",
+      "ok": true,
+      "detail": {
+        "status": 201,
+        "attachmentId": "1",
+        "rowStatus": "staging",
+        "sha256Match": true,
+        "sizeBytes": "518",
+        "bucket": "fix08-mock-private-bucket"
+      }
+    },
+    {
+      "name": "attachment_upload_uses_mock_driver_loopback_url_private",
+      "ok": true,
+      "detail": {
+        "previewUrlHost": "127.0.0.1:9000"
+      }
+    },
+    {
+      "name": "attachment_duplicate_upload_creates_distinct_objects_no_conflict",
+      "ok": true,
+      "detail": {
+        "firstId": "1",
+        "secondId": "2",
+        "distinctObjectKeys": true,
+        "sameSha256": true
+      }
+    },
+    {
+      "name": "attachment_invalid_corrupt_image_rejected_400_no_pg_row",
+      "ok": true,
+      "detail": {
+        "status": 400,
+        "errorCode": "ATTACHMENT_INVALID_TYPE"
+      }
+    },
+    {
+      "name": "attachment_staging_unauthorized_download_rejected_401_403",
+      "ok": true,
+      "detail": {
+        "prodOtherUploaderStatus": 403,
+        "noTokenStatus": 401,
+        "ownerStatus": 200
+      }
+    },
+    {
+      "name": "attachment_download_signed_url_loopback_valid_and_bytes_match",
+      "ok": true,
+      "detail": {
+        "urlHost": "127.0.0.1:9000",
+        "httpStatus": 200,
+        "bytesMatch": true
+      }
+    },
+    {
+      "name": "attachment_bound_to_activity_record_in_pg",
+      "ok": true,
+      "detail": {
+        "createStatus": 201,
+        "activityId": "15",
+        "attachmentStatus": "bound",
+        "bizType": "training_activity",
+        "bizId": "15"
+      }
+    },
+    {
+      "name": "attachment_bound_download_authorization_by_backend_role_and_record",
+      "ok": true,
+      "detail": {
+        "mgrStatus": 200,
+        "unauthorizedProdStatus": 403,
+        "missingStatus": 404
+      }
+    },
+    {
+      "name": "attachment_rebind_already_bound_rejected_no_duplicate_binding",
+      "ok": true,
+      "detail": {
+        "status": 400,
+        "errorCode": "ATTACHMENT_INVALID_STATE"
+      }
+    },
+    {
+      "name": "attachment_signed_url_expiry_enforced_by_mock_storage_http",
+      "ok": true,
+      "detail": {
+        "beforeExpiryStatus": 200,
+        "afterExpiryStatus": 403,
+        "ttlSeconds": 1
+      }
+    }
+  ],
+  "gaps": [],
+  "failures": [],
+  "storageCaveat": "本项使用进程内 MockAttachmentStorage + 本地 127.0.0.1:9000 HTTP 模拟对象存储校验 URL 过期；未验证真实 COS、真实 COS 签名、COS 桶权限与生命周期。",
+  "finishedAt": "2026-12-29T02:51:30.531Z",
+  "summary": {
+    "total": 10,
+    "passed": 10,
+    "failed": 0
+  }
+}

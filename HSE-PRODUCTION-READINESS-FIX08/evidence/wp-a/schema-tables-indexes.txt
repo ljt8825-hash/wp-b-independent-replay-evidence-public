@@ -1,0 +1,107 @@
+                     List of relations
+ Schema |             Name              | Type  |  Owner   
+--------+-------------------------------+-------+----------
+ public | attachment_storage_gc_tasks   | table | postgres
+ public | biz_attachments               | table | postgres
+ public | employee                      | table | postgres
+ public | employee_induction_records    | table | postgres
+ public | external_record_map           | table | postgres
+ public | file_records                  | table | postgres
+ public | grid_inspection_records       | table | postgres
+ public | hazards                       | table | postgres
+ public | hse_material_price            | table | postgres
+ public | legacy_migration_batches      | table | postgres
+ public | legacy_migration_failures     | table | postgres
+ public | legacy_migration_records      | table | postgres
+ public | login_attempts                | table | postgres
+ public | migration_010_created_objects | table | postgres
+ public | mobile_dispatch_tasks         | table | postgres
+ public | pg_sync_outbox                | table | postgres
+ public | schema_migrations             | table | postgres
+ public | sys_operation_log             | table | postgres
+ public | token_blacklist               | table | postgres
+ public | training_activity_records     | table | postgres
+ public | users                         | table | postgres
+ public | wechat_user_bindings          | table | postgres
+(22 rows)
+
+                                              List of relations
+ Schema |                      Name                       | Type  |  Owner   |             Table             
+--------+-------------------------------------------------+-------+----------+-------------------------------
+ public | attachment_storage_gc_tasks_pkey                | index | postgres | attachment_storage_gc_tasks
+ public | biz_attachments_object_key_key                  | index | postgres | biz_attachments
+ public | biz_attachments_pkey                            | index | postgres | biz_attachments
+ public | employee_induction_records_pkey                 | index | postgres | employee_induction_records
+ public | employee_pkey                                   | index | postgres | employee
+ public | external_record_map_pkey                        | index | postgres | external_record_map
+ public | file_records_pkey                               | index | postgres | file_records
+ public | grid_inspection_records_pkey                    | index | postgres | grid_inspection_records
+ public | hazards_pkey                                    | index | postgres | hazards
+ public | hse_material_price_pkey                         | index | postgres | hse_material_price
+ public | idx_attachment_storage_gc_tasks_attachment_id   | index | postgres | attachment_storage_gc_tasks
+ public | idx_attachment_storage_gc_tasks_due             | index | postgres | attachment_storage_gc_tasks
+ public | idx_attachment_storage_gc_tasks_lease           | index | postgres | attachment_storage_gc_tasks
+ public | idx_biz_attachments_biz                         | index | postgres | biz_attachments
+ public | idx_biz_attachments_orphan_scan                 | index | postgres | biz_attachments
+ public | idx_biz_attachments_uploader                    | index | postgres | biz_attachments
+ public | idx_eir_source_activity                         | index | postgres | employee_induction_records
+ public | idx_eir_town                                    | index | postgres | employee_induction_records
+ public | idx_external_record_map_batch                   | index | postgres | external_record_map
+ public | idx_external_record_map_pg                      | index | postgres | external_record_map
+ public | idx_gir_submitter                               | index | postgres | grid_inspection_records
+ public | idx_gir_town                                    | index | postgres | grid_inspection_records
+ public | idx_hazards_assignee                            | index | postgres | hazards
+ public | idx_hazards_submitter                           | index | postgres | hazards
+ public | idx_hazards_township                            | index | postgres | hazards
+ public | idx_legacy_migration_failures_code              | index | postgres | legacy_migration_failures
+ public | idx_legacy_migration_records_batch              | index | postgres | legacy_migration_records
+ public | idx_legacy_migration_records_entity_status      | index | postgres | legacy_migration_records
+ public | idx_legacy_migration_records_parent             | index | postgres | legacy_migration_records
+ public | idx_mobile_dispatch_assignee                    | index | postgres | mobile_dispatch_tasks
+ public | idx_mobile_dispatch_assigner                    | index | postgres | mobile_dispatch_tasks
+ public | idx_mobile_dispatch_record                      | index | postgres | mobile_dispatch_tasks
+ public | idx_operation_log_action                        | index | postgres | sys_operation_log
+ public | idx_operation_log_created_at                    | index | postgres | sys_operation_log
+ public | idx_operation_log_module                        | index | postgres | sys_operation_log
+ public | idx_operation_log_user_action                   | index | postgres | sys_operation_log
+ public | idx_operation_log_user_id                       | index | postgres | sys_operation_log
+ public | idx_pg_sync_outbox_agg_rev                      | index | postgres | pg_sync_outbox
+ public | idx_pg_sync_outbox_lease                        | index | postgres | pg_sync_outbox
+ public | idx_pg_sync_outbox_status_retry                 | index | postgres | pg_sync_outbox
+ public | idx_tar_batch_no                                | index | postgres | training_activity_records
+ public | idx_tar_kind_month                              | index | postgres | training_activity_records
+ public | idx_tar_review_status                           | index | postgres | training_activity_records
+ public | idx_tar_submitter                               | index | postgres | training_activity_records
+ public | idx_tar_town_month                              | index | postgres | training_activity_records
+ public | idx_wx_binding_employee                         | index | postgres | wechat_user_bindings
+ public | legacy_migration_batches_pkey                   | index | postgres | legacy_migration_batches
+ public | legacy_migration_failures_pkey                  | index | postgres | legacy_migration_failures
+ public | legacy_migration_records_pkey                   | index | postgres | legacy_migration_records
+ public | login_attempts_pkey                             | index | postgres | login_attempts
+ public | migration_010_created_objects_pkey              | index | postgres | migration_010_created_objects
+ public | mobile_dispatch_tasks_pkey                      | index | postgres | mobile_dispatch_tasks
+ public | pg_sync_outbox_pkey                             | index | postgres | pg_sync_outbox
+ public | schema_migrations_pkey                          | index | postgres | schema_migrations
+ public | sys_operation_log_pkey                          | index | postgres | sys_operation_log
+ public | token_blacklist_pkey                            | index | postgres | token_blacklist
+ public | training_activity_records_biz_uuid_key          | index | postgres | training_activity_records
+ public | training_activity_records_client_request_id_key | index | postgres | training_activity_records
+ public | training_activity_records_pkey                  | index | postgres | training_activity_records
+ public | training_activity_records_record_no_key         | index | postgres | training_activity_records
+ public | uq_external_map_pg_target                       | index | postgres | external_record_map
+ public | uq_legacy_migration_failure_batch_line          | index | postgres | legacy_migration_failures
+ public | uq_legacy_migration_source_entity_id            | index | postgres | legacy_migration_records
+ public | uq_wx_binding_app_openid                        | index | postgres | wechat_user_bindings
+ public | users_pkey                                      | index | postgres | users
+ public | users_username_key                              | index | postgres | users
+ public | ux_attachment_storage_gc_tasks_active_object    | index | postgres | attachment_storage_gc_tasks
+ public | ux_biz_attachments_object_key                   | index | postgres | biz_attachments
+ public | ux_external_record_map_feishu_rec               | index | postgres | external_record_map
+ public | ux_gir_client_request_id                        | index | postgres | grid_inspection_records
+ public | ux_hazards_client_request_id                    | index | postgres | hazards
+ public | ux_mobile_dispatch_client_request_id            | index | postgres | mobile_dispatch_tasks
+ public | ux_pg_sync_outbox_active_dedup                  | index | postgres | pg_sync_outbox
+ public | ux_wx_binding_app_user_active                   | index | postgres | wechat_user_bindings
+ public | wechat_user_bindings_pkey                       | index | postgres | wechat_user_bindings
+(75 rows)
+

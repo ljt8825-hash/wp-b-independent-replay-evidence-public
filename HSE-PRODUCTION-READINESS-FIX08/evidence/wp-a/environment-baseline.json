@@ -1,0 +1,159 @@
+{
+  "capturedAt": "2026-12-29T10:56:18.0991653+08:00",
+  "os": {
+    "caption": "Microsoft Windows 11 专业版",
+    "version": "10.0.26300",
+    "build": "26300"
+  },
+  "cpu": {
+    "name": "12th Gen Intel(R) Core(TM) i5-12400",
+    "cores": 6,
+    "logical": 12
+  },
+  "memoryGB": 31.72,
+  "disks": [
+    {
+      "drive": "C",
+      "usedGB": 236.43,
+      "freeGB": 0.69
+    },
+    {
+      "drive": "D",
+      "usedGB": 210.91,
+      "freeGB": 3.91
+    },
+    {
+      "drive": "F",
+      "usedGB": 233.25,
+      "freeGB": 59.72
+    }
+  ],
+  "tools": {
+    "node": "v22.23.2",
+    "npm": "10.9.8",
+    "git": "git version 2.54.0.windows.1",
+    "psql": "psql (PostgreSQL) 17.10",
+    "dockerDesktopPresent": false,
+    "wslPresent": true,
+    "wechatDevtoolsPresent": true
+  },
+  "ports": [
+    {
+      "port": 3000,
+      "listening": false,
+      "pid": null
+    },
+    {
+      "port": 3100,
+      "listening": false,
+      "pid": null
+    },
+    {
+      "port": 5433,
+      "listening": true,
+      "pid": 23648
+    },
+    {
+      "port": 9000,
+      "listening": false,
+      "pid": null
+    }
+  ],
+  "pg": {
+    "version": "17.10",
+    "host": "127.0.0.1",
+    "port": 5433,
+    "service": "postgresql-x64-17:Stopped",
+    "existingDatabases": [
+      "hse_fix08_test",
+      "postgres",
+      "test_fix04_probe",
+      "test_fix04_readonly_precheck",
+      "test_fix06_backup_src",
+      "test_fix06_restore_migrate",
+      "test_fix06_restore_modified",
+      "test_fix07_backup_src",
+      "test_fix07_restore_migrate",
+      "test_fix07_restore_modified",
+      "test_fixup01_backup_src",
+      "test_fixup01_restore_migrate",
+      "test_fixup01_restore_modified",
+      "test_prod_readiness_integration_20261228",
+      "test_prod_readiness_legacy_drill",
+      "test_prod_readiness_restore_20261228",
+      "test_sprint04_mobile_01",
+      "test_sprint06_chain_01",
+      "test_sprint06_gc_01",
+      "test_sprint06_outboxrt_01",
+      "test_sprint07_fix02_t20",
+      "test_sprint07_fix02_t21",
+      "test_sprint07_fix02_t22",
+      "test_sprint07_fix02_t23",
+      "test_sprint07_fix02_t24",
+      "test_sprint07_fix02_t25",
+      "test_sprint07_fix02_t26",
+      "test_sprint07_fix02_t27",
+      "test_sprint07_fix02_t28",
+      "test_sprint07_fix02_t29",
+      "test_sprint07_fix02_t30",
+      "test_sprint07_fix02_t31",
+      "test_sprint07_fix02_t32",
+      "test_sprint07_fix02_t33",
+      "test_sprint07_fix02_t34",
+      "test_sprint07_fix02_t35",
+      "test_sprint07_fix02_t36",
+      "test_sprint07_fix02_t37",
+      "test_sprint07_fix02_t38",
+      "test_sprint07_fix02_t42",
+      "test_sprint07_fix04_t39",
+      "test_sprint07_fix04_t40",
+      "test_sprint07_fix04_t41",
+      "test_sprint07_fix04_t43",
+      "test_sprint07_fix04_t44",
+      "test_sprint07_fix04_t45",
+      "test_sprint07_fix04_t46",
+      "test_sprint07_fix04_t47",
+      "test_sprint07_fix04_t48",
+      "test_sprint07_fix04_t49",
+      "test_sprint07_fix04_t50",
+      "test_sprint07_fix05_t51",
+      "test_sprint07_fix05_t52",
+      "test_sprint07_fix05_t53",
+      "test_sprint07_fix05_t54",
+      "test_sprint07_fix05_t55",
+      "test_sprint07_fix05_t56",
+      "test_sprint07_fix05_t57",
+      "test_sprint07_fix05_t58",
+      "test_sprint07_fix05_t59",
+      "test_sprint07_fix05_t60",
+      "test_sprint07_fix05_t61",
+      "test_sprint07_fix05_t62",
+      "test_sprint07_fix05_t63",
+      "test_sprint07_wpa_01",
+      "test_sprint07_wpa_02",
+      "test_sprint07_wpa_03",
+      "test_sprint07_wpa_04",
+      "test_sprint07_wpa_05",
+      "test_sprint07_wpa_06",
+      "test_sprint07_wpa_07",
+      "test_sprint07_wpa_08",
+      "test_sprint07_wpa_09",
+      "test_sprint07_wpa_10",
+      "test_sprint07_wpa_11",
+      "test_sprint07_wpa_12",
+      "test_sprint07_wpa_13",
+      "test_sprint07_wpa_14",
+      "test_sprint07_wpa_15",
+      "test_sprint07_wpa_16",
+      "test_sprint07_wpa_17",
+      "test_sprint07_wpa_18",
+      "test_sprint07_wpa_19",
+      "test_sprint07_wpc_01",
+      "test_sprint07fix02_smoke"
+    ],
+    "targetDbExists": true,
+    "targetDb": "hse_fix08_test"
+  },
+  "workRoot": "F:\\HSE-FIX08-LOCAL-TEST",
+  "cDriveRule": "C盘仅2GB级剩余，不写入测试大文件/数据库/交付物"
+}

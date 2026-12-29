@@ -1,0 +1,782 @@
+{
+  "wp": "WP-F-migration",
+  "startedAt": "2026-12-29T02:52:43.008Z",
+  "db": "hse_fix08_test",
+  "fixture": "synthetic-only-not-production-data",
+  "checks": [
+    {
+      "name": "connected_to_isolated_db",
+      "ok": true,
+      "detail": {
+        "db": "hse_fix08_test"
+      }
+    },
+    {
+      "name": "migration_interruption_detected_and_checkpoint_saved",
+      "ok": true,
+      "detail": {
+        "exitCode": 1,
+        "batchStatus": "failed",
+        "checkpointLine": 4,
+        "processedLines": 3,
+        "activitiesWrittenBeforeInterrupt": 2,
+        "ledgerRecordsBeforeInterrupt": 2
+      }
+    },
+    {
+      "name": "migration_resume_completes_from_checkpoint_reconciled",
+      "ok": true,
+      "detail": {
+        "exitCode": 0,
+        "status": "completed_with_errors",
+        "reconciled": true,
+        "checkpoint": 16,
+        "processed": 16,
+        "totals": {
+          "staged": 9,
+          "orphan": 1,
+          "failed": 8
+        }
+      }
+    },
+    {
+      "name": "migration_repeat_execute_completed_batch_idempotent",
+      "ok": true,
+      "detail": {
+        "exitCode": 0,
+        "alreadyCompleted": true,
+        "before": {
+          "activities": 4,
+          "attachments": 2,
+          "ledger": 10,
+          "failures": 8
+        },
+        "after": {
+          "activities": 4,
+          "attachments": 2,
+          "ledger": 10,
+          "failures": 8
+        }
+      }
+    },
+    {
+      "name": "migration_repeat_with_new_batch_no_duplicate_business_or_attachment_rows",
+      "ok": true,
+      "detail": {
+        "exitCode": 0,
+        "newBatchStatus": "completed_with_errors",
+        "activitiesBefore": 4,
+        "activitiesAfter": 4,
+        "attachmentsBefore": 2,
+        "attachmentsAfter": 2,
+        "uniqueClientRequestIds": 4,
+        "uniqueObjectKeys": 2
+      }
+    },
+    {
+      "name": "migration_full_reconcile_counts",
+      "ok": true,
+      "detail": {
+        "exitCode": 0,
+        "status": "completed_with_errors",
+        "reconciled": true,
+        "totalLines": 16,
+        "uniqueRecords": 10,
+        "duplicateLines": 1,
+        "totals": {
+          "staged": 9,
+          "orphan": 1,
+          "failed": 8
+        },
+        "failure_code_counts": [
+          {
+            "error_code": "ATTACHMENT_UPLOADER_REQUIRED",
+            "n": 1
+          },
+          {
+            "error_code": "EMPLOYEE_MAP_NOT_FOUND",
+            "n": 1
+          },
+          {
+            "error_code": "INVALID_ATTACHMENT_SIZE",
+            "n": 1
+          },
+          {
+            "error_code": "INVALID_JSON",
+            "n": 1
+          },
+          {
+            "error_code": "INVALID_MONTH",
+            "n": 1
+          },
+          {
+            "error_code": "INVALID_RECORD_STATUS",
+            "n": 1
+          },
+          {
+            "error_code": "MISSING_LEGACY_ID",
+            "n": 1
+          },
+          {
+            "error_code": "MISSING_REQUIRED_FIELD",
+            "n": 1
+          }
+        ],
+        "record_status_counts": [
+          {
+            "source": "feishu",
+            "entity": "activity",
+            "status": "mapped",
+            "n": 1
+          },
+          {
+            "source": "h5",
+            "entity": "activity",
+            "status": "mapped",
+            "n": 3
+          },
+          {
+            "source": "h5",
+            "entity": "activity",
+            "status": "staged",
+            "n": 2
+          },
+          {
+            "source": "h5",
+            "entity": "attachment",
+            "status": "mapped",
+            "n": 2
+          },
+          {
+            "source": "h5",
+            "entity": "attachment",
+            "status": "orphan",
+            "n": 1
+          },
+          {
+            "source": "h5",
+            "entity": "attachment",
+            "status": "staged",
+            "n": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "history_normal_and_voided_records_preserved_after_fix",
+      "ok": true,
+      "detail": {
+        "activityCount": 4,
+        "statuses": [
+          "legacy:feishu:activity:f08-leg-act-void-002:voided",
+          "legacy:h5:activity:f08-leg-act-001:active",
+          "legacy:h5:activity:f08-leg-act-002:active",
+          "legacy:h5:activity:f08-leg-act-void-001:voided"
+        ]
+      }
+    },
+    {
+      "name": "history_voided_record_mapping_from_list_in_failed_list_absent",
+      "ok": true,
+      "detail": {
+        "failureLegacyIds": [
+          null,
+          null,
+          "f08-leg-act-missing-field",
+          "f08-leg-act-noemp",
+          "f08-leg-act-badmonth",
+          "f08-leg-act-badstatus",
+          "f08-leg-att-badsize",
+          "f08-leg-att-nouploader"
+        ]
+      }
+    },
+    {
+      "name": "migration_failed_records_isolated_no_partial_business_rows",
+      "ok": true,
+      "detail": {
+        "activityKeys": [
+          "legacy:h5:activity:f08-leg-act-001",
+          "legacy:h5:activity:f08-leg-act-002",
+          "legacy:h5:activity:f08-leg-act-void-001",
+          "legacy:feishu:activity:f08-leg-act-void-002"
+        ]
+      }
+    },
+    {
+      "name": "migration_conflict_format_anomaly_failure_codes_exact",
+      "ok": true,
+      "detail": {
+        "actual": [
+          "ATTACHMENT_UPLOADER_REQUIRED",
+          "EMPLOYEE_MAP_NOT_FOUND",
+          "INVALID_ATTACHMENT_SIZE",
+          "INVALID_JSON",
+          "INVALID_MONTH",
+          "INVALID_RECORD_STATUS",
+          "MISSING_LEGACY_ID",
+          "MISSING_REQUIRED_FIELD"
+        ],
+        "expected": [
+          "ATTACHMENT_UPLOADER_REQUIRED",
+          "EMPLOYEE_MAP_NOT_FOUND",
+          "INVALID_ATTACHMENT_SIZE",
+          "INVALID_JSON",
+          "INVALID_MONTH",
+          "INVALID_RECORD_STATUS",
+          "MISSING_LEGACY_ID",
+          "MISSING_REQUIRED_FIELD"
+        ]
+      }
+    },
+    {
+      "name": "migration_pk_mapping_and_attachment_parent_association_correct",
+      "ok": true,
+      "detail": {
+        "ledgerCount": 10,
+        "mapped": 6,
+        "orphan": 1,
+        "attachmentParentBizIds": [
+          {
+            "id": "10",
+            "biz_id": "42",
+            "object_key": "legacy/f08-act-001-sign.jpg"
+          },
+          {
+            "id": "11",
+            "biz_id": "45",
+            "object_key": "legacy/f08-act-void-001.jpg"
+          }
+        ]
+      }
+    },
+    {
+      "name": "migration_attachment_metadata_staging_not_fake_cos_upload",
+      "ok": true,
+      "detail": {
+        "attachments": [
+          {
+            "id": "10",
+            "biz_type": "training_activity",
+            "biz_id": "42",
+            "object_key": "legacy/f08-act-001-sign.jpg",
+            "status": "staging",
+            "bucket": "legacy-pending-cos",
+            "migration_batch_id": "fix08-mig-full"
+          },
+          {
+            "id": "11",
+            "biz_type": "training_activity",
+            "biz_id": "45",
+            "object_key": "legacy/f08-act-void-001.jpg",
+            "status": "staging",
+            "bucket": "legacy-pending-cos",
+            "migration_batch_id": "fix08-mig-full"
+          }
+        ]
+      }
+    },
+    {
+      "name": "migration_orphan_and_failed_attachment_not_written_to_biz_attachments",
+      "ok": true,
+      "detail": {
+        "objectKeys": [
+          "legacy/f08-act-001-sign.jpg",
+          "legacy/f08-act-void-001.jpg"
+        ]
+      }
+    },
+    {
+      "name": "migration_full_rerun_same_batch_idempotent",
+      "ok": true,
+      "detail": {
+        "exitCode": 0,
+        "alreadyCompleted": true,
+        "countsUnchanged": true
+      }
+    }
+  ],
+  "failures": [],
+  "rawReports": [
+    {
+      "scenario": "interrupt-resume",
+      "report": {
+        "batch_id": "fix08-mig-interrupt",
+        "status": "completed_with_errors",
+        "last_error": "PARTIAL_FAILURES",
+        "source_sha256": "a890b538cd2040452182db6c839a92b0f3e1a53ad0a412b1d352c136a9ef5297",
+        "total_lines": 16,
+        "processed_lines": 16,
+        "checkpoint_line": 16,
+        "record_status_counts": [
+          {
+            "source": "feishu",
+            "entity": "activity",
+            "status": "mapped",
+            "n": 1
+          },
+          {
+            "source": "h5",
+            "entity": "activity",
+            "status": "mapped",
+            "n": 3
+          },
+          {
+            "source": "h5",
+            "entity": "activity",
+            "status": "staged",
+            "n": 2
+          },
+          {
+            "source": "h5",
+            "entity": "attachment",
+            "status": "mapped",
+            "n": 2
+          },
+          {
+            "source": "h5",
+            "entity": "attachment",
+            "status": "orphan",
+            "n": 1
+          },
+          {
+            "source": "h5",
+            "entity": "attachment",
+            "status": "staged",
+            "n": 1
+          }
+        ],
+        "failure_code_counts": [
+          {
+            "error_code": "ATTACHMENT_UPLOADER_REQUIRED",
+            "n": 1
+          },
+          {
+            "error_code": "EMPLOYEE_MAP_NOT_FOUND",
+            "n": 1
+          },
+          {
+            "error_code": "INVALID_ATTACHMENT_SIZE",
+            "n": 1
+          },
+          {
+            "error_code": "INVALID_JSON",
+            "n": 1
+          },
+          {
+            "error_code": "INVALID_MONTH",
+            "n": 1
+          },
+          {
+            "error_code": "INVALID_RECORD_STATUS",
+            "n": 1
+          },
+          {
+            "error_code": "MISSING_LEGACY_ID",
+            "n": 1
+          },
+          {
+            "error_code": "MISSING_REQUIRED_FIELD",
+            "n": 1
+          }
+        ],
+        "failure_details": [
+          {
+            "line_no": 4,
+            "entity": "activity",
+            "legacy_id": null,
+            "error_code": "MISSING_LEGACY_ID",
+            "error_message": "缺少 legacyId"
+          },
+          {
+            "line_no": 5,
+            "entity": null,
+            "legacy_id": null,
+            "error_code": "INVALID_JSON",
+            "error_message": "Expected property name or '}' in JSON at position 1 (line 1 column 2)"
+          },
+          {
+            "line_no": 6,
+            "entity": "activity",
+            "legacy_id": "f08-leg-act-missing-field",
+            "error_code": "MISSING_REQUIRED_FIELD",
+            "error_message": "缺少必填字段: town"
+          },
+          {
+            "line_no": 7,
+            "entity": "activity",
+            "legacy_id": "f08-leg-act-noemp",
+            "error_code": "EMPLOYEE_MAP_NOT_FOUND",
+            "error_message": "未找到有效员工 employee_code=NO_SUCH_EMP，禁止按姓名推断"
+          },
+          {
+            "line_no": 8,
+            "entity": "activity",
+            "legacy_id": "f08-leg-act-badmonth",
+            "error_code": "INVALID_MONTH",
+            "error_message": "month 必须为 YYYY-MM"
+          },
+          {
+            "line_no": 11,
+            "entity": "activity",
+            "legacy_id": "f08-leg-act-badstatus",
+            "error_code": "INVALID_RECORD_STATUS",
+            "error_message": "不支持的 recordStatus=archived，拒绝迁移以避免改变历史状态"
+          },
+          {
+            "line_no": 14,
+            "entity": "attachment",
+            "legacy_id": "f08-leg-att-badsize",
+            "error_code": "INVALID_ATTACHMENT_SIZE",
+            "error_message": "sizeBytes 必须 > 0"
+          },
+          {
+            "line_no": 15,
+            "entity": "attachment",
+            "legacy_id": "f08-leg-att-nouploader",
+            "error_code": "ATTACHMENT_UPLOADER_REQUIRED",
+            "error_message": "正式附件必须提供 uploaderUsername 精确映射 users.id，禁止猜测"
+          }
+        ],
+        "orphans": [
+          {
+            "source": "h5",
+            "entity": "attachment",
+            "legacy_id": "f08-leg-att-orphan",
+            "legacy_parent_id": "f08-leg-act-missing-parent"
+          }
+        ],
+        "formal_target": {
+          "mapped_records_total": 6,
+          "by_table": {
+            "biz_attachments": {
+              "mapped_records": 2,
+              "distinct_targets": 2
+            },
+            "training_activity_records": {
+              "mapped_records": 4,
+              "distinct_targets": 4
+            }
+          }
+        },
+        "totals": {
+          "staged": 9,
+          "orphan": 1,
+          "failed": 8
+        },
+        "reconciled": true,
+        "totalLines": 16,
+        "uniqueRecords": 10,
+        "duplicateLines": 1,
+        "formal": true
+      }
+    },
+    {
+      "scenario": "full",
+      "report": {
+        "batch_id": "fix08-mig-full",
+        "status": "completed_with_errors",
+        "last_error": "PARTIAL_FAILURES",
+        "source_sha256": "a890b538cd2040452182db6c839a92b0f3e1a53ad0a412b1d352c136a9ef5297",
+        "total_lines": 16,
+        "processed_lines": 16,
+        "checkpoint_line": 16,
+        "record_status_counts": [
+          {
+            "source": "feishu",
+            "entity": "activity",
+            "status": "mapped",
+            "n": 1
+          },
+          {
+            "source": "h5",
+            "entity": "activity",
+            "status": "mapped",
+            "n": 3
+          },
+          {
+            "source": "h5",
+            "entity": "activity",
+            "status": "staged",
+            "n": 2
+          },
+          {
+            "source": "h5",
+            "entity": "attachment",
+            "status": "mapped",
+            "n": 2
+          },
+          {
+            "source": "h5",
+            "entity": "attachment",
+            "status": "orphan",
+            "n": 1
+          },
+          {
+            "source": "h5",
+            "entity": "attachment",
+            "status": "staged",
+            "n": 1
+          }
+        ],
+        "failure_code_counts": [
+          {
+            "error_code": "ATTACHMENT_UPLOADER_REQUIRED",
+            "n": 1
+          },
+          {
+            "error_code": "EMPLOYEE_MAP_NOT_FOUND",
+            "n": 1
+          },
+          {
+            "error_code": "INVALID_ATTACHMENT_SIZE",
+            "n": 1
+          },
+          {
+            "error_code": "INVALID_JSON",
+            "n": 1
+          },
+          {
+            "error_code": "INVALID_MONTH",
+            "n": 1
+          },
+          {
+            "error_code": "INVALID_RECORD_STATUS",
+            "n": 1
+          },
+          {
+            "error_code": "MISSING_LEGACY_ID",
+            "n": 1
+          },
+          {
+            "error_code": "MISSING_REQUIRED_FIELD",
+            "n": 1
+          }
+        ],
+        "failure_details": [
+          {
+            "line_no": 4,
+            "entity": "activity",
+            "legacy_id": null,
+            "error_code": "MISSING_LEGACY_ID",
+            "error_message": "缺少 legacyId"
+          },
+          {
+            "line_no": 5,
+            "entity": null,
+            "legacy_id": null,
+            "error_code": "INVALID_JSON",
+            "error_message": "Expected property name or '}' in JSON at position 1 (line 1 column 2)"
+          },
+          {
+            "line_no": 6,
+            "entity": "activity",
+            "legacy_id": "f08-leg-act-missing-field",
+            "error_code": "MISSING_REQUIRED_FIELD",
+            "error_message": "缺少必填字段: town"
+          },
+          {
+            "line_no": 7,
+            "entity": "activity",
+            "legacy_id": "f08-leg-act-noemp",
+            "error_code": "EMPLOYEE_MAP_NOT_FOUND",
+            "error_message": "未找到有效员工 employee_code=NO_SUCH_EMP，禁止按姓名推断"
+          },
+          {
+            "line_no": 8,
+            "entity": "activity",
+            "legacy_id": "f08-leg-act-badmonth",
+            "error_code": "INVALID_MONTH",
+            "error_message": "month 必须为 YYYY-MM"
+          },
+          {
+            "line_no": 11,
+            "entity": "activity",
+            "legacy_id": "f08-leg-act-badstatus",
+            "error_code": "INVALID_RECORD_STATUS",
+            "error_message": "不支持的 recordStatus=archived，拒绝迁移以避免改变历史状态"
+          },
+          {
+            "line_no": 14,
+            "entity": "attachment",
+            "legacy_id": "f08-leg-att-badsize",
+            "error_code": "INVALID_ATTACHMENT_SIZE",
+            "error_message": "sizeBytes 必须 > 0"
+          },
+          {
+            "line_no": 15,
+            "entity": "attachment",
+            "legacy_id": "f08-leg-att-nouploader",
+            "error_code": "ATTACHMENT_UPLOADER_REQUIRED",
+            "error_message": "正式附件必须提供 uploaderUsername 精确映射 users.id，禁止猜测"
+          }
+        ],
+        "orphans": [
+          {
+            "source": "h5",
+            "entity": "attachment",
+            "legacy_id": "f08-leg-att-orphan",
+            "legacy_parent_id": "f08-leg-act-missing-parent"
+          }
+        ],
+        "formal_target": {
+          "mapped_records_total": 6,
+          "by_table": {
+            "biz_attachments": {
+              "mapped_records": 2,
+              "distinct_targets": 2
+            },
+            "training_activity_records": {
+              "mapped_records": 4,
+              "distinct_targets": 4
+            }
+          }
+        },
+        "totals": {
+          "staged": 9,
+          "orphan": 1,
+          "failed": 8
+        },
+        "reconciled": true,
+        "totalLines": 16,
+        "uniqueRecords": 10,
+        "duplicateLines": 1,
+        "formal": true
+      }
+    }
+  ],
+  "finalSnapshot": {
+    "batch": [
+      {
+        "batch_id": "fix08-mig-full",
+        "status": "completed_with_errors",
+        "total_lines": 16,
+        "processed_lines": 16,
+        "staged_count": 9,
+        "orphan_count": 1,
+        "failed_count": 8,
+        "checkpoint_line": 16,
+        "last_error": "PARTIAL_FAILURES"
+      }
+    ],
+    "activities": [
+      {
+        "id": "42",
+        "client_request_id": "legacy:h5:activity:f08-leg-act-001",
+        "record_status": "active"
+      },
+      {
+        "id": "43",
+        "client_request_id": "legacy:h5:activity:f08-leg-act-002",
+        "record_status": "active"
+      },
+      {
+        "id": "45",
+        "client_request_id": "legacy:h5:activity:f08-leg-act-void-001",
+        "record_status": "voided"
+      },
+      {
+        "id": "46",
+        "client_request_id": "legacy:feishu:activity:f08-leg-act-void-002",
+        "record_status": "voided"
+      }
+    ],
+    "attachments": [
+      {
+        "id": "10",
+        "biz_type": "training_activity",
+        "biz_id": "42",
+        "object_key": "legacy/f08-act-001-sign.jpg",
+        "status": "staging",
+        "bucket": "legacy-pending-cos",
+        "migration_batch_id": "fix08-mig-full"
+      },
+      {
+        "id": "11",
+        "biz_type": "training_activity",
+        "biz_id": "45",
+        "object_key": "legacy/f08-act-void-001.jpg",
+        "status": "staging",
+        "bucket": "legacy-pending-cos",
+        "migration_batch_id": "fix08-mig-full"
+      }
+    ],
+    "failures": [
+      {
+        "batch_id": "fix08-mig-full",
+        "b": "fix08-mig-full",
+        "line_no": 4,
+        "entity": "activity",
+        "legacy_id": null,
+        "error_code": "MISSING_LEGACY_ID"
+      },
+      {
+        "batch_id": "fix08-mig-full",
+        "b": "fix08-mig-full",
+        "line_no": 5,
+        "entity": null,
+        "legacy_id": null,
+        "error_code": "INVALID_JSON"
+      },
+      {
+        "batch_id": "fix08-mig-full",
+        "b": "fix08-mig-full",
+        "line_no": 6,
+        "entity": "activity",
+        "legacy_id": "f08-leg-act-missing-field",
+        "error_code": "MISSING_REQUIRED_FIELD"
+      },
+      {
+        "batch_id": "fix08-mig-full",
+        "b": "fix08-mig-full",
+        "line_no": 7,
+        "entity": "activity",
+        "legacy_id": "f08-leg-act-noemp",
+        "error_code": "EMPLOYEE_MAP_NOT_FOUND"
+      },
+      {
+        "batch_id": "fix08-mig-full",
+        "b": "fix08-mig-full",
+        "line_no": 8,
+        "entity": "activity",
+        "legacy_id": "f08-leg-act-badmonth",
+        "error_code": "INVALID_MONTH"
+      },
+      {
+        "batch_id": "fix08-mig-full",
+        "b": "fix08-mig-full",
+        "line_no": 11,
+        "entity": "activity",
+        "legacy_id": "f08-leg-act-badstatus",
+        "error_code": "INVALID_RECORD_STATUS"
+      },
+      {
+        "batch_id": "fix08-mig-full",
+        "b": "fix08-mig-full",
+        "line_no": 14,
+        "entity": "attachment",
+        "legacy_id": "f08-leg-att-badsize",
+        "error_code": "INVALID_ATTACHMENT_SIZE"
+      },
+      {
+        "batch_id": "fix08-mig-full",
+        "b": "fix08-mig-full",
+        "line_no": 15,
+        "entity": "attachment",
+        "legacy_id": "f08-leg-att-nouploader",
+        "error_code": "ATTACHMENT_UPLOADER_REQUIRED"
+      }
+    ],
+    "ledgerCounts": {
+      "mapped": 6,
+      "orphan": 1,
+      "staged": 3
+    }
+  },
+  "finishedAt": "2026-12-29T02:52:46.956Z",
+  "summary": {
+    "total": 14,
+    "passed": 14,
+    "failed": 0
+  }
+}

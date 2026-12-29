@@ -1,0 +1,47 @@
+{
+  "files": [
+    {
+      "version": "001",
+      "name": "001_r03_core_tables.sql",
+      "sha256": "f983bad5ba1cba249d4efa0bdeeae576eaca5d6fd51753b14ee94fbfc3639c01",
+      "applied": true
+    },
+    {
+      "version": "005",
+      "name": "005_r04_t0b_pkg4_attachment_gc.sql",
+      "sha256": "5d3812e5655c5fa4e90478aab4b3e729de7c4120cf80e2a04e792917806daf63",
+      "applied": true
+    },
+    {
+      "version": "006",
+      "name": "006_r04_dual_deploy_audit_table.sql",
+      "sha256": "8855c74be3bb716876823cfa7a2512ab40dc0229757e696c05697bd60c718fb9",
+      "applied": true
+    },
+    {
+      "version": "007",
+      "name": "007_r04_legacy_migration_ledger.sql",
+      "sha256": "a81289efdfab25062fda9ac6b8ac630900998f789beb782ad283000fa4fe4431",
+      "applied": true
+    },
+    {
+      "version": "008",
+      "name": "008_r04_legacy_batch_partial_status.sql",
+      "sha256": "ba7da4ea825056e7d20608ac0abc1655b36d9a4d095943fe5dac563795f82f5f",
+      "applied": true
+    },
+    {
+      "version": "009",
+      "name": "009_r04_legacy_batch_status_width.sql",
+      "sha256": "f8031813aefa5e8a9d15ffe93ca46cd43b9882bc688d5647b01c4f1b9e7eef04",
+      "applied": true
+    },
+    {
+      "version": "010",
+      "name": "010_r04_mobile_v1_operations.sql",
+      "sha256": "e081c317b0e6dbec66dc86d8c57e917b1d50c1d306c30c10cc182e2c52218c4b",
+      "applied": true
+    }
+  ],
+  "ledgerCount": 7
+}

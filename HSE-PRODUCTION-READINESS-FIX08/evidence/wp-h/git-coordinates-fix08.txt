@@ -1,0 +1,4 @@
+HEAD=cff96eaf72c390ea54f54c3c5724a1e19482e7c5
+TREE=8823df2a0dac22434f75b9ac02fe4e73bfb9c798
+PARENT=69d1bfc10a0234c0df5f4021c9e970f543839fd4
+SUBJECT=fix(fix08): support loopback mock storage base and preserve legacy voided status
