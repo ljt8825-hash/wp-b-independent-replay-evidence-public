@@ -1,0 +1,10 @@
+  PASS  E-01 人员主数据映射：入职记录关联既有 employee 行（FK 真实生效）
+  PASS  E-02 创建幂等：相同 clientRequestId 二次提交 → idempotent=true 零重复
+  PASS  E-03 真实分页列表：seed 3 条后 listInductions 分页/倒序/字段齐全
+  PASS  E-04 三级教育留痕链：入职→审批通过→education_version 递增（真实审批闭环）
+  PASS  E-05 回滚一致性：onApprovedInTx 抛错 → 审批与教育留痕全部回滚
+  PASS  E-06 缺表受控失败：listInductions 指向不存在表 → 503 STORAGE_NOT_PROVISIONED（直测 queryOne 路径）
+  PASS  E-07 C-05 门禁：035 表 C-05 BLOCKED 字段不得出现在 repository SQL（静态断言）
+  PASS  E-08 与 employee_induction_records 职责分离：r04 表写入不触碰 001 快照表
+
+SUMMARY: total=8 pass=8 fail=0

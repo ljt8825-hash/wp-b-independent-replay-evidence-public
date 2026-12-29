@@ -1,0 +1,57 @@
+2026-12-29 11:30:28.168 [33mwarn[39m: [fail-closed] crosswalk resolve_via_crosswalk_table not_configured (CROSSWALK_NOT_CONFIGURED) {"service":"safety-dashboard-server","version":"4.1","env":"test","component":"crosswalk","operation":"resolve_via_crosswalk_table","errorCode":"CROSSWALK_NOT_CONFIGURED","outcome":"not_configured","failureCategory":"data_mapping","dedupWindowSec":60,"dedupSuppressed":0,"tableConfigured":false,"source":"service:crosswalk"}
+2026-12-29 11:30:28.187 [33mwarn[39m: [fail-closed] org_mapping resolve_mapping no_approved_active_row (ORG_MAP_NO_APPROVED_ACTIVE_ROW) {"service":"safety-dashboard-server","version":"4.1","env":"test","component":"org_mapping","operation":"resolve_mapping","errorCode":"ORG_MAP_NO_APPROVED_ACTIVE_ROW","outcome":"no_approved_active_row","failureCategory":"data_mapping","dedupWindowSec":60,"dedupSuppressed":0,"tableConfigured":true,"rowCountObserved":0,"source":"service:attachment_acl"}
+2026-12-29 11:30:28.192 [31merror[39m: [fail-closed] org_mapping resolve_mapping query_failed (ORG_MAP_QUERY_FAILED) {"service":"safety-dashboard-server","version":"4.1","env":"test","component":"org_mapping","operation":"resolve_mapping","errorCode":"ORG_MAP_QUERY_FAILED","outcome":"query_failed","failureCategory":"infrastructure","dedupWindowSec":60,"dedupSuppressed":0,"sqlState":"42P01","tableConfigured":true,"source":"service:attachment_acl"}
+2026-12-29 11:30:28.203 [33mwarn[39m: [fail-closed] org_mapping resolve_mapping multiple_active_rows_conflict (ORG_MAP_MULTIPLE_ACTIVE_ROWS) {"service":"safety-dashboard-server","version":"4.1","env":"test","component":"org_mapping","operation":"resolve_mapping","errorCode":"ORG_MAP_MULTIPLE_ACTIVE_ROWS","outcome":"multiple_active_rows_conflict","failureCategory":"data_conflict","dedupWindowSec":60,"dedupSuppressed":0,"tableConfigured":true,"rowCountObserved":2,"source":"service:attachment_acl"}
+PASS __tests__/fix01-attachment-authz.unit.test.js
+  FIX01 WP-A 附件授权闭环（A4-1 ~ A4-10）
+    √ A4-1 合法巡查审核权限+本乡镇归属读 patrol bound 附件允许（含同乡镇隐患审核正向对照） (35 ms)
+    √ A4-2 只有巡查审核权限读取隐患附件拒绝（非上传者与上传者本人、真实角色权限与 JWT 声明注入防护） (15 ms)
+    √ A4-3 只有隐患审核权限读取巡查附件拒绝（含 uploader 本人与 admin 受限权限仍类型隔离） (12 ms)
+    √ A4-4 绑定业务记录不存在拒绝（含 uploader/admin、42P01 undefined_table 与无 code 连接异常 fail-closed） (36 ms)
+    √ A4-5 有正确模块权限但不属于授权乡镇或记录范围拒绝（含归属字段缺失、软删与 department 查询异常） (193 ms)
+    √ A4-6 未识别业务类型一律拒绝（含 __proto__/constructor/大小写/空值，uploader 与 admin 均 403） (38 ms)
+    √ A4-7 staging 本人可预览且不构成跨业务旁路（他人 403、不可绑定、bound 后按业务权限判定） (27 ms)
+    √ A4-8 普通有效 JWT 用户直接访问隐患静态图片不得放行（孤儿/有归属未绑业务/viewer 有归属有引用仍 403） (21 ms)
+    √ A4-9 静态图片未绑定业务记录/查不到归属/业务记录不存在或 42P01 表不存在默认 403 (21 ms)
+    √ A4-10 合法归属与权限、同乡镇非上传审核者、st 能力令牌保留，/uploads/insurance 前置 401/403/410 不回归 (48 ms)
+    √ 补充：employee_induction 与 training_activity 参与者/全局角色边界、townOfDept 口径自检 (25 ms)
+
+2026-12-29 11:30:28.839 [33mwarn[39m: [fail-closed] org_mapping resolve_mapping no_approved_active_row (ORG_MAP_NO_APPROVED_ACTIVE_ROW) {"service":"safety-dashboard-server","version":"4.1","env":"test","component":"org_mapping","operation":"resolve_mapping","errorCode":"ORG_MAP_NO_APPROVED_ACTIVE_ROW","outcome":"no_approved_active_row","failureCategory":"data_mapping","dedupWindowSec":60,"dedupSuppressed":0,"tableConfigured":true,"rowCountObserved":0,"source":"service:attachment_acl"}
+2026-12-29 11:30:28.840 [33mwarn[39m: [fail-closed] org_mapping resolve_mapping multiple_active_rows_conflict (ORG_MAP_MULTIPLE_ACTIVE_ROWS) {"service":"safety-dashboard-server","version":"4.1","env":"test","component":"org_mapping","operation":"resolve_mapping","errorCode":"ORG_MAP_MULTIPLE_ACTIVE_ROWS","outcome":"multiple_active_rows_conflict","failureCategory":"data_conflict","dedupWindowSec":60,"dedupSuppressed":0,"tableConfigured":true,"rowCountObserved":2,"source":"service:attachment_acl"}
+2026-12-29 11:30:28.841 [31merror[39m: [fail-closed] org_mapping resolve_user_employee_lookup query_failed (USER_EMPLOYEE_LOOKUP_FAILED) {"service":"safety-dashboard-server","version":"4.1","env":"test","component":"org_mapping","operation":"resolve_user_employee_lookup","errorCode":"USER_EMPLOYEE_LOOKUP_FAILED","outcome":"query_failed","failureCategory":"infrastructure","dedupWindowSec":60,"dedupSuppressed":0,"sqlState":"42P01","source":"service:attachment_acl"}
+2026-12-29 11:30:28.851 [32mhttp[39m [84c3bc5047fe4eb3]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/uploads/images/a.jpg?st=***","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":3,"contentLength":4}
+2026-12-29 11:30:28.854 [33mwarn[39m [bb9fb4b708394121]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/uploads/images/b.jpg?st=***","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":401,"responseTimeMs":1,"contentLength":"71"}
+2026-12-29 11:30:28.856 [33mwarn[39m [18670ec64a0149c1]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/uploads/hazards/h.jpg?st=***","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":401,"responseTimeMs":0,"contentLength":"71"}
+2026-12-29 11:30:28.859 [33mwarn[39m [2084596f2d9845c7]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/uploads/documents/d.pdf?st=***","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":401,"responseTimeMs":0,"contentLength":"71"}
+2026-12-29 11:30:28.881 [33mwarn[39m [51de56a4d1944ec5]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/uploads/images/%2e%2e%2fserver%2fapp.js?st=***","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":400,"responseTimeMs":1,"contentLength":"83"}
+2026-12-29 11:30:28.885 [33mwarn[39m [bf442e52844a4208]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/uploads/images/a.jpg?st=***","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":401,"responseTimeMs":0,"contentLength":"71"}
+2026-12-29 11:30:28.888 [33mwarn[39m [b41e851d7f514a60]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/uploads/images/a.jpg?st=***","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":401,"responseTimeMs":0,"contentLength":"71"}
+2026-12-29 11:30:28.890 [33mwarn[39m [e271cdff1caa4350]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/uploads/images/a.jpg?st=***","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":401,"responseTimeMs":0,"contentLength":"71"}
+2026-12-29 11:30:28.893 [33mwarn[39m [4e8713927147475c]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/uploads/images/a.jpg?st=***","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":401,"responseTimeMs":0,"contentLength":"68"}
+2026-12-29 11:30:28.896 [33mwarn[39m [899a63152f9a4a07]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/uploads/images/a.jpg?st=***","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":401,"responseTimeMs":1,"contentLength":"56"}
+2026-12-29 11:30:28.899 [33mwarn[39m [cf0e50a6f44c496e]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/uploads/insurance/p.pdf?st=***","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":401,"responseTimeMs":0,"contentLength":"39"}
+2026-12-29 11:30:28.901 [33mwarn[39m [2d49229d8e144dab]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/uploads/insurance/p.pdf?st=***","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":410,"responseTimeMs":0,"contentLength":"45"}
+PASS __tests__/fix02-induction-and-st.unit.test.js
+  WP-A employee_induction 附件授权闭环（9 类要求场景 + 补充安全边界）
+    √ WP-A-1 本人访问有效员工记录：允许（canViewBoundBusiness=true 且 getAttachmentDownloadUrl 签发 URL） (2 ms)
+    √ WP-A-2 本人对应员工已软删除：拒绝（is_deleted=true 与字符串 t 均拒绝，HTTP 403 契约）
+    √ WP-A-3 员工记录不存在：拒绝（含本人参数伪造 biz_id 不存在） (1 ms)
+    √ WP-A-4 全局审核人员访问有效员工记录：按真实全局审核权限允许（受限 permissions 不含审核码则拒绝）
+    √ WP-A-5 非全局审核人员访问同乡镇员工：按权威映射乡镇一致允许（忽略部门文字/后缀及参数 employeeId 伪造） (1 ms)
+    √ WP-A-6 非全局审核人员访问其他乡镇员工：拒绝
+    √ WP-A-7 普通员工访问他人记录：拒绝；不可借传入 employeeId 参数或宽泛审核/查看权限越权 (1 ms)
+    √ WP-A-8 权威映射缺失/未审核/冲突拒绝非全局审核；本人与全局审核不依赖部门文字或员工 department 有效性 (2 ms)
+    √ WP-A-9 数据库查询异常 / 权限信息缺失 / 用户停用：一律 fail-closed 拒绝且不抛出 (1 ms)
+    √ 补充边界：非法 biz_type（含原型键）在 WP-A 后仍一律拒绝；uploader 本人绑定后无权限不自动旁路 (1 ms)
+  WP-B st 静态签名令牌链路与日志脱敏审计测试
+    √ WP-B-1 有效 st 绑定精确路径可读 200；替换为其他文件、其他业务目录或目录穿越一律拒绝 (38 ms)
+    √ WP-B-2 签名篡改、密钥错误、过期与 TTL 上限 300s 强制校验 fail-closed (9 ms)
+    √ WP-B-3 携带无效 st 或无效 Bearer 不得绕过各自鉴权分支（无回退旁路）；st 不能突破保险前置拦截 (11 ms)
+    √ WP-B-4 sanitizeUrlForLog 纯函数脱敏 st/token 等敏感查询参数且不因畸形编码抛错 (1 ms)
+    √ WP-B-5 真实 createRequestLogger + 静态中间件联动：200/401 响应写 Winston 日志时 URL 中的 st 已脱敏 (5 ms)
+
+Test Suites: 2 passed, 2 total
+Tests:       26 passed, 26 total
+Snapshots:   0 total
+Time:        2.09 s
+Ran all test suites matching __tests__/fix02-induction-and-st.unit.test.js|__tests__/fix01-attachment-authz.unit.test.js.

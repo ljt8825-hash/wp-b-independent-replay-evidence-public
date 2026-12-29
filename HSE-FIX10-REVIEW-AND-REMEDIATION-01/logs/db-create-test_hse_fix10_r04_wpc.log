@@ -1,0 +1,7 @@
+ pg_terminate_backend 
+----------------------
+(0 rows)
+
+DROP DATABASE
+NOTICE:  database "test_hse_fix10_r04_wpc" does not exist, skipping
+CREATE DATABASE

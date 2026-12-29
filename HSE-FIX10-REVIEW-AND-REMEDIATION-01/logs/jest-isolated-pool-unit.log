@@ -1,0 +1,10 @@
+PASS __tests__/isolated-test-db.unit.test.js
+  √ 回调查询路径：身份核验失败仅 done(err) 释放一次，不再调用 client.release (3 ms)
+  √ Promise 路径：身份核验失败仅 client.release(err) 一次并抛出 (7 ms)
+  √ 同一已核验连接复用：不重复查询身份；不同新连接必须重新核验 (1 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       3 passed, 3 total
+Snapshots:   0 total
+Time:        0.504 s, estimated 1 s
+Ran all test suites matching __tests__/isolated-test-db.unit.test.js.

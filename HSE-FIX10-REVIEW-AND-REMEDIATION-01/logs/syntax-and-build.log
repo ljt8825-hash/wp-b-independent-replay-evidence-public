@@ -1,0 +1,19 @@
+FIX10 server build and syntax checks 2026-12-29T11:35:34.1666033+08:00
+node --check app.js exit=0
+
+> safety-dashboard-server@2.0.0 build
+> node --check app.js
+
+npm run build exit=0
+node --check workers/feishuOutboxWorker.js exit=0
+node --check r04-modules/isolated-test-db.cjs exit=0
+node --check scripts/worker-e2e-isolated.cjs exit=0
+node --check scripts/integration-gate.js exit=0
+node --check scripts/check-integration-gate.cjs exit=0
+node --check scripts/jest-integration-gate-setup.cjs exit=0
+node --check test/fix07-statistics-scope-e2e.js exit=0
+node --check test/setup.js exit=0
+node --check test/r03PgSetup.js exit=0
+node --check db/bootstrap-test-schema.cjs exit=0
+MISSING db/run-migrations.cjs
+node --check db/migrations/run-migrations.cjs exit=0

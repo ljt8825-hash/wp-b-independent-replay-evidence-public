@@ -1,0 +1,29 @@
+
+Id   Item                              Status         Detail
+--   ----                              ------         ------
+F-01 Compose/Dockerfile 资产存在       PASS           docker-compose.yml / Dockerfile.backend / Dockerfile
+F-02 postgres 服务定义                 PASS           当前存在 postgres:15-alpine
+F-03 backend 服务定义                  PASS           当前存在 backend（Dockerfile.backend）
+F-04 frontend 服务定义                 PASS           当前存在 frontend（Dockerfile.frontend.vben）
+F-05 独立 Worker 服务定义              FAIL           当前 docker-compose.yml 无 worker 服务
+F-06 backend healthcheck               FAIL           当前仅 postgres 有 healthcheck
+F-07 frontend healthcheck              FAIL           当前 frontend 无 healthcheck
+F-08 启动依赖条件                      PASS_WITH_GAPS backend 依赖 postgres healthy；frontend 仅普通 depends_on backend，无 healthy 条件
+F-09 网络隔离定义                      FAIL           当前无自定义 networks；postgres 端口映射到宿主所有接口
+F-10 资源限制                          FAIL           当前无 CPU/内存限制
+F-11 日志轮转                          FAIL           当前无 logging driver/轮转配置
+F-12 持久化卷                          PASS_WITH_GAPS 有 postgres_data；backend uploads 为宿主绑定挂载 ./server/uploads，无附件对象存储/COS 配置
+F-13 密码/JWT 默认值治理               FAIL           当前含弱默认 POSTGRES_PASSWORD 与 JWT_SECRET 默认值
+F-14 镜像版本锁定                      FAIL           当前 postgres:15-alpine、node:20-alpine 等为可变 tag，无 digest 锁定；PostgreSQL 17 本机验证版本与 15 不一致
+F-15 Dockerfile.backend 后端锁文件     FAIL           当前 COPY package*.json（根 package.json 无 dependencies），未复制 server/package-lock.json；server 有 20 个依赖，镜像将缺依赖
+F-16 Dockerfile 主构建锁文件使用       FAIL           根 Dockerfile 复制了 server 锁文件但执行 npm install，不是 npm ci --no-audit --no-fund；且额外 npm install 动态追加 OTel 包导致锁文件漂移
+F-17 后端 HEALTHCHECK 指令             FAIL           Dockerfile.backend 无 HEALTHCHECK
+F-18 server 锁文件存在                 PASS           server/package-lock.json 存在；根 package.json 无 dependencies，不能代替 server 锁文件
+F-19 compose config 解析               NOT_TESTED     未执行 docker compose config（无 Docker/未获批准，不安装 Docker）
+F-20 容器构建                          NOT_TESTED     未执行 docker build；需外部批准 Docker 环境
+F-21 容器启动与健康检查                NOT_TESTED     未执行 docker compose up/healthcheck；需外部批准
+F-22 Worker 容器独立运行与真实飞书联调 NOT_TESTED     未执行真实飞书联调；Mock E2E 8/8 不代表真实外部联调
+F-23 PostgreSQL 容器数据卷/初始化      NOT_TESTED     未启动容器；另注意 ./sql:/docker-entrypoint-initdb.d 会把历史 unified_schema.sql 等全部挂载，存在初始化顺序/失败风险，禁止当生产正式迁移
+
+
+SUMMARY total=23 pass=5 pass_with_gaps=2 fail=11 not_tested=5

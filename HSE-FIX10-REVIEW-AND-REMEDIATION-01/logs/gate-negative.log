@@ -1,0 +1,19 @@
+FIX10 GATE NEGATIVE TESTS 2026-12-29T11:29:43.8429209+08:00
+integration-gate exit=0
+[integration-gate] REJECTED: ALLOW_INTEGRATION_TESTS 未设置为 "true"（需要显式授权）
+[integration-gate] 集成测试已阻止，未建立任何数据库连接。
+check-integration-gate exit=1
+[fix07-statistics-scope-e2e] BLOCKED_BY_FIXTURE：ALLOW_INTEGRATION_TESTS 未设置为 "true"（需要显式授权）
+legacy-statistics-e2e exit=3
+--- case=port5432
+[integration-gate] REJECTED: DB_PORT=5432 不是批准的隔离测试端口（仅允许: 55432；5432 永远拒绝）
+[integration-gate] 集成测试已阻止，未建立任何数据库连接。
+case=port5432 exit=1
+--- case=devdb
+[integration-gate] REJECTED: 数据库名不得为 safety_dashboard（开发/生产库）
+[integration-gate] 集成测试已阻止，未建立任何数据库连接。
+case=devdb exit=1
+--- case=remotehost
+[integration-gate] REJECTED: DB_HOST=10.0.0.5 不是批准的本机回环测试地址（仅允许: 127.0.0.1,::1,localhost）
+[integration-gate] 集成测试已阻止，未建立任何数据库连接。
+case=remotehost exit=1

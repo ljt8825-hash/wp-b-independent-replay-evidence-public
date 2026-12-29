@@ -1,0 +1,12 @@
+  PASS  D-01 三种 kind 真实写入：daily_training/weekly_meeting/sancha 全部落表且 kind 列存 DB 值
+  PASS  D-02 kind 反向映射：DB driver_three_check 行读出为业务 kind=sancha
+  PASS  D-03 weekly_meeting 独立性：kind=weekly_training 查询不得混入周例会；weekly_meeting 单独可查
+  PASS  D-04 真实分页+倒序：创建顺序与 created_at DESC 排序一致
+  PASS  D-05 幂等重放：相同 client_request_id → idempotent=true，不重复落行
+  PASS  D-06 Outbox 同事务：每次真实写入对应一行 patrol…activity 聚合 outbox
+  PASS  D-07 DB CHECK 约束：not_held 无 no_reason → 23514 拒绝（受控错误）
+  PASS  D-08 C-03 审核门禁：reviewActivityGate 无条件 403（不触库）
+  PASS  D-09 C-04 批量门禁：batchSubmitGate 无条件 403；模块层全有或全无逻辑不受影响
+  PASS  D-10 审核历史 append-only（注入式）：追加不覆盖，历史可回放
+
+SUMMARY: total=10 pass=10 fail=0

@@ -1,0 +1,785 @@
+[integration-gate] OK: 数据库门控通过 (host=127.0.0.1, port=55432, db=test_hse_fix10_r03)
+  console.warn
+    [CONFIG] 以下推荐变量未设置，将使用默认值: CORS_ORIGINS
+
+    [0m [90m 72 |[39m   [36mconst[39m missingRecommended [33m=[39m [33mRECOMMENDED_ENV_VARS[39m[33m.[39mfilter(key [33m=>[39m [33m![39mprocess[33m.[39menv[key])[33m;[39m
+     [90m 73 |[39m   [36mif[39m (missingRecommended[33m.[39mlength [33m>[39m [35m0[39m) {
+    [31m[1m>[22m[39m[90m 74 |[39m     console[33m.[39mwarn([32m`[CONFIG] 以下推荐变量未设置，将使用默认值: ${missingRecommended.join(', ')}`[39m)[33m;[39m
+     [90m    |[39m             [31m[1m^[22m[39m
+     [90m 75 |[39m   }
+     [90m 76 |[39m
+     [90m 77 |[39m   [90m// 4. 校验密钥强度[39m[0m
+
+      at warn (utils/validateEnv.js:74:13)
+      at Object.validateEnv (routes/auth.js:19:1)
+      at Object.require (app.js:40:20)
+      at Object.require (__tests__/r03-pg/r03Closure.integration.test.js:24:17)
+
+  console.error
+    [FATAL] import.js: PYTHON_PATH 环境变量未设置，智能导入功能不可用
+
+    [0m [90m 17 |[39m [36mconst[39m [33mPYTHON_PATH[39m [33m=[39m process[33m.[39menv[33m.[39m[33mPYTHON_PATH[39m[33m;[39m
+     [90m 18 |[39m [36mif[39m ([33m![39m[33mPYTHON_PATH[39m) {
+    [31m[1m>[22m[39m[90m 19 |[39m   console[33m.[39merror([32m'[FATAL] import.js: PYTHON_PATH 环境变量未设置，智能导入功能不可用'[39m)[33m;[39m
+     [90m    |[39m           [31m[1m^[22m[39m
+     [90m 20 |[39m }
+     [90m 21 |[39m [90m// 解析脚本路径[39m
+     [90m 22 |[39m [36mconst[39m [33mPARSER_SCRIPT[39m [33m=[39m path[33m.[39mjoin(__dirname[33m,[39m [32m'..'[39m[33m,[39m [32m'..'[39m[33m,[39m [32m'scripts'[39m[33m,[39m [32m'import_parser.py'[39m)[33m;[39m[0m
+
+      at Object.error (services/importShared.js:19:11)
+      at Object.require (services/importExcelService.js:18:16)
+      at Object.require (controllers/import.js:11:28)
+      at Object.require (routes/import/main.js:22:5)
+      at Object.require (routes/import.js:31:17)
+      at Object.require (app.js:46:22)
+      at Object.require (__tests__/r03-pg/r03Closure.integration.test.js:24:17)
+
+2026-12-29 11:30:41.928 [32minfo[39m: [frontend] 未托管 dist，根路径回退重定向至 http://localhost:5173 {"service":"safety-dashboard-server","version":"4.1","env":"test"}
+  console.warn
+    [MaterialPrice] 数据库表初始化失败: Connection terminated due to connection timeout
+
+    [0m [90m 47 |[39m     console[33m.[39mlog([32m'[MaterialPrice] 数据库表 hse_material_price 已就绪'[39m)[33m;[39m
+     [90m 48 |[39m   } [36mcatch[39m (err) {
+    [31m[1m>[22m[39m[90m 49 |[39m     console[33m.[39mwarn([32m'[MaterialPrice] 数据库表初始化失败:'[39m[33m,[39m err[33m.[39mmessage)[33m;[39m
+     [90m    |[39m             [31m[1m^[22m[39m
+     [90m 50 |[39m   }
+     [90m 51 |[39m })()[33m;[39m
+     [90m 52 |[39m[0m
+
+      at warn (routes/hse-material-price.js:49:13)
+
+  console.warn
+    [FileRecords] 数据库表初始化失败（内存模式）: Connection terminated due to connection timeout
+
+    [0m [90m 70 |[39m     console[33m.[39mlog([32m'[FileRecords] 数据库表 file_records 已就绪'[39m)[33m;[39m
+     [90m 71 |[39m   } [36mcatch[39m (err) {
+    [31m[1m>[22m[39m[90m 72 |[39m     console[33m.[39mwarn([32m'[FileRecords] 数据库表初始化失败（内存模式）:'[39m[33m,[39m err[33m.[39mmessage)[33m;[39m
+     [90m    |[39m             [31m[1m^[22m[39m
+     [90m 73 |[39m   }
+     [90m 74 |[39m })()[33m;[39m
+     [90m 75 |[39m[0m
+
+      at warn (routes/file-records.js:72:13)
+
+  console.log
+    [CLOSURE TEST PG IDENTITY] {"database":"test_hse_fix10_r03","user":"postgres","serverAddr":"127.0.0.1/32","version":"PostgreSQL 17.10"}
+
+      at Object.log (__tests__/r03-pg/r03Closure.integration.test.js:110:11)
+
+2026-12-29 11:30:43.625 [32minfo[39m [a5659fb3790d4d1b]: [Auth/Login] 登录流程开始 {"service":"safety-dashboard-server","version":"4.1","env":"test","ip":"::ffff:127.0.0.1","db":{"host":"127.0.0.1","port":"55432","user":"postgres","database":"test_hse_fix10_r03","passwordConfigured":true,"passwordMasked":"loc***der"},"username":"novb_c85c5ad8_924f7f","passwordProvided":true}
+2026-12-29 11:30:43.625 [34mdebug[39m [a5659fb3790d4d1b]: [Auth/Login] 开发环境跳过锁定检查 {"service":"safety-dashboard-server","version":"4.1","env":"test","username":"novb_c85c5ad8_924f7f"}
+2026-12-29 11:30:43.626 [34mdebug[39m [a5659fb3790d4d1b]: [Auth/Login] 执行 SQL {"service":"safety-dashboard-server","version":"4.1","env":"test","context":"login.findUser","sql":"SELECT id, username, password_hash, real_name, role, department, phone, email, avatar, is_active FROM users WHERE username = $1","params":["novb_c85c5ad8_924f7f"]}
+2026-12-29 11:30:43.632 [34mdebug[39m [a5659fb3790d4d1b]: [Auth/Login] 用户查询完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","username":"novb_c85c5ad8_924f7f","rowCount":1,"user":{"id":2,"username":"novb_c85c5ad8_924f7f","realName":"闭环novb_","role":"township_manager","department":"青山镇片区","phone":"13811520724","email":null,"avatar":false,"isActive":true,"passwordHashPresent":true}}
+2026-12-29 11:30:43.633 [34mdebug[39m [a5659fb3790d4d1b]: [Auth/Login] 账户状态正常 {"service":"safety-dashboard-server","version":"4.1","env":"test","userId":2,"username":"novb_c85c5ad8_924f7f"}
+2026-12-29 11:30:43.706 [34mdebug[39m [a5659fb3790d4d1b]: [Auth/Login] 密码校验完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","username":"novb_c85c5ad8_924f7f","validPassword":true}
+2026-12-29 11:30:43.706 [34mdebug[39m [a5659fb3790d4d1b]: [Auth/Login] 执行 SQL {"service":"safety-dashboard-server","version":"4.1","env":"test","context":"recordLoginAttempt","sql":"INSERT INTO login_attempts (username, ip_address, success) VALUES ($1, $2, $3)","params":["novb_c85c5ad8_924f7f","::ffff:127.0.0.1",true]}
+2026-12-29 11:30:43.819 [34mdebug[39m [a5659fb3790d4d1b]: [Auth/Login] 登录尝试已记录 {"service":"safety-dashboard-server","version":"4.1","env":"test","username":"novb_c85c5ad8_924f7f","ipAddress":"::ffff:127.0.0.1","success":true}
+2026-12-29 11:30:43.819 [34mdebug[39m [a5659fb3790d4d1b]: [Auth/Login] 执行 SQL {"service":"safety-dashboard-server","version":"4.1","env":"test","context":"cleanupLoginAttempts","sql":"DELETE FROM login_attempts WHERE attempt_time < NOW() - INTERVAL '1 day'","params":[]}
+2026-12-29 11:30:43.820 [34mdebug[39m [a5659fb3790d4d1b]: [Auth/Login] 过期登录记录清理完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","rowCount":0}
+2026-12-29 11:30:43.821 [34mdebug[39m [a5659fb3790d4d1b]: [Auth/Login] 执行 SQL {"service":"safety-dashboard-server","version":"4.1","env":"test","context":"login.updateLastLogin","sql":"UPDATE users SET last_login_at = NOW() WHERE id = $1","params":[2]}
+2026-12-29 11:30:43.960 [34mdebug[39m [a5659fb3790d4d1b]: [Auth/Login] 最后登录时间已更新 {"service":"safety-dashboard-server","version":"4.1","env":"test","userId":2}
+2026-12-29 11:30:43.961 [34mdebug[39m [a5659fb3790d4d1b]: [Auth/Login] Token Payload 已准备 {"service":"safety-dashboard-server","version":"4.1","env":"test","id":2,"username":"novb_c85c5ad8_924f7f","role":"township_manager","realName":"闭环novb_"}
+2026-12-29 11:30:43.964 [32minfo[39m [a5659fb3790d4d1b]: [Auth/Login] Token 生成完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","accessToken":{"type":"access","generated":true,"length":332,"jti":"d3c8117c-b284-4082-a58a-c65df5460ce4","exp":1798558243,"iat":1798515043},"refreshToken":{"type":"refresh","generated":true,"length":333,"jti":"7db161c4-5cb2-4528-93bc-d0f3a77acd6f","exp":1799119843,"iat":1798515043},"jwtSecretConfigured":true,"jwtRefreshSecretConfigured":true}
+2026-12-29 11:30:44.148 [32minfo[39m [a5659fb3790d4d1b]: [Auth/Login] 登录流程成功 {"service":"safety-dashboard-server","version":"4.1","env":"test","user":{"id":2,"username":"novb_c85c5ad8_924f7f","realName":"闭环novb_","role":"township_manager","department":"青山镇片区","phone":"13811520724","email":null,"avatar":null},"durationMs":524}
+2026-12-29 11:30:44.152 [32mhttp[39m [a5659fb3790d4d1b]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/auth/login","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":549,"contentLength":"-"}
+  console.error
+    [Auth] 黑名单查询失败: Connection terminated due to connection timeout
+
+    [0m [90m 160 |[39m     blacklisted [33m=[39m [36mawait[39m isTokenBlacklisted(decoded[33m.[39mjti)[33m;[39m
+     [90m 161 |[39m   } [36mcatch[39m (err) {
+    [31m[1m>[22m[39m[90m 162 |[39m     console[33m.[39merror([32m'[Auth] 黑名单查询失败:'[39m[33m,[39m err[33m.[39mmessage)[33m;[39m
+     [90m     |[39m             [31m[1m^[22m[39m
+     [90m 163 |[39m     [36mreturn[39m { status[33m:[39m [32m'error'[39m }[33m;[39m
+     [90m 164 |[39m   }
+     [90m 165 |[39m   [36mif[39m (blacklisted) {[0m
+
+      at error (middleware/auth.js:162:13)
+      at authMiddleware (middleware/auth.js:232:18)
+
+  console.error
+    [Auth] 黑名单查询失败: Connection terminated due to connection timeout
+
+    [0m [90m 160 |[39m     blacklisted [33m=[39m [36mawait[39m isTokenBlacklisted(decoded[33m.[39mjti)[33m;[39m
+     [90m 161 |[39m   } [36mcatch[39m (err) {
+    [31m[1m>[22m[39m[90m 162 |[39m     console[33m.[39merror([32m'[Auth] 黑名单查询失败:'[39m[33m,[39m err[33m.[39mmessage)[33m;[39m
+     [90m     |[39m             [31m[1m^[22m[39m
+     [90m 163 |[39m     [36mreturn[39m { status[33m:[39m [32m'error'[39m }[33m;[39m
+     [90m 164 |[39m   }
+     [90m 165 |[39m   [36mif[39m (blacklisted) {[0m
+
+      at error (middleware/auth.js:162:13)
+      at authMiddleware (middleware/auth.js:232:18)
+
+  console.error
+    [Auth] 黑名单查询失败: Connection terminated due to connection timeout
+
+    [0m [90m 160 |[39m     blacklisted [33m=[39m [36mawait[39m isTokenBlacklisted(decoded[33m.[39mjti)[33m;[39m
+     [90m 161 |[39m   } [36mcatch[39m (err) {
+    [31m[1m>[22m[39m[90m 162 |[39m     console[33m.[39merror([32m'[Auth] 黑名单查询失败:'[39m[33m,[39m err[33m.[39mmessage)[33m;[39m
+     [90m     |[39m             [31m[1m^[22m[39m
+     [90m 163 |[39m     [36mreturn[39m { status[33m:[39m [32m'error'[39m }[33m;[39m
+     [90m 164 |[39m   }
+     [90m 165 |[39m   [36mif[39m (blacklisted) {[0m
+
+      at error (middleware/auth.js:162:13)
+      at authMiddleware (middleware/auth.js:232:18)
+
+  console.error
+    [Auth] 黑名单查询失败: Connection terminated due to connection timeout
+
+    [0m [90m 160 |[39m     blacklisted [33m=[39m [36mawait[39m isTokenBlacklisted(decoded[33m.[39mjti)[33m;[39m
+     [90m 161 |[39m   } [36mcatch[39m (err) {
+    [31m[1m>[22m[39m[90m 162 |[39m     console[33m.[39merror([32m'[Auth] 黑名单查询失败:'[39m[33m,[39m err[33m.[39mmessage)[33m;[39m
+     [90m     |[39m             [31m[1m^[22m[39m
+     [90m 163 |[39m     [36mreturn[39m { status[33m:[39m [32m'error'[39m }[33m;[39m
+     [90m 164 |[39m   }
+     [90m 165 |[39m   [36mif[39m (blacklisted) {[0m
+
+      at error (middleware/auth.js:162:13)
+      at authMiddleware (middleware/auth.js:232:18)
+
+  console.error
+    [FeishuOutboxWorker] 告警：Outbox 缺少飞书目标映射（已进入待配置重试而非死信） {
+      outboxId: '10',
+      aggregateType: 'activity',
+      aggregateId: '11',
+      retryAfterMs: 60000,
+      error: '[FEISHU_TARGET_NOT_CONFIGURED] aggregateType=activity: 缺少受控飞书目标表映射（查找键: activity:monthly_training, activity）'
+    }
+
+    [0m [90m 656 |[39m       [36mif[39m ([33mNumber[39m(updated[33m.[39mrowCount [33m||[39m [35m0[39m) [33m===[39m [35m0[39m) [36mreturn[39m [32m'lease_lost'[39m[33m;[39m
+     [90m 657 |[39m
+    [31m[1m>[22m[39m[90m 658 |[39m       console[33m.[39merror([32m'[FeishuOutboxWorker] 告警：Outbox 缺少飞书目标映射（已进入待配置重试而非死信）'[39m[33m,[39m {
+     [90m     |[39m               [31m[1m^[22m[39m
+     [90m 659 |[39m         outboxId[33m:[39m [33mString[39m(row[33m.[39mid)[33m,[39m
+     [90m 660 |[39m         aggregateType[33m:[39m row[33m.[39maggregate_type[33m,[39m
+     [90m 661 |[39m         aggregateId[33m:[39m [33mString[39m(row[33m.[39maggregate_id)[33m,[39m[0m
+
+      at error (workers/feishuOutboxWorker.js:658:15)
+      at processEvent (workers/feishuOutboxWorker.js:1005:16)
+      at Object.runOnce (workers/feishuOutboxWorker.js:1042:18)
+      at Object.<anonymous> (__tests__/r03-pg/r03Closure.integration.test.js:515:7)
+
+  console.error
+    [FeishuOutboxWorker] 告警：Outbox 缺少飞书目标映射（已进入待配置重试而非死信） {
+      outboxId: '10',
+      aggregateType: 'activity',
+      aggregateId: '11',
+      retryAfterMs: 60000,
+      error: '[FEISHU_TARGET_NOT_CONFIGURED] aggregateType=activity: 缺少受控飞书目标表映射（查找键: activity:monthly_training, activity）'
+    }
+
+    [0m [90m 656 |[39m       [36mif[39m ([33mNumber[39m(updated[33m.[39mrowCount [33m||[39m [35m0[39m) [33m===[39m [35m0[39m) [36mreturn[39m [32m'lease_lost'[39m[33m;[39m
+     [90m 657 |[39m
+    [31m[1m>[22m[39m[90m 658 |[39m       console[33m.[39merror([32m'[FeishuOutboxWorker] 告警：Outbox 缺少飞书目标映射（已进入待配置重试而非死信）'[39m[33m,[39m {
+     [90m     |[39m               [31m[1m^[22m[39m
+     [90m 659 |[39m         outboxId[33m:[39m [33mString[39m(row[33m.[39mid)[33m,[39m
+     [90m 660 |[39m         aggregateType[33m:[39m row[33m.[39maggregate_type[33m,[39m
+     [90m 661 |[39m         aggregateId[33m:[39m [33mString[39m(row[33m.[39maggregate_id)[33m,[39m[0m
+
+      at error (workers/feishuOutboxWorker.js:658:15)
+      at processEvent (workers/feishuOutboxWorker.js:1005:16)
+      at Object.runOnce (workers/feishuOutboxWorker.js:1042:18)
+      at Object.<anonymous> (__tests__/r03-pg/r03Closure.integration.test.js:515:7)
+
+  console.error
+    [FeishuOutboxWorker] 告警：Outbox 缺少飞书目标映射（已进入待配置重试而非死信） {
+      outboxId: '10',
+      aggregateType: 'activity',
+      aggregateId: '11',
+      retryAfterMs: 60000,
+      error: '[FEISHU_TARGET_NOT_CONFIGURED] aggregateType=activity: 缺少受控飞书目标表映射（查找键: activity:monthly_training, activity）'
+    }
+
+    [0m [90m 656 |[39m       [36mif[39m ([33mNumber[39m(updated[33m.[39mrowCount [33m||[39m [35m0[39m) [33m===[39m [35m0[39m) [36mreturn[39m [32m'lease_lost'[39m[33m;[39m
+     [90m 657 |[39m
+    [31m[1m>[22m[39m[90m 658 |[39m       console[33m.[39merror([32m'[FeishuOutboxWorker] 告警：Outbox 缺少飞书目标映射（已进入待配置重试而非死信）'[39m[33m,[39m {
+     [90m     |[39m               [31m[1m^[22m[39m
+     [90m 659 |[39m         outboxId[33m:[39m [33mString[39m(row[33m.[39mid)[33m,[39m
+     [90m 660 |[39m         aggregateType[33m:[39m row[33m.[39maggregate_type[33m,[39m
+     [90m 661 |[39m         aggregateId[33m:[39m [33mString[39m(row[33m.[39maggregate_id)[33m,[39m[0m
+
+      at error (workers/feishuOutboxWorker.js:658:15)
+      at processEvent (workers/feishuOutboxWorker.js:1005:16)
+      at Object.runOnce (workers/feishuOutboxWorker.js:1042:18)
+      at Object.<anonymous> (__tests__/r03-pg/r03Closure.integration.test.js:515:7)
+
+  console.error
+    [FeishuOutboxWorker] 告警：Outbox 缺少飞书目标映射（已进入待配置重试而非死信） {
+      outboxId: '10',
+      aggregateType: 'activity',
+      aggregateId: '11',
+      retryAfterMs: 60000,
+      error: '[FEISHU_TARGET_NOT_CONFIGURED] aggregateType=activity: 缺少受控飞书目标表映射（查找键: activity:monthly_training, activity）'
+    }
+
+    [0m [90m 656 |[39m       [36mif[39m ([33mNumber[39m(updated[33m.[39mrowCount [33m||[39m [35m0[39m) [33m===[39m [35m0[39m) [36mreturn[39m [32m'lease_lost'[39m[33m;[39m
+     [90m 657 |[39m
+    [31m[1m>[22m[39m[90m 658 |[39m       console[33m.[39merror([32m'[FeishuOutboxWorker] 告警：Outbox 缺少飞书目标映射（已进入待配置重试而非死信）'[39m[33m,[39m {
+     [90m     |[39m               [31m[1m^[22m[39m
+     [90m 659 |[39m         outboxId[33m:[39m [33mString[39m(row[33m.[39mid)[33m,[39m
+     [90m 660 |[39m         aggregateType[33m:[39m row[33m.[39maggregate_type[33m,[39m
+     [90m 661 |[39m         aggregateId[33m:[39m [33mString[39m(row[33m.[39maggregate_id)[33m,[39m[0m
+
+      at error (workers/feishuOutboxWorker.js:658:15)
+      at processEvent (workers/feishuOutboxWorker.js:1005:16)
+      at Object.runOnce (workers/feishuOutboxWorker.js:1042:18)
+      at Object.<anonymous> (__tests__/r03-pg/r03Closure.integration.test.js:515:7)
+
+2026-12-29 11:31:04.174 [32minfo[39m [e21a9105939f4c83]: [Auth/Login] 登录流程开始 {"service":"safety-dashboard-server","version":"4.1","env":"test","ip":"::ffff:127.0.0.1","db":{"host":"127.0.0.1","port":"55432","user":"postgres","database":"test_hse_fix10_r03","passwordConfigured":true,"passwordMasked":"loc***der"},"username":"rdimg_c85c5ad8_159635","passwordProvided":true}
+2026-12-29 11:31:04.174 [34mdebug[39m [e21a9105939f4c83]: [Auth/Login] 开发环境跳过锁定检查 {"service":"safety-dashboard-server","version":"4.1","env":"test","username":"rdimg_c85c5ad8_159635"}
+2026-12-29 11:31:04.175 [34mdebug[39m [e21a9105939f4c83]: [Auth/Login] 执行 SQL {"service":"safety-dashboard-server","version":"4.1","env":"test","context":"login.findUser","sql":"SELECT id, username, password_hash, real_name, role, department, phone, email, avatar, is_active FROM users WHERE username = $1","params":["rdimg_c85c5ad8_159635"]}
+2026-12-29 11:31:04.175 [34mdebug[39m [e21a9105939f4c83]: [Auth/Login] 用户查询完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","username":"rdimg_c85c5ad8_159635","rowCount":1,"user":{"id":18,"username":"rdimg_c85c5ad8_159635","realName":"闭环rdimg","role":"township_manager","department":"青山镇片区","phone":"13812515306","email":null,"avatar":false,"isActive":true,"passwordHashPresent":true}}
+2026-12-29 11:31:04.175 [34mdebug[39m [e21a9105939f4c83]: [Auth/Login] 账户状态正常 {"service":"safety-dashboard-server","version":"4.1","env":"test","userId":18,"username":"rdimg_c85c5ad8_159635"}
+2026-12-29 11:31:04.237 [34mdebug[39m [e21a9105939f4c83]: [Auth/Login] 密码校验完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","username":"rdimg_c85c5ad8_159635","validPassword":true}
+2026-12-29 11:31:04.238 [34mdebug[39m [e21a9105939f4c83]: [Auth/Login] 执行 SQL {"service":"safety-dashboard-server","version":"4.1","env":"test","context":"recordLoginAttempt","sql":"INSERT INTO login_attempts (username, ip_address, success) VALUES ($1, $2, $3)","params":["rdimg_c85c5ad8_159635","::ffff:127.0.0.1",true]}
+2026-12-29 11:31:04.348 [34mdebug[39m [e21a9105939f4c83]: [Auth/Login] 登录尝试已记录 {"service":"safety-dashboard-server","version":"4.1","env":"test","username":"rdimg_c85c5ad8_159635","ipAddress":"::ffff:127.0.0.1","success":true}
+2026-12-29 11:31:04.349 [34mdebug[39m [e21a9105939f4c83]: [Auth/Login] 执行 SQL {"service":"safety-dashboard-server","version":"4.1","env":"test","context":"cleanupLoginAttempts","sql":"DELETE FROM login_attempts WHERE attempt_time < NOW() - INTERVAL '1 day'","params":[]}
+2026-12-29 11:31:04.349 [34mdebug[39m [e21a9105939f4c83]: [Auth/Login] 过期登录记录清理完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","rowCount":0}
+2026-12-29 11:31:04.350 [34mdebug[39m [e21a9105939f4c83]: [Auth/Login] 执行 SQL {"service":"safety-dashboard-server","version":"4.1","env":"test","context":"login.updateLastLogin","sql":"UPDATE users SET last_login_at = NOW() WHERE id = $1","params":[18]}
+2026-12-29 11:31:04.425 [34mdebug[39m [e21a9105939f4c83]: [Auth/Login] 最后登录时间已更新 {"service":"safety-dashboard-server","version":"4.1","env":"test","userId":18}
+2026-12-29 11:31:04.425 [34mdebug[39m [e21a9105939f4c83]: [Auth/Login] Token Payload 已准备 {"service":"safety-dashboard-server","version":"4.1","env":"test","id":18,"username":"rdimg_c85c5ad8_159635","role":"township_manager","realName":"闭环rdimg"}
+2026-12-29 11:31:04.425 [32minfo[39m [e21a9105939f4c83]: [Auth/Login] Token 生成完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","accessToken":{"type":"access","generated":true,"length":335,"jti":"52bb13d0-6e6d-4a8e-b481-798c4aecb681","exp":1798558264,"iat":1798515064},"refreshToken":{"type":"refresh","generated":true,"length":336,"jti":"cd5e2348-bcc2-44c3-b4fd-9508a3f3463b","exp":1799119864,"iat":1798515064},"jwtSecretConfigured":true,"jwtRefreshSecretConfigured":true}
+2026-12-29 11:31:04.488 [32minfo[39m [e21a9105939f4c83]: [Auth/Login] 登录流程成功 {"service":"safety-dashboard-server","version":"4.1","env":"test","user":{"id":18,"username":"rdimg_c85c5ad8_159635","realName":"闭环rdimg","role":"township_manager","department":"青山镇片区","phone":"13812515306","email":null,"avatar":null},"durationMs":314}
+2026-12-29 11:31:04.490 [32mhttp[39m [e21a9105939f4c83]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/auth/login","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":316,"contentLength":"-"}
+2026-12-29 11:31:04.598 [33mwarn[39m [150b9e01626540c0]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/uploads/images/closure_real_c85c5ad8.jpg","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":401,"responseTimeMs":105,"contentLength":"62"}
+2026-12-29 11:31:04.601 [33mwarn[39m [ae0ecd90244a4807]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/uploads/insurance/anything.pdf","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":401,"responseTimeMs":0,"contentLength":"62"}
+2026-12-29 11:31:04.664 [33mwarn[39m [f0b24c1d7b6943f4]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/uploads/images/closure_real_c85c5ad8.jpg","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":403,"responseTimeMs":60,"contentLength":"62"}
+2026-12-29 11:31:04.742 [32mhttp[39m [d65e9007dd304e11]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/uploads/images/closure_real_c85c5ad8.jpg?st=***","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":72,"contentLength":132}
+2026-12-29 11:31:04.864 [33mwarn[39m [f9764d26e87740b6]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/uploads/images/closure_evil_c85c5ad8.html","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":403,"responseTimeMs":119,"contentLength":"71"}
+2026-12-29 11:31:04.931 [33mwarn[39m [9b2c0e2b12d840d9]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/uploads/images/..%2F..%2Fapp.js","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":400,"responseTimeMs":64,"contentLength":"83"}
+2026-12-29 11:31:05.005 [33mwarn[39m [8932ac82b1f7415a]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/uploads/..%2Fapp.js","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":400,"responseTimeMs":71,"contentLength":"83"}
+2026-12-29 11:31:05.324 [32minfo[39m [1aeaa3fd70b2432d]: [Auth/Login] 登录流程开始 {"service":"safety-dashboard-server","version":"4.1","env":"test","ip":"::ffff:127.0.0.1","db":{"host":"127.0.0.1","port":"55432","user":"postgres","database":"test_hse_fix10_r03","passwordConfigured":true,"passwordMasked":"loc***der"},"username":"upown_c85c5ad8_3edf09","passwordProvided":true}
+2026-12-29 11:31:05.324 [34mdebug[39m [1aeaa3fd70b2432d]: [Auth/Login] 开发环境跳过锁定检查 {"service":"safety-dashboard-server","version":"4.1","env":"test","username":"upown_c85c5ad8_3edf09"}
+2026-12-29 11:31:05.324 [34mdebug[39m [1aeaa3fd70b2432d]: [Auth/Login] 执行 SQL {"service":"safety-dashboard-server","version":"4.1","env":"test","context":"login.findUser","sql":"SELECT id, username, password_hash, real_name, role, department, phone, email, avatar, is_active FROM users WHERE username = $1","params":["upown_c85c5ad8_3edf09"]}
+2026-12-29 11:31:05.325 [34mdebug[39m [1aeaa3fd70b2432d]: [Auth/Login] 用户查询完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","username":"upown_c85c5ad8_3edf09","rowCount":1,"user":{"id":19,"username":"upown_c85c5ad8_3edf09","realName":"闭环upown","role":"township_manager","department":"青山镇片区","phone":"13838399813","email":null,"avatar":false,"isActive":true,"passwordHashPresent":true}}
+2026-12-29 11:31:05.325 [34mdebug[39m [1aeaa3fd70b2432d]: [Auth/Login] 账户状态正常 {"service":"safety-dashboard-server","version":"4.1","env":"test","userId":19,"username":"upown_c85c5ad8_3edf09"}
+2026-12-29 11:31:05.391 [34mdebug[39m [1aeaa3fd70b2432d]: [Auth/Login] 密码校验完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","username":"upown_c85c5ad8_3edf09","validPassword":true}
+2026-12-29 11:31:05.392 [34mdebug[39m [1aeaa3fd70b2432d]: [Auth/Login] 执行 SQL {"service":"safety-dashboard-server","version":"4.1","env":"test","context":"recordLoginAttempt","sql":"INSERT INTO login_attempts (username, ip_address, success) VALUES ($1, $2, $3)","params":["upown_c85c5ad8_3edf09","::ffff:127.0.0.1",true]}
+2026-12-29 11:31:05.438 [34mdebug[39m [1aeaa3fd70b2432d]: [Auth/Login] 登录尝试已记录 {"service":"safety-dashboard-server","version":"4.1","env":"test","username":"upown_c85c5ad8_3edf09","ipAddress":"::ffff:127.0.0.1","success":true}
+2026-12-29 11:31:05.439 [34mdebug[39m [1aeaa3fd70b2432d]: [Auth/Login] 执行 SQL {"service":"safety-dashboard-server","version":"4.1","env":"test","context":"cleanupLoginAttempts","sql":"DELETE FROM login_attempts WHERE attempt_time < NOW() - INTERVAL '1 day'","params":[]}
+2026-12-29 11:31:05.439 [34mdebug[39m [1aeaa3fd70b2432d]: [Auth/Login] 过期登录记录清理完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","rowCount":0}
+2026-12-29 11:31:05.440 [34mdebug[39m [1aeaa3fd70b2432d]: [Auth/Login] 执行 SQL {"service":"safety-dashboard-server","version":"4.1","env":"test","context":"login.updateLastLogin","sql":"UPDATE users SET last_login_at = NOW() WHERE id = $1","params":[19]}
+2026-12-29 11:31:05.558 [34mdebug[39m [1aeaa3fd70b2432d]: [Auth/Login] 最后登录时间已更新 {"service":"safety-dashboard-server","version":"4.1","env":"test","userId":19}
+2026-12-29 11:31:05.558 [34mdebug[39m [1aeaa3fd70b2432d]: [Auth/Login] Token Payload 已准备 {"service":"safety-dashboard-server","version":"4.1","env":"test","id":19,"username":"upown_c85c5ad8_3edf09","role":"township_manager","realName":"闭环upown"}
+2026-12-29 11:31:05.558 [32minfo[39m [1aeaa3fd70b2432d]: [Auth/Login] Token 生成完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","accessToken":{"type":"access","generated":true,"length":335,"jti":"b99c55fe-2aa1-40cd-9d4a-2b704312c6ea","exp":1798558265,"iat":1798515065},"refreshToken":{"type":"refresh","generated":true,"length":336,"jti":"2acea6d8-eb24-49a1-ac32-efd603d44296","exp":1799119865,"iat":1798515065},"jwtSecretConfigured":true,"jwtRefreshSecretConfigured":true}
+2026-12-29 11:31:05.705 [32minfo[39m [1aeaa3fd70b2432d]: [Auth/Login] 登录流程成功 {"service":"safety-dashboard-server","version":"4.1","env":"test","user":{"id":19,"username":"upown_c85c5ad8_3edf09","realName":"闭环upown","role":"township_manager","department":"青山镇片区","phone":"13838399813","email":null,"avatar":null},"durationMs":381}
+2026-12-29 11:31:05.707 [32mhttp[39m [1aeaa3fd70b2432d]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/auth/login","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":384,"contentLength":"-"}
+2026-12-29 11:31:05.710 [32minfo[39m [3816dbd11ae14eca]: [Auth/Login] 登录流程开始 {"service":"safety-dashboard-server","version":"4.1","env":"test","ip":"::ffff:127.0.0.1","db":{"host":"127.0.0.1","port":"55432","user":"postgres","database":"test_hse_fix10_r03","passwordConfigured":true,"passwordMasked":"loc***der"},"username":"upbad_c85c5ad8_0a2012","passwordProvided":true}
+2026-12-29 11:31:05.710 [34mdebug[39m [3816dbd11ae14eca]: [Auth/Login] 开发环境跳过锁定检查 {"service":"safety-dashboard-server","version":"4.1","env":"test","username":"upbad_c85c5ad8_0a2012"}
+2026-12-29 11:31:05.710 [34mdebug[39m [3816dbd11ae14eca]: [Auth/Login] 执行 SQL {"service":"safety-dashboard-server","version":"4.1","env":"test","context":"login.findUser","sql":"SELECT id, username, password_hash, real_name, role, department, phone, email, avatar, is_active FROM users WHERE username = $1","params":["upbad_c85c5ad8_0a2012"]}
+2026-12-29 11:31:05.711 [34mdebug[39m [3816dbd11ae14eca]: [Auth/Login] 用户查询完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","username":"upbad_c85c5ad8_0a2012","rowCount":1,"user":{"id":20,"username":"upbad_c85c5ad8_0a2012","realName":"闭环upbad","role":"township_manager","department":"青山镇片区","phone":"13888973827","email":null,"avatar":false,"isActive":true,"passwordHashPresent":true}}
+2026-12-29 11:31:05.711 [34mdebug[39m [3816dbd11ae14eca]: [Auth/Login] 账户状态正常 {"service":"safety-dashboard-server","version":"4.1","env":"test","userId":20,"username":"upbad_c85c5ad8_0a2012"}
+2026-12-29 11:31:05.773 [34mdebug[39m [3816dbd11ae14eca]: [Auth/Login] 密码校验完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","username":"upbad_c85c5ad8_0a2012","validPassword":true}
+2026-12-29 11:31:05.774 [34mdebug[39m [3816dbd11ae14eca]: [Auth/Login] 执行 SQL {"service":"safety-dashboard-server","version":"4.1","env":"test","context":"recordLoginAttempt","sql":"INSERT INTO login_attempts (username, ip_address, success) VALUES ($1, $2, $3)","params":["upbad_c85c5ad8_0a2012","::ffff:127.0.0.1",true]}
+2026-12-29 11:31:05.830 [34mdebug[39m [3816dbd11ae14eca]: [Auth/Login] 登录尝试已记录 {"service":"safety-dashboard-server","version":"4.1","env":"test","username":"upbad_c85c5ad8_0a2012","ipAddress":"::ffff:127.0.0.1","success":true}
+2026-12-29 11:31:05.831 [34mdebug[39m [3816dbd11ae14eca]: [Auth/Login] 执行 SQL {"service":"safety-dashboard-server","version":"4.1","env":"test","context":"cleanupLoginAttempts","sql":"DELETE FROM login_attempts WHERE attempt_time < NOW() - INTERVAL '1 day'","params":[]}
+2026-12-29 11:31:05.832 [34mdebug[39m [3816dbd11ae14eca]: [Auth/Login] 过期登录记录清理完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","rowCount":0}
+2026-12-29 11:31:05.832 [34mdebug[39m [3816dbd11ae14eca]: [Auth/Login] 执行 SQL {"service":"safety-dashboard-server","version":"4.1","env":"test","context":"login.updateLastLogin","sql":"UPDATE users SET last_login_at = NOW() WHERE id = $1","params":[20]}
+2026-12-29 11:31:05.955 [34mdebug[39m [3816dbd11ae14eca]: [Auth/Login] 最后登录时间已更新 {"service":"safety-dashboard-server","version":"4.1","env":"test","userId":20}
+2026-12-29 11:31:05.955 [34mdebug[39m [3816dbd11ae14eca]: [Auth/Login] Token Payload 已准备 {"service":"safety-dashboard-server","version":"4.1","env":"test","id":20,"username":"upbad_c85c5ad8_0a2012","role":"township_manager","realName":"闭环upbad"}
+2026-12-29 11:31:05.956 [32minfo[39m [3816dbd11ae14eca]: [Auth/Login] Token 生成完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","accessToken":{"type":"access","generated":true,"length":335,"jti":"54435606-a6f5-4e87-b741-fd4be14207f3","exp":1798558265,"iat":1798515065},"refreshToken":{"type":"refresh","generated":true,"length":336,"jti":"d3599b11-a62d-47d8-892d-1722b64cd5d6","exp":1799119865,"iat":1798515065},"jwtSecretConfigured":true,"jwtRefreshSecretConfigured":true}
+2026-12-29 11:31:06.030 [32minfo[39m [3816dbd11ae14eca]: [Auth/Login] 登录流程成功 {"service":"safety-dashboard-server","version":"4.1","env":"test","user":{"id":20,"username":"upbad_c85c5ad8_0a2012","realName":"闭环upbad","role":"township_manager","department":"青山镇片区","phone":"13888973827","email":null,"avatar":null},"durationMs":320}
+2026-12-29 11:31:06.031 [32mhttp[39m [3816dbd11ae14eca]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/auth/login","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":322,"contentLength":"-"}
+2026-12-29 11:31:06.106 [32mhttp[39m [3057348f17dd4b17]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/files/upload/image","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":72,"contentLength":"225"}
+2026-12-29 11:31:06.239 [33mwarn[39m [cbdb09e209e4452b]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/files/delete","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":403,"responseTimeMs":131,"contentLength":"74"}
+2026-12-29 11:31:06.306 [33mwarn[39m [8fab1b8ae1554f25]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/files/delete","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":400,"responseTimeMs":63,"contentLength":"68"}
+2026-12-29 11:31:06.456 [33mwarn[39m [4827c0494c4a4a99]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/files/delete","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":400,"responseTimeMs":145,"contentLength":"68"}
+2026-12-29 11:31:06.548 [33mwarn[39m [2ff994fb892047f1]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/files/delete","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":400,"responseTimeMs":89,"contentLength":"74"}
+2026-12-29 11:31:06.661 [33mwarn[39m [20d3faa2062749f4]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/api/files/download/images/..%2Fapp.js","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":400,"responseTimeMs":110,"contentLength":"68"}
+2026-12-29 11:31:06.807 [33mwarn[39m [f353e0e4d5484152]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/files/upload/multi","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":400,"responseTimeMs":142,"contentLength":"155"}
+2026-12-29 11:31:06.836 [33mwarn[39m [10e4231525fb4e5b]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/files/upload/multi","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":400,"responseTimeMs":27,"contentLength":"155"}
+2026-12-29 11:31:07.084 [32mhttp[39m [4b4686cee6944a25]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/files/delete","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":245,"contentLength":"62"}
+  console.warn
+    [closure afterAll cleanup warn] update or delete on table "users" violates foreign key constraint "training_activity_records_submitter_user_id_fkey" on table "training_activity_records"
+
+    [0m [90m 143 |[39m     }
+     [90m 144 |[39m   } [36mcatch[39m (e) {
+    [31m[1m>[22m[39m[90m 145 |[39m     console[33m.[39mwarn([32m'[closure afterAll cleanup warn]'[39m[33m,[39m e[33m.[39mmessage)[33m;[39m
+     [90m     |[39m             [31m[1m^[22m[39m
+     [90m 146 |[39m   } [36mfinally[39m {
+     [90m 147 |[39m     [36mawait[39m pool[33m.[39mend()[33m.[39m[36mcatch[39m(() [33m=>[39m {})[33m;[39m
+     [90m 148 |[39m   }[0m
+
+      at Object.warn (__tests__/r03-pg/r03Closure.integration.test.js:145:13)
+
+FAIL __tests__/r03-pg/r03Closure.integration.test.js (32.678 s)
+  WP-B 真实 PG：微信绑定与移动端认证闭环
+    √ 未绑定微信的 Vben PC 真实 JWT 不得访问 /api/mobile/v1 任何接口，但 PC 登录本身正常 (862 ms)
+    √ 管理员解绑（不拉黑 jti）+ 跨秒重绑：旧 access/refresh 均拒，新 token 可用，解绑/重绑审计齐全 (4062 ms)
+    √ 账号锁定实时生效：/mobile/v1、/login、/refresh 三端均 423，清理失败记录后恢复 (854 ms)
+    √ 员工停用/软删与 /refresh 员工不一致 409 审计真实落库，恢复后正常 (1250 ms)
+  WP-C 真实 PG：活动提交真实性与幂等安全闭环
+    √ 普通乡镇角色伪造跨乡镇 town 403 零写入；省略 town 自动取服务端部门换算乡镇 (676 ms)
+    √ 伪造部门与伪造提交人 HTTP 全部 403，零业务与零 Outbox 写入 (636 ms)
+    × 跨用户幂等键 409 不泄露他人字段；同用户重放与并发只产生 1 行业务与 1 条 Outbox (6316 ms)
+    √ 附件跨用户绑定整事务回滚 + subject 快照以 DB 为准 + 非全局跨乡镇入职拒绝 (1068 ms)
+  WP-D 真实 PG：受控目标映射、缺映射不死信、防重与版本防倒退（Mock 飞书）
+    √ 五类活动按 PG activity_kind 路由到 5 个独立受控测试表，payload 非空摘要但字段全取自 PG (1272 ms)
+    √ 缺少目标映射绝不永久 dead、零远端调用、首次审计仅 1 条，补上映射后自动恢复 done (1643 ms)
+    √ 事件 payload 注入目标表/字段/幂等键被忽略；受控映射误配生产表立即 dead 且零远端写入 (891 ms)
+    √ 飞书 create 响应超时丢失恢复不重复建 + PG 高版本不被滞后事件回退 (1187 ms)
+  WP-A 真实 fullApp：/uploads 受控静态与 /api/files 越权/路径穿越闭环
+    √ 匿名访问 /uploads 业务图片被拒 401（含真实存在文件），普通 JWT 读孤儿图片 403 而 st 令牌可读，脚本/HTML 一律 403 (960 ms)
+    √ /api/files 上传响应不泄露服务器绝对 path；非属主删除 403，路径穿越 400 且不碰服务器文件，属主删除 200 (2078 ms)
+
+  ● WP-C 真实 PG：活动提交真实性与幂等安全闭环 › 跨用户幂等键 409 不泄露他人字段；同用户重放与并发只产生 1 行业务与 1 条 Outbox
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 201
+    Received: 503
+
+      371 |       )
+      372 |     );
+    > 373 |     for (const r of raceRes) expect(r.status).toBe(201);
+          |                                               ^
+      374 |     const nonReplayCount = raceRes.filter((r) => r.body.data.idempotentReplay === false).length;
+      375 |     expect(nonReplayCount).toBe(1);
+      376 |     const distinctIds = new Set(raceRes.map((r) => Number(r.body.data.id)));
+
+      at Object.toBe (__tests__/r03-pg/r03Closure.integration.test.js:373:47)
+
+  console.warn
+    [CONFIG] 以下推荐变量未设置，将使用默认值: CORS_ORIGINS
+
+    [0m [90m 72 |[39m   [36mconst[39m missingRecommended [33m=[39m [33mRECOMMENDED_ENV_VARS[39m[33m.[39mfilter(key [33m=>[39m [33m![39mprocess[33m.[39menv[key])[33m;[39m
+     [90m 73 |[39m   [36mif[39m (missingRecommended[33m.[39mlength [33m>[39m [35m0[39m) {
+    [31m[1m>[22m[39m[90m 74 |[39m     console[33m.[39mwarn([32m`[CONFIG] 以下推荐变量未设置，将使用默认值: ${missingRecommended.join(', ')}`[39m)[33m;[39m
+     [90m    |[39m             [31m[1m^[22m[39m
+     [90m 75 |[39m   }
+     [90m 76 |[39m
+     [90m 77 |[39m   [90m// 4. 校验密钥强度[39m[0m
+
+      at warn (utils/validateEnv.js:74:13)
+      at Object.validateEnv (routes/auth.js:19:1)
+      at Object.require (app.js:40:20)
+      at Object.require (__tests__/r03-pg/r03Core.integration.test.js:24:17)
+
+  console.error
+    [FATAL] import.js: PYTHON_PATH 环境变量未设置，智能导入功能不可用
+
+    [0m [90m 17 |[39m [36mconst[39m [33mPYTHON_PATH[39m [33m=[39m process[33m.[39menv[33m.[39m[33mPYTHON_PATH[39m[33m;[39m
+     [90m 18 |[39m [36mif[39m ([33m![39m[33mPYTHON_PATH[39m) {
+    [31m[1m>[22m[39m[90m 19 |[39m   console[33m.[39merror([32m'[FATAL] import.js: PYTHON_PATH 环境变量未设置，智能导入功能不可用'[39m)[33m;[39m
+     [90m    |[39m           [31m[1m^[22m[39m
+     [90m 20 |[39m }
+     [90m 21 |[39m [90m// 解析脚本路径[39m
+     [90m 22 |[39m [36mconst[39m [33mPARSER_SCRIPT[39m [33m=[39m path[33m.[39mjoin(__dirname[33m,[39m [32m'..'[39m[33m,[39m [32m'..'[39m[33m,[39m [32m'scripts'[39m[33m,[39m [32m'import_parser.py'[39m)[33m;[39m[0m
+
+      at Object.error (services/importShared.js:19:11)
+      at Object.require (services/importExcelService.js:18:16)
+      at Object.require (controllers/import.js:11:28)
+      at Object.require (routes/import/main.js:22:5)
+      at Object.require (routes/import.js:31:17)
+      at Object.require (app.js:46:22)
+      at Object.require (__tests__/r03-pg/r03Core.integration.test.js:24:17)
+
+2026-12-29 11:31:09.688 [32minfo[39m: [frontend] 未托管 dist，根路径回退重定向至 http://localhost:5173 {"service":"safety-dashboard-server","version":"4.1","env":"test"}
+  console.log
+    [FileRecords] 数据库表 file_records 已就绪
+
+      at log (routes/file-records.js:70:13)
+
+  console.log
+    [TEST PG IDENTITY] {"database":"test_hse_fix10_r03","user":"postgres","serverAddr":"127.0.0.1/32","version":"PostgreSQL 17.10"}
+
+      at Object.log (__tests__/r03-pg/r03Core.integration.test.js:85:11)
+
+2026-12-29 11:31:10.103 [32minfo[39m [e611e35895e84f4c]: [Auth/Login] 登录流程开始 {"service":"safety-dashboard-server","version":"4.1","env":"test","ip":"::ffff:127.0.0.1","db":{"host":"127.0.0.1","port":"55432","user":"postgres","database":"test_hse_fix10_r03","passwordConfigured":true,"passwordMasked":"loc***der"},"username":"pc_c26482e7_c2dc","passwordProvided":true}
+2026-12-29 11:31:10.103 [34mdebug[39m [e611e35895e84f4c]: [Auth/Login] 开发环境跳过锁定检查 {"service":"safety-dashboard-server","version":"4.1","env":"test","username":"pc_c26482e7_c2dc"}
+2026-12-29 11:31:10.103 [34mdebug[39m [e611e35895e84f4c]: [Auth/Login] 执行 SQL {"service":"safety-dashboard-server","version":"4.1","env":"test","context":"login.findUser","sql":"SELECT id, username, password_hash, real_name, role, department, phone, email, avatar, is_active FROM users WHERE username = $1","params":["pc_c26482e7_c2dc"]}
+2026-12-29 11:31:10.104 [34mdebug[39m [e611e35895e84f4c]: [Auth/Login] 用户查询完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","username":"pc_c26482e7_c2dc","rowCount":1,"user":{"id":21,"username":"pc_c26482e7_c2dc","realName":"测试pc_c26","role":"viewer","department":"运营一部","phone":"13996905756","email":null,"avatar":false,"isActive":true,"passwordHashPresent":true}}
+2026-12-29 11:31:10.104 [34mdebug[39m [e611e35895e84f4c]: [Auth/Login] 账户状态正常 {"service":"safety-dashboard-server","version":"4.1","env":"test","userId":21,"username":"pc_c26482e7_c2dc"}
+2026-12-29 11:31:10.167 [34mdebug[39m [e611e35895e84f4c]: [Auth/Login] 密码校验完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","username":"pc_c26482e7_c2dc","validPassword":true}
+2026-12-29 11:31:10.167 [34mdebug[39m [e611e35895e84f4c]: [Auth/Login] 执行 SQL {"service":"safety-dashboard-server","version":"4.1","env":"test","context":"recordLoginAttempt","sql":"INSERT INTO login_attempts (username, ip_address, success) VALUES ($1, $2, $3)","params":["pc_c26482e7_c2dc","::ffff:127.0.0.1",true]}
+  console.log
+    [MaterialPrice] 数据库表 hse_material_price 已就绪
+
+      at log (routes/hse-material-price.js:47:13)
+
+2026-12-29 11:31:10.232 [34mdebug[39m [e611e35895e84f4c]: [Auth/Login] 登录尝试已记录 {"service":"safety-dashboard-server","version":"4.1","env":"test","username":"pc_c26482e7_c2dc","ipAddress":"::ffff:127.0.0.1","success":true}
+2026-12-29 11:31:10.232 [34mdebug[39m [e611e35895e84f4c]: [Auth/Login] 执行 SQL {"service":"safety-dashboard-server","version":"4.1","env":"test","context":"cleanupLoginAttempts","sql":"DELETE FROM login_attempts WHERE attempt_time < NOW() - INTERVAL '1 day'","params":[]}
+2026-12-29 11:31:10.235 [34mdebug[39m [e611e35895e84f4c]: [Auth/Login] 过期登录记录清理完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","rowCount":0}
+2026-12-29 11:31:10.235 [34mdebug[39m [e611e35895e84f4c]: [Auth/Login] 执行 SQL {"service":"safety-dashboard-server","version":"4.1","env":"test","context":"login.updateLastLogin","sql":"UPDATE users SET last_login_at = NOW() WHERE id = $1","params":[21]}
+2026-12-29 11:31:10.308 [34mdebug[39m [e611e35895e84f4c]: [Auth/Login] 最后登录时间已更新 {"service":"safety-dashboard-server","version":"4.1","env":"test","userId":21}
+2026-12-29 11:31:10.308 [34mdebug[39m [e611e35895e84f4c]: [Auth/Login] Token Payload 已准备 {"service":"safety-dashboard-server","version":"4.1","env":"test","id":21,"username":"pc_c26482e7_c2dc","role":"viewer","realName":"测试pc_c26"}
+2026-12-29 11:31:10.310 [32minfo[39m [e611e35895e84f4c]: [Auth/Login] Token 生成完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","accessToken":{"type":"access","generated":true,"length":316,"jti":"3b616911-b10d-470b-8bf2-64b7be74cd5c","exp":1798558270,"iat":1798515070},"refreshToken":{"type":"refresh","generated":true,"length":317,"jti":"c51d2291-c2bf-41d5-99fd-c2fb01458b1b","exp":1799119870,"iat":1798515070},"jwtSecretConfigured":true,"jwtRefreshSecretConfigured":true}
+2026-12-29 11:31:10.322 [32minfo[39m [e611e35895e84f4c]: [Auth/Login] 登录流程成功 {"service":"safety-dashboard-server","version":"4.1","env":"test","user":{"id":21,"username":"pc_c26482e7_c2dc","realName":"测试pc_c26","role":"viewer","department":"运营一部","phone":"13996905756","email":null,"avatar":null},"durationMs":219}
+2026-12-29 11:31:10.324 [32mhttp[39m [e611e35895e84f4c]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/auth/login","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":223,"contentLength":"-"}
+2026-12-29 11:31:10.332 [32minfo[39m [6962d99f18b34253]: [Auth/Login] 登录流程开始 {"service":"safety-dashboard-server","version":"4.1","env":"test","ip":"::ffff:127.0.0.1","db":{"host":"127.0.0.1","port":"55432","user":"postgres","database":"test_hse_fix10_r03","passwordConfigured":true,"passwordMasked":"loc***der"},"username":"pc_c26482e7_c2dc","passwordProvided":true}
+2026-12-29 11:31:10.332 [34mdebug[39m [6962d99f18b34253]: [Auth/Login] 开发环境跳过锁定检查 {"service":"safety-dashboard-server","version":"4.1","env":"test","username":"pc_c26482e7_c2dc"}
+2026-12-29 11:31:10.332 [34mdebug[39m [6962d99f18b34253]: [Auth/Login] 执行 SQL {"service":"safety-dashboard-server","version":"4.1","env":"test","context":"login.findUser","sql":"SELECT id, username, password_hash, real_name, role, department, phone, email, avatar, is_active FROM users WHERE username = $1","params":["pc_c26482e7_c2dc"]}
+2026-12-29 11:31:10.333 [34mdebug[39m [6962d99f18b34253]: [Auth/Login] 用户查询完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","username":"pc_c26482e7_c2dc","rowCount":1,"user":{"id":21,"username":"pc_c26482e7_c2dc","realName":"测试pc_c26","role":"viewer","department":"运营一部","phone":"13996905756","email":null,"avatar":false,"isActive":true,"passwordHashPresent":true}}
+2026-12-29 11:31:10.334 [34mdebug[39m [6962d99f18b34253]: [Auth/Login] 账户状态正常 {"service":"safety-dashboard-server","version":"4.1","env":"test","userId":21,"username":"pc_c26482e7_c2dc"}
+2026-12-29 11:31:10.398 [34mdebug[39m [6962d99f18b34253]: [Auth/Login] 密码校验完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","username":"pc_c26482e7_c2dc","validPassword":false}
+2026-12-29 11:31:10.399 [34mdebug[39m [6962d99f18b34253]: [Auth/Login] 执行 SQL {"service":"safety-dashboard-server","version":"4.1","env":"test","context":"recordLoginAttempt","sql":"INSERT INTO login_attempts (username, ip_address, success) VALUES ($1, $2, $3)","params":["pc_c26482e7_c2dc","::ffff:127.0.0.1",false]}
+2026-12-29 11:31:10.406 [34mdebug[39m [6962d99f18b34253]: [Auth/Login] 登录尝试已记录 {"service":"safety-dashboard-server","version":"4.1","env":"test","username":"pc_c26482e7_c2dc","ipAddress":"::ffff:127.0.0.1","success":false}
+2026-12-29 11:31:10.406 [33mwarn[39m [6962d99f18b34253]: [Auth/Login] 密码错误 {"service":"safety-dashboard-server","version":"4.1","env":"test","username":"pc_c26482e7_c2dc","durationMs":74}
+2026-12-29 11:31:10.407 [33mwarn[39m [6962d99f18b34253]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/auth/login","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":401,"responseTimeMs":77,"contentLength":"77"}
+2026-12-29 11:31:10.418 [32minfo[39m: [Auth] Token 刷新成功 {"service":"safety-dashboard-server","version":"4.1","env":"test","userId":21,"username":"pc_c26482e7_c2dc"}
+2026-12-29 11:31:10.418 [32mhttp[39m [aea849250c5a4dc6]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/auth/refresh","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":8,"contentLength":"382"}
+2026-12-29 11:31:10.609 [32mhttp[39m [023e83e71ee748fe]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/auth/logout","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":187,"contentLength":"62"}
+2026-12-29 11:31:10.851 [32minfo[39m [038cfc36e533420a]: [Auth/MobileLogin] 登录流程开始 {"service":"safety-dashboard-server","version":"4.1","env":"test","ip":"::ffff:127.0.0.1","phone":"137****0752","passwordProvided":true}
+2026-12-29 11:31:10.855 [34mdebug[39m [038cfc36e533420a]: [Auth/MobileLogin] 用户查询完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","phone":"137****0752","rowCount":1}
+2026-12-29 11:31:10.920 [34mdebug[39m [038cfc36e533420a]: [Auth/MobileLogin] 密码校验完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","userId":22,"validPassword":true}
+2026-12-29 11:31:11.065 [34mdebug[39m [038cfc36e533420a]: [Auth/MobileLogin] 登录尝试已记录 {"service":"safety-dashboard-server","version":"4.1","env":"test","phone":"137****0752","ipAddress":"::ffff:127.0.0.1","success":true}
+2026-12-29 11:31:11.232 [32minfo[39m [038cfc36e533420a]: [Auth/MobileLogin] Token 生成完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","accessToken":{"type":"access","generated":true,"length":327,"jti":"e38c02a1-57da-461c-abff-b1e221738dd9","exp":1798558271,"iat":1798515071},"refreshToken":{"type":"refresh","generated":true,"length":328,"jti":"383eaa9d-122f-40b2-9c84-af2c071725d8","exp":1799119871,"iat":1798515071}}
+2026-12-29 11:31:11.331 [32minfo[39m [038cfc36e533420a]: [Auth/MobileLogin] 登录流程成功 {"service":"safety-dashboard-server","version":"4.1","env":"test","userId":22,"employeeCode":"LC264","durationMs":480}
+2026-12-29 11:31:11.333 [32mhttp[39m [038cfc36e533420a]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/mobile/auth/login","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":483,"contentLength":"-"}
+2026-12-29 11:31:11.338 [32minfo[39m [ec85b92554c94b8d]: [Auth/MobileLogin] 登录流程开始 {"service":"safety-dashboard-server","version":"4.1","env":"test","ip":"::ffff:127.0.0.1","phone":"137****0752","passwordProvided":true}
+2026-12-29 11:31:11.339 [34mdebug[39m [ec85b92554c94b8d]: [Auth/MobileLogin] 用户查询完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","phone":"137****0752","rowCount":1}
+2026-12-29 11:31:11.406 [34mdebug[39m [ec85b92554c94b8d]: [Auth/MobileLogin] 密码校验完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","userId":22,"validPassword":false}
+2026-12-29 11:31:11.439 [34mdebug[39m [ec85b92554c94b8d]: [Auth/MobileLogin] 登录尝试已记录 {"service":"safety-dashboard-server","version":"4.1","env":"test","phone":"137****0752","ipAddress":"::ffff:127.0.0.1","success":false}
+2026-12-29 11:31:11.440 [33mwarn[39m [ec85b92554c94b8d]: [Auth/MobileLogin] 密码错误 {"service":"safety-dashboard-server","version":"4.1","env":"test","phone":"137****0752","durationMs":102}
+2026-12-29 11:31:11.440 [33mwarn[39m [ec85b92554c94b8d]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/mobile/auth/login","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":401,"responseTimeMs":103,"contentLength":"77"}
+FAIL __tests__/r03-pg/r03Core.integration.test.js (10.625 s)
+  R03-A 基座身份与精确白名单 / Vben 登录回归
+    √ 匿名白名单精确：unbind/admin/unbind/非白名单子路径一律 401，不加宽泛前缀 (32 ms)
+    √ Vben PC /api/auth/login、/api/auth/refresh、/api/auth/logout 既有协议在真实 PG 上回归 (647 ms)
+    √ 既有 POST /api/mobile/auth/login 手机号+密码协议保持不变 (822 ms)
+  R03-B 微信 OpenID 绑定、权限、解绑/换绑审计与停用拒绝
+    √ 未绑定 OpenID 只拿 5 分钟 bindTicket，绝不能当业务 token 使用；账号密码绑定成功换标准 JWT + 同事务审计 (1149 ms)
+    √ 唯一性冲突：同账号绑第二个微信 409；同微信绑第二账号 409 (847 ms)
+    √ 令牌刷新旋转、旧 refresh 重放拒绝、解绑后 access/refresh 立即失效且审计，重绑审计 (1036 ms)
+    √ 权限菜单按后端角色收敛：viewer 不获写权限与提交菜单，普通用户 admin/unbind 403 (245 ms)
+    √ 停用账号/员工软删/绑定员工快照不一致 fail-closed 拒绝访问与登录 (492 ms)
+  R03-C 附件 COS Mock、魔数校验、跨用户越权与孤儿清理（真实 PG）
+    √ 真实 multipart 上传 JPG/PNG 入私有存储与 biz_attachments staging；拒绝伪造魔数与大小超限 (265 ms)
+    √ 附件绑定同事务（越权绑定整体回滚业务与 Outbox）+ 跨用户预签名读取越权拦截 + 授权读取签发 ≤600s URL + 孤儿清理 (1198 ms)
+  R03-D Outbox 同事务、并发 SKIP LOCKED、幂等同步、租约中断恢复、退避死信与重放（真实 PG + Mock 飞书）
+    × FOR UPDATE SKIP LOCKED 两个并发事务各自领取互不重叠 (314 ms)
+    √ Search-Before-Create fail-closed（search 超时不 create）→ 恢复后创建 + 重复投递幂等短路 (196 ms)
+    √ 远端 create 成功但本地落库前进程崩溃 → 重启重跑 Search 找回原 record_id，绝不重复建第二行 (64 ms)
+    √ 崩溃租约超时回收（reclaim_count 增加）与双 Worker 并发领取不重复处理 (748 ms)
+    √ 指数退避 → 死信 → 非管理员禁止重放（403）→ 管理员重放（写审计）→ 恢复成功；不可重试 4xx 立即死信且飞书失败不回滚业务 (804 ms)
+
+  ● R03-D Outbox 同事务、并发 SKIP LOCKED、幂等同步、租约中断恢复、退避死信与重放（真实 PG + Mock 飞书） › FOR UPDATE SKIP LOCKED 两个并发事务各自领取互不重叠
+
+    error: duplicate key value violates unique constraint "ux_pg_sync_outbox_active_dedup"
+
+      479 |     const ids = [];
+      480 |     for (let i = 0; i < 12; i++) {
+    > 481 |       const r = await pool.query("INSERT INTO public.pg_sync_outbox (aggregate_type, aggregate_id, sync_revision, event_type, payload) VALUES ('patrol', $1, 1, 'upsert', jsonb_build_object('tag', $2::text)) RETURNING id", [900000 + i + Math.floor(Math.random() * 1000), tag]);
+          |                 ^
+      482 |       ids.push(Number(r.rows[0].id));
+      483 |     }
+      484 |     const c1 = await pool.connect();
+
+      at ../../../../hse-fix07-test/worktrees/fix07/server/node_modules/pg-pool/index.js:45:11
+      at Object.<anonymous> (__tests__/r03-pg/r03Core.integration.test.js:481:17)
+
+  console.warn
+    [CONFIG] 以下推荐变量未设置，将使用默认值: CORS_ORIGINS
+
+    [0m [90m 72 |[39m   [36mconst[39m missingRecommended [33m=[39m [33mRECOMMENDED_ENV_VARS[39m[33m.[39mfilter(key [33m=>[39m [33m![39mprocess[33m.[39menv[key])[33m;[39m
+     [90m 73 |[39m   [36mif[39m (missingRecommended[33m.[39mlength [33m>[39m [35m0[39m) {
+    [31m[1m>[22m[39m[90m 74 |[39m     console[33m.[39mwarn([32m`[CONFIG] 以下推荐变量未设置，将使用默认值: ${missingRecommended.join(', ')}`[39m)[33m;[39m
+     [90m    |[39m             [31m[1m^[22m[39m
+     [90m 75 |[39m   }
+     [90m 76 |[39m
+     [90m 77 |[39m   [90m// 4. 校验密钥强度[39m[0m
+
+      at warn (utils/validateEnv.js:74:13)
+      at Object.validateEnv (routes/auth.js:19:1)
+      at Object.require (app.js:40:20)
+      at Object.require (__tests__/r03-pg/r03Fix01.integration.test.js:25:17)
+
+  console.error
+    [FATAL] import.js: PYTHON_PATH 环境变量未设置，智能导入功能不可用
+
+    [0m [90m 17 |[39m [36mconst[39m [33mPYTHON_PATH[39m [33m=[39m process[33m.[39menv[33m.[39m[33mPYTHON_PATH[39m[33m;[39m
+     [90m 18 |[39m [36mif[39m ([33m![39m[33mPYTHON_PATH[39m) {
+    [31m[1m>[22m[39m[90m 19 |[39m   console[33m.[39merror([32m'[FATAL] import.js: PYTHON_PATH 环境变量未设置，智能导入功能不可用'[39m)[33m;[39m
+     [90m    |[39m           [31m[1m^[22m[39m
+     [90m 20 |[39m }
+     [90m 21 |[39m [90m// 解析脚本路径[39m
+     [90m 22 |[39m [36mconst[39m [33mPARSER_SCRIPT[39m [33m=[39m path[33m.[39mjoin(__dirname[33m,[39m [32m'..'[39m[33m,[39m [32m'..'[39m[33m,[39m [32m'scripts'[39m[33m,[39m [32m'import_parser.py'[39m)[33m;[39m[0m
+
+      at Object.error (services/importShared.js:19:11)
+      at Object.require (services/importExcelService.js:18:16)
+      at Object.require (controllers/import.js:11:28)
+      at Object.require (routes/import/main.js:22:5)
+      at Object.require (routes/import.js:31:17)
+      at Object.require (app.js:46:22)
+      at Object.require (__tests__/r03-pg/r03Fix01.integration.test.js:25:17)
+
+2026-12-29 11:31:20.316 [32minfo[39m: [frontend] 未托管 dist，根路径回退重定向至 http://localhost:5173 {"service":"safety-dashboard-server","version":"4.1","env":"test"}
+  console.log
+    [FileRecords] 数据库表 file_records 已就绪
+
+      at log (routes/file-records.js:70:13)
+
+  console.log
+    [MaterialPrice] 数据库表 hse_material_price 已就绪
+
+      at log (routes/hse-material-price.js:47:13)
+
+  console.log
+    [FIX01 PG IDENTITY] {"database":"test_hse_fix10_r03","user":"postgres","serverAddr":"127.0.0.1/32","version":"PostgreSQL 17.10"}
+
+      at Object.log (__tests__/r03-pg/r03Fix01.integration.test.js:136:11)
+
+2026-12-29 11:31:22.307 [32minfo[39m [8aa1133cd2ce4c9d]: [Auth/Login] 登录流程开始 {"service":"safety-dashboard-server","version":"4.1","env":"test","ip":"::ffff:127.0.0.1","db":{"host":"127.0.0.1","port":"55432","user":"postgres","database":"test_hse_fix10_r03","passwordConfigured":true,"passwordMasked":"loc***der"},"username":"fta_99dc3692_d56df4","passwordProvided":true}
+2026-12-29 11:31:22.307 [34mdebug[39m [8aa1133cd2ce4c9d]: [Auth/Login] 开发环境跳过锁定检查 {"service":"safety-dashboard-server","version":"4.1","env":"test","username":"fta_99dc3692_d56df4"}
+2026-12-29 11:31:22.308 [34mdebug[39m [8aa1133cd2ce4c9d]: [Auth/Login] 执行 SQL {"service":"safety-dashboard-server","version":"4.1","env":"test","context":"login.findUser","sql":"SELECT id, username, password_hash, real_name, role, department, phone, email, avatar, is_active FROM users WHERE username = $1","params":["fta_99dc3692_d56df4"]}
+2026-12-29 11:31:22.309 [34mdebug[39m [8aa1133cd2ce4c9d]: [Auth/Login] 用户查询完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","username":"fta_99dc3692_d56df4","rowCount":1,"user":{"id":40,"username":"fta_99dc3692_d56df4","realName":"FIX01_fta_99dc","role":"admin","department":"青山镇片区","phone":"13977105253","email":null,"avatar":false,"isActive":true,"passwordHashPresent":true}}
+2026-12-29 11:31:22.309 [34mdebug[39m [8aa1133cd2ce4c9d]: [Auth/Login] 账户状态正常 {"service":"safety-dashboard-server","version":"4.1","env":"test","userId":40,"username":"fta_99dc3692_d56df4"}
+2026-12-29 11:31:22.373 [34mdebug[39m [8aa1133cd2ce4c9d]: [Auth/Login] 密码校验完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","username":"fta_99dc3692_d56df4","validPassword":true}
+2026-12-29 11:31:22.373 [34mdebug[39m [8aa1133cd2ce4c9d]: [Auth/Login] 执行 SQL {"service":"safety-dashboard-server","version":"4.1","env":"test","context":"recordLoginAttempt","sql":"INSERT INTO login_attempts (username, ip_address, success) VALUES ($1, $2, $3)","params":["fta_99dc3692_d56df4","::ffff:127.0.0.1",true]}
+2026-12-29 11:31:22.573 [34mdebug[39m [8aa1133cd2ce4c9d]: [Auth/Login] 登录尝试已记录 {"service":"safety-dashboard-server","version":"4.1","env":"test","username":"fta_99dc3692_d56df4","ipAddress":"::ffff:127.0.0.1","success":true}
+2026-12-29 11:31:22.574 [34mdebug[39m [8aa1133cd2ce4c9d]: [Auth/Login] 执行 SQL {"service":"safety-dashboard-server","version":"4.1","env":"test","context":"cleanupLoginAttempts","sql":"DELETE FROM login_attempts WHERE attempt_time < NOW() - INTERVAL '1 day'","params":[]}
+2026-12-29 11:31:22.575 [34mdebug[39m [8aa1133cd2ce4c9d]: [Auth/Login] 过期登录记录清理完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","rowCount":0}
+2026-12-29 11:31:22.575 [34mdebug[39m [8aa1133cd2ce4c9d]: [Auth/Login] 执行 SQL {"service":"safety-dashboard-server","version":"4.1","env":"test","context":"login.updateLastLogin","sql":"UPDATE users SET last_login_at = NOW() WHERE id = $1","params":[40]}
+2026-12-29 11:31:22.601 [34mdebug[39m [8aa1133cd2ce4c9d]: [Auth/Login] 最后登录时间已更新 {"service":"safety-dashboard-server","version":"4.1","env":"test","userId":40}
+2026-12-29 11:31:22.601 [34mdebug[39m [8aa1133cd2ce4c9d]: [Auth/Login] Token Payload 已准备 {"service":"safety-dashboard-server","version":"4.1","env":"test","id":40,"username":"fta_99dc3692_d56df4","role":"admin","realName":"FIX01_fta_99dc"}
+2026-12-29 11:31:22.602 [32minfo[39m [8aa1133cd2ce4c9d]: [Auth/Login] Token 生成完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","accessToken":{"type":"access","generated":true,"length":321,"jti":"f80fb3aa-309b-4ea2-ad30-e141770f0c09","exp":1798558282,"iat":1798515082},"refreshToken":{"type":"refresh","generated":true,"length":323,"jti":"ee868035-c0fb-4207-855e-fb2c0183e7ef","exp":1799119882,"iat":1798515082},"jwtSecretConfigured":true,"jwtRefreshSecretConfigured":true}
+2026-12-29 11:31:22.712 [32minfo[39m [8aa1133cd2ce4c9d]: [Auth/Login] 登录流程成功 {"service":"safety-dashboard-server","version":"4.1","env":"test","user":{"id":40,"username":"fta_99dc3692_d56df4","realName":"FIX01_fta_99dc","role":"admin","department":"青山镇片区","phone":"13977105253","email":null,"avatar":null},"durationMs":405}
+2026-12-29 11:31:22.718 [32mhttp[39m [8aa1133cd2ce4c9d]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/auth/login","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":412,"contentLength":"-"}
+2026-12-29 11:31:22.821 [33mwarn[39m [d489a1fe0c2a4965]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/uploads/images/fix01_orphan_99dc3692.jpg","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":401,"responseTimeMs":96,"contentLength":"62"}
+2026-12-29 11:31:22.909 [32mhttp[39m [453039c774ed47a7]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/uploads/images/fix01_orphan_99dc3692.jpg","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":84,"contentLength":100}
+2026-12-29 11:31:22.916 [32minfo[39m [f972e97ffbf6471a]: [Auth/Login] 登录流程开始 {"service":"safety-dashboard-server","version":"4.1","env":"test","ip":"::ffff:127.0.0.1","db":{"host":"127.0.0.1","port":"55432","user":"postgres","database":"test_hse_fix10_r03","passwordConfigured":true,"passwordMasked":"loc***der"},"username":"fso_99dc3692_104222","passwordProvided":true}
+2026-12-29 11:31:22.916 [34mdebug[39m [f972e97ffbf6471a]: [Auth/Login] 开发环境跳过锁定检查 {"service":"safety-dashboard-server","version":"4.1","env":"test","username":"fso_99dc3692_104222"}
+2026-12-29 11:31:22.916 [34mdebug[39m [f972e97ffbf6471a]: [Auth/Login] 执行 SQL {"service":"safety-dashboard-server","version":"4.1","env":"test","context":"login.findUser","sql":"SELECT id, username, password_hash, real_name, role, department, phone, email, avatar, is_active FROM users WHERE username = $1","params":["fso_99dc3692_104222"]}
+2026-12-29 11:31:22.917 [34mdebug[39m [f972e97ffbf6471a]: [Auth/Login] 用户查询完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","username":"fso_99dc3692_104222","rowCount":1,"user":{"id":41,"username":"fso_99dc3692_104222","realName":"FIX01_fso_99dc","role":"township_manager","department":"青山镇片区","phone":"13918078751","email":null,"avatar":false,"isActive":true,"passwordHashPresent":true}}
+2026-12-29 11:31:22.918 [34mdebug[39m [f972e97ffbf6471a]: [Auth/Login] 账户状态正常 {"service":"safety-dashboard-server","version":"4.1","env":"test","userId":41,"username":"fso_99dc3692_104222"}
+2026-12-29 11:31:22.990 [34mdebug[39m [f972e97ffbf6471a]: [Auth/Login] 密码校验完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","username":"fso_99dc3692_104222","validPassword":true}
+2026-12-29 11:31:22.990 [34mdebug[39m [f972e97ffbf6471a]: [Auth/Login] 执行 SQL {"service":"safety-dashboard-server","version":"4.1","env":"test","context":"recordLoginAttempt","sql":"INSERT INTO login_attempts (username, ip_address, success) VALUES ($1, $2, $3)","params":["fso_99dc3692_104222","::ffff:127.0.0.1",true]}
+2026-12-29 11:31:22.997 [34mdebug[39m [f972e97ffbf6471a]: [Auth/Login] 登录尝试已记录 {"service":"safety-dashboard-server","version":"4.1","env":"test","username":"fso_99dc3692_104222","ipAddress":"::ffff:127.0.0.1","success":true}
+2026-12-29 11:31:22.997 [34mdebug[39m [f972e97ffbf6471a]: [Auth/Login] 执行 SQL {"service":"safety-dashboard-server","version":"4.1","env":"test","context":"cleanupLoginAttempts","sql":"DELETE FROM login_attempts WHERE attempt_time < NOW() - INTERVAL '1 day'","params":[]}
+2026-12-29 11:31:22.998 [34mdebug[39m [f972e97ffbf6471a]: [Auth/Login] 过期登录记录清理完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","rowCount":0}
+2026-12-29 11:31:22.998 [34mdebug[39m [f972e97ffbf6471a]: [Auth/Login] 执行 SQL {"service":"safety-dashboard-server","version":"4.1","env":"test","context":"login.updateLastLogin","sql":"UPDATE users SET last_login_at = NOW() WHERE id = $1","params":[41]}
+2026-12-29 11:31:23.005 [34mdebug[39m [f972e97ffbf6471a]: [Auth/Login] 最后登录时间已更新 {"service":"safety-dashboard-server","version":"4.1","env":"test","userId":41}
+2026-12-29 11:31:23.005 [34mdebug[39m [f972e97ffbf6471a]: [Auth/Login] Token Payload 已准备 {"service":"safety-dashboard-server","version":"4.1","env":"test","id":41,"username":"fso_99dc3692_104222","role":"township_manager","realName":"FIX01_fso_99dc"}
+2026-12-29 11:31:23.005 [32minfo[39m [f972e97ffbf6471a]: [Auth/Login] Token 生成完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","accessToken":{"type":"access","generated":true,"length":336,"jti":"ed251686-24b6-44c2-88cb-c9eb222a86b0","exp":1798558283,"iat":1798515083},"refreshToken":{"type":"refresh","generated":true,"length":337,"jti":"3a4cb444-f7a1-4921-95c1-0605cb9370d1","exp":1799119883,"iat":1798515083},"jwtSecretConfigured":true,"jwtRefreshSecretConfigured":true}
+2026-12-29 11:31:23.082 [32minfo[39m [f972e97ffbf6471a]: [Auth/Login] 登录流程成功 {"service":"safety-dashboard-server","version":"4.1","env":"test","user":{"id":41,"username":"fso_99dc3692_104222","realName":"FIX01_fso_99dc","role":"township_manager","department":"青山镇片区","phone":"13918078751","email":null,"avatar":null},"durationMs":165}
+2026-12-29 11:31:23.083 [32mhttp[39m [f972e97ffbf6471a]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/auth/login","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":169,"contentLength":"-"}
+2026-12-29 11:31:23.320 [33mwarn[39m [ff430f2740dd47f7]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/uploads/images/fix01_orphan_99dc3692.jpg","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":403,"responseTimeMs":234,"contentLength":"62"}
+2026-12-29 11:31:23.674 [32minfo[39m [610a7d44d27644d2]: [Auth/Login] 登录流程开始 {"service":"safety-dashboard-server","version":"4.1","env":"test","ip":"::ffff:127.0.0.1","db":{"host":"127.0.0.1","port":"55432","user":"postgres","database":"test_hse_fix10_r03","passwordConfigured":true,"passwordMasked":"loc***der"},"username":"fss_99dc3692_4df5b1","passwordProvided":true}
+2026-12-29 11:31:23.674 [34mdebug[39m [610a7d44d27644d2]: [Auth/Login] 开发环境跳过锁定检查 {"service":"safety-dashboard-server","version":"4.1","env":"test","username":"fss_99dc3692_4df5b1"}
+2026-12-29 11:31:23.674 [34mdebug[39m [610a7d44d27644d2]: [Auth/Login] 执行 SQL {"service":"safety-dashboard-server","version":"4.1","env":"test","context":"login.findUser","sql":"SELECT id, username, password_hash, real_name, role, department, phone, email, avatar, is_active FROM users WHERE username = $1","params":["fss_99dc3692_4df5b1"]}
+2026-12-29 11:31:23.675 [34mdebug[39m [610a7d44d27644d2]: [Auth/Login] 用户查询完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","username":"fss_99dc3692_4df5b1","rowCount":1,"user":{"id":42,"username":"fss_99dc3692_4df5b1","realName":"FIX01_fss_99dc","role":"township_manager","department":"青山镇片区","phone":"13982341137","email":null,"avatar":false,"isActive":true,"passwordHashPresent":true}}
+2026-12-29 11:31:23.675 [34mdebug[39m [610a7d44d27644d2]: [Auth/Login] 账户状态正常 {"service":"safety-dashboard-server","version":"4.1","env":"test","userId":42,"username":"fss_99dc3692_4df5b1"}
+2026-12-29 11:31:23.742 [34mdebug[39m [610a7d44d27644d2]: [Auth/Login] 密码校验完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","username":"fss_99dc3692_4df5b1","validPassword":true}
+2026-12-29 11:31:23.742 [34mdebug[39m [610a7d44d27644d2]: [Auth/Login] 执行 SQL {"service":"safety-dashboard-server","version":"4.1","env":"test","context":"recordLoginAttempt","sql":"INSERT INTO login_attempts (username, ip_address, success) VALUES ($1, $2, $3)","params":["fss_99dc3692_4df5b1","::ffff:127.0.0.1",true]}
+2026-12-29 11:31:23.812 [34mdebug[39m [610a7d44d27644d2]: [Auth/Login] 登录尝试已记录 {"service":"safety-dashboard-server","version":"4.1","env":"test","username":"fss_99dc3692_4df5b1","ipAddress":"::ffff:127.0.0.1","success":true}
+2026-12-29 11:31:23.812 [34mdebug[39m [610a7d44d27644d2]: [Auth/Login] 执行 SQL {"service":"safety-dashboard-server","version":"4.1","env":"test","context":"cleanupLoginAttempts","sql":"DELETE FROM login_attempts WHERE attempt_time < NOW() - INTERVAL '1 day'","params":[]}
+2026-12-29 11:31:23.817 [34mdebug[39m [610a7d44d27644d2]: [Auth/Login] 过期登录记录清理完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","rowCount":0}
+2026-12-29 11:31:23.817 [34mdebug[39m [610a7d44d27644d2]: [Auth/Login] 执行 SQL {"service":"safety-dashboard-server","version":"4.1","env":"test","context":"login.updateLastLogin","sql":"UPDATE users SET last_login_at = NOW() WHERE id = $1","params":[42]}
+2026-12-29 11:31:23.832 [34mdebug[39m [610a7d44d27644d2]: [Auth/Login] 最后登录时间已更新 {"service":"safety-dashboard-server","version":"4.1","env":"test","userId":42}
+2026-12-29 11:31:23.832 [34mdebug[39m [610a7d44d27644d2]: [Auth/Login] Token Payload 已准备 {"service":"safety-dashboard-server","version":"4.1","env":"test","id":42,"username":"fss_99dc3692_4df5b1","role":"township_manager","realName":"FIX01_fss_99dc"}
+2026-12-29 11:31:23.833 [32minfo[39m [610a7d44d27644d2]: [Auth/Login] Token 生成完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","accessToken":{"type":"access","generated":true,"length":336,"jti":"17d33ed4-5d95-406c-9fc7-cf8bb3930f2d","exp":1798558283,"iat":1798515083},"refreshToken":{"type":"refresh","generated":true,"length":337,"jti":"0b27d8f1-d441-406d-ad3d-9e6f6ac23a70","exp":1799119883,"iat":1798515083},"jwtSecretConfigured":true,"jwtRefreshSecretConfigured":true}
+2026-12-29 11:31:23.849 [32minfo[39m [610a7d44d27644d2]: [Auth/Login] 登录流程成功 {"service":"safety-dashboard-server","version":"4.1","env":"test","user":{"id":42,"username":"fss_99dc3692_4df5b1","realName":"FIX01_fss_99dc","role":"township_manager","department":"青山镇片区","phone":"13982341137","email":null,"avatar":null},"durationMs":175}
+2026-12-29 11:31:23.851 [32mhttp[39m [610a7d44d27644d2]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/auth/login","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":177,"contentLength":"-"}
+2026-12-29 11:31:23.888 [32mhttp[39m [440b25169c934927]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/uploads/images/fix01_bound_99dc3692.jpg","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":35,"contentLength":100}
+2026-12-29 11:31:23.993 [32minfo[39m [8b025200a7434776]: [Auth/Login] 登录流程开始 {"service":"safety-dashboard-server","version":"4.1","env":"test","ip":"::ffff:127.0.0.1","db":{"host":"127.0.0.1","port":"55432","user":"postgres","database":"test_hse_fix10_r03","passwordConfigured":true,"passwordMasked":"loc***der"},"username":"fsw_99dc3692_3ea32c","passwordProvided":true}
+2026-12-29 11:31:23.993 [34mdebug[39m [8b025200a7434776]: [Auth/Login] 开发环境跳过锁定检查 {"service":"safety-dashboard-server","version":"4.1","env":"test","username":"fsw_99dc3692_3ea32c"}
+2026-12-29 11:31:23.993 [34mdebug[39m [8b025200a7434776]: [Auth/Login] 执行 SQL {"service":"safety-dashboard-server","version":"4.1","env":"test","context":"login.findUser","sql":"SELECT id, username, password_hash, real_name, role, department, phone, email, avatar, is_active FROM users WHERE username = $1","params":["fsw_99dc3692_3ea32c"]}
+2026-12-29 11:31:23.994 [34mdebug[39m [8b025200a7434776]: [Auth/Login] 用户查询完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","username":"fsw_99dc3692_3ea32c","rowCount":1,"user":{"id":43,"username":"fsw_99dc3692_3ea32c","realName":"FIX01_fsw_99dc","role":"township_manager","department":"外坪乡片区","phone":"13977438595","email":null,"avatar":false,"isActive":true,"passwordHashPresent":true}}
+2026-12-29 11:31:23.994 [34mdebug[39m [8b025200a7434776]: [Auth/Login] 账户状态正常 {"service":"safety-dashboard-server","version":"4.1","env":"test","userId":43,"username":"fsw_99dc3692_3ea32c"}
+2026-12-29 11:31:24.060 [34mdebug[39m [8b025200a7434776]: [Auth/Login] 密码校验完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","username":"fsw_99dc3692_3ea32c","validPassword":true}
+2026-12-29 11:31:24.060 [34mdebug[39m [8b025200a7434776]: [Auth/Login] 执行 SQL {"service":"safety-dashboard-server","version":"4.1","env":"test","context":"recordLoginAttempt","sql":"INSERT INTO login_attempts (username, ip_address, success) VALUES ($1, $2, $3)","params":["fsw_99dc3692_3ea32c","::ffff:127.0.0.1",true]}
+2026-12-29 11:31:24.087 [34mdebug[39m [8b025200a7434776]: [Auth/Login] 登录尝试已记录 {"service":"safety-dashboard-server","version":"4.1","env":"test","username":"fsw_99dc3692_3ea32c","ipAddress":"::ffff:127.0.0.1","success":true}
+2026-12-29 11:31:24.087 [34mdebug[39m [8b025200a7434776]: [Auth/Login] 执行 SQL {"service":"safety-dashboard-server","version":"4.1","env":"test","context":"cleanupLoginAttempts","sql":"DELETE FROM login_attempts WHERE attempt_time < NOW() - INTERVAL '1 day'","params":[]}
+2026-12-29 11:31:24.088 [34mdebug[39m [8b025200a7434776]: [Auth/Login] 过期登录记录清理完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","rowCount":0}
+2026-12-29 11:31:24.088 [34mdebug[39m [8b025200a7434776]: [Auth/Login] 执行 SQL {"service":"safety-dashboard-server","version":"4.1","env":"test","context":"login.updateLastLogin","sql":"UPDATE users SET last_login_at = NOW() WHERE id = $1","params":[43]}
+2026-12-29 11:31:24.089 [34mdebug[39m [8b025200a7434776]: [Auth/Login] 最后登录时间已更新 {"service":"safety-dashboard-server","version":"4.1","env":"test","userId":43}
+2026-12-29 11:31:24.089 [34mdebug[39m [8b025200a7434776]: [Auth/Login] Token Payload 已准备 {"service":"safety-dashboard-server","version":"4.1","env":"test","id":43,"username":"fsw_99dc3692_3ea32c","role":"township_manager","realName":"FIX01_fsw_99dc"}
+2026-12-29 11:31:24.090 [32minfo[39m [8b025200a7434776]: [Auth/Login] Token 生成完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","accessToken":{"type":"access","generated":true,"length":336,"jti":"73b3af2f-3f12-4c34-8ee5-7ef14e832997","exp":1798558284,"iat":1798515084},"refreshToken":{"type":"refresh","generated":true,"length":337,"jti":"0eb8d12d-8872-4daa-b138-9146f0b08cbb","exp":1799119884,"iat":1798515084},"jwtSecretConfigured":true,"jwtRefreshSecretConfigured":true}
+2026-12-29 11:31:24.098 [32minfo[39m [8b025200a7434776]: [Auth/Login] 登录流程成功 {"service":"safety-dashboard-server","version":"4.1","env":"test","user":{"id":43,"username":"fsw_99dc3692_3ea32c","realName":"FIX01_fsw_99dc","role":"township_manager","department":"外坪乡片区","phone":"13977438595","email":null,"avatar":null},"durationMs":104}
+2026-12-29 11:31:24.099 [32mhttp[39m [8b025200a7434776]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/auth/login","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":107,"contentLength":"-"}
+2026-12-29 11:31:24.134 [33mwarn[39m [8ba0bdad1aa348fe]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/uploads/images/fix01_bound_99dc3692.jpg","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":403,"responseTimeMs":32,"contentLength":"62"}
+2026-12-29 11:31:24.223 [32minfo[39m [86f9965743fa4cf3]: [Auth/Login] 登录流程开始 {"service":"safety-dashboard-server","version":"4.1","env":"test","ip":"::ffff:127.0.0.1","db":{"host":"127.0.0.1","port":"55432","user":"postgres","database":"test_hse_fix10_r03","passwordConfigured":true,"passwordMasked":"loc***der"},"username":"fsv_99dc3692_d25d12","passwordProvided":true}
+2026-12-29 11:31:24.223 [34mdebug[39m [86f9965743fa4cf3]: [Auth/Login] 开发环境跳过锁定检查 {"service":"safety-dashboard-server","version":"4.1","env":"test","username":"fsv_99dc3692_d25d12"}
+2026-12-29 11:31:24.223 [34mdebug[39m [86f9965743fa4cf3]: [Auth/Login] 执行 SQL {"service":"safety-dashboard-server","version":"4.1","env":"test","context":"login.findUser","sql":"SELECT id, username, password_hash, real_name, role, department, phone, email, avatar, is_active FROM users WHERE username = $1","params":["fsv_99dc3692_d25d12"]}
+2026-12-29 11:31:24.224 [34mdebug[39m [86f9965743fa4cf3]: [Auth/Login] 用户查询完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","username":"fsv_99dc3692_d25d12","rowCount":1,"user":{"id":44,"username":"fsv_99dc3692_d25d12","realName":"FIX01_fsv_99dc","role":"viewer","department":"青山镇片区","phone":"13974855347","email":null,"avatar":false,"isActive":true,"passwordHashPresent":true}}
+2026-12-29 11:31:24.224 [34mdebug[39m [86f9965743fa4cf3]: [Auth/Login] 账户状态正常 {"service":"safety-dashboard-server","version":"4.1","env":"test","userId":44,"username":"fsv_99dc3692_d25d12"}
+2026-12-29 11:31:24.287 [34mdebug[39m [86f9965743fa4cf3]: [Auth/Login] 密码校验完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","username":"fsv_99dc3692_d25d12","validPassword":true}
+2026-12-29 11:31:24.287 [34mdebug[39m [86f9965743fa4cf3]: [Auth/Login] 执行 SQL {"service":"safety-dashboard-server","version":"4.1","env":"test","context":"recordLoginAttempt","sql":"INSERT INTO login_attempts (username, ip_address, success) VALUES ($1, $2, $3)","params":["fsv_99dc3692_d25d12","::ffff:127.0.0.1",true]}
+2026-12-29 11:31:24.292 [34mdebug[39m [86f9965743fa4cf3]: [Auth/Login] 登录尝试已记录 {"service":"safety-dashboard-server","version":"4.1","env":"test","username":"fsv_99dc3692_d25d12","ipAddress":"::ffff:127.0.0.1","success":true}
+2026-12-29 11:31:24.292 [34mdebug[39m [86f9965743fa4cf3]: [Auth/Login] 执行 SQL {"service":"safety-dashboard-server","version":"4.1","env":"test","context":"cleanupLoginAttempts","sql":"DELETE FROM login_attempts WHERE attempt_time < NOW() - INTERVAL '1 day'","params":[]}
+2026-12-29 11:31:24.292 [34mdebug[39m [86f9965743fa4cf3]: [Auth/Login] 过期登录记录清理完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","rowCount":0}
+2026-12-29 11:31:24.292 [34mdebug[39m [86f9965743fa4cf3]: [Auth/Login] 执行 SQL {"service":"safety-dashboard-server","version":"4.1","env":"test","context":"login.updateLastLogin","sql":"UPDATE users SET last_login_at = NOW() WHERE id = $1","params":[44]}
+2026-12-29 11:31:24.305 [34mdebug[39m [86f9965743fa4cf3]: [Auth/Login] 最后登录时间已更新 {"service":"safety-dashboard-server","version":"4.1","env":"test","userId":44}
+2026-12-29 11:31:24.305 [34mdebug[39m [86f9965743fa4cf3]: [Auth/Login] Token Payload 已准备 {"service":"safety-dashboard-server","version":"4.1","env":"test","id":44,"username":"fsv_99dc3692_d25d12","role":"viewer","realName":"FIX01_fsv_99dc"}
+2026-12-29 11:31:24.306 [32minfo[39m [86f9965743fa4cf3]: [Auth/Login] Token 生成完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","accessToken":{"type":"access","generated":true,"length":323,"jti":"be595ec2-5aa0-492c-a414-2dc51741199e","exp":1798558284,"iat":1798515084},"refreshToken":{"type":"refresh","generated":true,"length":324,"jti":"aab1e7b8-c75a-444e-a2f1-ab05c72c2581","exp":1799119884,"iat":1798515084},"jwtSecretConfigured":true,"jwtRefreshSecretConfigured":true}
+2026-12-29 11:31:24.315 [32minfo[39m [86f9965743fa4cf3]: [Auth/Login] 登录流程成功 {"service":"safety-dashboard-server","version":"4.1","env":"test","user":{"id":44,"username":"fsv_99dc3692_d25d12","realName":"FIX01_fsv_99dc","role":"viewer","department":"青山镇片区","phone":"13974855347","email":null,"avatar":null},"durationMs":92}
+2026-12-29 11:31:24.316 [32mhttp[39m [86f9965743fa4cf3]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/auth/login","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":94,"contentLength":"-"}
+2026-12-29 11:31:24.325 [33mwarn[39m [76f6cb571a6048fd]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/uploads/images/fix01_bound_99dc3692.jpg","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":403,"responseTimeMs":7,"contentLength":"62"}
+2026-12-29 11:31:24.328 [33mwarn[39m [34b3ab2372de42c8]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/uploads/insurance/policy.pdf","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":401,"responseTimeMs":0,"contentLength":"62"}
+2026-12-29 11:31:24.333 [33mwarn[39m [683fdba545fa4940]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/uploads/insurance/policy.pdf","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":410,"responseTimeMs":2,"contentLength":"107"}
+2026-12-29 11:31:24.479 [32minfo[39m [e296e0478db54326]: [Auth/Login] 登录流程开始 {"service":"safety-dashboard-server","version":"4.1","env":"test","ip":"::ffff:127.0.0.1","db":{"host":"127.0.0.1","port":"55432","user":"postgres","database":"test_hse_fix10_r03","passwordConfigured":true,"passwordMasked":"loc***der"},"username":"fbu_99dc3692_657e01","passwordProvided":true}
+2026-12-29 11:31:24.480 [34mdebug[39m [e296e0478db54326]: [Auth/Login] 开发环境跳过锁定检查 {"service":"safety-dashboard-server","version":"4.1","env":"test","username":"fbu_99dc3692_657e01"}
+2026-12-29 11:31:24.480 [34mdebug[39m [e296e0478db54326]: [Auth/Login] 执行 SQL {"service":"safety-dashboard-server","version":"4.1","env":"test","context":"login.findUser","sql":"SELECT id, username, password_hash, real_name, role, department, phone, email, avatar, is_active FROM users WHERE username = $1","params":["fbu_99dc3692_657e01"]}
+2026-12-29 11:31:24.481 [34mdebug[39m [e296e0478db54326]: [Auth/Login] 用户查询完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","username":"fbu_99dc3692_657e01","rowCount":1,"user":{"id":45,"username":"fbu_99dc3692_657e01","realName":"FIX01_fbu_99dc","role":"township_manager","department":"青山镇片区","phone":"13995789534","email":null,"avatar":false,"isActive":true,"passwordHashPresent":true}}
+2026-12-29 11:31:24.481 [34mdebug[39m [e296e0478db54326]: [Auth/Login] 账户状态正常 {"service":"safety-dashboard-server","version":"4.1","env":"test","userId":45,"username":"fbu_99dc3692_657e01"}
+2026-12-29 11:31:24.544 [34mdebug[39m [e296e0478db54326]: [Auth/Login] 密码校验完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","username":"fbu_99dc3692_657e01","validPassword":true}
+2026-12-29 11:31:24.544 [34mdebug[39m [e296e0478db54326]: [Auth/Login] 执行 SQL {"service":"safety-dashboard-server","version":"4.1","env":"test","context":"recordLoginAttempt","sql":"INSERT INTO login_attempts (username, ip_address, success) VALUES ($1, $2, $3)","params":["fbu_99dc3692_657e01","::ffff:127.0.0.1",true]}
+2026-12-29 11:31:24.548 [34mdebug[39m [e296e0478db54326]: [Auth/Login] 登录尝试已记录 {"service":"safety-dashboard-server","version":"4.1","env":"test","username":"fbu_99dc3692_657e01","ipAddress":"::ffff:127.0.0.1","success":true}
+2026-12-29 11:31:24.548 [34mdebug[39m [e296e0478db54326]: [Auth/Login] 执行 SQL {"service":"safety-dashboard-server","version":"4.1","env":"test","context":"cleanupLoginAttempts","sql":"DELETE FROM login_attempts WHERE attempt_time < NOW() - INTERVAL '1 day'","params":[]}
+2026-12-29 11:31:24.549 [34mdebug[39m [e296e0478db54326]: [Auth/Login] 过期登录记录清理完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","rowCount":0}
+2026-12-29 11:31:24.549 [34mdebug[39m [e296e0478db54326]: [Auth/Login] 执行 SQL {"service":"safety-dashboard-server","version":"4.1","env":"test","context":"login.updateLastLogin","sql":"UPDATE users SET last_login_at = NOW() WHERE id = $1","params":[45]}
+2026-12-29 11:31:24.559 [34mdebug[39m [e296e0478db54326]: [Auth/Login] 最后登录时间已更新 {"service":"safety-dashboard-server","version":"4.1","env":"test","userId":45}
+2026-12-29 11:31:24.559 [34mdebug[39m [e296e0478db54326]: [Auth/Login] Token Payload 已准备 {"service":"safety-dashboard-server","version":"4.1","env":"test","id":45,"username":"fbu_99dc3692_657e01","role":"township_manager","realName":"FIX01_fbu_99dc"}
+2026-12-29 11:31:24.560 [32minfo[39m [e296e0478db54326]: [Auth/Login] Token 生成完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","accessToken":{"type":"access","generated":true,"length":336,"jti":"e29d33ad-229e-4471-80fe-8c4be81053a7","exp":1798558284,"iat":1798515084},"refreshToken":{"type":"refresh","generated":true,"length":337,"jti":"df1feaa5-44ea-4b0b-b97c-ecb64e8bd026","exp":1799119884,"iat":1798515084},"jwtSecretConfigured":true,"jwtRefreshSecretConfigured":true}
+2026-12-29 11:31:24.573 [32minfo[39m [e296e0478db54326]: [Auth/Login] 登录流程成功 {"service":"safety-dashboard-server","version":"4.1","env":"test","user":{"id":45,"username":"fbu_99dc3692_657e01","realName":"FIX01_fbu_99dc","role":"township_manager","department":"青山镇片区","phone":"13995789534","email":null,"avatar":null},"durationMs":94}
+2026-12-29 11:31:24.574 [32mhttp[39m [e296e0478db54326]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/auth/login","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":95,"contentLength":"-"}
+2026-12-29 11:31:24.736 [32minfo[39m [2e9fc0bad85d4c46]: [Auth/Login] 登录流程开始 {"service":"safety-dashboard-server","version":"4.1","env":"test","ip":"::ffff:127.0.0.1","db":{"host":"127.0.0.1","port":"55432","user":"postgres","database":"test_hse_fix10_r03","passwordConfigured":true,"passwordMasked":"loc***der"},"username":"fcu_99dc3692_54a357","passwordProvided":true}
+2026-12-29 11:31:24.736 [34mdebug[39m [2e9fc0bad85d4c46]: [Auth/Login] 开发环境跳过锁定检查 {"service":"safety-dashboard-server","version":"4.1","env":"test","username":"fcu_99dc3692_54a357"}
+2026-12-29 11:31:24.736 [34mdebug[39m [2e9fc0bad85d4c46]: [Auth/Login] 执行 SQL {"service":"safety-dashboard-server","version":"4.1","env":"test","context":"login.findUser","sql":"SELECT id, username, password_hash, real_name, role, department, phone, email, avatar, is_active FROM users WHERE username = $1","params":["fcu_99dc3692_54a357"]}
+2026-12-29 11:31:24.737 [34mdebug[39m [2e9fc0bad85d4c46]: [Auth/Login] 用户查询完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","username":"fcu_99dc3692_54a357","rowCount":1,"user":{"id":46,"username":"fcu_99dc3692_54a357","realName":"FIX01_fcu_99dc","role":"township_manager","department":"青山镇片区","phone":"13991630442","email":null,"avatar":false,"isActive":true,"passwordHashPresent":true}}
+2026-12-29 11:31:24.737 [34mdebug[39m [2e9fc0bad85d4c46]: [Auth/Login] 账户状态正常 {"service":"safety-dashboard-server","version":"4.1","env":"test","userId":46,"username":"fcu_99dc3692_54a357"}
+2026-12-29 11:31:24.802 [34mdebug[39m [2e9fc0bad85d4c46]: [Auth/Login] 密码校验完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","username":"fcu_99dc3692_54a357","validPassword":true}
+2026-12-29 11:31:24.802 [34mdebug[39m [2e9fc0bad85d4c46]: [Auth/Login] 执行 SQL {"service":"safety-dashboard-server","version":"4.1","env":"test","context":"recordLoginAttempt","sql":"INSERT INTO login_attempts (username, ip_address, success) VALUES ($1, $2, $3)","params":["fcu_99dc3692_54a357","::ffff:127.0.0.1",true]}
+2026-12-29 11:31:24.804 [34mdebug[39m [2e9fc0bad85d4c46]: [Auth/Login] 登录尝试已记录 {"service":"safety-dashboard-server","version":"4.1","env":"test","username":"fcu_99dc3692_54a357","ipAddress":"::ffff:127.0.0.1","success":true}
+2026-12-29 11:31:24.804 [34mdebug[39m [2e9fc0bad85d4c46]: [Auth/Login] 执行 SQL {"service":"safety-dashboard-server","version":"4.1","env":"test","context":"cleanupLoginAttempts","sql":"DELETE FROM login_attempts WHERE attempt_time < NOW() - INTERVAL '1 day'","params":[]}
+2026-12-29 11:31:24.805 [34mdebug[39m [2e9fc0bad85d4c46]: [Auth/Login] 过期登录记录清理完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","rowCount":0}
+2026-12-29 11:31:24.805 [34mdebug[39m [2e9fc0bad85d4c46]: [Auth/Login] 执行 SQL {"service":"safety-dashboard-server","version":"4.1","env":"test","context":"login.updateLastLogin","sql":"UPDATE users SET last_login_at = NOW() WHERE id = $1","params":[46]}
+2026-12-29 11:31:24.815 [34mdebug[39m [2e9fc0bad85d4c46]: [Auth/Login] 最后登录时间已更新 {"service":"safety-dashboard-server","version":"4.1","env":"test","userId":46}
+2026-12-29 11:31:24.815 [34mdebug[39m [2e9fc0bad85d4c46]: [Auth/Login] Token Payload 已准备 {"service":"safety-dashboard-server","version":"4.1","env":"test","id":46,"username":"fcu_99dc3692_54a357","role":"township_manager","realName":"FIX01_fcu_99dc"}
+2026-12-29 11:31:24.815 [32minfo[39m [2e9fc0bad85d4c46]: [Auth/Login] Token 生成完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","accessToken":{"type":"access","generated":true,"length":336,"jti":"1e2de1ab-a11e-4ee6-8eaa-4dc32dc81b86","exp":1798558284,"iat":1798515084},"refreshToken":{"type":"refresh","generated":true,"length":337,"jti":"954c1024-32ac-401e-98e8-0c9841dc8fc1","exp":1799119884,"iat":1798515084},"jwtSecretConfigured":true,"jwtRefreshSecretConfigured":true}
+2026-12-29 11:31:24.824 [32minfo[39m [2e9fc0bad85d4c46]: [Auth/Login] 登录流程成功 {"service":"safety-dashboard-server","version":"4.1","env":"test","user":{"id":46,"username":"fcu_99dc3692_54a357","realName":"FIX01_fcu_99dc","role":"township_manager","department":"青山镇片区","phone":"13991630442","email":null,"avatar":null},"durationMs":88}
+2026-12-29 11:31:24.825 [32mhttp[39m [2e9fc0bad85d4c46]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/auth/login","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":89,"contentLength":"-"}
+FAIL __tests__/r03-pg/r03Fix01.integration.test.js (8.932 s)
+  WP-A 附件授权与静态目录真实 PG 闭环
+    √ patrol/hazard 绑定附件跨业务类型互斥、记录存在与软删、乡镇归属校验（含上传者/管理员不可绕过记录不存在） (1073 ms)
+    √ training_activity 绑定附件记录不存在对 admin 同样拒绝；静态孤儿图普通 JWT 403、归属+业务引用同乡镇放行、insurance 401/410 不变 (2671 ms)
+  WP-B 批量上传内存与并发真实 HTTP 集成
+    √ 默认限制下合法多文件上传成功；小批次上限下累计超限 413 流式截断且无落盘残留、无路径泄露；文件数超限与非法类型拒绝 (320 ms)
+    √ 并发闸口在真实 HTTP 并发下限制 active 不超过上限、队列满返回 429 且结束后槽位归零 (582 ms)
+  WP-C 目标员工 is_deleted 全角色统一拦截真实 PG
+    √ 全局角色 admin 与非全局角色提交软删/不存在员工均 404 且业务与 Outbox 零写入；有效员工正常 201 (485 ms)
+  WP-D 幂等键绑定请求内容指纹真实 PG 集成
+    √ D3-1 同用户同键同内容幂等返回原记录（含规范化等价：省略 town vs 显式相同 town、附件数组顺序不同） (108 ms)
+    × D3-2~6 同用户同键不同活动类别/月份/乡镇/受训人员/附件集合均返回 409，旧记录与附件绑定不被篡改 (404 ms)
+    √ D3-7 不同用户使用同一幂等键 409 且不泄露原记录字段 (88 ms)
+    √ D3-8 真实并发：8 路相同请求（含附件）只产生 1 行业务、1 条 Outbox、1 次非 replay (216 ms)
+    √ D3-9 真实并发：8 路同键两两不同内容恰好 1 成功其余全 409；两组同值并发模型仅 1 次非 replay (202 ms)
+    √ D3-10 事务中途失败（绑定他人附件失败）整体 ROLLBACK，业务记录与 Outbox 零残留 (26 ms)
+
+  ● WP-D 幂等键绑定请求内容指纹真实 PG 集成 › D3-2~6 同用户同键不同活动类别/月份/乡镇/受训人员/附件集合均返回 409，旧记录与附件绑定不被篡改
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 409
+    Received: 403
+
+      600 |       if (c.omitAttachments) delete replayBody.attachments;
+      601 |       const conflict = await postAct(sA.accessToken, replayBody);
+    > 602 |       expect(conflict.status).toBe(409);
+          |                               ^
+      603 |       expect(conflict.body.errorCode).toBe('CLIENT_REQUEST_ID_CONFLICT');
+      604 |
+      605 |       const dbRow = (await pool.query('SELECT month, activity_kind, town, remark, subject_employee_id FROM public.training_activity_records WHERE client_request_id=$1', [k])).rows[0];
+
+      at Object.toBe (__tests__/r03-pg/r03Fix01.integration.test.js:602:31)
+
+  console.warn
+    [CONFIG] 以下推荐变量未设置，将使用默认值: CORS_ORIGINS
+
+    [0m [90m 72 |[39m   [36mconst[39m missingRecommended [33m=[39m [33mRECOMMENDED_ENV_VARS[39m[33m.[39mfilter(key [33m=>[39m [33m![39mprocess[33m.[39menv[key])[33m;[39m
+     [90m 73 |[39m   [36mif[39m (missingRecommended[33m.[39mlength [33m>[39m [35m0[39m) {
+    [31m[1m>[22m[39m[90m 74 |[39m     console[33m.[39mwarn([32m`[CONFIG] 以下推荐变量未设置，将使用默认值: ${missingRecommended.join(', ')}`[39m)[33m;[39m
+     [90m    |[39m             [31m[1m^[22m[39m
+     [90m 75 |[39m   }
+     [90m 76 |[39m
+     [90m 77 |[39m   [90m// 4. 校验密钥强度[39m[0m
+
+      at warn (utils/validateEnv.js:74:13)
+      at Object.validateEnv (routes/auth.js:19:1)
+      at Object.require (app.js:40:20)
+      at Object.require (__tests__/r03-pg/r03Fix02.integration.test.js:27:17)
+
+  console.error
+    [FATAL] import.js: PYTHON_PATH 环境变量未设置，智能导入功能不可用
+
+    [0m [90m 17 |[39m [36mconst[39m [33mPYTHON_PATH[39m [33m=[39m process[33m.[39menv[33m.[39m[33mPYTHON_PATH[39m[33m;[39m
+     [90m 18 |[39m [36mif[39m ([33m![39m[33mPYTHON_PATH[39m) {
+    [31m[1m>[22m[39m[90m 19 |[39m   console[33m.[39merror([32m'[FATAL] import.js: PYTHON_PATH 环境变量未设置，智能导入功能不可用'[39m)[33m;[39m
+     [90m    |[39m           [31m[1m^[22m[39m
+     [90m 20 |[39m }
+     [90m 21 |[39m [90m// 解析脚本路径[39m
+     [90m 22 |[39m [36mconst[39m [33mPARSER_SCRIPT[39m [33m=[39m path[33m.[39mjoin(__dirname[33m,[39m [32m'..'[39m[33m,[39m [32m'..'[39m[33m,[39m [32m'scripts'[39m[33m,[39m [32m'import_parser.py'[39m)[33m;[39m[0m
+
+      at Object.error (services/importShared.js:19:11)
+      at Object.require (services/importExcelService.js:18:16)
+      at Object.require (controllers/import.js:11:28)
+      at Object.require (routes/import/main.js:22:5)
+      at Object.require (routes/import.js:31:17)
+      at Object.require (app.js:46:22)
+      at Object.require (__tests__/r03-pg/r03Fix02.integration.test.js:27:17)
+
+2026-12-29 11:31:29.004 [32minfo[39m: [frontend] 未托管 dist，根路径回退重定向至 http://localhost:5173 {"service":"safety-dashboard-server","version":"4.1","env":"test"}
+  console.log
+    [FileRecords] 数据库表 file_records 已就绪
+
+      at log (routes/file-records.js:70:13)
+
+  console.log
+    [FIX02 PG IDENTITY] {"database":"test_hse_fix10_r03","user":"postgres","version":"PostgreSQL 17.10"}
+
+      at Object.log (__tests__/r03-pg/r03Fix02.integration.test.js:123:11)
+
+  console.log
+    [MaterialPrice] 数据库表 hse_material_price 已就绪
+
+      at log (routes/hse-material-price.js:47:13)
+
+2026-12-29 11:31:29.450 [33mwarn[39m: [fail-closed] org_mapping resolve_mapping no_approved_active_row (ORG_MAP_NO_APPROVED_ACTIVE_ROW) {"service":"safety-dashboard-server","version":"4.1","env":"test","component":"org_mapping","operation":"resolve_mapping","errorCode":"ORG_MAP_NO_APPROVED_ACTIVE_ROW","outcome":"no_approved_active_row","failureCategory":"data_mapping","dedupWindowSec":60,"dedupSuppressed":0,"tableConfigured":true,"rowCountObserved":0,"source":"service:attachment_acl"}
+2026-12-29 11:31:30.767 [32mhttp[39m [7ee5a0deae9944ba]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/uploads/images/fix02_st_a_d2a86518.jpg?st=***","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":15,"contentLength":19}
+2026-12-29 11:31:30.774 [33mwarn[39m [f332e9ec7a4d4423]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/uploads/images/fix02_st_b_d2a86518.jpg?st=***","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":401,"responseTimeMs":5,"contentLength":"71"}
+2026-12-29 11:31:30.784 [33mwarn[39m [66cbaf8d6902422e]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/uploads/hazards/fix02_st_a_d2a86518.jpg?st=***","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":401,"responseTimeMs":7,"contentLength":"71"}
+2026-12-29 11:31:30.795 [33mwarn[39m [8b2ce016bf65411d]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/uploads/images/fix02_st_a_d2a86518.jpg?st=***","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":401,"responseTimeMs":8,"contentLength":"71"}
+2026-12-29 11:31:30.803 [33mwarn[39m [f5f82d850393457c]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/uploads/images/fix02_st_b_d2a86518.jpg?st=***","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":401,"responseTimeMs":4,"contentLength":"71"}
+2026-12-29 11:31:30.806 [33mwarn[39m [561c76d990214d9d]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/uploads/insurance/test.pdf?st=***","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":401,"responseTimeMs":1,"contentLength":"62"}
+2026-12-29 11:31:30.880 [32minfo[39m [7ee5c42d2ca947f2]: [Auth/Login] 登录流程开始 {"service":"safety-dashboard-server","version":"4.1","env":"test","ip":"::ffff:127.0.0.1","db":{"host":"127.0.0.1","port":"55432","user":"postgres","database":"test_hse_fix10_r03","passwordConfigured":true,"passwordMasked":"loc***der"},"username":"sia_d2a86518_415fdb","passwordProvided":true}
+2026-12-29 11:31:30.881 [34mdebug[39m [7ee5c42d2ca947f2]: [Auth/Login] 开发环境跳过锁定检查 {"service":"safety-dashboard-server","version":"4.1","env":"test","username":"sia_d2a86518_415fdb"}
+2026-12-29 11:31:30.881 [34mdebug[39m [7ee5c42d2ca947f2]: [Auth/Login] 执行 SQL {"service":"safety-dashboard-server","version":"4.1","env":"test","context":"login.findUser","sql":"SELECT id, username, password_hash, real_name, role, department, phone, email, avatar, is_active FROM users WHERE username = $1","params":["sia_d2a86518_415fdb"]}
+2026-12-29 11:31:30.882 [34mdebug[39m [7ee5c42d2ca947f2]: [Auth/Login] 用户查询完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","username":"sia_d2a86518_415fdb","rowCount":1,"user":{"id":58,"username":"sia_d2a86518_415fdb","realName":"FIX02_sia_d2a8","role":"admin","department":"安全环保部","phone":"13833729866","email":null,"avatar":false,"isActive":true,"passwordHashPresent":true}}
+2026-12-29 11:31:30.882 [34mdebug[39m [7ee5c42d2ca947f2]: [Auth/Login] 账户状态正常 {"service":"safety-dashboard-server","version":"4.1","env":"test","userId":58,"username":"sia_d2a86518_415fdb"}
+2026-12-29 11:31:30.943 [34mdebug[39m [7ee5c42d2ca947f2]: [Auth/Login] 密码校验完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","username":"sia_d2a86518_415fdb","validPassword":true}
+2026-12-29 11:31:30.944 [34mdebug[39m [7ee5c42d2ca947f2]: [Auth/Login] 执行 SQL {"service":"safety-dashboard-server","version":"4.1","env":"test","context":"recordLoginAttempt","sql":"INSERT INTO login_attempts (username, ip_address, success) VALUES ($1, $2, $3)","params":["sia_d2a86518_415fdb","::ffff:127.0.0.1",true]}
+2026-12-29 11:31:30.947 [34mdebug[39m [7ee5c42d2ca947f2]: [Auth/Login] 登录尝试已记录 {"service":"safety-dashboard-server","version":"4.1","env":"test","username":"sia_d2a86518_415fdb","ipAddress":"::ffff:127.0.0.1","success":true}
+2026-12-29 11:31:30.947 [34mdebug[39m [7ee5c42d2ca947f2]: [Auth/Login] 执行 SQL {"service":"safety-dashboard-server","version":"4.1","env":"test","context":"cleanupLoginAttempts","sql":"DELETE FROM login_attempts WHERE attempt_time < NOW() - INTERVAL '1 day'","params":[]}
+2026-12-29 11:31:30.948 [34mdebug[39m [7ee5c42d2ca947f2]: [Auth/Login] 过期登录记录清理完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","rowCount":0}
+2026-12-29 11:31:30.948 [34mdebug[39m [7ee5c42d2ca947f2]: [Auth/Login] 执行 SQL {"service":"safety-dashboard-server","version":"4.1","env":"test","context":"login.updateLastLogin","sql":"UPDATE users SET last_login_at = NOW() WHERE id = $1","params":[58]}
+2026-12-29 11:31:30.958 [34mdebug[39m [7ee5c42d2ca947f2]: [Auth/Login] 最后登录时间已更新 {"service":"safety-dashboard-server","version":"4.1","env":"test","userId":58}
+2026-12-29 11:31:30.959 [34mdebug[39m [7ee5c42d2ca947f2]: [Auth/Login] Token Payload 已准备 {"service":"safety-dashboard-server","version":"4.1","env":"test","id":58,"username":"sia_d2a86518_415fdb","role":"admin","realName":"FIX02_sia_d2a8"}
+2026-12-29 11:31:30.960 [32minfo[39m [7ee5c42d2ca947f2]: [Auth/Login] Token 生成完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","accessToken":{"type":"access","generated":true,"length":321,"jti":"35799ed9-8354-45b4-aae8-f6eb4d48af53","exp":1798558290,"iat":1798515090},"refreshToken":{"type":"refresh","generated":true,"length":323,"jti":"a1dfc799-f201-4a47-bf6c-6a5c5c84b1a0","exp":1799119890,"iat":1798515090},"jwtSecretConfigured":true,"jwtRefreshSecretConfigured":true}
+2026-12-29 11:31:30.969 [32minfo[39m [7ee5c42d2ca947f2]: [Auth/Login] 登录流程成功 {"service":"safety-dashboard-server","version":"4.1","env":"test","user":{"id":58,"username":"sia_d2a86518_415fdb","realName":"FIX02_sia_d2a8","role":"admin","department":"安全环保部","phone":"13833729866","email":null,"avatar":null},"durationMs":89}
+2026-12-29 11:31:30.970 [32mhttp[39m [7ee5c42d2ca947f2]: 请求完成 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"POST","url":"/api/auth/login","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":200,"responseTimeMs":91,"contentLength":"-"}
+2026-12-29 11:31:30.975 [33mwarn[39m [b730ba3484304317]: 请求异常 {"service":"safety-dashboard-server","version":"4.1","env":"test","method":"GET","url":"/uploads/insurance/test.pdf?st=***","ip":"::ffff:127.0.0.1","userAgent":"-","statusCode":410,"responseTimeMs":1,"contentLength":"107"}
+PASS __tests__/r03-pg/r03Fix02.integration.test.js
+  WP-A employee_induction 附件授权真实 PG 集成
+    √ PG-A1 本人有效员工允许；员工软删/不存在/乡镇异常对所有身份拒绝；非本人普通员工拒绝且不可伪造 employeeId 参数 (411 ms)
+    √ PG-A2 全局审核与非全局审核乡镇边界（真实 PG users.department + employee.department）及真实 PG 查询异常 fail-closed (196 ms)
+    √ PG-A3 真实 HTTP /api/mobile/v1/attachments/:id/url（微信绑定 + mobileAuth 守卫 + PG）端到端：本人/admin 200，他人 403，软删目标员工 admin 也 403 (933 ms)
+  WP-B st 静态签名链路真实 fullApp 与 Winston 日志脱敏集成
+    √ PG-B1 fullApp 上 st 令牌精确绑定/过期/篡改/路径替换全部按预期工作且日志零明文 st (385 ms)
+
+  console.warn
+    [CONFIG] 以下推荐变量未设置，将使用默认值: CORS_ORIGINS
+
+    [0m [90m 72 |[39m   [36mconst[39m missingRecommended [33m=[39m [33mRECOMMENDED_ENV_VARS[39m[33m.[39mfilter(key [33m=>[39m [33m![39mprocess[33m.[39menv[key])[33m;[39m
+     [90m 73 |[39m   [36mif[39m (missingRecommended[33m.[39mlength [33m>[39m [35m0[39m) {
+    [31m[1m>[22m[39m[90m 74 |[39m     console[33m.[39mwarn([32m`[CONFIG] 以下推荐变量未设置，将使用默认值: ${missingRecommended.join(', ')}`[39m)[33m;[39m
+     [90m    |[39m             [31m[1m^[22m[39m
+     [90m 75 |[39m   }
+     [90m 76 |[39m
+     [90m 77 |[39m   [90m// 4. 校验密钥强度[39m[0m
+
+      at warn (utils/validateEnv.js:74:13)
+      at Object.validateEnv (routes/auth.js:19:1)
+      at Object.require (__tests__/r03-pg/r04-t0a-logout-revoke.integration.test.js:17:20)
+
+2026-12-29 11:31:33.124 [32minfo[39m: [Auth] Token 刷新成功 {"service":"safety-dashboard-server","version":"4.1","env":"test","userId":61,"username":"r04t0a_af46cb39_acc309"}
+PASS __tests__/r03-pg/r04-t0a-logout-revoke.integration.test.js
+  R04-T0A 退出登录服务端吊销真实 PG 验证
+    √ 退出后旧 accessToken 立即 401、旧 refreshToken 在两条刷新链路均 401，且微信绑定仍为 active、可重新一键登录 (797 ms)
+    √ 跨用户 refreshToken 提交到登出接口不会被连带拉黑；旧 PC /auth/refresh 对本人已登出 refreshToken 拒绝 (524 ms)
+
+Test Suites: 3 failed, 2 passed, 5 total
+Tests:       3 failed, 43 passed, 46 total
+Snapshots:   0 total
+Time:        58.16 s
+Ran all test suites.

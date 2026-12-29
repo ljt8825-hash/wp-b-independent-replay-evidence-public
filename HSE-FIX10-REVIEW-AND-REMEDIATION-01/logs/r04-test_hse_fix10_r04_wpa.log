@@ -1,0 +1,14 @@
+  PASS  A-01 连接身份：current_database 必须等于目标测试库（防误连业务库）
+  PASS  A-02 Repository 真实写入：INSERT r04_induction_records（含 BASE 外键 seed）
+  PASS  A-03 幂等 DB 层：重复 client_request_id → 23505 → RepositoryError DUPLICATE_KEY(409)
+  PASS  A-04 外键约束：无效 employee_id → 23503 → FK_VIOLATION(409)
+  PASS  A-05 事务提交：业务行 + pg_sync_outbox 同事务 COMMIT 后均持久
+  PASS  A-06 事务回滚：fn 抛错 → 业务行与 Outbox 行全部消失（原子性）
+  PASS  A-07 并发写入：双 client 并行 INSERT 成功且互不影响
+  PASS  A-08 缺表 fail-closed：不存在的表 → 42P01 → STORAGE_NOT_PROVISIONED(503)，绝不返回伪空数据
+  PASS  A-09 T4 approveInductionInTx 真实 PG：状态 pending→approved、education_version+1、Outbox 同事务
+  PASS  A-10 版本冲突：过期 expectedVersion → CONFLICT(409)，不覆盖他人更新
+  PASS  A-11 迁移账本一致性：账本仅含 001；035~038 保持 DRAFT_NOT_RUN 且编号无冲突
+  PASS  A-12 真实 0：空条件下 count=0 返回真实 0（REAL_ZERO），非错误非 unavailable
+
+SUMMARY: total=12 pass=12 fail=0

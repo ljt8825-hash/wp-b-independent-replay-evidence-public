@@ -1,0 +1,22 @@
+FIX10 repository hygiene 2026-12-29T11:41:17.7168914+08:00
+HEAD=dd74bf386f39b4f7b4d219deb757cca37aa6d4b8
+BRANCH=fix/fix10-candidate-review
+STATUS_BEGIN
+STATUS_END
+CHANGED_FILES_BASELINE_TO_HEAD
+server/__tests__/db-security-gate.unit.test.js
+server/__tests__/fix01-attachment-authz.unit.test.js
+server/__tests__/isolated-test-db.unit.test.js
+server/__tests__/r03-attachments.unit.test.js
+server/__tests__/r03-pg/r03Closure.integration.test.js
+server/__tests__/r03-pg/r03Core.integration.test.js
+server/__tests__/r03-pg/r03Fix02.integration.test.js
+server/r04-modules/isolated-test-db.cjs
+server/scripts/integration-gate.js
+server/scripts/worker-e2e-isolated.cjs
+server/services/attachmentService.js
+server/test/fix07-statistics-scope-e2e.js
+diff_check_exit=0
+LOCKFILES_IN_DIFF=0
+UNEXPECTED_EXTENSIONS=0
+SHORTSTAT= 12 files changed, 227 insertions(+), 58 deletions(-)
