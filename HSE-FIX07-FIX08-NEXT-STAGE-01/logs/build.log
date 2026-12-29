@@ -1,0 +1,4 @@
+
+> safety-dashboard-server@2.0.0 build
+> node --check app.js
+
