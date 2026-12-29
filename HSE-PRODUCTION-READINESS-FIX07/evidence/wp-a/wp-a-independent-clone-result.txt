@@ -1,0 +1,6 @@
+commit=ba711fd0df7be366737e9bb7e4109f66c9fc9550
+tree=1bc31c67b7f0f4fbaac08d5dc00b6cc70f721fc4
+parent=303d093678f5050c57b8aa302f26f9f037a65560
+subject=test(fix07): align audit snapshots and worker line evidence after legacy write guard
+status_porcelain=
+tracked_files=9037

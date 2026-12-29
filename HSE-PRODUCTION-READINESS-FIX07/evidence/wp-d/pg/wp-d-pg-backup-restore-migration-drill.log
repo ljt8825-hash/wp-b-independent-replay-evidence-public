@@ -1,0 +1,6 @@
+SOURCE tables=16 counts={"attachment_storage_gc_tasks":0,"biz_attachments":2,"employee":1,"employee_induction_records":0,"external_record_map":0,"grid_inspection_records":2,"hazards":3,"legacy_migration_batches":0,"legacy_migration_failures":0,"legacy_migration_records":0,"pg_sync_outbox":2,"schema_migrations":6,"sys_operation_log":0,"training_activity_records":0,"users":1,"wechat_user_bindings":1}
+BACKUP size=74225 sha=4dfd67fab531382dd4daef2fb83884f1046f81fd87bc637f04b102b93c80f50c
+RESTORE matched=true
+MIGRATE 010 ok ledger=43 idx=11
+ROLLBACK normal ok
+ROLLBACK modified refused ok: [010 rollback][UNKNOWN_ORIGIN] 来源账本登记的索引 public.idx_hazards_township 当前完整定义或归属已与 010 预期不一致（实际 index_schema=public index_name=idx_hazards_tow

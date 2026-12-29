@@ -1,0 +1,16 @@
+PASS __tests__/fix07-legacy-write-guard.unit.test.js
+  FIX07 WP-B 旧 Worker 飞书写入口统一收口
+    √ 全部写函数默认 fail-closed：createRecords/updateRecord/batchDelete/ensureField/uploadMedia (75 ms)
+    √ 旧写路由默认 410 显式拒绝，只读路由保持可达且不误伤 (122 ms)
+    √ 显式开启时适配器守卫放行（不发起真实网络） (74 ms)
+
+PASS __tests__/r04-legacy-feishu-write-guard.unit.test.js
+  旧 Cloudflare Worker 飞书写入口默认停用保护
+    √ 未显式开启 LEGACY_FEISHU_WRITE_ENABLED 时 createRecords/updateRecord/batchDelete 均拒绝执行 (75 ms)
+    √ assertLegacyFeishuWriteEnabled 默认抛错，仅在明确 true 时放行且不发起网络请求 (77 ms)
+
+Test Suites: 2 passed, 2 total
+Tests:       5 passed, 5 total
+Snapshots:   0 total
+Time:        0.83 s
+Ran all test suites matching __tests__\fix07-legacy-write-guard.unit.test.js|__tests__\r04-legacy-feishu-write-guard.unit.test.js.

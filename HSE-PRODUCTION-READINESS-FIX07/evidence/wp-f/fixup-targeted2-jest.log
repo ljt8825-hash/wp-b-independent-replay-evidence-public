@@ -1,0 +1,68 @@
+PASS __tests__/r04-t2-permission-matrix-contract.unit.test.js
+  T2-1 手机端角色默认权限矩阵快照与关键边界（r03Contracts）
+    √ 完整角色×权限矩阵 toEqual 显式字面量快照（各角色权限排序后比对） (4 ms)
+    √ 角色键集合精确为 8 个角色；system_admin 不在默认矩阵中；权限码均属于 MOBILE_PERMISSION_CODES 且无重复 (7 ms)
+    √ admin 与 hse_manager 持有全部 14 个手机端权限码 (1 ms)
+    √ township_manager 边界：有 patrol:assign/review 与 hazard:report，缺 activity:review、hazard:assign、hazard:review (1 ms)
+    √ manager 边界：有 hazard:report 与 submit-town，缺 patrol:assign/review、activity:review、hazard:assign/review (1 ms)
+    √ production 边界：缺 hazard:report（移动端隐患上报）、activity:submit-town 及各类 review/assign
+    √ grid_inspector 边界：6 个巡查/查看/整改码，缺 hazard:report 与培训提交；group_admin 仅 3 个 view；viewer 为空数组 (1 ms)
+    √ PC 合并现状（auth.js:519-525）：手机端码并入既有角色，system_admin 仍保持 [*] 通配，未扩大既有码 (2 ms)
+  T2-1b 运行时移动端 capabilities（mobilePermissionService.js，/me 与 /menus 实际下发口径）
+    √ resolveMobileCapabilities 对默认矩阵 8 角色下发的 permissions 与 MOBILE_ROLE_DEFAULT_PERMISSIONS 一致 (1 ms)
+    √ system_admin 通过 [*] 展开全部 14 个移动端码；viewer 权限与菜单为空但 personas 回落 EMPLOYEE (1 ms)
+    √ hasMobilePermission 与菜单 hasAnyPermission 现状：group_admin 仅持 view 码也会看到 4 个菜单项 (1 ms)
+  T2-2 mobileAuthGuard 身份链与微信绑定门禁
+    √ 正常有效身份与 active 绑定放行：严格走 req.user.id → users.employee_id → employee.id 且设置正确 employeeId/actor (4 ms)
+    √ 未登录 / req.user 缺失 / req.user.id 缺失：401 且不查库 (2 ms)
+    √ 导出的单例 mobileAuthGuard 同样对未登录返回 401 且不触达 pool
+    √ 账号停用/删除（users.is_active=false 查无记录）→ 401 AUTH_USER_NOT_FOUND (1 ms)
+    √ 账号未绑定员工档案（users.employee_id 为 null）→ 403 EMPLOYEE_NOT_BOUND，拒绝且无姓名回退 (1 ms)
+    √ 员工已软删（employee.is_deleted=true）→ 409 EMPLOYEE_DELETED (1 ms)
+    √ 员工档案不存在（employee 查无记录）→ 409 EMPLOYEE_NOT_FOUND (1 ms)
+    √ 无微信绑定记录 → 401 WECHAT_BINDING_REQUIRED (1 ms)
+    √ 微信绑定非 active（bind_status=revoked）或二次复核 active 绑定不存在 → 401 WECHAT_BINDING_REVOKED (1 ms)
+    √ iat < bound_at 旧 token → 401 WECHAT_TOKEN_BEFORE_BINDING；边界 iat == floor(bound_at/1000) 放行 (1 ms)
+    √ 缺 Bearer 头或无 iat 的 token 按旧 token fail-closed：401 WECHAT_TOKEN_BEFORE_BINDING (1 ms)
+    √ 绑定员工快照与实时 employeeId 不一致 → 409 EMPLOYEE_MISMATCH
+    √ 近 15 分钟失败次数达到上限 → 423 ACCOUNT_LOCKED；查询异常 → 503 不放行 (1 ms)
+  T2-3 requirePermission 权限码门禁
+    √ 有权限角色调用 next() 放行（admin / hse_manager / system_admin 通配）
+    √ 按手机端默认矩阵放行的细分角色权限（production / township_manager 正向用例） (1 ms)
+    √ 无权限角色返回 403 与确切 message（不调用 next） (2 ms)
+    √ 未认证（req.user 为空）返回 401（按源码实际），不调用 next (1 ms)
+  T2-4 乡镇数据范围过滤（已导出函数 + mock db 预置行）
+    √ canViewBoundBusiness(training_activity)：非全局角色同乡镇允许（true），跨乡镇拒绝（false）且以库内 users.department 为准 (2 ms)
+    √ canViewBoundBusiness(training_activity)：参与者本人可查看；全局角色（admin/hse_manager/system_admin）跨乡镇允许；异常 fail-closed (1 ms)
+    √ canViewBoundBusiness(patrol)：非全局上传者跨乡镇同样拒绝（false），同乡镇允许；全局审核角色允许 (1 ms)
+    √ getAttachmentDownloadUrl：跨乡镇访问 bound 附件抛 403 ATTACHMENT_FORBIDDEN 且不签发 COS URL；同乡镇放行 (2 ms)
+    √ reviewActivityInTx 乡镇范围（assertActivityRowScope）：非全局跨镇 403 TOWN_SCOPE_FORBIDDEN、同镇允许；全局角色 allowedTowns 默认不限制 (1 ms)
+    √ 现状契约（不修改业务规则）：非全局审核角色未显式给 allowedTowns/rowScopeFilter 时 fail-closed 抛 400 BUSINESS_DECISION_REQUIRED（GBD-16 未裁决） (1 ms)
+  T2-5 submitter/reviewer 防自审现状契约（不修改业务规则）
+    √ 现状契约（不修改业务规则）：reviewActivityInTx 不拦截 submitter_employee_id === actor.employeeId，自提交自审核可通过 (1 ms)
+    √ 现状契约（不修改业务规则）：reviewActivityWithOutbox 独立事务入口同样无防自审拦截，自审通过并 COMMIT/release
+    √ 现状契约（不修改业务规则）：非全局角色若显式被授予 activity:review 权限且同乡镇，自审同样不被拦截（非全局角色豁免导致） (1 ms)
+    √ 现状权限边界：township_manager 默认矩阵无 activity:review 会在审核前 403 FORBIDDEN（零 SQL）；reviewer_employee_id 只取 actor.employeeId (1 ms)
+    √ 现状契约（不修改业务规则）：reviewActivityInTx 源码段（:917-1024）不含 submitter 与 reviewer 的防自审比对 (22 ms)
+  T2-6 安环部门中文硬编码门禁现状
+    √ 行为验证：检查中心执行门禁按 role === hse_manager 拦截（403），提示文案硬编码「安环管理部」但与实际 department 无关 (5 ms)
+    √ 现状硬编码证据记录，不修改规则：server 非测试源码中含「安环」的可执行字符串字面量仅 hse-inspection-center.js:13 一处（且判定用 role 而非中文 dept） (91 ms)
+    √ 现状硬编码证据记录，不修改规则：PC /api/hazards 使用 PC 权限码 requirePermission，无「安环管理部」部门门禁 (1 ms)
+    √ 现状硬编码证据记录，不修改规则：旧 CF Worker index.js hazardGate（:3104-3112）硬编码 department === '安环管理部'，且不校验 role (1 ms)
+    √ 现状硬编码证据记录，不修改规则：历史保全证据夹具 training.js isAuditor（原:159-162）硬编码「安环管理部」+ 角色双校验（与 hazardGate 口径不一致） (4 ms)
+
+PASS __tests__/r04-t1-legacy-v1-matrix-contract.unit.test.js
+  R04 T1 旧接口 → v1 迁移矩阵契约（真实 Express router.stack 动态核验）
+    √ 路由提取锚点：已知挂载的 v1/auth 端点全部在动态集合中，审核/作废提议路径不在 (1 ms)
+    √ CF Worker 路由表锚点：挂载区有效且未挂载 training / 活动审核独立路径 (1 ms)
+    √ JSON 结构、字段齐全性、id 唯一与 summary 计数一致 (30 ms)
+    √ 逐条双向精确断言 v1Exists / targetRouteIsProposal / mappingStatus / v1Evidence / v1RouterFile (21 ms)
+    √ 逐条核验 legacyMountedInCfWorker 与 legacyEvidence（file:line 指向真实文件且行内字面量匹配） (37 ms)
+    √ 8 大业务类别（17 个细分标签与 domain+action）覆盖完整且关键映射符合任务口径 (4 ms)
+    √ 数据卫生：JSON 内不含绝对盘符路径、UNC 路径或工作区私有绝对路径 (4 ms)
+
+Test Suites: 2 passed, 2 total
+Tests:       51 passed, 51 total
+Snapshots:   0 total
+Time:        1.644 s
+Ran all test suites matching __tests__/r04-t2-permission-matrix-contract.unit.test.js|__tests__/r04-t1-legacy-v1-matrix-contract.unit.test.js.

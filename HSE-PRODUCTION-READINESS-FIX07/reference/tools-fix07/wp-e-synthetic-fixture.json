@@ -1,0 +1,44 @@
+{
+  "mode": "offline-synthetic-fixture-not-production-data",
+  "expected_counts": {
+    "hazards": 2,
+    "grid_inspection_records": 1,
+    "training_activity_records": 0,
+    "employee_induction_records": 0,
+    "biz_attachments": 1,
+    "pg_sync_outbox": 3,
+    "wechat_user_bindings": 2
+  },
+  "target_counts": {
+    "hazards": 2,
+    "grid_inspection_records": 1,
+    "training_activity_records": 0,
+    "employee_induction_records": 0,
+    "biz_attachments": 1,
+    "pg_sync_outbox": 3,
+    "wechat_user_bindings": 2
+  },
+  "legacy_records": [
+    { "source": "feishu_bitable", "entity": "hazard", "legacy_id": "rec_demo_001", "target_pg_id": 101, "status": "mapped", "target_exists": true },
+    { "source": "feishu_bitable", "entity": "hazard", "legacy_id": "rec_demo_001", "target_pg_id": 101, "status": "mapped", "target_exists": true },
+    { "source": "feishu_bitable", "entity": "patrol", "legacy_id": "rec_demo_002", "target_pg_id": null, "status": "staged" },
+    { "source": "feishu_bitable", "entity": "patrol", "legacy_id": "rec_demo_003", "target_pg_id": 9999, "status": "mapped", "target_exists": false }
+  ],
+  "outbox": [
+    { "aggregate_type": "hazard", "aggregate_id": "101", "status": "dead", "attempts": 5, "last_error": "FEISHU_TEST_TARGET_INVALID" },
+    { "aggregate_type": "patrol", "aggregate_id": "202", "status": "retry_wait", "attempts": 2, "last_error": "TIMEOUT" },
+    { "aggregate_type": "activity", "aggregate_id": "303", "status": "pending", "attempts": 0 }
+  ],
+  "attachments": [
+    { "id": 1, "biz_type": "hazard", "bucket": "test-private-bucket", "object_key": "hazard/demo.jpg", "size_bytes": 1024, "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "status": "active" },
+    { "id": 2, "biz_type": "patrol", "bucket": "test-private-bucket", "object_key": "", "size_bytes": 0, "sha256": "", "status": "error" }
+  ],
+  "bindings": [
+    { "id": 1, "appid": "wx_test_demo", "employee_id": 10, "bind_status": "active", "employee_active": true },
+    { "id": 2, "appid": "wx_test_demo", "employee_id": 11, "bind_status": "active", "employee_active": false }
+  ],
+  "users": [
+    { "id": 1, "username": "demo_user", "employee_id": 10, "is_active": true },
+    { "id": 2, "username": "demo_unbound", "employee_id": null, "is_active": true }
+  ]
+}

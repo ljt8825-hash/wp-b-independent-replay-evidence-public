@@ -1,0 +1,89 @@
+{
+  "schema": "hse.fix07.reconcile-report.v1",
+  "generated_at": "2026-12-29T00:59:10.797Z",
+  "mode": "offline-synthetic-fixture-not-production-data",
+  "target_counts": {
+    "hazards": 2,
+    "grid_inspection_records": 1,
+    "training_activity_records": 0,
+    "employee_induction_records": 0,
+    "biz_attachments": 1,
+    "pg_sync_outbox": 3,
+    "wechat_user_bindings": 2
+  },
+  "source_counts": null,
+  "expected_counts": {
+    "hazards": 2,
+    "grid_inspection_records": 1,
+    "training_activity_records": 0,
+    "employee_induction_records": 0,
+    "biz_attachments": 1,
+    "pg_sync_outbox": 3,
+    "wechat_user_bindings": 2
+  },
+  "anomaly_count": 8,
+  "anomaly_by_code": {
+    "LEGACY_NOT_MAPPED": 1,
+    "LEGACY_TARGET_MISSING": 1,
+    "LEGACY_DUPLICATE_KEY": 1,
+    "OUTBOX_DEAD": 1,
+    "ATTACHMENT_METADATA_INCOMPLETE": 1,
+    "ATTACHMENT_FAILED": 1,
+    "WECHAT_BINDING_TO_INACTIVE_EMPLOYEE": 1,
+    "ACTIVE_USER_WITHOUT_EMPLOYEE": 1
+  },
+  "anomalies": [
+    {
+      "code": "LEGACY_NOT_MAPPED",
+      "source": "feishu_bitable",
+      "entity": "patrol",
+      "legacy_id": "rec_demo_002",
+      "status": "staged",
+      "target_pg_id": null
+    },
+    {
+      "code": "LEGACY_TARGET_MISSING",
+      "source": "feishu_bitable",
+      "entity": "patrol",
+      "legacy_id": "rec_demo_003",
+      "target_pg_id": 9999
+    },
+    {
+      "code": "LEGACY_DUPLICATE_KEY",
+      "key": "feishu_bitable|hazard|rec_demo_001",
+      "occurrences": 2
+    },
+    {
+      "code": "OUTBOX_DEAD",
+      "aggregate_type": "hazard",
+      "aggregate_id": "101",
+      "attempts": 5,
+      "last_error": "FEISHU_TEST_TARGET_INVALID"
+    },
+    {
+      "code": "ATTACHMENT_METADATA_INCOMPLETE",
+      "id": 2,
+      "biz_type": "patrol",
+      "status": "error"
+    },
+    {
+      "code": "ATTACHMENT_FAILED",
+      "id": 2,
+      "biz_type": "patrol",
+      "status": "error"
+    },
+    {
+      "code": "WECHAT_BINDING_TO_INACTIVE_EMPLOYEE",
+      "binding_id": 2,
+      "appid": "wx_test_demo",
+      "employee_id": 11
+    },
+    {
+      "code": "ACTIVE_USER_WITHOUT_EMPLOYEE",
+      "user_id": 2,
+      "username": "demo_unbound"
+    }
+  ],
+  "has_diffs": true,
+  "note": "只读对账报告；发现异常不代表自动修复，生产补偿/去重须按人工审批与 runbook 执行。"
+}

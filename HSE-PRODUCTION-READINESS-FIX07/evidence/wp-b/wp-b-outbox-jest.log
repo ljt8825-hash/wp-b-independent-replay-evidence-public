@@ -1,0 +1,91 @@
+PASS __tests__/r03-outbox-worker.unit.test.js
+  syncOutboxService.enqueueOutbox（同事务写入 + 部分唯一索引去重）
+    √ 只在传入 client 内写入；同 active 版本去重，done 后可再次投递同 revision (5 ms)
+    √ 非法参数抛 ContractError(400, INVALID_OUTBOX_EVENT) 且不写库 (2 ms)
+  FeishuSyncClient：目标白名单 fail-closed 与错误脱敏
+    √ test 模式拒绝正式生产表（含周例会跨 base 正式表） (32 ms)
+    √ allowedTargets 为空或非显式包含目标时一律拒绝一切写飞书目标
+    √ prod 模式拒绝测试黑名单表（如 tblxHeIFr2KJBhZT）
+    √ Worker 层面命中生产表保护时直接 dead 且零远端调用；sanitizeErrorMessage 脱敏截断 (4 ms)
+  Worker：Search-Before-Create fail-closed、幂等与崩溃恢复
+    √ 1. searchRecords 超时/报错时绝不 create，事件进入 retry_wait 且 next_retry_at 在未来 (2 ms)
+    √ 1b. search 返回无 items 数组的异常对象同样 fail-closed 不 create (1 ms)
+    √ 2. 首次 0 命中 create 成功 + map 写入 + outbox done；重复投递命中幂等短路 create 仍为 1 (4 ms)
+    √ 3. 远端 create 成功但本地持久化前崩溃 -> 重试先 Search 命中找回同一 record_id，create 总数仍 1 (2 ms)
+    √ 3b. Mock failNextAfterWrite 模拟响应丢失：重试通过 Search 恢复不重复建 (1 ms)
+    √ 3c. 非创建分支：Search 命中 1 条对齐并回填；命中多条标 manual_review 且 outbox done；已有 map 远端 404 不重建 (2 ms)
+  Worker：租约领取、回收、并发互斥与 locked_by 守卫
+    √ 4a. 超时 processing 租约可被回收且 reclaim_count + 1，attempts 每次领取 +1
+    √ 4b. 不同 workerId 并发 claim / runOnce 不重复领取同一行（SKIP LOCKED + 状态守卫） (1 ms)
+    √ 4c. A 领取后假死被 B 租约过期接管完成；A 迟到成功/失败均因 locked_by 守卫返回 lease_lost 不覆盖 (2 ms)
+  Worker：指数退避、死信与重放
+    √ 5. 可重试错误按指数退避（固定 random 消除 jitter），达到 maxAttempts 进 dead；不可重试首次即 dead (5 ms)
+    √ 5b. HTTP 状态码默认可重试分类（4xx 非 429 dead、429 与 5xx retry_wait） (2 ms)
+    √ 6. replayOutbox 仅重放 dead 并完整重置；混入非 dead/不存在 id 整体回滚抛错 (2 ms)
+  activityService：同事务绑定附件与 Outbox + 幂等与权限校验
+    √ 正常提交：活动行 + 附件绑定 + Outbox 同事务成功，clientRequestId 重放不重复建行/入队 (5 ms)
+    √ 8. bindAttachments 抛错时整个事务 ROLLBACK，业务行与 Outbox 均为 0 (2 ms)
+    √ 权限矩阵与字段校验：不足权限 403 FORBIDDEN，非法字段 400 且不产生任何写入 (2 ms)
+  outboxAdmin 路由与 getOutboxStats
+    √ 路由强制 admin/system_admin 角色；/stats、/dead（id 字符串化）、/replay（错误码映射） (47 ms)
+
+PASS __tests__/r03-closure-outbox-sync.unit.test.js
+  WP-D 受控目标映射（defaultTargetResolver + Worker 默认解析）
+    √ 五类活动按 PG activity_kind 分别落到 5 个不同受控测试表，字段来自 PG 行 (10 ms)
+    √ 查找优先级：activity:<kind> 优先于通用 activity 回退；缺 kind 映射回退 activity；induction 别名与工号幂等键 (3 ms)
+    √ 支持自定义 searchField 与正式 schema 映射（忽略 targetMap.fieldMapping 与 payload 注入），defaultTargetResolver 不再返回裸 fields (1 ms)
+    √ 默认 targetMap 未传选项时可读取环境变量 FEISHU_OUTBOX_TARGET_MAP（JSON） (1 ms)
+  WP-D 恶意 payload 与目标表黑名单防护
+    √ payload 塞生产表/其它表 target、feishuTableId、searchValue、fields 全部被忽略，绝不写非受控目标 (1 ms)
+    √ 受控 targetMap 自身配置生产表时仍被 assertFeishuTargetAllowed 首次拦截 dead 且零远端调用 (1 ms)
+  WP-D 缺目标映射：非死信退避、告警审计与恢复
+    √ 缺映射进入 retry_wait（非 dead）、远端 create=0、告警与一次审计；超过 maxAttempts 多次重试仍不死；补映射后成功 done (8 ms)
+    √ hazard / patrol / induction_ledger 等其它聚合类型缺映射同样 retry_wait 不丢事件 (3 ms)
+  WP-D 按 PG 行与版本准确同步、DB 异常 fail-closed
+    √ PG 业务行不存在（默认受控解析）：retry_wait 且 last_error 记 AGGREGATE_ROW_NOT_FOUND，零远端调用 (1 ms)
+    √ loadAggregateRow 遇到 DB 运行异常不吞成 null：事件重试且绝不发远端写，恢复后正常同步 (1 ms)
+    √ 版本防倒退：滞后事件（rev=1）消费时 PG 已是 rev=3，以 PG 最新内容同步且 map.last_synced_sync_revision=3；后续旧事件短路不改写 (2 ms)
+  WP-D 可靠投递闭环：业务隔离、崩溃恢复、重复/并发、超时丢失、死信重放
+    √ PG 业务事务已提交成功但飞书 500/超时失败：业务行完全不变，飞书恢复后同步成功 (3 ms)
+    √ Worker 重启恢复：afterRemoteCreateBeforeCommit 崩溃后新建 Worker 实例重跑 Search 找回同 record_id，create 总数 1 (2 ms)
+    √ 同版本重复消费不重复 create/update（幂等短路 skipped_duplicate） (2 ms)
+    √ 并发消费：两个 worker 同时 runOnce（单条与批量）均不重复 create (3 ms)
+    √ 飞书 create 超时响应丢失（写入成功但响应未达）：重试通过 Search 找回，不重复 create (1 ms)
+    √ 死信重放成功与审计：非死信/普通用户拒绝重放，admin 重放后审计记录真实 username（非硬编码 admin），Worker 随后同步成功 (17 ms)
+  WP-D runCli 配置 fail-closed
+    √ runCli 对非法 JSON 的 FEISHU_OUTBOX_TARGET_MAP 与指向生产表的映射均退出码 1（脱敏报错，不连库） (231 ms)
+
+PASS __tests__/r03-closure-wechat-auth.unit.test.js
+  HSE-R03-CLOSURE-01 WP-B 微信绑定身份与移动端认证闭环（纯内存）
+    √ 1. 未绑定微信的 Vben PC JWT / H5 同构 JWT 访问 /me、/menus、/activities、/attachments 全部 401 WECHAT_BINDING_REQUIRED，不冒用他人绑定 (135 ms)
+    √ 2. 精确公开白名单不扩大：匿名 unbind/admin/unbind/非白名单方法与路径 401，精确 3 条白名单可匿名到达路由 (30 ms)
+    √ 3. 合法绑定可访问 /me、/menus，/activities 与 /attachments 通过身份守卫；/login 只刷 last_login_at 不刷 bound_at (94 ms)
+    √ 4. 解绑后旧 access/refresh 立即失效：未主动拉黑 refresh jti 时仍因非 active 绑定 401 WECHAT_BINDING_REVOKED (146 ms)
+    √ 5. 解绑后重绑刷新 bound_at：旧 access/refresh（jti 未拉黑）仍 401，新 token 可用且 refresh 可正常轮换 (164 ms)
+    √ 6. 秒级精度边界与缺失 iat：与 bound_at 同秒 token 放行，早于整秒 1 秒及无 iat token 一律 401 (87 ms)
+    √ 7. users.is_active=false 员工/账号停用：/mobile/v1 403、/wechat-auth/login 403、/refresh 403 (88 ms)
+    √ 8. 员工软删（is_deleted=true）与 users.employee_id 置空：移动端与登录/刷新均 fail-closed 拒绝 (98 ms)
+    √ 9. 账号锁定：近 15 分钟失败 ≥5 时 /mobile/v1、/login、/refresh 全 423 ACCOUNT_LOCKED；窗口过后自动恢复；guard 兼容无 req.user.username (485 ms)
+    √ 10. 绑定员工快照与 users.employee_id 不一致：/mobile/v1、/login、/refresh 拒绝（409 EMPLOYEE_MISMATCH）并写安全审计 (90 ms)
+    √ 11. 管理员解绑（/admin/unbind）与重绑（/bind）写审计记录：含操作者、目标、原因与 OpenID 脱敏哈希，不泄露密码/token (216 ms)
+
+PASS __tests__/r04-t0b-pkg1-outbox-tx.unit.test.js
+  PKG-1 assertTransactionClient：Pool 拒绝边界与合法 client 放行
+    √ 真实 pg.Pool 实例被 assertTransactionClient 与 enqueueOutbox 拒绝（OUTBOX_TX_CLIENT_REQUIRED），且不触发任何 query (12 ms)
+    √ 结构特征为 Pool 的对象（connect+end 无 release / _clients 数组 / constructor.name=Pool）被拒绝 (1 ms)
+    √ 缺少 query / null / undefined 一律抛 OUTBOX_TX_CLIENT_REQUIRED (3 ms)
+    √ 不误伤轻量 mock `{ query: jest.fn() }`、带 release 的 PoolClient（即使同时有 connect/end）、基线无 end 的 fake pool (2 ms)
+    √ replayOutbox 内部取出的 client 也强制要求事务 client：若 connect 返回 Pool 则拒绝 BEGIN 并安全结束 (445 ms)
+    √ enqueueOutbox 在合法 client 上正常写入与去重；参数非法仍报 INVALID_OUTBOX_EVENT (3 ms)
+  PKG-1 outboxPublishers：四域纯函数入队参数透传与固定枚举
+    √ enqueueActivityOutbox 固定 aggregateType=activity，在传入 client 上调用 enqueueOutbox 并透传参数 (2 ms)
+    √ enqueueInductionLedgerOutbox 固定 aggregateType=induction_ledger，在传入 client 上调用 enqueueOutbox 并透传参数 (2 ms)
+    √ enqueuePatrolOutbox 固定 aggregateType=patrol，在传入 client 上调用 enqueueOutbox 并透传参数 (1 ms)
+    √ enqueueHazardOutbox 固定 aggregateType=hazard，在传入 client 上调用 enqueueOutbox 并透传参数 (2 ms)
+    √ 显式注入 enqueueFn 时原样透传 (client, event)，不做字段映射猜测 (3 ms)
+
+Test Suites: 4 passed, 4 total
+Tests:       62 passed, 62 total
+Snapshots:   0 total
+Time:        4.07 s
+Ran all test suites matching __tests__\r03-closure-outbox-sync.unit.test.js|__tests__\r03-outbox-worker.unit.test.js|__tests__\r04-t0b-pkg1-outbox-tx.unit.test.js|__tests__\r03-closure-wechat-auth.unit.test.js.
