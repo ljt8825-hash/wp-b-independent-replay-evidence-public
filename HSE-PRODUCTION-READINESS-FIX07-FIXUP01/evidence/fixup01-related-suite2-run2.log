@@ -1,0 +1,315 @@
+  console.log
+    [gridDataSource] WPS 网格长巡查台账数据源已启用
+
+      at Object.log [as getGridDataSourceMode] (services/wps/gridDataSource.js:37:13)
+
+  console.log
+    [gridDataSource] WPS 网格长巡查台账数据源已启用
+
+      at Object.log [as getGridDataSourceMode] (services/wps/gridDataSource.js:37:13)
+
+  console.log
+    [gridDataSource] WPS 网格长巡查台账数据源已启用
+
+      at Object.log [as getGridDataSourceMode] (services/wps/gridDataSource.js:37:13)
+
+  console.log
+    [gridDataSource] WPS 网格长巡查台账数据源已启用
+
+      at Object.log [as getGridDataSourceMode] (services/wps/gridDataSource.js:37:13)
+
+  console.log
+    [gridDataSource] WPS 网格长巡查台账数据源已启用
+
+      at Object.log [as getGridDataSourceMode] (services/wps/gridDataSource.js:37:13)
+
+  console.log
+    [gridDataSource] WPS 网格长巡查台账数据源已启用
+
+      at Object.log [as getGridDataSourceMode] (services/wps/gridDataSource.js:37:13)
+
+  console.log
+    [gridDataSource] WPS 网格长巡查台账数据源已启用
+
+      at Object.log [as getGridDataSourceMode] (services/wps/gridDataSource.js:37:13)
+
+  console.log
+    [gridDataSource] WPS 网格长巡查台账数据源已启用
+
+      at Object.log [as getGridDataSourceMode] (services/wps/gridDataSource.js:37:13)
+
+  console.log
+    [gridDataSource] WPS 网格长巡查台账数据源已启用
+
+      at Object.log [as getGridDataSourceMode] (services/wps/gridDataSource.js:37:13)
+
+  console.log
+    [gridDataSource] WPS 网格长巡查台账数据源已启用
+
+      at Object.log [as getGridDataSourceMode] (services/wps/gridDataSource.js:37:13)
+
+  console.log
+    [gridDataSource] WPS 网格长巡查台账数据源已启用
+
+      at log (services/wps/gridDataSource.js:37:13)
+
+  console.log
+    [gridDataSource] WPS 网格长巡查台账数据源已启用
+
+      at log (services/wps/gridDataSource.js:37:13)
+
+  console.log
+    [gridDataSource] WPS 网格长巡查台账数据源已启用
+
+      at log (services/wps/gridDataSource.js:37:13)
+
+  console.log
+    [gridDataSource] WPS 网格长巡查台账数据源已启用
+
+      at log (services/wps/gridDataSource.js:37:13)
+
+  console.log
+    [gridDataSource] WPS 网格长巡查台账数据源已启用
+
+      at log (services/wps/gridDataSource.js:37:13)
+
+  console.warn
+    [gridDataSource] WPS_GRID_DATA_SOURCE=true 但 WPS 凭证不完整 → 判为配置错误（misconfigured），禁止静默回落到 PostgreSQL
+
+      32 |   } else if (!wpsClient.isConfigured()) {
+      33 |     cachedMode = MODE.MISCONFIGURED;
+    > 34 |     console.warn('[gridDataSource] WPS_GRID_DATA_SOURCE=true 但 WPS 凭证不完整 → 判为配置错误（misconfigured），禁止静默回落到 PostgreSQL');
+         |             ^
+      35 |   } else {
+      36 |     cachedMode = MODE.WPS;
+      37 |     console.log('[gridDataSource] WPS 网格长巡查台账数据源已启用');
+
+      at Object.warn [as getGridDataSourceMode] (services/wps/gridDataSource.js:34:13)
+      at Object.getGridDataSourceMode (__tests__/wps-reverse-write-hard-ban.unit.test.js:372:27)
+
+  console.warn
+    [wps-grid-sync] pushRow 已禁用（PG→WPS 反向写入封禁），请求被忽略
+
+      86 | /** 推送单条 PG 行到 WPS —— 已禁用。@returns {{disabled:true, reason:string}} */
+      87 | async function pushRow(_row, _opts = {}) {
+    > 88 |   console.warn('[wps-grid-sync] pushRow 已禁用（PG→WPS 反向写入封禁），请求被忽略');
+         |           ^
+      89 |   return { disabled: true, reason: 'REVERSE_WRITE_DISABLED' };
+      90 | }
+      91 |
+
+      at Object.warn [as pushRow] (services/wpsGridSyncService.js:88:11)
+      at Object.pushRow (__tests__/wps-reverse-write-hard-ban.unit.test.js:394:38)
+
+  console.warn
+    [wps-grid-sync] onPgRowChanged(pg=1) 已禁用（PG→WPS 反向写入封禁），忽略
+
+      93 | function onPgRowChanged(row) {
+      94 |   if (REVERSE_WRITE_ENABLED) return;
+    > 95 |   if (row && row.id) console.warn(`[wps-grid-sync] onPgRowChanged(pg=${row.id}) 已禁用（PG→WPS 反向写入封禁），忽略`);
+         |                              ^
+      96 | }
+      97 |
+      98 | /** 桌面批量删除挂钩 —— 已禁用（no-op，不删 WPS，也不删 sync_map）。 */
+
+      at Object.warn [as onPgRowChanged] (services/wpsGridSyncService.js:95:30)
+      at Object.onPgRowChanged (__tests__/wps-reverse-write-hard-ban.unit.test.js:396:17)
+
+  console.warn
+    [wps-grid-sync] onPgRowsDeleted(2 条) 已禁用（PG→WPS 反向写入封禁），忽略
+
+      100 |   if (REVERSE_WRITE_ENABLED) return;
+      101 |   if (Array.isArray(pgIds) && pgIds.length) {
+    > 102 |     console.warn(`[wps-grid-sync] onPgRowsDeleted(${pgIds.length} 条) 已禁用（PG→WPS 反向写入封禁），忽略`);
+          |             ^
+      103 |   }
+      104 | }
+      105 |
+
+      at Object.warn [as onPgRowsDeleted] (services/wpsGridSyncService.js:102:13)
+      at Object.onPgRowsDeleted (__tests__/wps-reverse-write-hard-ban.unit.test.js:397:23)
+
+  console.log
+    [gridDataSource] WPS 网格长巡查台账数据源已启用
+
+      at log (services/wps/gridDataSource.js:37:13)
+
+  console.log
+    [gridDataSource] WPS 网格长巡查台账数据源已启用
+
+      at log (services/wps/gridDataSource.js:37:13)
+
+PASS __tests__/wps-reverse-write-hard-ban.unit.test.js (6.795 s)
+  A5 硬封禁 20 组合矩阵：REVERSE_WRITE_ENABLED × WPS_GRID_DATA_SOURCE 恒拒且 0 出站
+    √ REVERSE_WRITE_ENABLED=undefined × WPS_GRID_DATA_SOURCE=false：开关恒 false、守卫恒 410、底层写与伪只读路径全拒且 fetch=0 (143 ms)
+    √ REVERSE_WRITE_ENABLED=undefined × WPS_GRID_DATA_SOURCE=true：开关恒 false、守卫恒 410、底层写与伪只读路径全拒且 fetch=0 (91 ms)
+    √ REVERSE_WRITE_ENABLED=<empty-string> × WPS_GRID_DATA_SOURCE=false：开关恒 false、守卫恒 410、底层写与伪只读路径全拒且 fetch=0 (67 ms)
+    √ REVERSE_WRITE_ENABLED=<empty-string> × WPS_GRID_DATA_SOURCE=true：开关恒 false、守卫恒 410、底层写与伪只读路径全拒且 fetch=0 (69 ms)
+    √ REVERSE_WRITE_ENABLED=false × WPS_GRID_DATA_SOURCE=false：开关恒 false、守卫恒 410、底层写与伪只读路径全拒且 fetch=0 (66 ms)
+    √ REVERSE_WRITE_ENABLED=false × WPS_GRID_DATA_SOURCE=true：开关恒 false、守卫恒 410、底层写与伪只读路径全拒且 fetch=0 (77 ms)
+    √ REVERSE_WRITE_ENABLED=true × WPS_GRID_DATA_SOURCE=false：开关恒 false、守卫恒 410、底层写与伪只读路径全拒且 fetch=0 (59 ms)
+    √ REVERSE_WRITE_ENABLED=true × WPS_GRID_DATA_SOURCE=true：开关恒 false、守卫恒 410、底层写与伪只读路径全拒且 fetch=0 (60 ms)
+    √ REVERSE_WRITE_ENABLED=TRUE × WPS_GRID_DATA_SOURCE=false：开关恒 false、守卫恒 410、底层写与伪只读路径全拒且 fetch=0 (62 ms)
+    √ REVERSE_WRITE_ENABLED=TRUE × WPS_GRID_DATA_SOURCE=true：开关恒 false、守卫恒 410、底层写与伪只读路径全拒且 fetch=0 (68 ms)
+    √ REVERSE_WRITE_ENABLED=True × WPS_GRID_DATA_SOURCE=false：开关恒 false、守卫恒 410、底层写与伪只读路径全拒且 fetch=0 (60 ms)
+    √ REVERSE_WRITE_ENABLED=True × WPS_GRID_DATA_SOURCE=true：开关恒 false、守卫恒 410、底层写与伪只读路径全拒且 fetch=0 (68 ms)
+    √ REVERSE_WRITE_ENABLED=1 × WPS_GRID_DATA_SOURCE=false：开关恒 false、守卫恒 410、底层写与伪只读路径全拒且 fetch=0 (66 ms)
+    √ REVERSE_WRITE_ENABLED=1 × WPS_GRID_DATA_SOURCE=true：开关恒 false、守卫恒 410、底层写与伪只读路径全拒且 fetch=0 (65 ms)
+    √ REVERSE_WRITE_ENABLED=0 × WPS_GRID_DATA_SOURCE=false：开关恒 false、守卫恒 410、底层写与伪只读路径全拒且 fetch=0 (63 ms)
+    √ REVERSE_WRITE_ENABLED=0 × WPS_GRID_DATA_SOURCE=true：开关恒 false、守卫恒 410、底层写与伪只读路径全拒且 fetch=0 (60 ms)
+    √ REVERSE_WRITE_ENABLED=ture × WPS_GRID_DATA_SOURCE=false：开关恒 false、守卫恒 410、底层写与伪只读路径全拒且 fetch=0 (54 ms)
+    √ REVERSE_WRITE_ENABLED=ture × WPS_GRID_DATA_SOURCE=true：开关恒 false、守卫恒 410、底层写与伪只读路径全拒且 fetch=0 (57 ms)
+    √ REVERSE_WRITE_ENABLED=yes × WPS_GRID_DATA_SOURCE=false：开关恒 false、守卫恒 410、底层写与伪只读路径全拒且 fetch=0 (61 ms)
+    √ REVERSE_WRITE_ENABLED=yes × WPS_GRID_DATA_SOURCE=true：开关恒 false、守卫恒 410、底层写与伪只读路径全拒且 fetch=0 (65 ms)
+    √ 运行时动态修改 process.env.REVERSE_WRITE_ENABLED（含 true/TRUE/1/ true ）也无法恢复反写 (73 ms)
+  多层写入口端到端 0 出站矩阵（REVERSE_WRITE_ENABLED=true 等）
+    √ gridInspectionRepository 与 wpsDbsheetAdapter 各写入口在身份解析/HTTP 前恒 410 拒绝 (66 ms)
+    √ gridInspectionService integrationTest / cleanupTestRecords 恒 410 且错误文案无开关诱导 (58 ms)
+    √ siteMgmtService 在 ds=wps 且 REVERSE_WRITE_ENABLED=true 时四个写方法全部返回 410 描述符且 gridWps/PG 零调用 (88 ms)
+    √ siteMgmtService 在 ds=wps 且 REVERSE_WRITE_ENABLED=TRUE 时四个写方法全部返回 410 描述符且 gridWps/PG 零调用 (64 ms)
+    √ siteMgmtService 在 ds=wps 且 REVERSE_WRITE_ENABLED=1 时四个写方法全部返回 410 描述符且 gridWps/PG 零调用 (56 ms)
+    √ siteMgmtService 在 ds=wps 且 REVERSE_WRITE_ENABLED=false 时四个写方法全部返回 410 描述符且 gridWps/PG 零调用 (50 ms)
+    √ siteMgmtService 在 ds=wps 且 REVERSE_WRITE_ENABLED=undefined 时四个写方法全部返回 410 描述符且 gridWps/PG 零调用 (57 ms)
+    √ ds=misconfigured（开 WPS 源但缺凭证）写入仍 fail-closed 拒绝，绝不静默回落 PG 或出站 WPS (55 ms)
+    √ wpsGridPullEngine 与 wpsGridSyncService 硬编码反向写常量恒 false，pushRow/挂钩均 no-op 不发 HTTP (58 ms)
+    √ 静态兜底：server 非测试运行时代码 process.env.REVERSE_WRITE_ENABLED 读取点为 0，isReadOnlyRequestPath 未改 (74 ms)
+  只读拉取与正常 PG 写路径零误伤（REVERSE_WRITE_ENABLED=true）
+    √ GET / getSchema / list_by_page / listAllRecords / wpsCreatorExtractor 只读链路正常放行且无任何写 URL (63 ms)
+    √ ds=wps 时只读 gridRecordFilterOptions 正常返回 WPS 数据且随后写仍 410 (68 ms)
+    √ ds=pg（WPS_GRID_DATA_SOURCE=false）且 REVERSE_WRITE_ENABLED=true 时 PG 增改删正常写 Mock PG 且 0 WPS 出站 (61 ms)
+    √ ds=pg（WPS_GRID_DATA_SOURCE=undefined）且 REVERSE_WRITE_ENABLED=true 时 PG 增改删正常写 Mock PG 且 0 WPS 出站 (60 ms)
+  真实 authMiddleware + 路由挂载分层验证（复刻 app.js 顺序）
+    √ /api/wps-grid-sync/push 在 REVERSE_WRITE_ENABLED=undefined(未设) 下无 token 401、admin token POST 恒 410 (103 ms)
+    √ /api/wps-grid-sync/push 在 REVERSE_WRITE_ENABLED=false 下无 token 401、admin token POST 恒 410 (74 ms)
+    √ /api/wps-grid-sync/push 在 REVERSE_WRITE_ENABLED=true 下无 token 401、admin token POST 恒 410 (75 ms)
+    √ /api/wps-grid-sync/push 在 REVERSE_WRITE_ENABLED=TRUE 下无 token 401、admin token POST 恒 410 (71 ms)
+    √ /api/wps-grid-sync/push 在 REVERSE_WRITE_ENABLED=1 下无 token 401、admin token POST 恒 410 (82 ms)
+    √ GET /api/wps-grid-sync/push 在真实路由表中未注册（404），仅 POST /push 注册为恒 410，均 0 WPS 出站 (76 ms)
+    √ /api/wps/dbsheet integration-test 与 /cleanup 在 env=undefined 下非管理员 403、管理员 410 且 0 出站 (92 ms)
+    √ /api/wps/dbsheet integration-test 与 /cleanup 在 env=true 下非管理员 403、管理员 410 且 0 出站 (94 ms)
+    √ site-mgmt 四个台账写端点在真实 authMiddleware + ds=wps + REVERSE_WRITE_ENABLED=true 下全部 HTTP 410 (97 ms)
+    √ t3 SQL 零漂移核对：occurrences 等全部 SQL 审计段及 scannedJsFiles 与 committed 完全一致 (3277 ms)
+
+PASS __tests__/r03-closure-activity.unit.test.js
+  WP-C 提交人身份防伪（FORGED_SUBMITTER_IDENTITY）
+    √ submitterUserId/submitterEmployeeId 及 snake_case 任一非空（含等于本人）一律 403，且事务前拒绝 (4 ms)
+    √ userId/user_id/employeeId/employee_id 与 actor 不一致 403，一致时放行且入库取 actor (8 ms)
+    √ submitterName/submitter_name 与 actor.employeeName 不一致 403，不误伤 subjectEmployeeId (3 ms)
+    √ 未提供 subjectEmployeeId 时，客户端 subjectCodeSnapshot/subjectNameSnapshot 一律不采信 (1 ms)
+  WP-C 部门与乡镇真实性（服务端部门推导与跨乡镇拒绝）
+    √ 伪造 submitterDept/submitter_dept 403；与 serverDept 一致或省略时通过且入库 serverDept (3 ms)
+    √ 普通用户伪造/跨乡镇 town 拒绝 403 TOWN_SCOPE_FORBIDDEN；省略 town 自动填 serverTown (3 ms)
+    √ town 空白/超长/非字符串仍优先按格式 400 INVALID_TOWN（普通角色与 admin 均如此） (1 ms)
+    √ 普通角色部门解析不出乡镇时抛 400 TOWN_UNRESOLVED（即使客户端传了合法格式 town） (1 ms)
+    √ 全局角色 admin/system_admin/hse_manager 允许指定合法 town，submitter_dept 仍取服务端部门 (2 ms)
+    √ 客户端 body 伪造 role=admin 不能提权跨乡镇；admin 无部门时 submitter_dept 满足 NOT NULL (1 ms)
+  WP-C 业务员工 subjectEmployeeId 校验与快照真实性
+    √ 员工不存在（admin 与普通角色）或已软删（普通角色）均拒绝，零写入 (1 ms)
+    √ 普通角色 onboarding 本乡镇员工成功、跨乡镇替人提交 403；admin 代管跨乡镇豁免但快照仍取 DB (2 ms)
+  WP-C 幂等归属安全、并发防双写与 Outbox 载荷
+    √ 同用户幂等重放只生成 1 条正式记录、1 条 Outbox、绑附件 1 次，Outbox payload 为非空摘要 (2 ms)
+    √ 同用户 5 路并发相同 clientRequestId：仅 1 次真实写入，其余幂等命中 (6 ms)
+    √ 跨用户幂等键冲突（事务内预查命中）返回 409 且不泄露他人记录 id/bizUuid/recordNo (53 ms)
+    √ 23505 兜底重查分支：跨用户抛 409 不泄露；同用户返回幂等；record_no 23505 不误判为幂等 (4 ms)
+    √ 跨用户并发争抢同一 clientRequestId：恰一人成功，另一人 409 (1 ms)
+  WP-C 同事务原子性：附件绑定或 Outbox 失败全部回滚
+    √ 附件跨用户绑定拒绝（前一条已绑、后一条越权抛错）：业务行、Outbox 回滚为 0，已绑附件也回滚 staging (3 ms)
+    √ bindAttachments mock 直接抛 ATTACHMENT_FORBIDDEN 时整事务回滚业务行与 Outbox 为 0 (1 ms)
+    √ Outbox 入队异常时，业务行与已执行附件绑定同事务回滚 (4 ms)
+  WP-C 五类活动合法提交与权限边界
+    √ 管理员可提交五类活动（含指定乡镇与代管入职），编号/Outbox 摘要正确 (5 ms)
+    √ 各非全局角色（township_manager/manager/production）本乡镇提交五类活动合法；权限不足 403 (6 ms)
+  WP-C mobileV1Activities 路由层：状态码透传、201 结构与权限
+    √ 普通用户伪造 town/dept/提交人均透传 HTTP 403 与业务 errorCode (26 ms)
+    √ 跨用户幂等冲突路由返回 HTTP 409，响应体不含他人记录标识；本人重放 201 且 idempotentReplay=true (15 ms)
+    √ 路由强制使用 req.user.role（服务端角色），viewer 无权限 403，req.actor.role 被污染也不提权 (10 ms)
+
+  console.warn
+    [CONFIG] 以下推荐变量未设置，将使用默认值: CORS_ORIGINS
+
+      89 |   const missingRecommended = RECOMMENDED_ENV_VARS.filter(key => !process.env[key]);
+      90 |   if (missingRecommended.length > 0) {
+    > 91 |     console.warn(`[CONFIG] 以下推荐变量未设置，将使用默认值: ${missingRecommended.join(', ')}`);
+         |             ^
+      92 |   }
+      93 |
+      94 |   // 4. 校验密钥强度
+
+      at warn (utils/validateEnv.js:91:13)
+      at Object.validateEnv (routes/auth.js:19:1)
+      at Object.require (__tests__/r04-t0a-auth-contract.unit.test.js:41:20)
+
+  console.warn
+    [WARNING] JWT_SECRET 长度 (30) 小于建议的最小长度 (32)
+
+      114 |
+      115 |   if (value.length < minLength) {
+    > 116 |     console.warn(`[WARNING] ${envName} 长度 (${value.length}) 小于建议的最小长度 (${minLength})`);
+          |             ^
+      117 |   }
+      118 | }
+      119 |
+
+      at warn (utils/validateEnv.js:116:13)
+      at validateSecretStrength (utils/validateEnv.js:95:3)
+      at Object.validateEnv (routes/auth.js:19:1)
+      at Object.require (__tests__/r04-t0a-auth-contract.unit.test.js:41:20)
+
+  console.error
+    [Auth] 登出撤销失败: token_blacklist insert failed
+
+      470 |         }
+      471 |       } catch (err) {
+    > 472 |         console.error('[Auth] 登出撤销失败:', err.message);
+          |                 ^
+      473 |         return res.status(500).json(error(500, '登出失败：服务端会话撤销失败，请重试'));
+      474 |       }
+      475 |       // 审计（仅使用验签后的可信身份）
+
+      at error (routes/auth.js:472:17)
+
+PASS __tests__/r04-t0a-auth-contract.unit.test.js
+  R04-T0A 登出服务端吊销（access + refresh jti）
+    √ 有效 access + 同用户 refresh：两者 jti 均写入黑名单并返回 200 (22 ms)
+    √ body.refreshToken 属于其他用户：不连带拉黑他人 refresh jti，仅吊销当前 access jti (8 ms)
+    √ body.refreshToken 签名无效或 type 不是 refresh：忽略并仅吊销 access jti，保持兼容 (15 ms)
+    √ 不传 body.refreshToken：保持既有协议只吊销 access jti 且返回 200 (9 ms)
+    √ refresh jti 写入黑名单持久化失败：返回 500 success:false，不伪装登出成功 (15 ms)
+  R04-T0A 权限最终由后端验证（WP-E #8）
+    √ 匿名无 Token 访问受保护 v1 业务接口返回 401，业务服务不执行 (7 ms)
+    √ JWT 伪造 role:admin 但 DB 当前角色为 viewer：authMiddleware 采用库中角色，返回 403 FORBIDDEN 且不执行服务 (6 ms)
+    √ 后端库中角色具备权限（township_manager）：进入业务服务并返回 HTTP 201 (5 ms)
+
+PASS __tests__/fix01-idempotency-fingerprint.unit.test.js
+  FIX01 WP-D 任务书 D3：幂等键绑定规范化请求内容
+    √ D3-1 同用户同键同内容重放成功返回原记录（含 Date 型日期列与字符串 bigint），仅 1 行业务、1 条 Outbox、绑定 1 次 (8 ms)
+    √ D3-2 同用户同键变更任一业务字段（month/activityKind/stateCode/noReason/trainingCategory/week/trainDate/remark/hireDateSnapshot）一律 409 且回滚 (17 ms)
+    √ D3-3 同用户同键变更 town、submitterDept（服务端部门变化）、subjectEmployeeId 均 409；伪造快照串不影响幂等 (3 ms)
+    √ D3-4 跨用户使用相同幂等键（无论内容是否相同）均 409 且不泄露原记录 id/bizUuid/recordNo，附件不被绑走 (3 ms)
+    √ D3-5 服务端规范化后等价的请求不误判 409（省略 town vs 显式 town、ID 字符串/数字、多余字段） (2 ms)
+    √ D3-6 不同附件集合一律 409（省略/新增/替换/改槽位）；相同附件集合顺序不同或等价写法幂等成功 (8 ms)
+    √ D3-7 并发 6 路完全相同内容同键：全部成功、仅 1 个非 replay，业务表 1 行、Outbox 1 条、只绑 1 次附件 (3 ms)
+    √ D3-8 并发同键不同内容：两两互异请求恰好 1 成功其余全 409；两组内容并发落库仅 1 行且同组幂等、异组 409 (11 ms)
+    √ D3-9 23505 兜底分支同样核对归属与指纹：同内容幂等成功，不同内容或不同附件 409，跨用户 409 不泄露 (7 ms)
+    √ D3-10 事务失败与冲突严格 ROLLBACK 无 COMMIT：业务/Outbox/附件绑定无残留，回滚后同键可重试成功 (56 ms)
+  FIX01 WP-D 纯函数 computeRequestFingerprint / canonicalizeForFingerprint
+    √ 返回 64 位 sha256 hex，属性插入顺序无关，canonicalizeForFingerprint 输出固定顺序数组 (1 ms)
+    √ 规范化对称：数字/字符串 ID、Date/YYYY-MM-DD 日期、null/undefined、字符串 trim 等价 (1 ms)
+    √ 对 FINGERPRINT_FIELDS 中每个业务字段单独扰动均改变指纹（字段敏感） (2 ms)
+  FIX01 WP-D 路由层 HTTP 状态码与响应契约
+    √ 同键同内容 HTTP 201（重放 idempotentReplay=true）；同键不同内容 HTTP 409 errorCode=CLIENT_REQUEST_ID_CONFLICT 且不泄露 (24 ms)
+
+PASS __tests__/fix01-employee-status.unit.test.js
+  FIX01 WP-C 任务书 C2：所有角色统一拦截软删/不存在目标员工
+    √ C2-1 admin 提交 is_deleted=true 目标员工被拒绝（404 SUBJECT_EMPLOYEE_NOT_FOUND），事务 ROLLBACK 且无 COMMIT，业务与 Outbox 零写入 (6 ms)
+    √ C2-2 system_admin 与 hse_manager 提交软删目标员工同样被拒绝，不依赖非全局专属 department 补充查询兜底 (3 ms)
+    √ C2-3 非全局角色（township_manager/manager/production）提交本乡镇软删员工同样拒绝且零写入（证明全局边界未回退） (5 ms)
+    √ C2-4 目标员工不存在时所有角色均拒绝且路由透传非 2xx（404 + errorCode），零业务与零 Outbox 落库 (19 ms)
+    √ C2-5 不改变原有全局/非全局乡镇授权边界：有效员工正常提交、非全局跨镇入职仍 403、回滚不占用 clientRequestId (4 ms)
+
+Test Suites: 5 passed, 5 total
+Tests:       97 passed, 97 total
+Snapshots:   0 total
+Time:        8.171 s, estimated 27 s
+Ran all test suites matching __tests__/wps-reverse-write-hard-ban.unit.test.js|__tests__/r04-t0a-auth-contract.unit.test.js|__tests__/fix01-employee-status.unit.test.js|__tests__/fix01-idempotency-fingerprint.unit.test.js|__tests__/r03-closure-activity.unit.test.js.
+Test results written to: ..\..\..\evidence\fixup01-related-suite2-run2.json

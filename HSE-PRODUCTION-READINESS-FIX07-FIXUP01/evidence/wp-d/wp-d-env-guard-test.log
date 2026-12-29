@@ -1,0 +1,180 @@
+{
+  "safe": {
+    "ok": true,
+    "violations": [],
+    "checks": [
+      {
+        "name": "mp_config_env_local_or_test",
+        "ok": true,
+        "detail": "env=local"
+      },
+      {
+        "name": "mp_config_production_disabled",
+        "ok": true,
+        "detail": "productionEnabled=false"
+      },
+      {
+        "name": "node_env_not_production",
+        "ok": true,
+        "detail": "NODE_ENV=test"
+      },
+      {
+        "name": "db_host_loopback",
+        "ok": true,
+        "detail": "host=127.0.0.1"
+      },
+      {
+        "name": "db_name_test_prefix_or_suffix",
+        "ok": true,
+        "detail": "db=test_fixup01_fix08"
+      },
+      {
+        "name": "feishu_sync_disabled",
+        "ok": true,
+        "detail": "FEISHU_SYNC_ENABLED=false"
+      },
+      {
+        "name": "feishu_client_module_mock",
+        "ok": true,
+        "detail": "module=mock-feishu"
+      },
+      {
+        "name": "feishu_no_app_secret",
+        "ok": true,
+        "detail": "FEISHU_APP_SECRET/FEISHU_CLIENT_SECRET 必须不存在"
+      },
+      {
+        "name": "attachment_storage_mock",
+        "ok": true,
+        "detail": "ATTACHMENT_STORAGE_DRIVER=mock"
+      },
+      {
+        "name": "cos_no_secret_credentials",
+        "ok": true,
+        "detail": "COS_SECRET_ID/COS_SECRET_KEY 必须不存在"
+      },
+      {
+        "name": "cos_bucket_test_mock_only",
+        "ok": true,
+        "detail": "COS_BUCKET=test-fixup01-mock"
+      },
+      {
+        "name": "wechat_appid_not_production",
+        "ok": true,
+        "detail": "WECHAT_APPID=wx_test_fixup01"
+      },
+      {
+        "name": "wechat_no_secret",
+        "ok": true,
+        "detail": "WECHAT_SECRET/WX_MINIPROGRAM_SECRET 必须不存在"
+      },
+      {
+        "name": "wechat_mock_login_enabled",
+        "ok": true,
+        "detail": "需 WECHAT_MOCK_LOGIN=true 或 WECHAT_CLIENT_MODULE 含 mock"
+      },
+      {
+        "name": "api_base_loopback_only",
+        "ok": true,
+        "detail": "host=127.0.0.1"
+      }
+    ],
+    "mpConfig": {
+      "env": "local",
+      "productionEnabled": false
+    }
+  },
+  "bad": {
+    "ok": false,
+    "violations": [
+      "node_env_not_production: NODE_ENV=production",
+      "db_host_loopback: host=prod-db.example.com",
+      "db_name_test_prefix_or_suffix: db=safety_dashboard",
+      "feishu_sync_disabled: FEISHU_SYNC_ENABLED=true",
+      "feishu_no_app_secret: FEISHU_APP_SECRET/FEISHU_CLIENT_SECRET 必须不存在",
+      "attachment_storage_mock: ATTACHMENT_STORAGE_DRIVER=cos",
+      "cos_no_secret_credentials: COS_SECRET_ID/COS_SECRET_KEY 必须不存在",
+      "cos_bucket_test_mock_only: COS_BUCKET=prod-bucket",
+      "wechat_appid_not_production: WECHAT_APPID=wx95fb0d2562b4e5a3",
+      "wechat_no_secret: WECHAT_SECRET/WX_MINIPROGRAM_SECRET 必须不存在",
+      "wechat_mock_login_enabled: 需 WECHAT_MOCK_LOGIN=true 或 WECHAT_CLIENT_MODULE 含 mock",
+      "api_base_loopback_only: host=njbkxxhpt.cn"
+    ],
+    "checks": [
+      {
+        "name": "mp_config_env_local_or_test",
+        "ok": true,
+        "detail": "env=local"
+      },
+      {
+        "name": "mp_config_production_disabled",
+        "ok": true,
+        "detail": "productionEnabled=false"
+      },
+      {
+        "name": "node_env_not_production",
+        "ok": false,
+        "detail": "NODE_ENV=production"
+      },
+      {
+        "name": "db_host_loopback",
+        "ok": false,
+        "detail": "host=prod-db.example.com"
+      },
+      {
+        "name": "db_name_test_prefix_or_suffix",
+        "ok": false,
+        "detail": "db=safety_dashboard"
+      },
+      {
+        "name": "feishu_sync_disabled",
+        "ok": false,
+        "detail": "FEISHU_SYNC_ENABLED=true"
+      },
+      {
+        "name": "feishu_no_app_secret",
+        "ok": false,
+        "detail": "FEISHU_APP_SECRET/FEISHU_CLIENT_SECRET 必须不存在"
+      },
+      {
+        "name": "attachment_storage_mock",
+        "ok": false,
+        "detail": "ATTACHMENT_STORAGE_DRIVER=cos"
+      },
+      {
+        "name": "cos_no_secret_credentials",
+        "ok": false,
+        "detail": "COS_SECRET_ID/COS_SECRET_KEY 必须不存在"
+      },
+      {
+        "name": "cos_bucket_test_mock_only",
+        "ok": false,
+        "detail": "COS_BUCKET=prod-bucket"
+      },
+      {
+        "name": "wechat_appid_not_production",
+        "ok": false,
+        "detail": "WECHAT_APPID=wx95fb0d2562b4e5a3"
+      },
+      {
+        "name": "wechat_no_secret",
+        "ok": false,
+        "detail": "WECHAT_SECRET/WX_MINIPROGRAM_SECRET 必须不存在"
+      },
+      {
+        "name": "wechat_mock_login_enabled",
+        "ok": false,
+        "detail": "需 WECHAT_MOCK_LOGIN=true 或 WECHAT_CLIENT_MODULE 含 mock"
+      },
+      {
+        "name": "api_base_loopback_only",
+        "ok": false,
+        "detail": "host=njbkxxhpt.cn"
+      }
+    ],
+    "mpConfig": {
+      "env": "local",
+      "productionEnabled": false
+    }
+  }
+}

@@ -1,0 +1,14 @@
+ miniprogram/miniprogram/api/client.ts              |   4 +-
+ miniprogram/miniprogram/pages/me/me.ts             |   4 +-
+ miniprogram/miniprogram/utils/config.ts            | 253 ++++++++++++++++++++-
+ miniprogram/miniprogram/utils/request.ts           |  19 +-
+ .../fixup01-activity-void-audit.unit.test.js       | 135 +++++++++++
+ .../fixup01-activity-void-route.unit.test.js       | 165 ++++++++++++++
+ .../fixup01-miniprogram-env-isolation.unit.test.js | 208 +++++++++++++++++
+ .../r04-t1-legacy-v1-matrix-contract.unit.test.js  |  13 +-
+ .../r04-t4-miniprogram-mock-wx.unit.test.js        |   6 +-
+ server/config/legacyToV1MigrationMatrix.json       |  14 +-
+ server/db/audit/t3-schema-compat-audit.json        |   2 +-
+ server/routes/mobileV1Activities.js                |  35 ++-
+ server/scripts/audit-miniprogram-mobile-calls.cjs  |  94 +++++++-
+ 13 files changed, 917 insertions(+), 35 deletions(-)

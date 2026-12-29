@@ -1,0 +1,22 @@
+{
+  "bundle": {
+    "FullName": "F:\\hse-production-readiness-fix07-fixup01\\code-delivery\\HSE-CANDIDATE-FIXUP01.bundle",
+    "Length": 119782314
+  },
+  "bundleSha256": "59604313d40aac884e2cee07c42ea98954c9583c80c69cc3f41a3360a83e1af1",
+  "bundleVerifyExit": 0,
+  "bareCloneExit": 0,
+  "independentCloneExit": 0,
+  "checkoutExit": 0,
+  "branch": "local/hse-production-readiness-fix07-fixup01",
+  "head": "69d1bfc10a0234c0df5f4021c9e970f543839fd4",
+  "tree": "767b91a641e4cb6284b3bf6b3202503a93fc0e4a",
+  "parent": "1cb58e440278f4c6c090691432108c6aa59aaac0",
+  "fix07HeadPreserved": "ba711fd0df7be366737e9bb7e4109f66c9fc9550",
+  "statusPorcelain": "",
+  "trackedFiles": 9040,
+  "bundleRefs": [
+    "refs/heads/local/hse-production-readiness-fix07-fixup01",
+    "refs/heads/local/hse-production-readiness-fix07"
+  ]
+}

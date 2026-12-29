@@ -1,0 +1,3 @@
+ERROR:  relation "public.training_activity_records" does not exist
+LINE 1: ...elect 'training_activity_records='||count(*) from public.tra...
+                                                             ^

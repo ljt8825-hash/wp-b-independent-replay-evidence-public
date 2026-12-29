@@ -1,0 +1,137 @@
+{
+  "checkedAt": "2026-12-29T09:43:43.6673524+08:00",
+  "computer": "DESKTOP-FOO62V3",
+  "os": {
+    "Caption": "Microsoft Windows 11 专业版",
+    "Version": "10.0.26300",
+    "Build": "26300",
+    "Architecture": "64 位"
+  },
+  "cpu": {
+    "Name": "12th Gen Intel(R) Core(TM) i5-12400",
+    "NumberOfCores": 6,
+    "NumberOfLogicalProcessors": 12
+  },
+  "memoryGB": 31.72,
+  "disks": [
+    {
+      "Name": "C",
+      "FreeGB": 0.01,
+      "UsedGB": 237.1
+    },
+    {
+      "Name": "D",
+      "FreeGB": 3.91,
+      "UsedGB": 210.91
+    },
+    {
+      "Name": "E",
+      "FreeGB": 14.83,
+      "UsedGB": 408.9
+    },
+    {
+      "Name": "F",
+      "FreeGB": 61.24,
+      "UsedGB": 231.73
+    },
+    {
+      "Name": "G",
+      "FreeGB": 2.14,
+      "UsedGB": 117.09
+    },
+    {
+      "Name": "Temp",
+      "FreeGB": 0.01,
+      "UsedGB": 237.1
+    },
+    {
+      "Name": "Y",
+      "FreeGB": 155.95,
+      "UsedGB": 137.02
+    },
+    {
+      "Name": "Z",
+      "FreeGB": 208.03,
+      "UsedGB": 137.54
+    }
+  ],
+  "tools": {
+    "wsl": "C:\\WINDOWS\\system32\\wsl.exe",
+    "pg_isready": "D:\\PostgreSQL\\17\\bin\\pg_isready.exe",
+    "psql": "D:\\PostgreSQL\\17\\bin\\psql.exe",
+    "npm": "C:\\Users\\honey\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\443d029cf52a32ab98529bf54f395ce1\\node\\npm.ps1",
+    "node": "C:\\Users\\honey\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\443d029cf52a32ab98529bf54f395ce1\\node\\node.exe",
+    "git": "C:\\Program Files\\Git\\cmd\\git.exe",
+    "docker-compose": null,
+    "nerdctl": null,
+    "wechatdevtools": null,
+    "code": "C:\\Users\\honey\\AppData\\Local\\Programs\\Microsoft VS Code\\bin\\code.cmd",
+    "docker": null,
+    "podman": null,
+    "cli": ""
+  },
+  "dockerServerVersion": null,
+  "wslList": "\u0002�(u�N \u0000L\u0000i\u0000n\u0000u\u0000x\u0000 \u0000�v \u0000W\u0000i\u0000n\u0000d\u0000o\u0000w\u0000s\u0000 \u0000P[�|�~�l\tg�]�[ň�v\u0006R�S\u00020\r\n\u0000\r\n\u0000�S\u001a�Ǐ�[ň\u0005S+T�N\u000bN�\u000ef�v\u0006R�Seg㉳Qdk�\u001a�\r\n\u0000\r\n\u0000\r\n\u0000\r\n\u0000O(u\u001c w\u0000s\u0000l\u0000.\u0000e\u0000x\u0000e\u0000 \u0000-\u0000-\u0000l\u0000i\u0000s\u0000t\u0000 \u0000-\u0000-\u0000o\u0000n\u0000l\u0000i\u0000n\u0000e\u0000'\u0000 \u0000\u001d \u0017R�Q�S(u�v\u0006R�S\r\n\u0000\r\n\u0000�T \u0000\u001c w\u0000s\u0000l\u0000.\u0000e\u0000x\u0000e\u0000 \u0000-\u0000-\u0000i\u0000n\u0000s\u0000t\u0000a\u0000l\u0000l\u0000 \u0000<\u0000D\u0000i\u0000s\u0000t\u0000r\u0000o\u0000>\u0000\u001d  \u0000ۏL��[ň\u00020\r\n\u0000\r\n\u0000",
+  "postgres": {
+    "InstallDir": "D:\\PostgreSQL\\17\\bin",
+    "Exists": true,
+    "PgIsReady5433": "127.0.0.1:5433 - accepting connections",
+    "Version": "PostgreSQL 17.10 on x86_64-windows, compiled by msvc-19.44.35227, 64-bit"
+  },
+  "wechatDevToolsPaths": [
+    "C:\\Program Files (x86)\\Tencent\\微信web开发者工具"
+  ],
+  "runningRelevantProcesses": [
+    "postgres",
+    "WeChatAppEx"
+  ],
+  "dDriveOriginalMiniprogram": {
+    "Path": "D:\\WeChatProjects\\miniprogram-1",
+    "Exists": true,
+    "FileCount": 157,
+    "Bytes": 1329792.0
+  },
+  "presentEnvNamesOnly": [
+    {
+      "Name": "PGPASSWORD",
+      "Length": 8
+    }
+  ],
+  "codeDirs": [
+    {
+      "Path": "F:\\hse-production-readiness-fix07\\worktrees\\integration",
+      "Exists": true,
+      "HasGit": true,
+      "HasServer": true,
+      "HasMiniprogram": true
+    },
+    {
+      "Path": "F:\\hse-production-readiness-fix07\\miniprogram-independent-copy",
+      "Exists": true,
+      "HasGit": false,
+      "HasServer": false,
+      "HasMiniprogram": true
+    },
+    {
+      "Path": "F:\\hse-production-readiness-fix07-fixup01\\worktrees\\integration",
+      "Exists": true,
+      "HasGit": true,
+      "HasServer": true,
+      "HasMiniprogram": true
+    },
+    {
+      "Path": "G:\\hse-dashboard",
+      "Exists": true,
+      "HasGit": true,
+      "HasServer": true,
+      "HasMiniprogram": false
+    },
+    {
+      "Path": "F:\\hse-dashboard",
+      "Exists": true,
+      "HasGit": true,
+      "HasServer": true,
+      "HasMiniprogram": false
+    }
+  ]
+}

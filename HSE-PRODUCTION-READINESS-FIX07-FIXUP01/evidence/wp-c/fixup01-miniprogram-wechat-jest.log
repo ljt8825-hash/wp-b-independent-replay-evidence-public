@@ -1,0 +1,102 @@
+PASS __tests__/r03-closure-wechat-auth.unit.test.js
+  HSE-R03-CLOSURE-01 WP-B 微信绑定身份与移动端认证闭环（纯内存）
+    √ 1. 未绑定微信的 Vben PC JWT / H5 同构 JWT 访问 /me、/menus、/activities、/attachments 全部 401 WECHAT_BINDING_REQUIRED，不冒用他人绑定 (202 ms)
+    √ 2. 精确公开白名单不扩大：匿名 unbind/admin/unbind/非白名单方法与路径 401，精确 3 条白名单可匿名到达路由 (60 ms)
+    √ 3. 合法绑定可访问 /me、/menus，/activities 与 /attachments 通过身份守卫；/login 只刷 last_login_at 不刷 bound_at (121 ms)
+    √ 4. 解绑后旧 access/refresh 立即失效：未主动拉黑 refresh jti 时仍因非 active 绑定 401 WECHAT_BINDING_REVOKED (172 ms)
+    √ 5. 解绑后重绑刷新 bound_at：旧 access/refresh（jti 未拉黑）仍 401，新 token 可用且 refresh 可正常轮换 (223 ms)
+    √ 6. 秒级精度边界与缺失 iat：与 bound_at 同秒 token 放行，早于整秒 1 秒及无 iat token 一律 401 (101 ms)
+    √ 7. users.is_active=false 员工/账号停用：/mobile/v1 403、/wechat-auth/login 403、/refresh 403 (95 ms)
+    √ 8. 员工软删（is_deleted=true）与 users.employee_id 置空：移动端与登录/刷新均 fail-closed 拒绝 (98 ms)
+    √ 9. 账号锁定：近 15 分钟失败 ≥5 时 /mobile/v1、/login、/refresh 全 423 ACCOUNT_LOCKED；窗口过后自动恢复；guard 兼容无 req.user.username (473 ms)
+    √ 10. 绑定员工快照与 users.employee_id 不一致：/mobile/v1、/login、/refresh 拒绝（409 EMPLOYEE_MISMATCH）并写安全审计 (100 ms)
+    √ 11. 管理员解绑（/admin/unbind）与重绑（/bind）写审计记录：含操作者、目标、原因与 OpenID 脱敏哈希，不泄露密码/token (197 ms)
+
+PASS __tests__/r03-wechat-binding.unit.test.js
+  R03 WP2 微信身份绑定与移动端权限（纯内存单元测试）
+    √ 1. 未绑定 OpenID 登录只发 5 分钟 bindTicket，绝不发 access token，bindTicket 不能访问受保护接口 (53 ms)
+    √ 2. 密码绑定成功签发标准 JWT（与 PC 一致），/me 与 /menus 返回正确权限与身份 (102 ms)
+    √ 3. 同一 user 绑定第二个微信 → 409 WECHAT_USER_ALREADY_BOUND (163 ms)
+    √ 4. 同一 OpenID 绑定第二个 user → 409 WECHAT_OPENID_ALREADY_BOUND (166 ms)
+    √ 5. 密码连续错误 5 次锁定（423 ACCOUNT_LOCKED），错误提示不泄露账号是否存在；解绑后重绑可激活旧行 (645 ms)
+    √ 6. 解绑后旧 access token 访问 /api/mobile/v1/me 返回 401，refresh 也返回 401（双 jti 拉黑 + 绑定撤销） (239 ms)
+    √ 7. users.is_active=false 时：绑定登录 403、已登录访问 /me 403、refresh 403 (97 ms)
+    √ 8. refresh 旋转成功签发新 token，旧 refresh 重放返回 401 (102 ms)
+    √ 9. /admin/unbind 权限守卫与管理员解绑语义（不改 users.is_active，写审计，旧 token 访问 /me 401） (171 ms)
+    √ 10. mobilePermissionService 角色映射与权限交集正确 (1 ms)
+    √ 11. 默认 wxCode2Session：缺密钥 503、errcode 401、网络异常 502，且丢弃 session_key (2 ms)
+
+PASS __tests__/r04-t4-miniprogram-mock-wx.unit.test.js
+  R04 T4 小程序现有代码 Mock wx 纯逻辑测试（零网络、零数据库）
+    场景1 wx.login 与 /api/wechat-auth/login 登录入口
+      √ wx.login 成功返回 code：wxLoginCode 返回该 code，wechatLogin(code) 以 POST data.code 请求 /api/wechat-auth/login（无 Authorization 头） (264 ms)
+      √ 现状记录（职责边界）：wx.login fail 回调发生在 wxLoginCode 阶段并 reject，登录流程中断不发任何登录 HTTP（wechatLogin 未被调用）；wechatLogin 仅在 request 网络 fail 时 reject (144 ms)
+    场景2 access token 缺失时的 v1 请求
+      √ 现状记录：storage 无会话/无 token 时不本地拦截、不带 Authorization 发出请求；401 不触发 refresh、不清会话也不 goLogin，mobileApiGet resolve {ok:false,status:401} (90 ms)
+      √ 现状记录（会话处理观察项）：storage 中 token 为空字符串的记录 getSession 返回 null 但 401 后仍残留在 storage，且不触发 refresh/跳登录 (71 ms)
+    场景3 refresh 失败（401 与网络 fail）
+      √ v1 401 触发内部单飞 refresh 返回 401：session 被清理并 reLaunch 跳登录，mobileApiGet resolve {ok:false,status:401}，后续 v1 不再触发 refresh (90 ms)
+      √ 现状记录（两路径差异）：refresh 网络 fail 时 requestMod.refreshTokens 单独调用只 resolve false 不清会话；经 v1 401 链路则清会话并 goLogin (82 ms)
+      √ 现状记录（mobileV1.refreshWechatSession 契约）：直连 /refresh 使用 auth:false 不发 Bearer；401 时 resolve body 不清会话，网络 fail 时 promise reject，不共享 request.ts 单飞 (75 ms)
+    场景4 401 会话失效：刷新重试一次与重试仍 401 的终止行为
+      √ v1 首次 401 → 单飞 refresh 成功 → 携带新 Bearer token 重试 1 次成功（wx.request 精确 3 次，sessionId 保持不变） (69 ms)
+      √ refresh 成功但带新 token 重试仍 401 → 不无限重试（wx.request 精确 3 次），清理同会话并 goLogin，resolve {ok:false,status:401} (61 ms)
+      √ 补充终止分支：refresh 返回 200 但 accessToken 未变化 → 不发重试直接判 expired 清会话（wx.request 精确 2 次） (50 ms)
+    场景5 旧接口与非 v1 路径本地拦截（零网络请求）
+      √ LEGACY_WORKER_FORBIDDEN：旧 /api/mobile/* 返回 Promise resolve 的 {ok:false} 结果（非 reject），wx.request 0 次调用 (50 ms)
+      √ NON_V1_PATH_FORBIDDEN：非 v1 非 /api/wechat-auth 路径、wechat-auth 走 mobileApi、绝对 URL、// 与 .. 路径穿越、前缀边界均本地拒绝且 wx.request 0 次 (50 ms)
+      √ 幂等注入与 POST 参数透传（正向对照）：合法 /api/mobile/v1/* 正常发出 wx.request 且仅放行精确前缀 (50 ms)
+    场景6 微信未绑定分支
+      √ 未绑定真实响应（HTTP 200 code:0 success:true data.bound:false + bindTicket）：wechatLogin resolve 该 body，不被当作已登录且 storage 零写入 (52 ms)
+      √ 补充契约现状：/login HTTP 400/403/500 时 wechatLogin 不 reject 而返回 body（asObjectBody 不检查 res.status），同样不写入会话 (47 ms)
+    场景7 完整绑定登录链路到 v1 业务请求
+      √ wx.login → 首次 /login 未绑定 → bindWechatAccount 传 bindTicket/username/password 成功 → saveHseSession + fetchMe/applyMeToSession → mobileApiGet 带正确 Bearer token (51 ms)
+      √ applyMeToSession 身份隔离补充：current.user.id 与 me.user.id 不一致时返回 false 且不覆盖本地会话 (54 ms)
+    场景8 并发重试单飞与会话身份隔离
+      √ 8a 单飞刷新：3 个并发 v1 请求同时 401，在途期间只发 1 次 /refresh，随后 3 个请求各带新 token 重试完成（wx.request 精确 7 次） (61 ms)
+      √ 8b 会话代际隔离保护（正向验证）：A 的 refresh 在途期间切换为 B，A 的迟到 refresh 响应被丢弃，不覆盖/不误清 B 会话且不借 B token 重试 (67 ms)
+      √ 8b 补充隔离分支：请求 401 后 refresh 在途期间用户主动退出（clearSession），迟到 refresh 200 也不复活会话、不触发跳登录 (47 ms)
+      √ 8b 补充隔离分支：请求发出后、401 返回前已切换用户 B，A 的请求直接 reject 401 决策且不刷新、不清 B 会话、不重试 (55 ms)
+    附加会话清理与去重边界现状记录
+      √ 现状记录：clearSession 会清理 hse_mp_session 及 5 个历史关联 key；而 expiresAt 过期且无 refreshToken 的 getSession 仅删 hse_mp_session (53 ms)
+      √ 现状记录：非 GET 写请求默认同 body 在飞去重（并发相同 mobileApiPost 只发 1 次底层请求；不同 body 或 GET 不合并） (59 ms)
+
+PASS __tests__/sprint07-fix05-miniprogram-contract-audit.unit.test.js
+  FIX05 WP-B 接口契约：动态路径/参数消费/业务语义/门禁
+    √ 动态路径：模板字符串 + encodeURIComponent + 函数参数 → 精确映射到 Express :id 与 Service (29 ms)
+    √ 动态路径：多段路径参数 + 对象属性来源 → 多段分别映射且全部消费 (31 ms)
+    √ 动态路径：路径参数名不一致（客户端 attachmentId / Express :id）→ path_param_name_mismatch 且阻断 (17 ms)
+    √ 路径参数未进入 Service（handler 不读取 req.params）→ path_param_not_consumed 且阻断 (17 ms)
+    √ handler 丢弃业务参数（对象字面量未转发 id）→ handler_parameter_dropped 且阻断 (18 ms)
+    √ 参数进入 Service 但未被实际业务消费（只读不用）→ service_parameter_not_consumed 且阻断 (19 ms)
+    √ handler 覆盖业务参数 → handler_parameter_overwritten 且阻断 (24 ms)
+    √ 客户端 action / 服务端 result 不一致 → action 未被消费，阻断 cutover_ready (20 ms)
+    √ 动态路径无法静态解析（函数调用表达式）→ DYNAMIC_UNRESOLVED，不默认 PASS (16 ms)
+    √ 真实仓库：56 个 v1 调用全部方法+路径+动态参数+业务参数消费匹配，cutover_ready=true 且无未解决业务问题 (325 ms)
+  FIX05 WP-B B3：hazard/review 业务语义与权限状态守卫（真实 Service）
+    √ action=pass 真实触发“通过”闭环更新（且优先于旧 result 字段） (2 ms)
+    √ action=reject 无原因 → 400 REJECT_REASON_REQUIRED，零 UPDATE (1 ms)
+    √ action=reject 带原因 → 退回待整改；action 优先于旧 result=通过
+    √ 旧 result 字段保持向后兼容（result=通过） (1 ms)
+    √ 非待验收状态 → 409 INVALID_STATE，不能借 action 绕过状态守卫
+    √ 无审核权限（非安环/非特权角色）→ 403 HAZARD_REVIEW_FORBIDDEN，不能借 action 绕过权限 (1 ms)
+
+PASS __tests__/sprint07-fix04-miniprogram-contract-audit.unit.test.js
+  FIX04 WP-C 接口契约反例
+    √ 反例1：小程序 GET，Express 只有 POST → 必须判定 method_mismatch (19 ms)
+    √ 反例2：小程序 POST，Express 只有 GET → 必须判定 method_mismatch (16 ms)
+    √ 反例3a：POST 路径一致但参数位置不同（小程序 query 传参，Express 读 body）→ 必须识别 (15 ms)
+    √ 反例3b：GET 路径一致但发送 body（Express 读 query）→ 必须识别 body_on_get (18 ms)
+    √ 反例4：路由在子文件存在但未挂载到 app → 不得判定覆盖 (16 ms)
+    √ 反例5：路由存在且挂载，但 handler 没有真实业务处理 → 不得判定完整覆盖 (8 ms)
+    √ 反例6：未知动态路径不得被已有动态路由误判覆盖 (18 ms)
+    √ 反例7：同一路径多 HTTP 方法分别核对（GET+POST 均匹配），且缺失方法仍报 method_mismatch (27 ms)
+    √ 补充：认证挂载链缺失（未挂 mobileAuthGuard）→ 不得判定 cutover_ready (16 ms)
+    √ 补充：POST body 字段全部不匹配且非透传 → parameter_name_mismatch (9 ms)
+
+Test Suites: 5 passed, 5 total
+Tests:       71 passed, 71 total
+Snapshots:   0 total
+Time:        7.846 s
+Ran all test suites matching __tests__/r04-t4-miniprogram-mock-wx.unit.test.js|__tests__/sprint07-fix05-miniprogram-contract-audit.unit.test.js|__tests__/sprint07-fix04-miniprogram-contract-audit.unit.test.js|__tests__/r03-closure-wechat-auth.unit.test.js|__tests__/r03-wechat-binding.unit.test.js.
+Test results written to: ..\..\..\evidence\wp-c\fixup01-miniprogram-wechat-jest.json
