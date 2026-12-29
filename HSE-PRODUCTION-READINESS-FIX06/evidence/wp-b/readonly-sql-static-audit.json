@@ -1,0 +1,25 @@
+{
+  "file": "F:\\hse-production-readiness-fix06\\delivery\\HSE-PRODUCTION-READINESS-FIX06\\reference\\WP-B-PRODUCTION-PG-READONLY-PRECHECK.sql",
+  "auditedAt": "2026-12-29T00:19:46.158Z",
+  "statementCount": 24,
+  "statementFirstKeywords": {
+    "SET": 4,
+    "BEGIN": 1,
+    "SELECT": 16,
+    "WITH": 2,
+    "ROLLBACK": 1
+  },
+  "psqlMetaCommands": [
+    "\\set ON_ERROR_STOP on"
+  ],
+  "psqlMetaCommandsForbidden": [],
+  "findings": [],
+  "transactionProtected": true,
+  "onErrorStop": true,
+  "timeouts": {
+    "statement_timeout": true,
+    "lock_timeout": true,
+    "idle_in_transaction_session_timeout": true
+  },
+  "strictlyReadOnly": true
+}

@@ -1,0 +1,13 @@
+6://   createRecords(env, appToken, tableId, records[]) -> [recordId]
+14:const FS_BASE = 'https://open.feishu.cn/open-apis';
+63:      `${FS_BASE}/bitable/v1/apps/${encodeURIComponent(appToken)}/tables/${encodeURIComponent(tableId)}/records?${qs.toString()}`,
+92:  const url = `${FS_BASE}/bitable/v1/apps/${encodeURIComponent(appToken)}/tables/${encodeURIComponent(tableId)}/records/${encodeURIComponent(recordId)}?text_field_as_array=true`;
+123:  const url = `${FS_BASE}/bitable/v1/apps/${encodeURIComponent(appToken)}/tables/${encodeURIComponent(tableId)}/records/search`;
+154:export async function createRecords(env, appToken, tableId, records) {
+157:    `${FS_BASE}/bitable/v1/apps/${encodeURIComponent(appToken)}/tables/${encodeURIComponent(tableId)}/records/batch_create`,
+189:    `${FS_BASE}/bitable/v1/apps/${encodeURIComponent(appToken)}/tables/${encodeURIComponent(tableId)}/records/${encodeURIComponent(recordId)}`,
+217:    `${FS_BASE}/bitable/v1/apps/${encodeURIComponent(appToken)}/tables/${encodeURIComponent(tableId)}/records/batch_delete`,
+246:      `${FS_BASE}/bitable/v1/apps/${encodeURIComponent(appToken)}/tables/${encodeURIComponent(tableId)}/fields?${qs.toString()}`,
+268:    `${FS_BASE}/bitable/v1/apps/${encodeURIComponent(appToken)}/tables/${encodeURIComponent(tableId)}/fields`,
+297:      `${FS_BASE}/bitable/v1/apps/${encodeURIComponent(appToken)}/tables?${qs.toString()}`,
+387:export default { backend: 'feishu', scanRecords, createRecords, updateRecord, batchDelete, getFsToken, uploadMedia, downloadMedia, listTables, listFields, ensureField, getRecord, searchRecords };

@@ -1,0 +1,161 @@
+{
+  "startedAt": "2026-12-29T00:21:29.144Z",
+  "environment": {
+    "host": "127.0.0.1",
+    "port": 5433,
+    "pgVersion": "PostgreSQL 17.10 on x86_64-windows, compiled by msvc-19.44.35227, 64-bit",
+    "databaseNames": [
+      "test_fix06_backup_src",
+      "test_fix06_restore_migrate",
+      "test_fix06_restore_modified"
+    ],
+    "note": "isolated local PostgreSQL 17.10 only; NOT production backup/restore"
+  },
+  "steps": {
+    "sourceSeed": {
+      "tables": [
+        "attachment_storage_gc_tasks",
+        "biz_attachments",
+        "employee",
+        "employee_induction_records",
+        "external_record_map",
+        "grid_inspection_records",
+        "hazards",
+        "legacy_migration_batches",
+        "legacy_migration_failures",
+        "legacy_migration_records",
+        "pg_sync_outbox",
+        "schema_migrations",
+        "sys_operation_log",
+        "training_activity_records",
+        "users",
+        "wechat_user_bindings"
+      ],
+      "counts": {
+        "attachment_storage_gc_tasks": 0,
+        "biz_attachments": 2,
+        "employee": 1,
+        "employee_induction_records": 0,
+        "external_record_map": 0,
+        "grid_inspection_records": 2,
+        "hazards": 3,
+        "legacy_migration_batches": 0,
+        "legacy_migration_failures": 0,
+        "legacy_migration_records": 0,
+        "pg_sync_outbox": 2,
+        "schema_migrations": 6,
+        "sys_operation_log": 0,
+        "training_activity_records": 0,
+        "users": 1,
+        "wechat_user_bindings": 1
+      },
+      "digest": {
+        "hazards": "74f05fab37a1333a4fff7117b8b68521",
+        "grid_inspection_records": "437234d35449109b76b8dabc1259d40c",
+        "biz_attachments": "ff7e04ea55f685d44ab7b127ac7bf564",
+        "pg_sync_outbox": "ca1d317ea2e08d0ec1167d696c577f0e",
+        "wechat_user_bindings": "57f86d8fd3a7a18ab7cddb6b7d2e0a6d"
+      }
+    },
+    "backup": {
+      "file": "F:\\hse-production-readiness-fix06\\evidence\\wp-c\\fix06-backup-source.dump",
+      "sizeBytes": 74220,
+      "sha256": "4a0ec4ddd51cdc9c59825311163fe75fd716767199888cf38c562f043150327c",
+      "restoreListLineCount": 174,
+      "pgDumpExit": 0,
+      "pgRestoreListExit": 0
+    },
+    "restore": {
+      "tables": 15,
+      "counts": {
+        "attachment_storage_gc_tasks": 0,
+        "biz_attachments": 2,
+        "employee": 1,
+        "employee_induction_records": 0,
+        "external_record_map": 0,
+        "grid_inspection_records": 2,
+        "hazards": 3,
+        "legacy_migration_batches": 0,
+        "legacy_migration_failures": 0,
+        "legacy_migration_records": 0,
+        "pg_sync_outbox": 2,
+        "sys_operation_log": 0,
+        "training_activity_records": 0,
+        "users": 1,
+        "wechat_user_bindings": 1
+      },
+      "digest": {
+        "hazards": "74f05fab37a1333a4fff7117b8b68521",
+        "grid_inspection_records": "437234d35449109b76b8dabc1259d40c",
+        "biz_attachments": "ff7e04ea55f685d44ab7b127ac7bf564",
+        "pg_sync_outbox": "ca1d317ea2e08d0ec1167d696c577f0e",
+        "wechat_user_bindings": "57f86d8fd3a7a18ab7cddb6b7d2e0a6d"
+      },
+      "matchesSource": true
+    },
+    "migration": {
+      "applyResults": [
+        {
+          "version": "010",
+          "name": "010_r04_mobile_v1_operations.sql",
+          "status": "applied",
+          "sha256": "e081c317b0e6dbec66dc86d8c57e917b1d50c1d306c30c10cc182e2c52218c4b"
+        }
+      ],
+      "expectedIndexesFound": [
+        "ux_hazards_client_request_id",
+        "idx_hazards_township",
+        "idx_hazards_submitter",
+        "idx_hazards_assignee",
+        "ux_gir_client_request_id",
+        "idx_gir_submitter",
+        "idx_gir_town",
+        "ux_mobile_dispatch_client_request_id",
+        "idx_mobile_dispatch_assignee",
+        "idx_mobile_dispatch_assigner",
+        "idx_mobile_dispatch_record"
+      ],
+      "ledgerCounts": {
+        "total": 43,
+        "index": 11,
+        "column": 31,
+        "table": 1
+      },
+      "allIndexFingerprintsPresent": true,
+      "schemaMigrations": [
+        "001",
+        "005",
+        "006",
+        "007",
+        "008",
+        "009",
+        "010"
+      ],
+      "historicalCountsPreserved": true,
+      "historicalDigestPreserved": true
+    },
+    "rollbackNormal": {
+      "downResults": {
+        "version": "010",
+        "status": "rolled_back"
+      },
+      "ledgerKept": true,
+      "mobileDispatchRemoved": true,
+      "addedColumnsRemoved": true,
+      "historicalCountsPreserved": true,
+      "historicalDigestPreserved": true
+    },
+    "rollbackModified": {
+      "refused": true,
+      "error": "[010 rollback][UNKNOWN_ORIGIN] 来源账本登记的索引 public.idx_hazards_township 当前完整定义或归属已与 010 预期不一致（实际 index_schema=public index_name=idx_hazards_township table_schema=public table_name=hazards unique=f primary=f exclusion=f clustered=f replident=f nnd=f immediate=t valid=t ready=t live=t expr=f am=btree key_attnums={4} nkeys=1 natts=1 include_attnums={} opclass={pg_catalog.text_ops} opclass_ns={pg_catalog} collation={100} indoption={3} options=f reloptions={} pred=[]；预期 index_schema=public index_name=idx_hazards_township table_schema=public table_name=hazards unique=f key_attnums={4} include=[] opclass={3126} opclass_ns={pg_catalog} collation={100} indoption={0} pred=[]），无法确认仍为 010 创建，拒绝删除（零 DDL）。",
+      "zeroDdlVerified": true,
+      "modifiedIndexKept": true,
+      "all010IndexesKept": true,
+      "ledgerKept": true,
+      "historicalCountsPreserved": true,
+      "historicalDigestPreserved": true
+    }
+  },
+  "ok": true,
+  "finishedAt": "2026-12-29T00:22:03.926Z"
+}

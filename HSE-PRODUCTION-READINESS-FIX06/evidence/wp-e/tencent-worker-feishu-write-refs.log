@@ -1,0 +1,119 @@
+worker/deploy-feishu.ps1
+worker/deploy.js
+worker/geo-ningjin-data.js
+worker/geo-regeo.js
+worker/index.js
+worker/package.json
+worker/package-lock.json
+worker/pinyin-init.js
+worker/_probe-accts.mjs
+worker/_probe-ledger.mjs
+worker/storage/feishuAdapter.js
+worker/storage/index.js
+worker/_t77_init_sent.js
+worker/tools/backfill-patrol-meta.mjs
+worker/tools/backfill-person-bio.mjs
+worker/tools/dedupe-patrol-ledger.mjs
+worker/tools/gen-geo-ningjin.mjs
+worker/tools/reset-password.mjs
+worker/tools/verify-geo.mjs
+worker/training.js
+worker/wrangler.toml
+--- refs ---
+worker/storage/index.js:16:import feishuAdapter from './feishuAdapter.js';
+worker/storage/index.js:18:export const getAdapter = () => feishuAdapter;
+worker/storage/index.js:49:    const tables = await feishuAdapter.listTables(env, appToken);
+worker/storage/index.js:104:    uploadSupported: false, // 历史标志（已无消费方）：飞书照片上传走 feishuAdapter.uploadMedia
+worker/storage/index.js:199:export { feishuAdapter };
+worker/storage/feishuAdapter.js:2:// feishuAdapter.js —— 飞书多维表格存储后端（CF-WPS-20 后续 Phase B 全量切换目标）
+worker/storage/feishuAdapter.js:6://   createRecords(env, appToken, tableId, records[]) -> [recordId]
+worker/storage/feishuAdapter.js:7://   batchDelete(env, appToken, tableId, ids[]) -> true
+worker/storage/feishuAdapter.js:154:export async function createRecords(env, appToken, tableId, records) {
+worker/storage/feishuAdapter.js:186:export async function updateRecord(env, appToken, tableId, recordId, fields) {
+worker/storage/feishuAdapter.js:214:export async function batchDelete(env, appToken, tableId, ids) {
+worker/storage/feishuAdapter.js:265:export async function ensureField(env, appToken, tableId, fieldName, type = 1) {
+worker/storage/feishuAdapter.js:321:export async function uploadMedia(env, buf, fileName, mime, parentBaseToken = null) {
+worker/storage/feishuAdapter.js:351:// CF-WPS-派发图：对称 uploadMedia，按 file_token 取回飞书附件原图二进制流。
+worker/storage/feishuAdapter.js:387:export default { backend: 'feishu', scanRecords, createRecords, updateRecord, batchDelete, getFsToken, uploadMedia, downloadMedia, listTables, listFields, ensureField, getRecord, searchRecords };
+worker/training.js:894:      const made = await adapter.createRecords(env, g.baseId, g.sheetId, g.items.map((x) => x.row));
+worker/training.js:901:      try { await adapter.batchDelete(env, c.baseId, c.sheetId, c.ids); } catch { /* best effort */ }
+worker/training.js:909:    try { await adapter.updateRecord(env, r.originBaseId, r.originSheetId, r.originId, { [DF.record]: '已作废' }); } catch { /* 失败保留有效，下次重传继续判重 */ }
+worker/training.js:1057:    if (prev) await adapter.updateRecord(env, t.fileId, t.ledger, prev.recordId, fields);
+worker/training.js:1058:    else await adapter.createRecords(env, t.fileId, t.ledger, [fields]);
+worker/training.js:1273:    ids = await adapter.createRecords(env, t.fileId, t.onboard, toRows.map((x) => x.row));
+worker/training.js:1280:    try { await adapter.updateRecord(env, t.fileId, t.onboard, r.originId, { [OF.record]: '已作废' }); } catch { /* 保留原状 */ }
+worker/training.js:1347:    await adapter.updateRecord(env, baseId, sheetId, recordId, fields);
+worker/tools/reset-password.mjs:22:import * as fsAdapter from '../storage/feishuAdapter.js';
+worker/tools/reset-password.mjs:92:// ---- 列存在性探测（飞书列缺时 updateRecord 会 1254045 FieldNameNotFound）----
+worker/tools/reset-password.mjs:97:  try { await fsAdapter.ensureField(env, env.FS_APP_TOKEN, env.FS_IDENTITY_TABLE_ID, '密码哈希', 1); }
+worker/tools/reset-password.mjs:115:    await fsAdapter.updateRecord(env, env.FS_APP_TOKEN, env.FS_IDENTITY_TABLE_ID, hit.recordId, { '密码哈希': '' });
+worker/tools/backfill-patrol-meta.mjs:25:import * as fsAdapter from '../storage/feishuAdapter.js';
+worker/tools/backfill-patrol-meta.mjs:71:// 建列（幂等）：列不存在时 updateRecord 会 1254045
+worker/tools/backfill-patrol-meta.mjs:77:    try { await fsAdapter.ensureField(env, env.FS_APP_TOKEN, TABLE, n, 1); console.log('  已建列：' + n); }
+worker/tools/backfill-patrol-meta.mjs:113:    await fsAdapter.updateRecord(env, env.FS_APP_TOKEN, TABLE, r.id, patch);
+worker/deploy.js:143:// ---- 分页扫描 / 幂等预查 / records create 均已迁入 worker/storage/index.js / feishuAdapter.js ----
+worker/deploy.js:198:      const recs = await adapter.createRecords(env, fileId, sheetId, outCleaned);
+worker/deploy.js:453:      try { await adapter.ensureField(env, fileId, sheetId, n, 1); existing.add(n); }
+worker/deploy.js:454:      catch (e) { console.warn('[patrol-meta] ensureField failed: ' + n + ' ' + (e && e.fsMsg)); }
+worker/deploy.js:472:      try { await adapter.ensureField(env, fileId, sheetId, n, 1); }
+worker/deploy.js:473:      catch (e) { console.warn('[todo] ensureField failed: ' + n + ' ' + (e && e.fsMsg)); }
+worker/deploy.js:510:      try { await adapter.ensureField(env, fileId, sheetId, SOURCE_FIELD, 1); present = true; }
+worker/deploy.js:511:      catch (e) { console.warn('[source] ensureField failed: ' + (e && e.fsMsg)); present = false; }
+worker/deploy.js:527:      try { await adapter.ensureField(env, fileId, sheetId, WX_FIELD, 1); }
+worker/deploy.js:528:      catch (e) { console.warn('[wx] ensureField failed: ' + (e && e.fsMsg)); }
+worker/deploy.js:769:        同一张表、同一条 updateRecord 写入链路，该列已验证可写）。
+worker/deploy.js:1031:      try { await adapter.ensureField(env, fileId, sheetId, PWD_HASH_FIELD, 1); }
+worker/deploy.js:1032:      catch (e) { console.warn('[pwd] ensureField failed: ' + (e && e.fsMsg)); }
+worker/deploy.js:1087:    await adapter.updateRecord(env, cfg.fileId, cfg.ledgerSheetId, identity.recordId, { [PWD_HASH_FIELD]: hash });
+worker/deploy.js:2109:      const { uploadMedia } = await import('./storage/feishuAdapter.js');
+worker/deploy.js:2110:      fileToken = await uploadMedia(env, buf, safeName, magic.mime, uploadBaseToken);
+worker/deploy.js:2445:   （~200-400ms），没命中就 createRecords。客户端只要在第一次提交**在途期间**又发一次
+worker/deploy.js:2475:    await adapter.batchDelete(env, fileId, sheetId, victims);
+worker/deploy.js:2601:       而 assign 里的 getRecord（≈0.9s）+ updateRecord（≈2.2s）纯粹是把刚建好的
+worker/deploy.js:2646:    // ⚠️ fail-open：列建不出来（listFields/ensureField 异常）时**不写来源**，让巡查提交照常成功，
+worker/deploy.js:2655:      recs = await adapter.createRecords(env, fileId, sheetId, [outRecord]);
+worker/deploy.js:2762:      await adapter.updateRecord(env, cfg.fileId, target.sheetId, recordId, {
+worker/deploy.js:3050:      try { await adapter.ensureField(env, fileId, tableId, n, t); }
+worker/deploy.js:3051:      catch (e) { console.warn('[hazard-rect] ensureField failed: ' + n + ' ' + (e && e.fsMsg)); }
+worker/deploy.js:3371:        recs = await adapter.createRecords(env, cfg.fileId, tableId, [record]);
+worker/deploy.js:3736:      await adapter.updateRecord(env, cfg.fileId, tableId, recordId, fields);
+worker/deploy.js:3867:      await adapter.updateRecord(env, cfg.fileId, tableId, recordId, fields);
+worker/deploy.js:3952:      await adapter.updateRecord(env, cfg.fileId, tableId, recordId, fields);
+worker/deploy.js:4240:    await adapter.updateRecord(env, cfg.fileId, target.sheetId, recordId, fields);
+worker/deploy.js:4639:    await adapter.updateRecord(env, cfg.fileId, target.sheetId, recordId, fields);
+worker/deploy.js:4702:      await adapter.updateRecord(env, cfg.fileId, cfg.ledgerSheetId, hit.id, { [WX_FIELD]: '' });
+worker/deploy.js:4718:    await adapter.updateRecord(env, cfg.fileId, cfg.ledgerSheetId, hit.id, { [WX_FIELD]: uid });
+worker/deploy.js:4760:    const { downloadMedia } = await import('./storage/feishuAdapter.js');
+worker/index.js:143:// ---- 分页扫描 / 幂等预查 / records create 均已迁入 worker/storage/index.js / feishuAdapter.js ----
+worker/index.js:198:      const recs = await adapter.createRecords(env, fileId, sheetId, outCleaned);
+worker/index.js:453:      try { await adapter.ensureField(env, fileId, sheetId, n, 1); existing.add(n); }
+worker/index.js:454:      catch (e) { console.warn('[patrol-meta] ensureField failed: ' + n + ' ' + (e && e.fsMsg)); }
+worker/index.js:472:      try { await adapter.ensureField(env, fileId, sheetId, n, 1); }
+worker/index.js:473:      catch (e) { console.warn('[todo] ensureField failed: ' + n + ' ' + (e && e.fsMsg)); }
+worker/index.js:510:      try { await adapter.ensureField(env, fileId, sheetId, SOURCE_FIELD, 1); present = true; }
+worker/index.js:511:      catch (e) { console.warn('[source] ensureField failed: ' + (e && e.fsMsg)); present = false; }
+worker/index.js:527:      try { await adapter.ensureField(env, fileId, sheetId, WX_FIELD, 1); }
+worker/index.js:528:      catch (e) { console.warn('[wx] ensureField failed: ' + (e && e.fsMsg)); }
+worker/index.js:769:        同一张表、同一条 updateRecord 写入链路，该列已验证可写）。
+worker/index.js:1031:      try { await adapter.ensureField(env, fileId, sheetId, PWD_HASH_FIELD, 1); }
+worker/index.js:1032:      catch (e) { console.warn('[pwd] ensureField failed: ' + (e && e.fsMsg)); }
+worker/index.js:1087:    await adapter.updateRecord(env, cfg.fileId, cfg.ledgerSheetId, identity.recordId, { [PWD_HASH_FIELD]: hash });
+worker/index.js:2109:      const { uploadMedia } = await import('./storage/feishuAdapter.js');
+worker/index.js:2110:      fileToken = await uploadMedia(env, buf, safeName, magic.mime, uploadBaseToken);
+worker/index.js:2445:   （~200-400ms），没命中就 createRecords。客户端只要在第一次提交**在途期间**又发一次
+worker/index.js:2475:    await adapter.batchDelete(env, fileId, sheetId, victims);
+worker/index.js:2601:       而 assign 里的 getRecord（≈0.9s）+ updateRecord（≈2.2s）纯粹是把刚建好的
+worker/index.js:2646:    // ⚠️ fail-open：列建不出来（listFields/ensureField 异常）时**不写来源**，让巡查提交照常成功，
+worker/index.js:2655:      recs = await adapter.createRecords(env, fileId, sheetId, [outRecord]);
+worker/index.js:2762:      await adapter.updateRecord(env, cfg.fileId, target.sheetId, recordId, {
+worker/index.js:3050:      try { await adapter.ensureField(env, fileId, tableId, n, t); }
+worker/index.js:3051:      catch (e) { console.warn('[hazard-rect] ensureField failed: ' + n + ' ' + (e && e.fsMsg)); }
+worker/index.js:3371:        recs = await adapter.createRecords(env, cfg.fileId, tableId, [record]);
+worker/index.js:3736:      await adapter.updateRecord(env, cfg.fileId, tableId, recordId, fields);
+worker/index.js:3867:      await adapter.updateRecord(env, cfg.fileId, tableId, recordId, fields);
+worker/index.js:3952:      await adapter.updateRecord(env, cfg.fileId, tableId, recordId, fields);
+worker/index.js:4240:    await adapter.updateRecord(env, cfg.fileId, target.sheetId, recordId, fields);
+worker/index.js:4639:    await adapter.updateRecord(env, cfg.fileId, target.sheetId, recordId, fields);
+worker/index.js:4702:      await adapter.updateRecord(env, cfg.fileId, cfg.ledgerSheetId, hit.id, { [WX_FIELD]: '' });
+worker/index.js:4718:    await adapter.updateRecord(env, cfg.fileId, cfg.ledgerSheetId, hit.id, { [WX_FIELD]: uid });
+worker/index.js:4760:    const { downloadMedia } = await import('./storage/feishuAdapter.js');

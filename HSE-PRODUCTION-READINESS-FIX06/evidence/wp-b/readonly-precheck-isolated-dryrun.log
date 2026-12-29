@@ -1,0 +1,161 @@
+SET
+SET
+SET
+SET
+BEGIN
+    section     | database | current_user_name | session_user_name | server_addr | server_port | server_version | server_version_num | transaction_read_only |          checked_at           
+----------------+----------+-------------------+-------------------+-------------+-------------+----------------+--------------------+-----------------------+-------------------------------
+ 00_environment | postgres | postgres          | postgres          | 127.0.0.1   |        5433 | 17.10          | 170010             | on                    | 2026-12-29 08:19:46.277604+08
+(1 row)
+
+   section   |             name              |                setting                 | unit |       source       
+-------------+-------------------------------+----------------------------------------+------+--------------------
+ 01_settings | TimeZone                      | Asia/Shanghai                          |      | configuration file
+ 01_settings | archive_command               | (disabled)                             |      | default
+ 01_settings | archive_mode                  | off                                    |      | default
+ 01_settings | checkpoint_timeout            | 300                                    | s    | default
+ 01_settings | config_file                   | F:/hse-sprint07/pgdata/postgresql.conf |      | override
+ 01_settings | data_directory                | F:/hse-sprint07/pgdata                 |      | override
+ 01_settings | default_transaction_read_only | on                                     |      | session
+ 01_settings | hba_file                      | F:/hse-sprint07/pgdata/pg_hba.conf     |      | override
+ 01_settings | listen_addresses              | 127.0.0.1                              |      | configuration file
+ 01_settings | log_timezone                  | Asia/Shanghai                          |      | configuration file
+ 01_settings | maintenance_work_mem          | 65536                                  | kB   | default
+ 01_settings | max_connections               | 100                                    |      | configuration file
+ 01_settings | max_wal_size                  | 1024                                   | MB   | configuration file
+ 01_settings | password_encryption           | scram-sha-256                          |      | default
+ 01_settings | port                          | 5433                                   |      | configuration file
+ 01_settings | shared_buffers                | 16384                                  | 8kB  | configuration file
+ 01_settings | ssl                           | off                                    |      | default
+ 01_settings | statement_timeout             | 60000                                  | ms   | session
+ 01_settings | wal_level                     | minimal                                |      | configuration file
+ 01_settings | work_mem                      | 4096                                   | kB   | default
+(20 rows)
+
+       section       |   role   | db_connect | public_usage | public_create | db_create | db_temp | is_superuser 
+---------------------+----------+------------+--------------+---------------+-----------+---------+--------------
+ 02_roles_privileges | postgres | t          | t            | t             | t         | t       | on
+(1 row)
+
+    section    | extname | extversion | schema_name 
+---------------+---------+------------+-------------
+ 03_extensions | plpgsql | 1.0        | pg_catalog
+(1 row)
+
+  section   | nspname |       owner       
+------------+---------+-------------------
+ 04_schemas | public  | pg_database_owner
+(1 row)
+
+ section | schema_name | table_name | relkind | owner | approx_rows | total_size 
+---------+-------------+------------+---------+-------+-------------+------------
+(0 rows)
+
+ section | schema_name | table_name | attnum | attname | data_type | attnotnull | default_expr | collation 
+---------+-------------+------------+--------+---------+-----------+------------+--------------+-----------
+(0 rows)
+
+ section | schema_name | table_name | index_name | access_method | indisunique | indisprimary | indisexclusion | indisvalid | indisready | indislive | index_def | predicate | key_exprs | include_columns | reloptions 
+---------+-------------+------------+------------+---------------+-------------+--------------+----------------+------------+------------+-----------+-----------+-----------+-----------+-----------------+------------
+(0 rows)
+
+ section | schema_name | table_name | conname | contype | constraint_def 
+---------+-------------+------------+---------+---------+----------------
+(0 rows)
+
+ section | schema_name | table_name | tgname | trigger_def | tgenabled 
+---------+-------------+------------+--------+-------------+-----------
+(0 rows)
+
+ section | schema_name | relname | relkind 
+---------+-------------+---------+---------
+(0 rows)
+
+         section         |            expected_index            | found_index | schema_name | table_name | actual_def 
+-------------------------+--------------------------------------+-------------+-------------+------------+------------
+ 11_expected_010_indexes | idx_gir_submitter                    |             |             |            | 
+ 11_expected_010_indexes | idx_gir_town                         |             |             |            | 
+ 11_expected_010_indexes | idx_hazards_assignee                 |             |             |            | 
+ 11_expected_010_indexes | idx_hazards_submitter                |             |             |            | 
+ 11_expected_010_indexes | idx_hazards_township                 |             |             |            | 
+ 11_expected_010_indexes | idx_mobile_dispatch_assignee         |             |             |            | 
+ 11_expected_010_indexes | idx_mobile_dispatch_assigner         |             |             |            | 
+ 11_expected_010_indexes | idx_mobile_dispatch_record           |             |             |            | 
+ 11_expected_010_indexes | ux_gir_client_request_id             |             |             |            | 
+ 11_expected_010_indexes | ux_hazards_client_request_id         |             |             |            | 
+ 11_expected_010_indexes | ux_mobile_dispatch_client_request_id |             |             |            | 
+(11 rows)
+
+ section | index_name | name_count | schema_name | table_name | index_def 
+---------+------------+------------+-------------+------------+-----------
+(0 rows)
+
+         section         |        table_name         |       column_name       | column_exists | data_type 
+-------------------------+---------------------------+-------------------------+---------------+-----------
+ 13_expected_010_columns | grid_inspection_records   | client_request_id       | f             | 
+ 13_expected_010_columns | grid_inspection_records   | created_at              | f             | 
+ 13_expected_010_columns | grid_inspection_records   | deleted_at              | f             | 
+ 13_expected_010_columns | grid_inspection_records   | department              | f             | 
+ 13_expected_010_columns | grid_inspection_records   | hazard_id               | f             | 
+ 13_expected_010_columns | grid_inspection_records   | payload                 | f             | 
+ 13_expected_010_columns | grid_inspection_records   | photos                  | f             | 
+ 13_expected_010_columns | grid_inspection_records   | status                  | f             | 
+ 13_expected_010_columns | grid_inspection_records   | submitter_employee_id   | f             | 
+ 13_expected_010_columns | grid_inspection_records   | submitter_name          | f             | 
+ 13_expected_010_columns | grid_inspection_records   | submitter_user_id       | f             | 
+ 13_expected_010_columns | grid_inspection_records   | town                    | f             | 
+ 13_expected_010_columns | hazards                   | ai_fill                 | f             | 
+ 13_expected_010_columns | hazards                   | assign_note             | f             | 
+ 13_expected_010_columns | hazards                   | assigned_at             | f             | 
+ 13_expected_010_columns | hazards                   | assigned_by_employee_id | f             | 
+ 13_expected_010_columns | hazards                   | assigned_to_employee_id | f             | 
+ 13_expected_010_columns | hazards                   | category                | f             | 
+ 13_expected_010_columns | hazards                   | client_request_id       | f             | 
+ 13_expected_010_columns | hazards                   | created_at              | f             | 
+ 13_expected_010_columns | hazards                   | deleted_at              | f             | 
+ 13_expected_010_columns | hazards                   | patrol_record_id        | f             | 
+ 13_expected_010_columns | hazards                   | rectified_at            | f             | 
+ 13_expected_010_columns | hazards                   | rectify_note            | f             | 
+ 13_expected_010_columns | hazards                   | rectify_photos          | f             | 
+ 13_expected_010_columns | hazards                   | review_note             | f             | 
+ 13_expected_010_columns | hazards                   | review_result           | f             | 
+ 13_expected_010_columns | hazards                   | reviewed_at             | f             | 
+ 13_expected_010_columns | hazards                   | reviewer_employee_id    | f             | 
+ 13_expected_010_columns | hazards                   | source                  | f             | 
+ 13_expected_010_columns | hazards                   | status                  | f             | 
+ 13_expected_010_columns | hazards                   | submitter_dept          | f             | 
+ 13_expected_010_columns | hazards                   | submitter_employee_id   | f             | 
+ 13_expected_010_columns | hazards                   | submitter_name          | f             | 
+ 13_expected_010_columns | hazards                   | submitter_user_id       | f             | 
+ 13_expected_010_columns | hazards                   | township                | f             | 
+ 13_expected_010_columns | mobile_dispatch_tasks     | assignee_employee_id    | f             | 
+ 13_expected_010_columns | mobile_dispatch_tasks     | assigner_employee_id    | f             | 
+ 13_expected_010_columns | mobile_dispatch_tasks     | client_request_id       | f             | 
+ 13_expected_010_columns | mobile_dispatch_tasks     | created_at              | f             | 
+ 13_expected_010_columns | mobile_dispatch_tasks     | record_id               | f             | 
+ 13_expected_010_columns | mobile_dispatch_tasks     | record_type             | f             | 
+ 13_expected_010_columns | mobile_dispatch_tasks     | status                  | f             | 
+ 13_expected_010_columns | training_activity_records | month                   | f             | 
+ 13_expected_010_columns | training_activity_records | record_status           | f             | 
+ 13_expected_010_columns | training_activity_records | review_status           | f             | 
+ 13_expected_010_columns | training_activity_records | submitter_employee_id   | f             | 
+(47 rows)
+
+ section | schema_name | table_name | can_select | can_insert | can_update | can_delete | can_truncate | can_references | can_trigger 
+---------+-------------+------------+------------+------------+------------+------------+--------------+----------------+-------------
+(0 rows)
+
+ section | schema_name | sequence_name | owner 
+---------+-------------+---------------+-------
+(0 rows)
+
+ section | schema_name | proname | args 
+---------+-------------+---------+------
+(0 rows)
+
+ROLLBACK
+         section         | transaction_read_only_after_rollback 
+-------------------------+--------------------------------------
+ 17_readonly_session_end | on
+(1 row)
+

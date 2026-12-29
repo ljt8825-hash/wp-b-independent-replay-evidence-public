@@ -1,0 +1,14 @@
+checkedAt=2026-12-29T08:25:33.2094166+08:00 path=D:\WeChatProjects\miniprogram-1 readOnly=true
+file_count=157
+total_bytes=1329792
+ext=.json:38, .less:33, .md:2, .ts:52, .wxml:32
+pages_count=30
+pages=pages/home/home|pages/check/check|pages/records/records|pages/me/me|pages/login/login|pages/password/password|pages/detail/detail|pages/stat/stat|pages/vio/vio|pages/person/person|pages/confirm/confirm|pages/rectify/rectify|pages/done/done|pages/noperm/noperm|pages/hazard/list/list|pages/hazard/form/form|pages/hazard/detail/detail|pages/hazard/assign/assign|pages/hazard/todos/todos|pages/hazard/rectify/rectify|pages/hazard/review/review|pages/training/home/home|pages/training/form/form|pages/training/onboard/onboard|pages/training/towns/towns|pages/training/admins/admins|pages/training/list/list|pages/training/detail/detail|pages/training/todos/todos|pages/training/inspect/inspect
+tabBar_pages=pages/home/home|pages/check/check|pages/records/records|pages/me/me
+api_base=https://njbkxxhpt.cn
+legacy_api_mobile_refs=56
+v1_refs=0
+wx_login_refs=1
+openid_refs=1
+upload_returns_legacy_token=/api/mobile/upload returns body.file_token and comments describe 飞书 file_token
+stack=TypeScript + WXML + LESS + miniprogram-api-typings (quickstart template)

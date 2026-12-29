@@ -1,0 +1,17 @@
+checkedAt=2026-12-29T08:22:14.0516992+08:00
+hostname=DESKTOP-FOO62V3 user=honey os=Microsoft Windows NT 10.0.26300.0
+docker=NOT_FOUND
+podman=NOT_FOUND
+nerdctl=NOT_FOUND
+wsl_distros=
+DB_HOST=False
+DB_PASSWORD=False
+PGPASSWORD=False
+PROD_PG_URL=False
+COS_SECRET_ID=False
+COS_SECRET_KEY=False
+TENCENT_SECRET_ID=False
+TENCENT_SECRET_KEY=False
+WECHAT_APPID=False
+WECHAT_SECRET=False
+ssh_key_exists=True
