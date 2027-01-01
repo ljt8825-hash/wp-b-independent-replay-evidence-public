@@ -1,0 +1,216 @@
+diff --git a/miniprogram/components/photo-grid/photo-grid.ts b/miniprogram/components/photo-grid/photo-grid.ts
+index c8f93cc..bed7a5d 100644
+--- a/miniprogram/components/photo-grid/photo-grid.ts
++++ b/miniprogram/components/photo-grid/photo-grid.ts
+@@ -5,6 +5,11 @@ interface PhotoItem {
+   token: string
+ }
+ 
++interface PendingItem {
++  path: string
++  status: 'uploading' | 'done' | 'failed'
++}
++
+ Component({
+   properties: {
+     /** [{ path, token }] 已选照片；token 由组件上传完成后回填 */
+@@ -15,13 +20,16 @@ Component({
+   },
+   data: {
+     uploading: false,
++    /** 本次上传批次中每张照片的状态（仅本地展示，不进入父页面数据） */
++    pending: [] as PendingItem[],
++    progress: '',
+   },
+   methods: {
+     onAdd() {
+       if (this.properties.disabled || this.data.uploading) return
+       const photos = (this.properties.photos || []) as PhotoItem[]
+       const max = Number(this.properties.max) || 3
+-      const remain = max - photos.length
++      const remain = max - photos.length - this.data.pending.length
+       if (remain <= 0) return
+       wx.showActionSheet({
+         itemList: ['拍照', '从相册选择'],
+@@ -46,21 +54,66 @@ Component({
+ 
+     async uploadAll(paths: string[]) {
+       if (!paths.length) return
+-      const base = ((this.properties.photos || []) as PhotoItem[]).slice()
+-      this.setData({ uploading: true })
++      const total = paths.length
++      let done = 0
++      const existing = this.data.pending.filter((p) => p.status === 'failed')
++      this.setData({
++        uploading: true,
++        pending: existing.concat(paths.map((path) => ({ path, status: 'uploading' as PendingItem['status'] }))),
++        progress: '上传中 0/' + total,
++      })
+       wx.showLoading({ title: '照片上传中', mask: true })
+       const added: PhotoItem[] = []
+       for (const path of paths) {
+         try {
+           const token = await uploadPhoto(path)
+           added.push({ path, token })
++          done += 1
++          this.markPending(path, 'done')
++          this.setData({ progress: '上传中 ' + done + '/' + total })
+         } catch (e: any) {
+-          wx.showToast({ title: (e && e.message) || '照片上传失败', icon: 'none' })
++          this.markPending(path, 'failed')
+         }
+       }
+       wx.hideLoading()
+-      this.setData({ uploading: false })
+-      if (added.length) this.triggerEvent('change', { photos: base.concat(added) })
++      // 仅保留失败项（在网格中显示“上传失败 · 重试”），成功项交给父页面
++      const pending = this.data.pending.filter((p) => p.status === 'failed')
++      this.setData({ uploading: false, pending, progress: '' })
++      if (added.length) {
++        const base = ((this.properties.photos || []) as PhotoItem[]).slice()
++        this.triggerEvent('change', { photos: base.concat(added) })
++      }
++      if (pending.length) {
++        wx.showToast({ title: '有照片上传失败，点击重试', icon: 'none' })
++      }
++    },
++
++    markPending(path: string, status: PendingItem['status']) {
++      const pending = this.data.pending.map((p) => (p.path === path ? { path: p.path, status } : p))
++      this.setData({ pending })
++    },
++
++    async retryItem(e: any) {
++      if (this.properties.disabled || this.data.uploading) return
++      const index = Number(e.currentTarget.dataset.index)
++      const item = this.data.pending[index]
++      if (!item || item.status !== 'failed') return
++      this.setData({ uploading: true })
++      this.markPending(item.path, 'uploading')
++      wx.showLoading({ title: '照片上传中', mask: true })
++      try {
++        const token = await uploadPhoto(item.path)
++        wx.hideLoading()
++        const pending = this.data.pending.filter((p) => p.path !== item.path)
++        this.setData({ uploading: false, pending })
++        const base = ((this.properties.photos || []) as PhotoItem[]).slice()
++        this.triggerEvent('change', { photos: base.concat([{ path: item.path, token }]) })
++      } catch (err: any) {
++        wx.hideLoading()
++        this.markPending(item.path, 'failed')
++        this.setData({ uploading: false })
++        wx.showToast({ title: (err && err.message) || '照片上传失败', icon: 'none' })
++      }
+     },
+ 
+     onRemove(e: any) {
+diff --git a/miniprogram/pages/detail/detail.ts b/miniprogram/pages/detail/detail.ts
+index b0d9262..15c81a1 100644
+--- a/miniprogram/pages/detail/detail.ts
++++ b/miniprogram/pages/detail/detail.ts
+@@ -38,6 +38,7 @@ Page({
+     photoPaths: [] as string[],
+     afterPaths: [] as string[],
+     photoLoading: false,
++    afterLoading: false,
+     loading: true,
+     err: '',
+     canContinue: false,
+@@ -99,6 +100,7 @@ Page({
+ 
+   async loadAfterPhotos(tokens: string[]) {
+     if (!tokens.length) return
++    this.setData({ afterLoading: true })
+     const paths: string[] = []
+     for (const token of tokens) {
+       try {
+@@ -107,7 +109,24 @@ Page({
+         // 忽略单张失败
+       }
+     }
+-    this.setData({ afterPaths: paths })
++    this.setData({ afterPaths: paths, afterLoading: false })
++  },
++
++  onRetry() {
++    if (this.data.loading || !this.data.id) return
++    this.load(this.data.id)
++  },
++
++  retryScene() {
++    const record = this.data.record
++    if (!record || this.data.photoLoading) return
++    this.loadPhotos(record.scene_photo_tokens || [])
++  },
++
++  retryAfter() {
++    const record = this.data.record
++    if (!record || this.data.afterLoading) return
++    this.loadAfterPhotos(record.rectify_photo_tokens || [])
+   },
+ 
+   preview(e: any) {
+diff --git a/miniprogram/pages/records/records.ts b/miniprogram/pages/records/records.ts
+index 4cc2b4c..fff2bbb 100644
+--- a/miniprogram/pages/records/records.ts
++++ b/miniprogram/pages/records/records.ts
+@@ -34,6 +34,7 @@ Page({
+     hasMore: false,
+     loading: false,
+     error: '',
++    emptyText: '',
+   },
+ 
+   onShow() {
+@@ -82,9 +83,14 @@ Page({
+     this.load(true)
+   },
+ 
++  onRetry() {
++    if (this.data.loading) return
++    this.load(true)
++  },
++
+   async load(reset: boolean) {
+     if (this.data.loading) return
+-    this.setData({ loading: true, error: reset ? '' : this.data.error })
++    this.setData({ loading: true, error: reset ? '' : this.data.error, emptyText: reset ? '' : this.data.emptyText })
+     const tab = this.data.tab
+     if (tab === 'my' || tab === 'sub') {
+       await this.loadRecords(reset, tab === 'my')
+@@ -122,7 +128,8 @@ Page({
+       this.setData({
+         items: reset ? rows : this.data.items.concat(rows),
+         hasMore: !!body.has_more,
+-        error: reset && !rows.length ? (this.data.month ? '本月暂无记录' : '暂无记录') : '',
++        error: '',
++        emptyText: reset && !rows.length ? (this.data.month ? '本月暂无记录' : '暂无记录') : '',
+       })
+     } catch (e) {
+       this.setData({ error: '网络异常，请检查网络后重试' })
+@@ -146,7 +153,7 @@ Page({
+         tagType: t.todo_status === '已完成' ? 'done' : 'warn',
+         kind: 'assign',
+       }))
+-      this.setData({ items: rows, hasMore: false, error: rows.length ? '' : '暂无派发记录' })
++      this.setData({ items: rows, hasMore: false, error: '', emptyText: rows.length ? '' : '暂无派发记录' })
+     } catch (e) {
+       this.setData({ error: '网络异常，请检查网络后重试' })
+     }
+@@ -183,13 +190,14 @@ Page({
+           tagType: 'warn',
+           kind: 'local',
+         }))
+-        this.setData({ items: local.concat(rows), hasMore: false, error: local.length + rows.length ? '' : '暂无待整改任务' })
++        this.setData({ items: local.concat(rows), hasMore: false, error: '', emptyText: local.length + rows.length ? '' : '暂无待整改任务' })
+         return
+       }
+       this.setData({
+         items: rows,
+         hasMore: false,
+-        error: rows.length ? '' : tab === 'review' ? '整改提交即闭环，暂无待复查记录' : '暂无记录',
++        error: '',
++        emptyText: rows.length ? '' : tab === 'review' ? '整改提交即闭环，暂无待复查记录' : '暂无记录',
+       })
+     } catch (e) {
+       this.setData({ error: '网络异常，请检查网络后重试' })

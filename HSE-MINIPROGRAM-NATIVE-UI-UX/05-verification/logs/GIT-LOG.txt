@@ -1,0 +1,2 @@
+8a58be0e3504064165bbc680faf3092d1d19befe c1f0b36cb635515dd904c7c980cb72efa3f8a60b hse-agent 2027-01-01 17:18:56 +0800 feat(uiux): native UI/UX sample redesign for home/records/detail/training-form
+c1f0b36cb635515dd904c7c980cb72efa3f8a60b  hse-agent 2027-01-01 17:03:05 +0800 baseline: snapshot of D:\WeChatProjects\miniprogram-1 (157 files, unmodified)

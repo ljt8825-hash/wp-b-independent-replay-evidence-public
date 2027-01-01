@@ -1,0 +1,5 @@
+ORIGINAL DIRECTORY GIT STATE
+path: D:\WeChatProjects\miniprogram-1
+is_git_repo: false
+git_status: fatal: not a git repository (or any of the parent directories): .git
+note: 原目录无 .git；保护基线以 SHA256 全量文件清单 (ORIGINAL_BASELINE_SHA256.txt) 为准。

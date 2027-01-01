@@ -1,0 +1,695 @@
+diff --git a/miniprogram/components/photo-grid/photo-grid.wxml b/miniprogram/components/photo-grid/photo-grid.wxml
+index 363c497..c6bf29a 100644
+--- a/miniprogram/components/photo-grid/photo-grid.wxml
++++ b/miniprogram/components/photo-grid/photo-grid.wxml
+@@ -1,11 +1,27 @@
+ <view class="pg">
++  <!-- 已上传完成、进入父页面数据的照片 -->
+   <view class="pg-item" wx:for="{{photos}}" wx:key="path">
+     <image class="pg-img" src="{{item.path}}" mode="aspectFill" data-index="{{index}}" bindtap="onPreview" />
+-    <view class="pg-del" wx:if="{{!disabled}}" data-index="{{index}}" catchtap="onRemove">×</view>
++    <view class="pg-del" wx:if="{{!disabled}}" data-index="{{index}}" catchtap="onRemove" hover-class="ui-hover">×</view>
+   </view>
+-  <view class="pg-add" wx:if="{{photos.length < max && !disabled}}" bindtap="onAdd">
+-    <view class="pg-plus">{{uploading ? '…' : '+'}}</view>
+-    <view class="pg-hint">{{uploading ? '上传中' : '添加'}}</view>
++
++  <!-- 本次批次：上传中 / 失败可重试 -->
++  <view class="pg-item" wx:for="{{pending}}" wx:key="path">
++    <image class="pg-img" src="{{item.path}}" mode="aspectFill" />
++    <view class="pg-mask" wx:if="{{item.status === 'uploading'}}">上传中…</view>
++    <view
++      class="pg-mask pg-mask-fail"
++      wx:elif="{{item.status === 'failed'}}"
++      data-index="{{index}}"
++      bindtap="retryItem"
++      hover-class="ui-hover"
++    >上传失败 · 点击重试</view>
++  </view>
++
++  <view class="pg-add" wx:if="{{photos.length + pending.length < max && !uploading && !disabled}}" bindtap="onAdd" hover-class="ui-hover">
++    <view class="pg-plus">+</view>
++    <view class="pg-hint">添加照片</view>
+   </view>
+ </view>
++<view class="pg-progress" wx:if="{{uploading && progress}}">{{progress}}</view>
+ <view class="pg-tips" wx:if="{{tips}}">{{tips}}</view>
+diff --git a/miniprogram/pages/detail/detail.wxml b/miniprogram/pages/detail/detail.wxml
+index 757b25e..51414e1 100644
+--- a/miniprogram/pages/detail/detail.wxml
++++ b/miniprogram/pages/detail/detail.wxml
+@@ -1,19 +1,28 @@
+-<view class="page-body">
+-  <view class="loading-tip" wx:if="{{loading}}">加载中…</view>
++<view class="ui-page ui-page-safe detail-page">
++  <view class="ui-loading" wx:if="{{loading}}">加载中…</view>
+ 
+-  <view class="empty" wx:elif="{{err}}">
+-    <view class="empty-title">{{err}}</view>
++  <!-- 加载失败：原因 + 重试 -->
++  <view class="ui-state" wx:elif="{{err}}">
++    <view class="ui-state-icon ui-state-icon-err">
++      <icon type="warn" size="22" color="#D97706"></icon>
++    </view>
++    <view class="ui-state-title">{{err}}</view>
++    <view class="ui-state-desc">可点击下方按钮重新加载，或返回上一页稍后再试</view>
++    <button class="ui-btn ui-btn-ghost ui-state-btn" hover-class="ui-hover" bindtap="onRetry">重新加载</button>
+   </view>
+ 
+   <block wx:elif="{{record}}">
++    <!-- 状态摘要 -->
+     <view class="detail-head">
+-      <view class="tag {{record.is_violation === '是' ? 'tag-danger' : 'tag-ok'}}">
++      <view class="ui-tag {{record.is_violation === '是' ? 'ui-tag-danger' : 'ui-tag-ok'}}">
+         {{record.is_violation === '是' ? '三违' : '现场正常'}}
+       </view>
+       <view class="detail-time">{{record.inspection_time || record.created_at}}</view>
+     </view>
+ 
+-    <view class="card">
++    <!-- 基本信息 -->
++    <view class="ui-card">
++      <view class="ui-card-head">基本信息</view>
+       <view class="kv"><text class="k">巡查网格</text><text class="v">{{record.grid || '-'}}</text></view>
+       <view class="kv"><text class="k">检查人</text><text class="v">{{record.name || record.checker_name || '-'}}</text></view>
+       <view class="kv" wx:if="{{record.grid_level}}"><text class="k">网格等级</text><text class="v">{{record.grid_level}}</text></view>
+@@ -21,8 +30,9 @@
+       <view class="kv"><text class="k">记录编号</text><text class="v">{{record.record_id}}</text></view>
+     </view>
+ 
+-    <view class="card" wx:if="{{record.is_violation === '是'}}">
+-      <view class="card-head">三违信息</view>
++    <!-- 三违信息 -->
++    <view class="ui-card" wx:if="{{record.is_violation === '是'}}">
++      <view class="ui-card-head">三违信息</view>
+       <view class="kv"><text class="k">违章行为</text><text class="v strong">{{record.violation_desc || '-'}}</text></view>
+       <view class="kv"><text class="k">违章人员</text><text class="v">{{record.violation_people || '-'}}</text></view>
+       <view class="kv" wx:if="{{record.violation_sex}}"><text class="k">性别</text><text class="v">{{record.violation_sex}}</text></view>
+@@ -30,46 +40,94 @@
+       <view class="kv" wx:if="{{record.violation_job}}"><text class="k">岗位</text><text class="v">{{record.violation_job}}</text></view>
+     </view>
+ 
+-    <view class="card">
+-      <view class="card-head">问题描述</view>
++    <!-- 问题描述 -->
++    <view class="ui-card">
++      <view class="ui-card-head">问题描述</view>
+       <view class="desc">{{record.description || '-'}}</view>
+     </view>
+ 
+-    <view class="card" wx:if="{{record.photo_count}}">
+-      <view class="card-head">现场照片<text class="card-hint">{{record.photo_count}} 张</text></view>
+-      <view class="photos">
+-        <view class="photo" wx:for="{{photoPaths}}" wx:key="*this" data-index="{{index}}" bindtap="preview">
++    <!-- 现场照片 -->
++    <view class="ui-card" wx:if="{{record.photo_count}}">
++      <view class="ui-card-head">
++        <text>现场照片</text>
++        <text class="ui-card-extra">{{record.photo_count}} 张</text>
++      </view>
++      <view class="photos" wx:if="{{photoPaths.length}}">
++        <view
++          class="photo"
++          wx:for="{{photoPaths}}"
++          wx:key="*this"
++          data-index="{{index}}"
++          bindtap="preview"
++          hover-class="ui-hover"
++        >
+           <image src="{{item}}" mode="aspectFill" />
+         </view>
+-        <view class="photo-loading" wx:if="{{photoLoading}}">加载中…</view>
+-        <view class="photo-loading" wx:if="{{!photoLoading && !photoPaths.length}}">照片暂不可用</view>
+       </view>
++      <view class="photo-state" wx:if="{{photoLoading}}">照片加载中…</view>
++      <view
++        class="photo-state photo-retry"
++        wx:elif="{{photoPaths.length < record.photo_count}}"
++        bindtap="retryScene"
++        hover-class="ui-hover"
++      >{{photoPaths.length ? '部分照片未加载，点击重试' : '照片暂不可用，点击重试'}}</view>
+     </view>
+ 
+-    <view class="card" wx:if="{{record.todo_status}}">
+-      <view class="card-head">整改待办</view>
+-      <view class="kv"><text class="k">状态</text><text class="v strong">{{record.todo_status}}</text></view>
++    <!-- 整改待办 -->
++    <view class="ui-card" wx:if="{{record.todo_status}}">
++      <view class="ui-card-head">
++        <text>整改待办</text>
++        <view class="ui-tag {{record.todo_status === '已完成' ? 'ui-tag-ok' : 'ui-tag-warn'}}">{{record.todo_status}}</view>
++      </view>
+       <view class="kv" wx:if="{{record.assignee_name}}"><text class="k">接收人</text><text class="v">{{record.assignee_name}}</text></view>
+       <view class="kv" wx:if="{{record.assigner_name}}"><text class="k">指派人</text><text class="v">{{record.assigner_name}}</text></view>
+       <view class="kv" wx:if="{{record.todo_note}}"><text class="k">说明</text><text class="v">{{record.todo_note}}</text></view>
+     </view>
+ 
+-    <view class="card" wx:if="{{record.rectify_photo_count}}">
+-      <view class="card-head">整改后照片<text class="card-hint">{{record.rectify_photo_count}} 张</text></view>
+-      <view class="photos">
+-        <view class="photo" wx:for="{{afterPaths}}" wx:key="*this" data-index="{{index}}" data-scope="after" bindtap="preview">
++    <!-- 整改后照片 -->
++    <view class="ui-card" wx:if="{{record.rectify_photo_count}}">
++      <view class="ui-card-head">
++        <text>整改后照片</text>
++        <text class="ui-card-extra">{{record.rectify_photo_count}} 张</text>
++      </view>
++      <view class="photos" wx:if="{{afterPaths.length}}">
++        <view
++          class="photo"
++          wx:for="{{afterPaths}}"
++          wx:key="*this"
++          data-index="{{index}}"
++          data-scope="after"
++          bindtap="preview"
++          hover-class="ui-hover"
++        >
+           <image src="{{item}}" mode="aspectFill" />
+         </view>
+-        <view class="photo-loading" wx:if="{{!afterPaths.length}}">照片暂不可用</view>
+       </view>
++      <view class="photo-state" wx:if="{{afterLoading}}">照片加载中…</view>
++      <view
++        class="photo-state photo-retry"
++        wx:elif="{{afterPaths.length < record.rectify_photo_count}}"
++        bindtap="retryAfter"
++        hover-class="ui-hover"
++      >{{afterPaths.length ? '部分照片未加载，点击重试' : '照片暂不可用，点击重试'}}</view>
+     </view>
+ 
+-    <view class="card" wx:if="{{canAttach}}">
+-      <view class="card-head">补拍整改照片</view>
++    <!-- 补拍整改照片 -->
++    <view class="ui-card" wx:if="{{canAttach}}">
++      <view class="ui-card-head">补拍整改照片</view>
+       <photo-grid photos="{{attachPhotos}}" max="{{3}}" tips="拍摄整改完成后的现场" bind:change="onAttachPhotos" />
+-      <button class="btn-primary" bindtap="submitAttach" loading="{{attaching}}">上传整改照片</button>
++      <button
++        class="ui-btn ui-btn-primary attach-btn"
++        hover-class="ui-hover"
++        bindtap="submitAttach"
++        loading="{{attaching}}"
++        disabled="{{attaching}}"
++      >{{attaching ? '上传中…' : '上传整改照片'}}</button>
+     </view>
+-
+-    <button class="btn-primary" wx:if="{{canContinue}}" bindtap="onContinue">继续整改</button>
+   </block>
++
++  <!-- 主操作：继续整改（吸底，含安全区） -->
++  <view class="ui-action-bar" wx:if="{{record && canContinue}}">
++    <button class="ui-btn ui-btn-primary" hover-class="ui-hover" bindtap="onContinue">继续整改</button>
++  </view>
+ </view>
+diff --git a/miniprogram/pages/home/home.wxml b/miniprogram/pages/home/home.wxml
+index 24544f0..636d130 100644
+--- a/miniprogram/pages/home/home.wxml
++++ b/miniprogram/pages/home/home.wxml
+@@ -1,4 +1,5 @@
+-<view class="home">
++<view class="home ui-page">
++  <!-- 身份卡 -->
+   <view class="hero">
+     <view class="hero-top">
+       <view class="hero-left">
+@@ -9,45 +10,85 @@
+     </view>
+   </view>
+ 
+-  <button class="cta" bindtap="goCheck">开始网格巡查</button>
++  <button class="ui-btn ui-btn-primary cta" hover-class="ui-hover" bindtap="goCheck">开始网格巡查</button>
+ 
+-  <view class="grid">
+-    <view class="gcard" data-drill="{{stats.monthDrill}}" bindtap="onDrill">
+-      <view class="gnum">{{stats.month}}</view>
+-      <view class="glab">{{stats.monthLabel}}</view>
++  <!-- 加载中：静态骨架 -->
++  <block wx:if="{{!loaded}}">
++    <view class="grid">
++      <view class="ui-skeleton sk-card"></view>
++      <view class="ui-skeleton sk-card"></view>
++      <view class="ui-skeleton sk-card"></view>
++      <view class="ui-skeleton sk-card"></view>
+     </view>
+-    <view class="gcard" data-drill="pending" bindtap="onDrill">
+-      <view class="gnum gnum-warn">{{stats.pending}}</view>
+-      <view class="glab">待整改</view>
+-    </view>
+-    <view class="gcard" wx:if="{{showRectified}}" data-drill="rectified" bindtap="onDrill">
+-      <view class="gnum gnum-ok">{{stats.rectified}}</view>
+-      <view class="glab">本月已整改</view>
+-    </view>
+-    <view class="gcard" data-drill="closed" bindtap="onDrill">
+-      <view class="gnum">{{stats.closed}}</view>
+-      <view class="glab">已闭环</view>
++    <view class="ui-loading">正在加载数据…</view>
++  </block>
++
++  <!-- 加载失败：明确原因 + 重试 -->
++  <view class="ui-state" wx:elif="{{error}}">
++    <view class="ui-state-icon ui-state-icon-err">
++      <icon type="warn" size="22" color="#D97706"></icon>
+     </view>
++    <view class="ui-state-title">{{error}}</view>
++    <view class="ui-state-desc">可点击下方按钮重新加载</view>
++    <button class="ui-btn ui-btn-ghost ui-state-btn" hover-class="ui-hover" bindtap="onPullDownRefresh">重新加载</button>
+   </view>
+ 
+-  <view class="card">
+-    <view class="card-head">
+-      <text>待办提醒</text>
+-      <text class="badge" wx:if="{{todoCount}}">{{todoCount}}</text>
++  <block wx:else>
++    <!-- 统计卡（2×2；3 卡时首卡通栏，避免右侧留白） -->
++    <view class="grid grid-{{showRectified ? '4' : '3'}}">
++      <view class="gcard" data-drill="{{stats.monthDrill}}" bindtap="onDrill" hover-class="ui-hover">
++        <view class="gcard-top">
++          <text class="glab">{{stats.monthLabel}}</text>
++          <text class="garrow">›</text>
++        </view>
++        <view class="gnum gnum-info">{{stats.month}}</view>
++      </view>
++      <view class="gcard" data-drill="pending" bindtap="onDrill" hover-class="ui-hover">
++        <view class="gcard-top">
++          <text class="glab">待整改</text>
++          <text class="garrow">›</text>
++        </view>
++        <view class="gnum gnum-warn">{{stats.pending}}</view>
++      </view>
++      <view class="gcard" wx:if="{{showRectified}}" data-drill="rectified" bindtap="onDrill" hover-class="ui-hover">
++        <view class="gcard-top">
++          <text class="glab">本月已整改</text>
++          <text class="garrow">›</text>
++        </view>
++        <view class="gnum gnum-ok">{{stats.rectified}}</view>
++      </view>
++      <view class="gcard" data-drill="closed" bindtap="onDrill" hover-class="ui-hover">
++        <view class="gcard-top">
++          <text class="glab">已闭环</text>
++          <text class="garrow">›</text>
++        </view>
++        <view class="gnum">{{stats.closed}}</view>
++      </view>
+     </view>
+-    <view
+-      class="todo {{item.arrow ? 'go' : ''}}"
+-      wx:for="{{todos}}"
+-      wx:key="index"
+-      data-tab="{{item.tab}}"
+-      bindtap="onTodoTap"
+-    >
+-      <text class="todo-text">{{item.text}}</text>
+-      <text class="todo-arrow" wx:if="{{item.arrow}}">查看 ›</text>
++
++    <!-- 待办提醒 -->
++    <view class="ui-card">
++      <view class="ui-card-head">
++        <text>待办提醒</text>
++        <text class="badge" wx:if="{{todoCount}}">{{todoCount}}</text>
++      </view>
++      <view
++        class="todo {{item.arrow ? 'todo-go' : 'todo-none'}}"
++        wx:for="{{todos}}"
++        wx:key="index"
++        data-tab="{{item.tab}}"
++        bindtap="onTodoTap"
++        hover-class="{{item.arrow ? 'ui-hover-bg' : 'none'}}"
++      >
++        <text class="todo-text">{{item.text}}</text>
++        <text class="todo-arrow" wx:if="{{item.arrow}}">查看 ›</text>
++      </view>
+     </view>
+-  </view>
++  </block>
+ 
+-  <view class="card entry" wx:if="{{isHazard}}" bindtap="goHazard">
++  <!-- 固定入口（按角色显示，取自会话，不依赖接口） -->
++  <view class="entry ui-card" wx:if="{{isHazard}}" bindtap="goHazard" hover-class="ui-hover">
++    <view class="entry-icon entry-icon-info">隐</view>
+     <view class="entry-main">
+       <view class="entry-title">隐患排查</view>
+       <view class="entry-sub">隐患登记 · 指派 · 整改 · 验收</view>
+@@ -55,7 +96,8 @@
+     <text class="entry-arrow">›</text>
+   </view>
+ 
+-  <view class="card entry entry-warn" wx:if="{{trainingEnabled}}" bindtap="goTraining">
++  <view class="entry ui-card" wx:if="{{trainingEnabled}}" bindtap="goTraining" hover-class="ui-hover">
++    <view class="entry-icon entry-icon-warn">培</view>
+     <view class="entry-main">
+       <view class="entry-title">{{trainingTitle}}</view>
+       <view class="entry-sub">日常培训 · 新员工入职 · 审核</view>
+@@ -63,7 +105,5 @@
+     <text class="entry-arrow">›</text>
+   </view>
+ 
+-  <view class="tip" wx:if="{{isTest}}">当前为测试账号，提交的数据仅用于功能验证。</view>
+-  <view class="state" wx:if="{{!loaded}}">加载中…</view>
+-  <view class="state" wx:elif="{{error}}" bindtap="onPullDownRefresh">{{error}}，点击重试</view>
++  <view class="ui-notice ui-notice-warn tip" wx:if="{{isTest}}">当前为测试账号，提交的数据仅用于功能验证。</view>
+ </view>
+diff --git a/miniprogram/pages/records/records.wxml b/miniprogram/pages/records/records.wxml
+index 48cd88a..b2665a5 100644
+--- a/miniprogram/pages/records/records.wxml
++++ b/miniprogram/pages/records/records.wxml
+@@ -1,4 +1,4 @@
+-<view class="records">
++<view class="records ui-page">
+   <scroll-view class="tabs" scroll-x enable-flex>
+     <view
+       class="tab {{tab === item.key ? 'on' : ''}}"
+@@ -6,34 +6,71 @@
+       wx:key="key"
+       data-key="{{item.key}}"
+       bindtap="onSwitchTab"
++      hover-class="ui-hover"
+     >{{item.label}}</view>
+   </scroll-view>
+ 
+   <view class="filter-bar" wx:if="{{tab === 'my' || tab === 'sub'}}">
+-    <view class="filter-chip {{monthMode === 'current' ? 'active' : ''}}" bindtap="onFilterCurrent">本月</view>
+-    <view class="filter-chip {{monthMode === 'all' ? 'active' : ''}}" bindtap="onFilterAll">全部</view>
++    <view
++      class="filter-chip {{monthMode === 'current' ? 'active' : ''}}"
++      bindtap="onFilterCurrent"
++      hover-class="ui-hover"
++    >本月</view>
++    <view
++      class="filter-chip {{monthMode === 'all' ? 'active' : ''}}"
++      bindtap="onFilterAll"
++      hover-class="ui-hover"
++    >全部</view>
+   </view>
+ 
+-  <view class="list">
+-    <view
+-      class="item"
+-      wx:for="{{items}}"
+-      wx:key="index"
+-      data-id="{{item.id}}"
+-      data-kind="{{item.kind}}"
+-      data-title="{{item.title}}"
+-      bindtap="openItem"
+-    >
+-      <view class="item-top">
+-        <view class="chip chip-{{item.tagType}}">{{item.tag}}</view>
+-        <view class="time">{{item.time}}</view>
+-      </view>
+-      <view class="title">{{item.title}}</view>
+-      <view class="sub" wx:if="{{item.sub}}">{{item.sub}}</view>
++  <!-- 首次加载 -->
++  <view class="ui-loading" wx:if="{{loading && !items.length}}">加载中…</view>
++
++  <!-- 加载失败：原因 + 重试 -->
++  <view class="ui-state" wx:elif="{{error && !items.length}}">
++    <view class="ui-state-icon ui-state-icon-err">
++      <icon type="warn" size="22" color="#D97706"></icon>
+     </view>
++    <view class="ui-state-title">{{error}}</view>
++    <view class="ui-state-desc">可点击下方按钮重新加载</view>
++    <button class="ui-btn ui-btn-ghost ui-state-btn" hover-class="ui-hover" bindtap="onRetry">重新加载</button>
+   </view>
+ 
+-  <view class="state" wx:if="{{loading}}">加载中…</view>
+-  <view class="state" wx:elif="{{error}}">{{error}}</view>
+-  <view class="state" wx:elif="{{hasMore}}">上拉加载更多</view>
++  <!-- 空数据 -->
++  <view class="ui-state" wx:elif="{{!items.length}}">
++    <view class="ui-state-icon">
++      <icon type="info" size="22" color="#1D4ED8"></icon>
++    </view>
++    <view class="ui-state-title">{{emptyText || '暂无记录'}}</view>
++    <view class="ui-state-desc">下拉可刷新当前列表</view>
++  </view>
++
++  <!-- 列表 -->
++  <block wx:else>
++    <view class="list">
++      <view
++        class="item"
++        wx:for="{{items}}"
++        wx:key="index"
++        data-id="{{item.id}}"
++        data-kind="{{item.kind}}"
++        data-title="{{item.title}}"
++        bindtap="openItem"
++        hover-class="ui-hover"
++      >
++        <view class="item-top">
++          <view class="ui-tag ui-tag-{{item.tagType}}">{{item.tag}}</view>
++          <view class="time">{{item.time}}</view>
++        </view>
++        <view class="title">{{item.title}}</view>
++        <view class="sub" wx:if="{{item.sub}}">{{item.sub}}</view>
++      </view>
++    </view>
++
++    <!-- 触底加载状态 -->
++    <view class="foot-state" wx:if="{{loading}}">正在加载…</view>
++    <view class="foot-state" wx:elif="{{error}}" bindtap="onRetry" hover-class="ui-hover">加载失败，点击重试</view>
++    <view class="foot-state" wx:elif="{{hasMore}}">上拉加载更多</view>
++    <view class="foot-state" wx:else>没有更多了</view>
++  </block>
+ </view>
+diff --git a/miniprogram/pages/training/form/form.wxml b/miniprogram/pages/training/form/form.wxml
+index df4618b..4fff377 100644
+--- a/miniprogram/pages/training/form/form.wxml
++++ b/miniprogram/pages/training/form/form.wxml
+@@ -1,114 +1,170 @@
+-<view class="page-body">
+-  <view class="loading-tip" wx:if="{{loading}}">正在加载培训表单…</view>
++<view class="ui-page ui-page-safe tf-page">
++  <view class="ui-loading" wx:if="{{loading}}">正在加载培训表单…</view>
+ 
+-  <view class="empty" wx:elif="{{forbidden}}">
+-    <view class="empty-title">当前账号无培训上报权限</view>
+-    <view class="empty-sub">仅乡镇作业中心经理 / 管理员可上报，安环管理部账号只能审核</view>
++  <view class="ui-state" wx:elif="{{forbidden}}">
++    <view class="ui-state-icon">
++      <icon type="info" size="22" color="#1D4ED8"></icon>
++    </view>
++    <view class="ui-state-title">当前账号无培训上报权限</view>
++    <view class="ui-state-desc">仅乡镇作业中心经理 / 管理员可上报，安环管理部账号只能审核</view>
+   </view>
+ 
+   <block wx:else>
+-    <view class="month-bar card">
++    <!-- 月份 -->
++    <view class="ui-card month-bar">
+       <picker class="month-picker" mode="selector" range="{{monthRange}}" value="{{monthIndex}}" disabled="{{monthLocked}}" bindchange="onMonthChange">
+-        <view class="pick month-pick">
+-          <text class="month-text">{{monthText}}</text>
++        <view class="ui-pick month-pick">
++          <text class="ui-pick-value month-text">{{monthText}}</text>
+           <text class="month-tag" wx:if="{{monthLocked}}">重传锁定</text>
++          <text class="ui-pick-arrow" wx:else>›</text>
+         </view>
+       </picker>
+     </view>
+ 
+-    <view class="card error-box" wx:if="{{error}}">
+-      <view class="error-text">{{error}}</view>
+-      <button class="btn btn-ghost" wx:if="{{inspectOnly}}" bindtap="goInspect">去三检表页面</button>
+-      <button class="btn btn-ghost" wx:elif="{{resubmit}}" bindtap="retry">重新加载</button>
++    <!-- 加载失败 / 需要前往三检表 -->
++    <view class="ui-card error-box" wx:if="{{error}}">
++      <view class="ui-state error-inner">
++        <view class="ui-state-icon ui-state-icon-err">
++          <icon type="warn" size="22" color="#D97706"></icon>
++        </view>
++        <view class="ui-state-title">{{error}}</view>
++        <button class="ui-btn ui-btn-ghost ui-state-btn" wx:if="{{inspectOnly}}" hover-class="ui-hover" bindtap="goInspect">去三检表页面</button>
++        <button class="ui-btn ui-btn-ghost ui-state-btn" wx:elif="{{resubmit}}" hover-class="ui-hover" bindtap="retry">重新加载</button>
++      </view>
+     </view>
+ 
+     <block wx:else>
++      <!-- 日常培训 / 周例会 -->
+       <view class="tabs" wx:if="{{manager && !resubmit}}">
+-        <view class="tab {{tab === 'daily' ? 'tab-on' : ''}}" data-tab="daily" bindtap="onTab">日常培训</view>
+-        <view class="tab {{tab === 'weekly' ? 'tab-on' : ''}}" data-tab="weekly" bindtap="onTab">周例会</view>
++        <view class="tab {{tab === 'daily' ? 'tab-on' : ''}}" data-tab="daily" bindtap="onTab" hover-class="ui-hover">日常培训</view>
++        <view class="tab {{tab === 'weekly' ? 'tab-on' : ''}}" data-tab="weekly" bindtap="onTab" hover-class="ui-hover">周例会</view>
+       </view>
+ 
++      <!-- 周例会 -->
+       <block wx:if="{{tab === 'weekly'}}">
+-        <view class="card">
+-          <view class="card-head">
+-            周例会上报
+-            <text class="card-hint">一周一条，现场会议照片必填</text>
++        <view class="ui-card">
++          <view class="ui-card-head">
++            <text>周例会上报</text>
++            <text class="ui-card-extra">一周一条，现场会议照片必填</text>
+           </view>
+ 
+-          <view class="sub-label">周次</view>
+-          <picker mode="selector" range="{{weeks}}" range-key="label" value="{{weekIndex}}" disabled="{{monthLocked}}" bindchange="onWeekChange">
+-            <view class="pick">
+-              <text>{{weeks[weekIndex].label}}</text>
+-            </view>
+-          </picker>
++          <view class="ui-field">
++            <view class="ui-label">周次</view>
++            <picker mode="selector" range="{{weeks}}" range-key="label" value="{{weekIndex}}" disabled="{{monthLocked}}" bindchange="onWeekChange">
++              <view class="ui-pick">
++                <text class="ui-pick-value">{{weeks[weekIndex].label}}</text>
++                <text class="ui-pick-arrow">›</text>
++              </view>
++            </picker>
++          </view>
+ 
+-          <view class="sub-label">本周状态</view>
+-          <view class="seg">
+-            <view class="seg-item {{week.state === '已上传' ? 'seg-on' : ''}}" data-state="已上传" bindtap="onWeekState">已上传</view>
+-            <view class="seg-item {{week.state === '本周未开例会' ? 'seg-none' : ''}}" data-state="本周未开例会" bindtap="onWeekState">本周未开例会</view>
++          <view class="ui-field">
++            <view class="ui-label">本周状态</view>
++            <view class="seg">
++              <view class="seg-item {{week.state === '已上传' ? 'seg-on' : ''}}" data-state="已上传" bindtap="onWeekState" hover-class="ui-hover">已上传</view>
++              <view class="seg-item {{week.state === '本周未开例会' ? 'seg-none' : ''}}" data-state="本周未开例会" bindtap="onWeekState" hover-class="ui-hover">本周未开例会</view>
++            </view>
+           </view>
+ 
+-          <block wx:if="{{week.state === '本周未开例会'}}">
+-            <view class="sub-label">未开例会原因<text class="req">*</text></view>
+-            <textarea class="textarea" value="{{week.reason}}" maxlength="100" placeholder="请说明本周未开例会的原因（≤100 字）" bindinput="onWeekReason" />
+-          </block>
++          <view class="ui-field" wx:if="{{week.state === '本周未开例会'}}">
++            <view class="ui-label">未开例会原因<text class="ui-req">*</text></view>
++            <textarea class="ui-textarea" value="{{week.reason}}" maxlength="100" placeholder="请说明本周未开例会的原因（≤100 字）" cursor-spacing="20" bindinput="onWeekReason" />
++            <view class="ui-counter">{{week.reason.length}}/100</view>
++          </view>
+ 
+           <block wx:if="{{week.state === '已上传'}}">
+-            <view class="sub-label">签到表照片<text class="opt">选填</text></view>
+-            <photo-grid photos="{{week.signPhotos}}" max="{{3}}" tips="选填，最多 3 张" bind:change="onWeekPhotos" data-slot="sign" />
+-            <view class="sub-label">现场会议照片<text class="req">*</text></view>
+-            <photo-grid photos="{{week.scenePhotos}}" max="{{5}}" tips="必填，1~5 张" bind:change="onWeekPhotos" data-slot="scene" />
++            <view class="ui-field">
++              <view class="ui-label">签到表照片<text class="ui-opt">选填</text></view>
++              <photo-grid photos="{{week.signPhotos}}" max="{{3}}" tips="选填，最多 3 张" bind:change="onWeekPhotos" data-slot="sign" />
++            </view>
++            <view class="ui-field">
++              <view class="ui-label">现场会议照片<text class="ui-req">*</text></view>
++              <photo-grid photos="{{week.scenePhotos}}" max="{{5}}" tips="必填，1~5 张" bind:change="onWeekPhotos" data-slot="scene" />
++            </view>
+           </block>
+         </view>
+       </block>
+ 
++      <!-- 日常培训 -->
+       <block wx:else>
+-        <view class="card" wx:for="{{items}}" wx:key="key">
+-          <view class="card-head">
+-            {{item.label}}
+-            <text class="card-hint">{{item.optional ? '选填' : '必填'}}</text>
++        <view class="ui-card" wx:for="{{items}}" wx:key="key">
++          <view class="ui-card-head">
++            <text>{{item.label}}</text>
++            <text class="ui-card-extra">{{item.optional ? '选填' : '必填'}}</text>
+           </view>
+ 
+-          <view class="sub-label">本月状态</view>
+-          <view class="seg">
+-            <view class="seg-item {{item.state === '已上传' ? 'seg-on' : ''}}" data-index="{{index}}" data-state="已上传" bindtap="onItemState">已上传</view>
+-            <view class="seg-item {{item.state === '本月无此类培训' ? 'seg-none' : ''}}" data-index="{{index}}" data-state="本月无此类培训" bindtap="onItemState">本月无此类培训</view>
++          <view class="ui-field">
++            <view class="ui-label">本月状态</view>
++            <view class="seg">
++              <view class="seg-item {{item.state === '已上传' ? 'seg-on' : ''}}" data-index="{{index}}" data-state="已上传" bindtap="onItemState" hover-class="ui-hover">已上传</view>
++              <view class="seg-item {{item.state === '本月无此类培训' ? 'seg-none' : ''}}" data-index="{{index}}" data-state="本月无此类培训" bindtap="onItemState" hover-class="ui-hover">本月无此类培训</view>
++            </view>
+           </view>
+ 
+-          <block wx:if="{{item.state === '本月无此类培训'}}">
+-            <view class="sub-label">未开展原因<text class="req">*</text></view>
+-            <textarea class="textarea" value="{{item.reason}}" maxlength="100" placeholder="请说明本月未开展原因（≤100 字）" data-index="{{index}}" bindinput="onItemReason" />
+-          </block>
++          <view class="ui-field" wx:if="{{item.state === '本月无此类培训'}}">
++            <view class="ui-label">未开展原因<text class="ui-req">*</text></view>
++            <textarea class="ui-textarea" value="{{item.reason}}" maxlength="100" placeholder="请说明本月未开展原因（≤100 字）" data-index="{{index}}" cursor-spacing="20" bindinput="onItemReason" />
++            <view class="ui-counter">{{item.reason.length}}/100</view>
++          </view>
+ 
+           <block wx:if="{{item.state === '已上传'}}">
+-            <view class="sub-label">培训日期<text class="opt">选填</text></view>
+-            <picker mode="date" value="{{item.trainDate}}" data-index="{{index}}" bindchange="onItemDate">
+-              <view class="pick">{{item.trainDate || '请选择日期'}}</view>
+-            </picker>
++            <view class="ui-field">
++              <view class="ui-label">培训日期<text class="ui-opt">选填</text></view>
++              <picker mode="date" value="{{item.trainDate}}" data-index="{{index}}" bindchange="onItemDate">
++                <view class="ui-pick">
++                  <text class="ui-pick-value {{item.trainDate ? '' : 'pick-placeholder'}}">{{item.trainDate || '请选择日期'}}</text>
++                  <text class="ui-pick-arrow">›</text>
++                </view>
++              </picker>
++            </view>
+ 
+-            <view class="sub-label">{{item.signLabel}}<text class="{{item.optional ? 'opt' : 'req'}}">{{item.optional ? '选填' : '必填'}}</text></view>
+-            <photo-grid photos="{{item.signPhotos}}" max="{{item.signMax}}" tips="{{item.signTips}}" bind:change="onItemPhotos" data-index="{{index}}" data-slot="sign" />
++            <view class="ui-field">
++              <view class="ui-label">{{item.signLabel}}<text class="{{item.optional ? 'ui-opt' : 'ui-req'}}">{{item.optional ? '选填' : '必填'}}</text></view>
++              <photo-grid photos="{{item.signPhotos}}" max="{{item.signMax}}" tips="{{item.signTips}}" bind:change="onItemPhotos" data-index="{{index}}" data-slot="sign" />
++            </view>
+ 
+-            <view class="sub-label">{{item.sceneLabel}}<text class="{{item.optional ? 'opt' : 'req'}}">{{item.optional ? '选填' : '必填'}}</text></view>
+-            <photo-grid photos="{{item.scenePhotos}}" max="{{item.sceneMax}}" tips="{{item.sceneTips}}" bind:change="onItemPhotos" data-index="{{index}}" data-slot="scene" />
++            <view class="ui-field">
++              <view class="ui-label">{{item.sceneLabel}}<text class="{{item.optional ? 'ui-opt' : 'ui-req'}}">{{item.optional ? '选填' : '必填'}}</text></view>
++              <photo-grid photos="{{item.scenePhotos}}" max="{{item.sceneMax}}" tips="{{item.sceneTips}}" bind:change="onItemPhotos" data-index="{{index}}" data-slot="scene" />
++            </view>
+           </block>
+         </view>
+ 
+-        <view class="card" wx:if="{{!resubmit}}">
+-          <view class="card-head">补充信息<text class="card-hint">选填，保存到备注</text></view>
+-          <view class="sub-label">参训对象</view>
+-          <input class="input" value="{{extra.people}}" maxlength="40" placeholder="如：全体驾驶员" data-key="people" bindinput="onExtra" />
+-          <view class="sub-label">参训人数</view>
+-          <input class="input" type="number" value="{{extra.count}}" maxlength="6" placeholder="如：18" data-key="count" bindinput="onExtra" />
+-          <view class="sub-label">培训地点</view>
+-          <input class="input" value="{{extra.place}}" maxlength="40" placeholder="如：作业中心会议室" data-key="place" bindinput="onExtra" />
+-          <view class="sub-label">培训内容</view>
+-          <textarea class="textarea" value="{{extra.content}}" maxlength="120" placeholder="简要填写培训内容" data-key="content" bindinput="onExtra" />
++        <view class="ui-card" wx:if="{{!resubmit}}">
++          <view class="ui-card-head">
++            <text>补充信息</text>
++            <text class="ui-card-extra">选填，保存到备注</text>
++          </view>
++          <view class="ui-field">
++            <view class="ui-label">参训对象</view>
++            <input class="ui-input" value="{{extra.people}}" maxlength="40" placeholder="如：全体驾驶员" cursor-spacing="20" data-key="people" bindinput="onExtra" />
++          </view>
++          <view class="ui-field">
++            <view class="ui-label">参训人数</view>
++            <input class="ui-input" type="number" value="{{extra.count}}" maxlength="6" placeholder="如：18" cursor-spacing="20" data-key="count" bindinput="onExtra" />
++          </view>
++          <view class="ui-field">
++            <view class="ui-label">培训地点</view>
++            <input class="ui-input" value="{{extra.place}}" maxlength="40" placeholder="如：作业中心会议室" cursor-spacing="20" data-key="place" bindinput="onExtra" />
++          </view>
++          <view class="ui-field">
++            <view class="ui-label">培训内容</view>
++            <textarea class="ui-textarea" value="{{extra.content}}" maxlength="120" placeholder="简要填写培训内容" cursor-spacing="20" data-key="content" bindinput="onExtra" />
++            <view class="ui-counter">{{extra.content.length}}/120</view>
++          </view>
+         </view>
+       </block>
+ 
+       <view class="foot-tip">照片拍摄后将自动压缩并水印日期；提交后进入待审核，审核不通过可修改后重传。</view>
+-      <button class="btn btn-primary submit-btn" disabled="{{submitting}}" bindtap="submit">{{submitting ? '正在提交…' : '提交培训记录'}}</button>
++      <view class="submit-wrap">
++        <button
++          class="ui-btn ui-btn-primary"
++          hover-class="ui-hover"
++          disabled="{{submitting}}"
++          loading="{{submitting}}"
++          bindtap="submit"
++        >{{submitting ? '正在提交…' : '提交培训记录'}}</button>
++      </view>
+     </block>
+   </block>
+ </view>

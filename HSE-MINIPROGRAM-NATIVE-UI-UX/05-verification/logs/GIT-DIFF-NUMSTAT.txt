@@ -1,0 +1,14 @@
+377	0	miniprogram/app.less
+44	14	miniprogram/components/photo-grid/photo-grid.less
+59	6	miniprogram/components/photo-grid/photo-grid.ts
+20	4	miniprogram/components/photo-grid/photo-grid.wxml
+34	16	miniprogram/pages/detail/detail.less
+20	1	miniprogram/pages/detail/detail.ts
+87	29	miniprogram/pages/detail/detail.wxml
+142	111	miniprogram/pages/home/home.less
+76	36	miniprogram/pages/home/home.wxml
+59	64	miniprogram/pages/records/records.less
+13	5	miniprogram/pages/records/records.ts
+59	22	miniprogram/pages/records/records.wxml
+49	41	miniprogram/pages/training/form/form.less
+123	67	miniprogram/pages/training/form/form.wxml

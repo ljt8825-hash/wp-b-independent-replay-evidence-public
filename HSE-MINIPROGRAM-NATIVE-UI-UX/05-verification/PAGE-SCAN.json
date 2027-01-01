@@ -1,0 +1,1935 @@
+{
+  "generatedAt": "2027-01-01T09:03:25.048Z",
+  "root": "D:\\WeChatProjects\\miniprogram-1",
+  "appJson": {
+    "pages": 30,
+    "tabBar": {
+      "color": "#8A94A6",
+      "selectedColor": "#1D4ED8",
+      "backgroundColor": "#FFFFFF",
+      "borderStyle": "white",
+      "list": [
+        {
+          "pagePath": "pages/home/home",
+          "text": "首页"
+        },
+        {
+          "pagePath": "pages/check/check",
+          "text": "巡查"
+        },
+        {
+          "pagePath": "pages/records/records",
+          "text": "台账"
+        },
+        {
+          "pagePath": "pages/me/me",
+          "text": "我的"
+        }
+      ]
+    },
+    "window": {
+      "backgroundTextStyle": "dark",
+      "navigationBarBackgroundColor": "#1D4ED8",
+      "navigationBarTitleText": "昼巡日课本",
+      "navigationBarTextStyle": "white",
+      "backgroundColor": "#F5F7FA"
+    },
+    "style": "v2",
+    "lazyCodeLoading": "requiredComponents"
+  },
+  "summary": {
+    "pages": 30,
+    "totalWxmlLines": 1872,
+    "totalLessLines": 3154,
+    "totalTsLines": 4664,
+    "tagTotals": {
+      "view": 760,
+      "button": 53,
+      "text": 286,
+      "photo-grid": 12,
+      "picker": 11,
+      "textarea": 13,
+      "scroll-view": 3,
+      "input": 12,
+      "block": 43,
+      "image": 7
+    },
+    "wxApis": {
+      "stopPullDownRefresh": 6,
+      "navigateTo": 20,
+      "switchTab": 7,
+      "setStorageSync": 4,
+      "showToast": 16,
+      "showLoading": 11,
+      "hideLoading": 11,
+      "getStorageSync": 1,
+      "removeStorageSync": 1,
+      "showModal": 3,
+      "redirectTo": 6,
+      "previewImage": 4,
+      "setNavigationBarTitle": 2,
+      "navigateBack": 3,
+      "makePhoneCall": 1,
+      "reLaunch": 1,
+      "getFileSystemManager": 1
+    },
+    "apis": {
+      "/api/mobile/summary": 2,
+      "/api/mobile/inbox": 4,
+      "/api/mobile/patrol/meta": 2,
+      "/api/mobile/patrol/submit": 2,
+      "/api/mobile/patrol/records": 3,
+      "/api/mobile/dispatched": 2,
+      "/api/mobile/me": 1,
+      "/api/mobile/auth/login": 1,
+      "/api/mobile/auth/password": 1,
+      "/api/mobile/patrol/attach": 2,
+      "/api/mobile/org/subordinates": 2,
+      "/api/mobile/roster": 1,
+      "/api/mobile/assign/complete": 1,
+      "/api/mobile/assign": 1,
+      "/api/mobile/hazard/list": 2,
+      "/api/mobile/hazard/ai-fill": 1,
+      "/api/mobile/hazard/submit": 1,
+      "/api/mobile/hazard/detail": 3,
+      "/api/mobile/hazard/review": 1,
+      "/api/mobile/hazard/assignable": 1,
+      "/api/mobile/hazard/assign": 1,
+      "/api/mobile/hazard/todos": 1,
+      "/api/mobile/hazard/rectify": 1,
+      "/api/mobile/training/summary": 2,
+      "/api/mobile/training/todos": 2,
+      "/api/mobile/training/detail": 3,
+      "/api/mobile/training/submit": 2,
+      "/api/mobile/training/onboard/candidates": 1,
+      "/api/mobile/training/onboard/submit": 1,
+      "/api/mobile/training/list": 2,
+      "/api/mobile/training/review": 1,
+      "/api/mobile/training/inspect/candidates": 1
+    },
+    "pagesWithPhotoGrid": [
+      "pages/check/check",
+      "pages/detail/detail",
+      "pages/rectify/rectify",
+      "pages/hazard/form/form",
+      "pages/hazard/rectify/rectify",
+      "pages/training/form/form",
+      "pages/training/onboard/onboard",
+      "pages/training/inspect/inspect"
+    ],
+    "pagesWithNavigationBar": [],
+    "pagesWithFixed": [],
+    "pagesWithSafeArea": [],
+    "pagesNotUsingPageBody": [
+      "pages/home/home",
+      "pages/check/check",
+      "pages/records/records",
+      "pages/login/login",
+      "pages/stat/stat",
+      "pages/vio/vio",
+      "pages/person/person",
+      "pages/confirm/confirm",
+      "pages/rectify/rectify",
+      "pages/done/done",
+      "pages/noperm/noperm"
+    ],
+    "pagesWithCustomHex": 28,
+    "totalDistinctHexInPages": 48
+  },
+  "pages": [
+    {
+      "page": "pages/home/home",
+      "title": "昼巡日课本",
+      "pullDown": true,
+      "reachBottomDistance": null,
+      "usingComponents": [],
+      "lines": {
+        "wxml": 70,
+        "less": 214,
+        "ts": 158
+      },
+      "bytes": {
+        "wxml": 2385,
+        "less": 3145,
+        "ts": 4574
+      },
+      "wxmlTags": {
+        "view": 34,
+        "button": 1,
+        "text": 6
+      },
+      "buttons": 1,
+      "clickables": 9,
+      "loadingAttrs": 0,
+      "disabledAttrs": 0,
+      "hoverClass": 0,
+      "pickers": 0,
+      "pickerMode": [],
+      "wxApis": [
+        "stopPullDownRefresh",
+        "navigateTo",
+        "switchTab",
+        "setStorageSync"
+      ],
+      "apis": [
+        "/api/mobile/summary",
+        "/api/mobile/inbox"
+      ],
+      "navs": [
+        "/pages/stat/stat",
+        "/pages/check/check",
+        "/pages/hazard/list/list",
+        "/pages/training/home/home",
+        "/pages/records/records"
+      ],
+      "hexColors": [
+        "#f5f7fa",
+        "#1d4ed8",
+        "#2563eb",
+        "#3b82f6",
+        "#fff",
+        "#4ade80",
+        "#f87171",
+        "#0f172a",
+        "#b45309",
+        "#15803d",
+        "#64748b",
+        "#fee2e2",
+        "#b91c1c",
+        "#f1f5f9",
+        "#475569",
+        "#dbeafe",
+        "#94a3b8",
+        "#cbd5e1",
+        "#fff7ed",
+        "#c2410c"
+      ],
+      "hasFixed": false,
+      "hasSafeArea": false,
+      "hasEnvKey": false,
+      "hasGetSystemInfo": false,
+      "hasDataPage": false,
+      "usesAppVariables": false,
+      "hasSubmitGuard": false,
+      "hasShowLoading": false
+    },
+    {
+      "page": "pages/check/check",
+      "title": "巡查上报",
+      "pullDown": false,
+      "reachBottomDistance": null,
+      "usingComponents": [
+        "photo-grid"
+      ],
+      "lines": {
+        "wxml": 65,
+        "less": 192,
+        "ts": 167
+      },
+      "bytes": {
+        "wxml": 2404,
+        "less": 2855,
+        "ts": 4597
+      },
+      "wxmlTags": {
+        "view": 25,
+        "text": 10,
+        "photo-grid": 1,
+        "button": 2,
+        "picker": 1,
+        "textarea": 1
+      },
+      "buttons": 2,
+      "clickables": 7,
+      "loadingAttrs": 2,
+      "disabledAttrs": 0,
+      "hoverClass": 0,
+      "pickers": 1,
+      "pickerMode": [],
+      "wxApis": [
+        "showToast",
+        "navigateTo",
+        "showLoading",
+        "hideLoading",
+        "setStorageSync",
+        "switchTab"
+      ],
+      "apis": [
+        "/api/mobile/patrol/meta",
+        "/api/mobile/summary",
+        "/api/mobile/patrol/submit"
+      ],
+      "navs": [
+        "/pages/vio/vio",
+        "/pages/done/done",
+        "/pages/records/records"
+      ],
+      "hexColors": [
+        "#f5f7fa",
+        "#fff",
+        "#334155",
+        "#fee2e2",
+        "#b91c1c",
+        "#94a3b8",
+        "#1d4ed8",
+        "#e2e8f0",
+        "#64748b",
+        "#93c5fd",
+        "#0f172a",
+        "#fff7ed",
+        "#c2410c",
+        "#fecaca",
+        "#fff7f7",
+        "#cbd5e1",
+        "#f8fafc"
+      ],
+      "hasFixed": false,
+      "hasSafeArea": false,
+      "hasEnvKey": false,
+      "hasGetSystemInfo": false,
+      "hasDataPage": false,
+      "usesAppVariables": false,
+      "hasSubmitGuard": true,
+      "hasShowLoading": true
+    },
+    {
+      "page": "pages/records/records",
+      "title": "巡查台账",
+      "pullDown": true,
+      "reachBottomDistance": 80,
+      "usingComponents": [],
+      "lines": {
+        "wxml": 40,
+        "less": 119,
+        "ts": 223
+      },
+      "bytes": {
+        "wxml": 1271,
+        "less": 1607,
+        "ts": 7395
+      },
+      "wxmlTags": {
+        "view": 15,
+        "scroll-view": 1
+      },
+      "buttons": 0,
+      "clickables": 4,
+      "loadingAttrs": 0,
+      "disabledAttrs": 0,
+      "hoverClass": 0,
+      "pickers": 0,
+      "pickerMode": [],
+      "wxApis": [
+        "getStorageSync",
+        "removeStorageSync",
+        "stopPullDownRefresh",
+        "navigateTo"
+      ],
+      "apis": [
+        "/api/mobile/patrol/records",
+        "/api/mobile/dispatched",
+        "/api/mobile/inbox"
+      ],
+      "navs": [
+        "/pages/rectify/rectify",
+        "/pages/detail/detail"
+      ],
+      "hexColors": [
+        "#f5f7fa",
+        "#fff",
+        "#64748b",
+        "#1d4ed8",
+        "#eef2f7",
+        "#dbeafe",
+        "#fee2e2",
+        "#b91c1c",
+        "#e0f2fe",
+        "#0369a1",
+        "#fef3c7",
+        "#b45309",
+        "#dcfce7",
+        "#15803d",
+        "#94a3b8",
+        "#0f172a"
+      ],
+      "hasFixed": false,
+      "hasSafeArea": false,
+      "hasEnvKey": false,
+      "hasGetSystemInfo": false,
+      "hasDataPage": false,
+      "usesAppVariables": false,
+      "hasSubmitGuard": true,
+      "hasShowLoading": false
+    },
+    {
+      "page": "pages/me/me",
+      "title": "我的",
+      "pullDown": false,
+      "reachBottomDistance": null,
+      "usingComponents": [],
+      "lines": {
+        "wxml": 60,
+        "less": 92,
+        "ts": 128
+      },
+      "bytes": {
+        "wxml": 2088,
+        "less": 1525,
+        "ts": 3004
+      },
+      "wxmlTags": {
+        "view": 24,
+        "text": 24
+      },
+      "buttons": 0,
+      "clickables": 7,
+      "loadingAttrs": 0,
+      "disabledAttrs": 0,
+      "hoverClass": 0,
+      "pickers": 0,
+      "pickerMode": [],
+      "wxApis": [
+        "navigateTo",
+        "setStorageSync",
+        "switchTab",
+        "showModal"
+      ],
+      "apis": [
+        "/api/mobile/inbox",
+        "/api/mobile/me"
+      ],
+      "navs": [
+        "/pages/password/password",
+        "/pages/records/records",
+        "/pages/hazard/todos/todos"
+      ],
+      "hexColors": [
+        "#1d4ed8",
+        "#3b82f6",
+        "#ffffff",
+        "#f2f4f8",
+        "#c3cad6"
+      ],
+      "hasFixed": false,
+      "hasSafeArea": false,
+      "hasEnvKey": false,
+      "hasGetSystemInfo": false,
+      "hasDataPage": true,
+      "usesAppVariables": true,
+      "hasSubmitGuard": false,
+      "hasShowLoading": false
+    },
+    {
+      "page": "pages/login/login",
+      "title": "登录",
+      "pullDown": false,
+      "reachBottomDistance": null,
+      "usingComponents": [],
+      "lines": {
+        "wxml": 45,
+        "less": 99,
+        "ts": 85
+      },
+      "bytes": {
+        "wxml": 1186,
+        "less": 1444,
+        "ts": 2195
+      },
+      "wxmlTags": {
+        "view": 13,
+        "input": 2,
+        "button": 1
+      },
+      "buttons": 1,
+      "clickables": 2,
+      "loadingAttrs": 1,
+      "disabledAttrs": 1,
+      "hoverClass": 0,
+      "pickers": 0,
+      "pickerMode": [],
+      "wxApis": [
+        "switchTab",
+        "redirectTo"
+      ],
+      "apis": [
+        "/api/mobile/auth/login"
+      ],
+      "navs": [
+        "/pages/home/home",
+        "/pages/password/password"
+      ],
+      "hexColors": [
+        "#1d4ed8",
+        "#3b82f6",
+        "#f5f7fa",
+        "#ffffff",
+        "#b6bdca"
+      ],
+      "hasFixed": false,
+      "hasSafeArea": false,
+      "hasEnvKey": false,
+      "hasGetSystemInfo": false,
+      "hasDataPage": false,
+      "usesAppVariables": true,
+      "hasSubmitGuard": true,
+      "hasShowLoading": false
+    },
+    {
+      "page": "pages/password/password",
+      "title": "修改密码",
+      "pullDown": false,
+      "reachBottomDistance": null,
+      "usingComponents": [],
+      "lines": {
+        "wxml": 23,
+        "less": 34,
+        "ts": 79
+      },
+      "bytes": {
+        "wxml": 933,
+        "less": 414,
+        "ts": 2060
+      },
+      "wxmlTags": {
+        "view": 8,
+        "input": 3,
+        "button": 1
+      },
+      "buttons": 1,
+      "clickables": 1,
+      "loadingAttrs": 1,
+      "disabledAttrs": 1,
+      "hoverClass": 0,
+      "pickers": 0,
+      "pickerMode": [],
+      "wxApis": [
+        "showToast",
+        "switchTab"
+      ],
+      "apis": [
+        "/api/mobile/auth/password"
+      ],
+      "navs": [
+        "/pages/home/home"
+      ],
+      "hexColors": [
+        "#b6bdca"
+      ],
+      "hasFixed": false,
+      "hasSafeArea": false,
+      "hasEnvKey": false,
+      "hasGetSystemInfo": false,
+      "hasDataPage": true,
+      "usesAppVariables": true,
+      "hasSubmitGuard": true,
+      "hasShowLoading": false
+    },
+    {
+      "page": "pages/detail/detail",
+      "title": "记录详情",
+      "pullDown": false,
+      "reachBottomDistance": null,
+      "usingComponents": [
+        "photo-grid"
+      ],
+      "lines": {
+        "wxml": 76,
+        "less": 54,
+        "ts": 154
+      },
+      "bytes": {
+        "wxml": 4104,
+        "less": 730,
+        "ts": 4517
+      },
+      "wxmlTags": {
+        "view": 42,
+        "block": 1,
+        "text": 30,
+        "image": 2,
+        "photo-grid": 1,
+        "button": 2
+      },
+      "buttons": 2,
+      "clickables": 4,
+      "loadingAttrs": 1,
+      "disabledAttrs": 0,
+      "hoverClass": 0,
+      "pickers": 0,
+      "pickerMode": [],
+      "wxApis": [
+        "previewImage",
+        "showToast",
+        "navigateTo"
+      ],
+      "apis": [
+        "/api/mobile/patrol/records",
+        "/api/mobile/patrol/attach"
+      ],
+      "navs": [
+        "/pages/rectify/rectify"
+      ],
+      "hexColors": [
+        "#eef2f8"
+      ],
+      "hasFixed": false,
+      "hasSafeArea": false,
+      "hasEnvKey": false,
+      "hasGetSystemInfo": false,
+      "hasDataPage": true,
+      "usesAppVariables": true,
+      "hasSubmitGuard": true,
+      "hasShowLoading": false
+    },
+    {
+      "page": "pages/stat/stat",
+      "title": "明细",
+      "pullDown": true,
+      "reachBottomDistance": null,
+      "usingComponents": [],
+      "lines": {
+        "wxml": 24,
+        "less": 93,
+        "ts": 160
+      },
+      "bytes": {
+        "wxml": 861,
+        "less": 1209,
+        "ts": 5135
+      },
+      "wxmlTags": {
+        "view": 16
+      },
+      "buttons": 0,
+      "clickables": 1,
+      "loadingAttrs": 0,
+      "disabledAttrs": 0,
+      "hoverClass": 0,
+      "pickers": 0,
+      "pickerMode": [],
+      "wxApis": [
+        "setNavigationBarTitle",
+        "stopPullDownRefresh",
+        "navigateTo"
+      ],
+      "apis": [
+        "/api/mobile/patrol/records",
+        "/api/mobile/dispatched",
+        "/api/mobile/inbox"
+      ],
+      "navs": [
+        "/pages/detail/detail"
+      ],
+      "hexColors": [
+        "#f5f7fa",
+        "#0f172a",
+        "#94a3b8",
+        "#fff",
+        "#fee2e2",
+        "#b91c1c",
+        "#e0f2fe",
+        "#0369a1",
+        "#fef3c7",
+        "#b45309",
+        "#dcfce7",
+        "#15803d",
+        "#64748b"
+      ],
+      "hasFixed": false,
+      "hasSafeArea": false,
+      "hasEnvKey": false,
+      "hasGetSystemInfo": false,
+      "hasDataPage": false,
+      "usesAppVariables": false,
+      "hasSubmitGuard": false,
+      "hasShowLoading": false
+    },
+    {
+      "page": "pages/vio/vio",
+      "title": "选择三违行为",
+      "pullDown": false,
+      "reachBottomDistance": null,
+      "usingComponents": [],
+      "lines": {
+        "wxml": 20,
+        "less": 58,
+        "ts": 44
+      },
+      "bytes": {
+        "wxml": 540,
+        "less": 835,
+        "ts": 1211
+      },
+      "wxmlTags": {
+        "view": 8
+      },
+      "buttons": 0,
+      "clickables": 2,
+      "loadingAttrs": 0,
+      "disabledAttrs": 0,
+      "hoverClass": 0,
+      "pickers": 0,
+      "pickerMode": [],
+      "wxApis": [
+        "navigateTo"
+      ],
+      "apis": [
+        "/api/mobile/patrol/meta"
+      ],
+      "navs": [
+        "/pages/person/person"
+      ],
+      "hexColors": [
+        "#f5f7fa",
+        "#0f172a",
+        "#94a3b8",
+        "#fff",
+        "#e2e8f0",
+        "#1e293b",
+        "#1d4ed8",
+        "#eff6ff"
+      ],
+      "hasFixed": false,
+      "hasSafeArea": false,
+      "hasEnvKey": false,
+      "hasGetSystemInfo": false,
+      "hasDataPage": false,
+      "usesAppVariables": false,
+      "hasSubmitGuard": false,
+      "hasShowLoading": false
+    },
+    {
+      "page": "pages/person/person",
+      "title": "选择人员",
+      "pullDown": false,
+      "reachBottomDistance": null,
+      "usingComponents": [],
+      "lines": {
+        "wxml": 67,
+        "less": 125,
+        "ts": 213
+      },
+      "bytes": {
+        "wxml": 2911,
+        "less": 1739,
+        "ts": 6173
+      },
+      "wxmlTags": {
+        "view": 35,
+        "input": 1,
+        "block": 4,
+        "text": 5
+      },
+      "buttons": 0,
+      "clickables": 9,
+      "loadingAttrs": 0,
+      "disabledAttrs": 0,
+      "hoverClass": 0,
+      "pickers": 0,
+      "pickerMode": [],
+      "wxApis": [
+        "showLoading",
+        "hideLoading",
+        "showToast",
+        "navigateTo"
+      ],
+      "apis": [
+        "/api/mobile/org/subordinates",
+        "/api/mobile/roster"
+      ],
+      "navs": [
+        "/pages/confirm/confirm"
+      ],
+      "hexColors": [
+        "#f5f7fa",
+        "#0f172a",
+        "#64748b",
+        "#fff",
+        "#e2e8f0",
+        "#1d4ed8",
+        "#94a3b8",
+        "#dbeafe",
+        "#e0f2fe",
+        "#0369a1"
+      ],
+      "hasFixed": false,
+      "hasSafeArea": false,
+      "hasEnvKey": false,
+      "hasGetSystemInfo": false,
+      "hasDataPage": false,
+      "usesAppVariables": false,
+      "hasSubmitGuard": false,
+      "hasShowLoading": true
+    },
+    {
+      "page": "pages/confirm/confirm",
+      "title": "确认人员",
+      "pullDown": false,
+      "reachBottomDistance": null,
+      "usingComponents": [],
+      "lines": {
+        "wxml": 29,
+        "less": 111,
+        "ts": 114
+      },
+      "bytes": {
+        "wxml": 1060,
+        "less": 1599,
+        "ts": 3306
+      },
+      "wxmlTags": {
+        "view": 16,
+        "text": 1,
+        "image": 1,
+        "button": 2
+      },
+      "buttons": 2,
+      "clickables": 3,
+      "loadingAttrs": 2,
+      "disabledAttrs": 0,
+      "hoverClass": 0,
+      "pickers": 0,
+      "pickerMode": [],
+      "wxApis": [
+        "showToast",
+        "navigateBack",
+        "makePhoneCall",
+        "showLoading",
+        "hideLoading",
+        "redirectTo"
+      ],
+      "apis": [
+        "/api/mobile/patrol/submit"
+      ],
+      "navs": [
+        "/pages/done/done",
+        "/pages/rectify/rectify"
+      ],
+      "hexColors": [
+        "#f5f7fa",
+        "#fff",
+        "#64748b",
+        "#b91c1c",
+        "#dbeafe",
+        "#1d4ed8",
+        "#0f172a",
+        "#eff6ff",
+        "#f1f5f9",
+        "#cbd5e1",
+        "#334155",
+        "#94a3b8"
+      ],
+      "hasFixed": false,
+      "hasSafeArea": false,
+      "hasEnvKey": false,
+      "hasGetSystemInfo": false,
+      "hasDataPage": false,
+      "usesAppVariables": false,
+      "hasSubmitGuard": true,
+      "hasShowLoading": true
+    },
+    {
+      "page": "pages/rectify/rectify",
+      "title": "整改",
+      "pullDown": false,
+      "reachBottomDistance": null,
+      "usingComponents": [
+        "photo-grid"
+      ],
+      "lines": {
+        "wxml": 38,
+        "less": 106,
+        "ts": 148
+      },
+      "bytes": {
+        "wxml": 1388,
+        "less": 1483,
+        "ts": 4054
+      },
+      "wxmlTags": {
+        "view": 17,
+        "photo-grid": 1,
+        "textarea": 1,
+        "text": 4,
+        "button": 1
+      },
+      "buttons": 1,
+      "clickables": 3,
+      "loadingAttrs": 1,
+      "disabledAttrs": 0,
+      "hoverClass": 0,
+      "pickers": 0,
+      "pickerMode": [],
+      "wxApis": [
+        "showToast",
+        "showLoading",
+        "hideLoading",
+        "redirectTo"
+      ],
+      "apis": [
+        "/api/mobile/assign/complete",
+        "/api/mobile/patrol/attach",
+        "/api/mobile/org/subordinates",
+        "/api/mobile/assign"
+      ],
+      "navs": [
+        "/pages/done/done"
+      ],
+      "hexColors": [
+        "#f5f7fa",
+        "#fff",
+        "#0f172a",
+        "#b91c1c",
+        "#94a3b8",
+        "#f8fafc",
+        "#e2e8f0",
+        "#1d4ed8",
+        "#f1f5f9"
+      ],
+      "hasFixed": false,
+      "hasSafeArea": false,
+      "hasEnvKey": false,
+      "hasGetSystemInfo": false,
+      "hasDataPage": false,
+      "usesAppVariables": false,
+      "hasSubmitGuard": true,
+      "hasShowLoading": true
+    },
+    {
+      "page": "pages/done/done",
+      "title": "完成",
+      "pullDown": false,
+      "reachBottomDistance": null,
+      "usingComponents": [],
+      "lines": {
+        "wxml": 10,
+        "less": 70,
+        "ts": 25
+      },
+      "bytes": {
+        "wxml": 351,
+        "less": 1064,
+        "ts": 502
+      },
+      "wxmlTags": {
+        "view": 5,
+        "button": 2
+      },
+      "buttons": 2,
+      "clickables": 2,
+      "loadingAttrs": 0,
+      "disabledAttrs": 0,
+      "hoverClass": 0,
+      "pickers": 0,
+      "pickerMode": [],
+      "wxApis": [
+        "switchTab",
+        "setStorageSync"
+      ],
+      "apis": [],
+      "navs": [
+        "/pages/home/home",
+        "/pages/records/records"
+      ],
+      "hexColors": [
+        "#f5f7fa",
+        "#dcfce7",
+        "#15803d",
+        "#0f172a",
+        "#94a3b8",
+        "#fff7ed",
+        "#c2410c",
+        "#1d4ed8",
+        "#fff",
+        "#cbd5e1",
+        "#334155"
+      ],
+      "hasFixed": false,
+      "hasSafeArea": false,
+      "hasEnvKey": false,
+      "hasGetSystemInfo": false,
+      "hasDataPage": false,
+      "usesAppVariables": false,
+      "hasSubmitGuard": false,
+      "hasShowLoading": false
+    },
+    {
+      "page": "pages/noperm/noperm",
+      "title": "无权限",
+      "pullDown": false,
+      "reachBottomDistance": null,
+      "usingComponents": [],
+      "lines": {
+        "wxml": 8,
+        "less": 60,
+        "ts": 23
+      },
+      "bytes": {
+        "wxml": 261,
+        "less": 920,
+        "ts": 443
+      },
+      "wxmlTags": {
+        "view": 4,
+        "button": 2
+      },
+      "buttons": 2,
+      "clickables": 2,
+      "loadingAttrs": 0,
+      "disabledAttrs": 0,
+      "hoverClass": 0,
+      "pickers": 0,
+      "pickerMode": [],
+      "wxApis": [
+        "switchTab",
+        "reLaunch"
+      ],
+      "apis": [],
+      "navs": [
+        "/pages/home/home",
+        "/pages/login/login"
+      ],
+      "hexColors": [
+        "#f5f7fa",
+        "#fef3c7",
+        "#b45309",
+        "#0f172a",
+        "#64748b",
+        "#1d4ed8",
+        "#fff",
+        "#cbd5e1",
+        "#334155"
+      ],
+      "hasFixed": false,
+      "hasSafeArea": false,
+      "hasEnvKey": false,
+      "hasGetSystemInfo": false,
+      "hasDataPage": false,
+      "usesAppVariables": false,
+      "hasSubmitGuard": false,
+      "hasShowLoading": false
+    },
+    {
+      "page": "pages/hazard/list/list",
+      "title": "隐患排查",
+      "pullDown": true,
+      "reachBottomDistance": null,
+      "usingComponents": [],
+      "lines": {
+        "wxml": 41,
+        "less": 93,
+        "ts": 125
+      },
+      "bytes": {
+        "wxml": 1696,
+        "less": 1224,
+        "ts": 3245
+      },
+      "wxmlTags": {
+        "view": 20,
+        "button": 3,
+        "text": 3
+      },
+      "buttons": 3,
+      "clickables": 6,
+      "loadingAttrs": 0,
+      "disabledAttrs": 0,
+      "hoverClass": 0,
+      "pickers": 0,
+      "pickerMode": [],
+      "wxApis": [
+        "stopPullDownRefresh",
+        "navigateTo"
+      ],
+      "apis": [
+        "/api/mobile/hazard/list"
+      ],
+      "navs": [
+        "/pages/hazard/detail/detail",
+        "/pages/hazard/form/form",
+        "/pages/hazard/review/review",
+        "/pages/hazard/todos/todos"
+      ],
+      "hexColors": [
+        "#ffffff"
+      ],
+      "hasFixed": false,
+      "hasSafeArea": false,
+      "hasEnvKey": false,
+      "hasGetSystemInfo": false,
+      "hasDataPage": true,
+      "usesAppVariables": true,
+      "hasSubmitGuard": false,
+      "hasShowLoading": false
+    },
+    {
+      "page": "pages/hazard/form/form",
+      "title": "登记隐患",
+      "pullDown": false,
+      "reachBottomDistance": null,
+      "usingComponents": [
+        "photo-grid"
+      ],
+      "lines": {
+        "wxml": 160,
+        "less": 101,
+        "ts": 207
+      },
+      "bytes": {
+        "wxml": 5376,
+        "less": 1356,
+        "ts": 6442
+      },
+      "wxmlTags": {
+        "view": 40,
+        "block": 3,
+        "text": 6,
+        "photo-grid": 1,
+        "button": 8,
+        "image": 1,
+        "textarea": 3,
+        "input": 1
+      },
+      "buttons": 8,
+      "clickables": 15,
+      "loadingAttrs": 3,
+      "disabledAttrs": 3,
+      "hoverClass": 0,
+      "pickers": 0,
+      "pickerMode": [],
+      "wxApis": [
+        "getFileSystemManager",
+        "showToast",
+        "previewImage",
+        "showLoading",
+        "hideLoading",
+        "redirectTo"
+      ],
+      "apis": [
+        "/api/mobile/hazard/ai-fill",
+        "/api/mobile/hazard/submit"
+      ],
+      "navs": [
+        "/pages/done/done"
+      ],
+      "hexColors": [
+        "#f1f5f9",
+        "#f7f9fc"
+      ],
+      "hasFixed": false,
+      "hasSafeArea": false,
+      "hasEnvKey": false,
+      "hasGetSystemInfo": false,
+      "hasDataPage": true,
+      "usesAppVariables": true,
+      "hasSubmitGuard": true,
+      "hasShowLoading": true
+    },
+    {
+      "page": "pages/hazard/detail/detail",
+      "title": "隐患详情",
+      "pullDown": false,
+      "reachBottomDistance": null,
+      "usingComponents": [],
+      "lines": {
+        "wxml": 102,
+        "less": 118,
+        "ts": 169
+      },
+      "bytes": {
+        "wxml": 6189,
+        "less": 1594,
+        "ts": 4664
+      },
+      "wxmlTags": {
+        "view": 51,
+        "block": 4,
+        "text": 44,
+        "image": 2,
+        "button": 5,
+        "textarea": 1
+      },
+      "buttons": 5,
+      "clickables": 7,
+      "loadingAttrs": 2,
+      "disabledAttrs": 3,
+      "hoverClass": 0,
+      "pickers": 0,
+      "pickerMode": [],
+      "wxApis": [
+        "previewImage",
+        "navigateTo",
+        "showLoading",
+        "hideLoading",
+        "showToast"
+      ],
+      "apis": [
+        "/api/mobile/hazard/detail",
+        "/api/mobile/hazard/review"
+      ],
+      "navs": [
+        "/pages/hazard/assign/assign",
+        "/pages/hazard/rectify/rectify"
+      ],
+      "hexColors": [
+        "#ffffff",
+        "#eef2f7",
+        "#f1f5f9"
+      ],
+      "hasFixed": false,
+      "hasSafeArea": false,
+      "hasEnvKey": false,
+      "hasGetSystemInfo": false,
+      "hasDataPage": true,
+      "usesAppVariables": true,
+      "hasSubmitGuard": true,
+      "hasShowLoading": true
+    },
+    {
+      "page": "pages/hazard/assign/assign",
+      "title": "指派整改",
+      "pullDown": false,
+      "reachBottomDistance": null,
+      "usingComponents": [],
+      "lines": {
+        "wxml": 52,
+        "less": 69,
+        "ts": 150
+      },
+      "bytes": {
+        "wxml": 2076,
+        "less": 924,
+        "ts": 4121
+      },
+      "wxmlTags": {
+        "view": 24,
+        "block": 1,
+        "text": 2,
+        "input": 1,
+        "picker": 1,
+        "textarea": 1,
+        "button": 1
+      },
+      "buttons": 1,
+      "clickables": 2,
+      "loadingAttrs": 1,
+      "disabledAttrs": 1,
+      "hoverClass": 0,
+      "pickers": 1,
+      "pickerMode": [
+        "date"
+      ],
+      "wxApis": [
+        "showToast",
+        "showLoading",
+        "hideLoading",
+        "navigateBack",
+        "redirectTo"
+      ],
+      "apis": [
+        "/api/mobile/hazard/detail",
+        "/api/mobile/hazard/assignable",
+        "/api/mobile/hazard/assign"
+      ],
+      "navs": [
+        "/pages/hazard/detail/detail"
+      ],
+      "hexColors": [
+        "#f7f9fc"
+      ],
+      "hasFixed": false,
+      "hasSafeArea": false,
+      "hasEnvKey": false,
+      "hasGetSystemInfo": false,
+      "hasDataPage": true,
+      "usesAppVariables": true,
+      "hasSubmitGuard": true,
+      "hasShowLoading": true
+    },
+    {
+      "page": "pages/hazard/todos/todos",
+      "title": "派给我的隐患",
+      "pullDown": true,
+      "reachBottomDistance": null,
+      "usingComponents": [],
+      "lines": {
+        "wxml": 38,
+        "less": 71,
+        "ts": 122
+      },
+      "bytes": {
+        "wxml": 1371,
+        "less": 982,
+        "ts": 3171
+      },
+      "wxmlTags": {
+        "view": 16,
+        "text": 3
+      },
+      "buttons": 0,
+      "clickables": 3,
+      "loadingAttrs": 0,
+      "disabledAttrs": 0,
+      "hoverClass": 0,
+      "pickers": 0,
+      "pickerMode": [],
+      "wxApis": [
+        "stopPullDownRefresh",
+        "navigateTo"
+      ],
+      "apis": [
+        "/api/mobile/hazard/todos"
+      ],
+      "navs": [
+        "/pages/hazard/rectify/rectify",
+        "/pages/hazard/detail/detail"
+      ],
+      "hexColors": [
+        "#ffffff"
+      ],
+      "hasFixed": false,
+      "hasSafeArea": false,
+      "hasEnvKey": false,
+      "hasGetSystemInfo": false,
+      "hasDataPage": true,
+      "usesAppVariables": true,
+      "hasSubmitGuard": false,
+      "hasShowLoading": false
+    },
+    {
+      "page": "pages/hazard/rectify/rectify",
+      "title": "提交整改",
+      "pullDown": false,
+      "reachBottomDistance": null,
+      "usingComponents": [
+        "photo-grid"
+      ],
+      "lines": {
+        "wxml": 39,
+        "less": 27,
+        "ts": 91
+      },
+      "bytes": {
+        "wxml": 1432,
+        "less": 367,
+        "ts": 2325
+      },
+      "wxmlTags": {
+        "view": 17,
+        "block": 1,
+        "text": 2,
+        "photo-grid": 1,
+        "textarea": 1,
+        "button": 1
+      },
+      "buttons": 1,
+      "clickables": 1,
+      "loadingAttrs": 1,
+      "disabledAttrs": 1,
+      "hoverClass": 0,
+      "pickers": 0,
+      "pickerMode": [],
+      "wxApis": [
+        "showToast",
+        "showLoading",
+        "hideLoading",
+        "redirectTo"
+      ],
+      "apis": [
+        "/api/mobile/hazard/detail",
+        "/api/mobile/hazard/rectify"
+      ],
+      "navs": [
+        "/pages/done/done"
+      ],
+      "hexColors": [],
+      "hasFixed": false,
+      "hasSafeArea": false,
+      "hasEnvKey": false,
+      "hasGetSystemInfo": false,
+      "hasDataPage": true,
+      "usesAppVariables": true,
+      "hasSubmitGuard": true,
+      "hasShowLoading": true
+    },
+    {
+      "page": "pages/hazard/review/review",
+      "title": "隐患验收",
+      "pullDown": true,
+      "reachBottomDistance": null,
+      "usingComponents": [],
+      "lines": {
+        "wxml": 33,
+        "less": 77,
+        "ts": 111
+      },
+      "bytes": {
+        "wxml": 1457,
+        "less": 1053,
+        "ts": 2983
+      },
+      "wxmlTags": {
+        "view": 18,
+        "text": 3
+      },
+      "buttons": 0,
+      "clickables": 3,
+      "loadingAttrs": 0,
+      "disabledAttrs": 0,
+      "hoverClass": 0,
+      "pickers": 0,
+      "pickerMode": [],
+      "wxApis": [
+        "stopPullDownRefresh",
+        "navigateTo"
+      ],
+      "apis": [
+        "/api/mobile/hazard/list"
+      ],
+      "navs": [
+        "/pages/hazard/detail/detail"
+      ],
+      "hexColors": [
+        "#ffffff"
+      ],
+      "hasFixed": false,
+      "hasSafeArea": false,
+      "hasEnvKey": false,
+      "hasGetSystemInfo": false,
+      "hasDataPage": true,
+      "usesAppVariables": true,
+      "hasSubmitGuard": false,
+      "hasShowLoading": false
+    },
+    {
+      "page": "pages/training/home/home",
+      "title": "安全培训",
+      "pullDown": false,
+      "reachBottomDistance": null,
+      "usingComponents": [],
+      "lines": {
+        "wxml": 177,
+        "less": 210,
+        "ts": 240
+      },
+      "bytes": {
+        "wxml": 6658,
+        "less": 2708,
+        "ts": 6834
+      },
+      "wxmlTags": {
+        "view": 72,
+        "block": 3,
+        "picker": 1,
+        "text": 34,
+        "button": 1
+      },
+      "buttons": 1,
+      "clickables": 20,
+      "loadingAttrs": 0,
+      "disabledAttrs": 0,
+      "hoverClass": 0,
+      "pickers": 1,
+      "pickerMode": [
+        "selector"
+      ],
+      "wxApis": [
+        "showToast",
+        "navigateTo"
+      ],
+      "apis": [
+        "/api/mobile/training/summary",
+        "/api/mobile/training/todos"
+      ],
+      "navs": [
+        "/pages/training/form/form",
+        "/pages/training/onboard/onboard",
+        "/pages/training/todos/todos",
+        "/pages/training/towns/towns",
+        "/pages/training/admins/admins",
+        "/pages/training/list/list",
+        "/pages/training/inspect/inspect"
+      ],
+      "hexColors": [
+        "#fff",
+        "#c5cbd6",
+        "#f2f4f8",
+        "#92400e"
+      ],
+      "hasFixed": false,
+      "hasSafeArea": false,
+      "hasEnvKey": false,
+      "hasGetSystemInfo": false,
+      "hasDataPage": true,
+      "usesAppVariables": true,
+      "hasSubmitGuard": false,
+      "hasShowLoading": false
+    },
+    {
+      "page": "pages/training/form/form",
+      "title": "日常培训上报",
+      "pullDown": false,
+      "reachBottomDistance": null,
+      "usingComponents": [
+        "photo-grid"
+      ],
+      "lines": {
+        "wxml": 115,
+        "less": 110,
+        "ts": 406
+      },
+      "bytes": {
+        "wxml": 6075,
+        "less": 1442,
+        "ts": 11788
+      },
+      "wxmlTags": {
+        "view": 41,
+        "block": 8,
+        "picker": 3,
+        "text": 13,
+        "button": 3,
+        "textarea": 3,
+        "photo-grid": 4,
+        "input": 3
+      },
+      "buttons": 3,
+      "clickables": 9,
+      "loadingAttrs": 0,
+      "disabledAttrs": 3,
+      "hoverClass": 0,
+      "pickers": 3,
+      "pickerMode": [
+        "selector",
+        "date"
+      ],
+      "wxApis": [
+        "showToast",
+        "navigateTo",
+        "showLoading",
+        "hideLoading"
+      ],
+      "apis": [
+        "/api/mobile/training/detail",
+        "/api/mobile/training/submit"
+      ],
+      "navs": [
+        "/pages/training/inspect/inspect",
+        "/pages/done/done"
+      ],
+      "hexColors": [
+        "#edf1f8",
+        "#fff",
+        "#f7f9fc"
+      ],
+      "hasFixed": false,
+      "hasSafeArea": false,
+      "hasEnvKey": false,
+      "hasGetSystemInfo": false,
+      "hasDataPage": true,
+      "usesAppVariables": true,
+      "hasSubmitGuard": true,
+      "hasShowLoading": true
+    },
+    {
+      "page": "pages/training/onboard/onboard",
+      "title": "新员工入职培训",
+      "pullDown": false,
+      "reachBottomDistance": null,
+      "usingComponents": [
+        "photo-grid"
+      ],
+      "lines": {
+        "wxml": 89,
+        "less": 111,
+        "ts": 238
+      },
+      "bytes": {
+        "wxml": 3362,
+        "less": 1386,
+        "ts": 6462
+      },
+      "wxmlTags": {
+        "view": 29,
+        "button": 2,
+        "block": 3,
+        "picker": 1,
+        "text": 18,
+        "photo-grid": 1
+      },
+      "buttons": 2,
+      "clickables": 4,
+      "loadingAttrs": 0,
+      "disabledAttrs": 2,
+      "hoverClass": 0,
+      "pickers": 1,
+      "pickerMode": [
+        "selector"
+      ],
+      "wxApis": [
+        "showToast",
+        "navigateBack",
+        "showLoading",
+        "hideLoading",
+        "navigateTo"
+      ],
+      "apis": [
+        "/api/mobile/training/onboard/candidates",
+        "/api/mobile/training/detail",
+        "/api/mobile/training/onboard/submit"
+      ],
+      "navs": [
+        "/pages/done/done"
+      ],
+      "hexColors": [
+        "#fff",
+        "#c5cbd6"
+      ],
+      "hasFixed": false,
+      "hasSafeArea": false,
+      "hasEnvKey": false,
+      "hasGetSystemInfo": false,
+      "hasDataPage": true,
+      "usesAppVariables": true,
+      "hasSubmitGuard": true,
+      "hasShowLoading": true
+    },
+    {
+      "page": "pages/training/towns/towns",
+      "title": "待审核乡镇",
+      "pullDown": false,
+      "reachBottomDistance": null,
+      "usingComponents": [],
+      "lines": {
+        "wxml": 63,
+        "less": 126,
+        "ts": 126
+      },
+      "bytes": {
+        "wxml": 2355,
+        "less": 1624,
+        "ts": 3412
+      },
+      "wxmlTags": {
+        "view": 23,
+        "block": 2,
+        "picker": 1,
+        "text": 11,
+        "button": 1
+      },
+      "buttons": 1,
+      "clickables": 3,
+      "loadingAttrs": 0,
+      "disabledAttrs": 0,
+      "hoverClass": 0,
+      "pickers": 1,
+      "pickerMode": [
+        "selector"
+      ],
+      "wxApis": [
+        "navigateTo"
+      ],
+      "apis": [
+        "/api/mobile/training/summary"
+      ],
+      "navs": [
+        "/pages/training/list/list"
+      ],
+      "hexColors": [
+        "#fff",
+        "#c5cbd6"
+      ],
+      "hasFixed": false,
+      "hasSafeArea": false,
+      "hasEnvKey": false,
+      "hasGetSystemInfo": false,
+      "hasDataPage": true,
+      "usesAppVariables": true,
+      "hasSubmitGuard": false,
+      "hasShowLoading": false
+    },
+    {
+      "page": "pages/training/admins/admins",
+      "title": "待审核管理员",
+      "pullDown": false,
+      "reachBottomDistance": null,
+      "usingComponents": [],
+      "lines": {
+        "wxml": 55,
+        "less": 101,
+        "ts": 142
+      },
+      "bytes": {
+        "wxml": 2100,
+        "less": 1244,
+        "ts": 4032
+      },
+      "wxmlTags": {
+        "view": 23,
+        "block": 2,
+        "picker": 1,
+        "text": 7,
+        "button": 1
+      },
+      "buttons": 1,
+      "clickables": 2,
+      "loadingAttrs": 0,
+      "disabledAttrs": 0,
+      "hoverClass": 0,
+      "pickers": 1,
+      "pickerMode": [
+        "selector"
+      ],
+      "wxApis": [
+        "navigateTo"
+      ],
+      "apis": [
+        "/api/mobile/training/list"
+      ],
+      "navs": [
+        "/pages/training/detail/detail"
+      ],
+      "hexColors": [
+        "#f2f4f8",
+        "#c5cbd6"
+      ],
+      "hasFixed": false,
+      "hasSafeArea": false,
+      "hasEnvKey": false,
+      "hasGetSystemInfo": false,
+      "hasDataPage": true,
+      "usesAppVariables": true,
+      "hasSubmitGuard": false,
+      "hasShowLoading": false
+    },
+    {
+      "page": "pages/training/list/list",
+      "title": "培训记录",
+      "pullDown": false,
+      "reachBottomDistance": null,
+      "usingComponents": [],
+      "lines": {
+        "wxml": 63,
+        "less": 171,
+        "ts": 211
+      },
+      "bytes": {
+        "wxml": 2678,
+        "less": 2208,
+        "ts": 6077
+      },
+      "wxmlTags": {
+        "view": 27,
+        "picker": 1,
+        "text": 5,
+        "input": 1,
+        "scroll-view": 2,
+        "button": 1,
+        "block": 1
+      },
+      "buttons": 1,
+      "clickables": 6,
+      "loadingAttrs": 0,
+      "disabledAttrs": 0,
+      "hoverClass": 0,
+      "pickers": 1,
+      "pickerMode": [
+        "selector"
+      ],
+      "wxApis": [
+        "setNavigationBarTitle",
+        "navigateTo"
+      ],
+      "apis": [
+        "/api/mobile/training/list"
+      ],
+      "navs": [
+        "/pages/training/detail/detail"
+      ],
+      "hexColors": [
+        "#f7f9fc",
+        "#fff",
+        "#f2f4f8",
+        "#c5cbd6"
+      ],
+      "hasFixed": false,
+      "hasSafeArea": false,
+      "hasEnvKey": false,
+      "hasGetSystemInfo": false,
+      "hasDataPage": true,
+      "usesAppVariables": true,
+      "hasSubmitGuard": false,
+      "hasShowLoading": false
+    },
+    {
+      "page": "pages/training/detail/detail",
+      "title": "培训详情",
+      "pullDown": false,
+      "reachBottomDistance": null,
+      "usingComponents": [],
+      "lines": {
+        "wxml": 135,
+        "less": 126,
+        "ts": 255
+      },
+      "bytes": {
+        "wxml": 5855,
+        "less": 1509,
+        "ts": 7356
+      },
+      "wxmlTags": {
+        "view": 42,
+        "button": 7,
+        "block": 3,
+        "text": 40,
+        "image": 1,
+        "textarea": 1
+      },
+      "buttons": 7,
+      "clickables": 8,
+      "loadingAttrs": 0,
+      "disabledAttrs": 3,
+      "hoverClass": 0,
+      "pickers": 0,
+      "pickerMode": [],
+      "wxApis": [
+        "showToast",
+        "previewImage",
+        "showModal",
+        "showLoading",
+        "hideLoading",
+        "navigateTo"
+      ],
+      "apis": [
+        "/api/mobile/training/detail",
+        "/api/mobile/training/review"
+      ],
+      "navs": [
+        "/pages/training/onboard/onboard",
+        "/pages/training/inspect/inspect",
+        "/pages/training/form/form"
+      ],
+      "hexColors": [
+        "#f2f4f8"
+      ],
+      "hasFixed": false,
+      "hasSafeArea": false,
+      "hasEnvKey": false,
+      "hasGetSystemInfo": false,
+      "hasDataPage": true,
+      "usesAppVariables": true,
+      "hasSubmitGuard": true,
+      "hasShowLoading": true
+    },
+    {
+      "page": "pages/training/todos/todos",
+      "title": "退回待办",
+      "pullDown": false,
+      "reachBottomDistance": null,
+      "usingComponents": [],
+      "lines": {
+        "wxml": 49,
+        "less": 68,
+        "ts": 113
+      },
+      "bytes": {
+        "wxml": 2421,
+        "less": 893,
+        "ts": 3399
+      },
+      "wxmlTags": {
+        "view": 23,
+        "button": 3,
+        "block": 3,
+        "text": 4
+      },
+      "buttons": 3,
+      "clickables": 5,
+      "loadingAttrs": 0,
+      "disabledAttrs": 0,
+      "hoverClass": 0,
+      "pickers": 0,
+      "pickerMode": [],
+      "wxApis": [
+        "showToast",
+        "navigateTo"
+      ],
+      "apis": [
+        "/api/mobile/training/todos"
+      ],
+      "navs": [
+        "/pages/training/detail/detail",
+        "/pages/training/onboard/onboard",
+        "/pages/training/inspect/inspect",
+        "/pages/training/form/form"
+      ],
+      "hexColors": [],
+      "hasFixed": false,
+      "hasSafeArea": false,
+      "hasEnvKey": false,
+      "hasGetSystemInfo": false,
+      "hasDataPage": true,
+      "usesAppVariables": true,
+      "hasSubmitGuard": false,
+      "hasShowLoading": false
+    },
+    {
+      "page": "pages/training/inspect/inspect",
+      "title": "三检表上报",
+      "pullDown": false,
+      "reachBottomDistance": null,
+      "usingComponents": [
+        "photo-grid"
+      ],
+      "lines": {
+        "wxml": 86,
+        "less": 148,
+        "ts": 237
+      },
+      "bytes": {
+        "wxml": 3661,
+        "less": 1862,
+        "ts": 6977
+      },
+      "wxmlTags": {
+        "view": 32,
+        "button": 2,
+        "block": 4,
+        "picker": 1,
+        "text": 11,
+        "photo-grid": 2,
+        "textarea": 1
+      },
+      "buttons": 2,
+      "clickables": 4,
+      "loadingAttrs": 0,
+      "disabledAttrs": 1,
+      "hoverClass": 0,
+      "pickers": 1,
+      "pickerMode": [
+        "selector"
+      ],
+      "wxApis": [
+        "showToast",
+        "showModal"
+      ],
+      "apis": [
+        "/api/mobile/training/inspect/candidates",
+        "/api/mobile/training/submit"
+      ],
+      "navs": [],
+      "hexColors": [
+        "#f5f7fa",
+        "#f7f9fc"
+      ],
+      "hasFixed": false,
+      "hasSafeArea": false,
+      "hasEnvKey": false,
+      "hasGetSystemInfo": false,
+      "hasDataPage": true,
+      "usesAppVariables": true,
+      "hasSubmitGuard": true,
+      "hasShowLoading": false
+    }
+  ]
+}
