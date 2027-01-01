@@ -1,0 +1,1287 @@
+diff --git a/miniprogram/app.less b/miniprogram/app.less
+index cb939da..9f133ab 100644
+--- a/miniprogram/app.less
++++ b/miniprogram/app.less
+@@ -235,3 +235,380 @@ picker {
+ .danger-text {
+   color: @danger;
+ }
++
++/* ==========================================================================
++ * v2 原生 UI 规范层（UI/UX 专项，2027-01）
++ * 只新增令牌与公共 WXSS 类，不改动上方既有令牌/公共类的取值，保证未改造页面零回归。
++ * 样板页（home / records / detail / training.form）先使用，批量阶段再逐页迁移。
++ * 规范：状态色 正常=绿 / 待处理=橙 / 处理中=蓝 / 异常逾期=红 / 禁用=灰
++ * ========================================================================== */
++@info: #1D4ED8;
++@disabled: #94A3B8;
++@disabled-bg: #E2E8F0;
++@neutral-bg: #F1F5F9;
++
++/* 字号（rpx）：页面主标题 36 / 卡片标题 30 / 正文 28 / 辅助 24 / 角标 22 */
++@fs-page-title: 36rpx;
++@fs-card-title: 30rpx;
++@fs-body: 28rpx;
++@fs-aux: 24rpx;
++@fs-cap: 22rpx;
++
++/* 间距与尺寸 */
++@page-x: 28rpx;
++@gap-card: 24rpx;
++@radius-card: 20rpx;
++@radius-ctl: 16rpx;
++@ctl-h: 88rpx;
++@btn-h: 92rpx;
++@shadow-card: 0 4rpx 16rpx rgba(15, 23, 42, 0.05);
++
++/* ---- 页面容器（tab 页使用；底部安全区由原生 tabBar 适配） ---- */
++.ui-page {
++  min-height: 100vh;
++  padding: 24rpx @page-x 48rpx;
++  box-sizing: border-box;
++  background: @bg;
++}
++
++/* 非 tab 页追加底部安全区（iPhone 底部黑条） */
++.ui-page-safe {
++  padding-bottom: calc(48rpx + env(safe-area-inset-bottom));
++}
++
++/* ---- 点击反馈（配 hover-class 使用，纯透明度变化，无动画） ---- */
++.ui-hover {
++  opacity: 0.72;
++}
++
++.ui-hover-bg {
++  background-color: #EEF2F8;
++}
++
++/* ---- 卡片 ---- */
++.ui-card {
++  background: @card-bg;
++  border-radius: @radius-card;
++  box-shadow: @shadow-card;
++  padding: 28rpx;
++  margin-bottom: @gap-card;
++}
++
++.ui-card-head {
++  display: flex;
++  align-items: center;
++  margin-bottom: 16rpx;
++  font-size: @fs-card-title;
++  font-weight: 600;
++  color: @text;
++  line-height: 1.4;
++}
++
++.ui-card-extra {
++  margin-left: auto;
++  font-size: @fs-aux;
++  font-weight: 400;
++  color: @muted;
++}
++
++/* ---- 按钮（基于原生 button，覆盖其默认样式） ---- */
++.ui-btn {
++  display: flex;
++  align-items: center;
++  justify-content: center;
++  width: 100%;
++  height: @btn-h;
++  line-height: 1;
++  margin: 0;
++  padding: 0 32rpx;
++  box-sizing: border-box;
++  border: none;
++  border-radius: @radius-ctl;
++  font-size: 32rpx;
++  font-weight: 600;
++  text-align: center;
++}
++
++button.ui-btn::after {
++  border: none;
++}
++
++.ui-btn + .ui-btn {
++  margin-top: 16rpx;
++}
++
++.ui-btn-primary {
++  background: @primary;
++  color: #FFFFFF;
++}
++
++.ui-btn-ghost {
++  background: @card-bg;
++  color: @primary;
++  border: 2rpx solid @primary;
++}
++
++.ui-btn-danger {
++  background: @danger;
++  color: #FFFFFF;
++}
++
++.ui-btn[disabled],
++.ui-btn.is-disabled {
++  background: @disabled-bg;
++  color: @disabled;
++  border-color: @disabled-bg;
++}
++
++/* ---- 状态标签（胶囊） ---- */
++.ui-tag {
++  display: inline-flex;
++  align-items: center;
++  height: 40rpx;
++  padding: 0 16rpx;
++  border-radius: 100rpx;
++  font-size: @fs-cap;
++  line-height: 1;
++  white-space: nowrap;
++  flex-shrink: 0;
++}
++
++.ui-tag-ok {
++  background: @success-soft;
++  color: @success;
++}
++
++.ui-tag-warn {
++  background: @warn-soft;
++  color: @warn;
++}
++
++.ui-tag-info {
++  background: @primary-soft;
++  color: @primary;
++}
++
++.ui-tag-danger {
++  background: @danger-soft;
++  color: @danger;
++}
++
++.ui-tag-muted {
++  background: @neutral-bg;
++  color: @muted;
++}
++
++/* 既有数据取值别名（records 的 tagType: normal / done），避免改 TS 语义 */
++.ui-tag-normal {
++  background: @primary-soft;
++  color: @primary;
++}
++
++.ui-tag-done {
++  background: @success-soft;
++  color: @success;
++}
++
++.ui-text-ok {
++  color: @success;
++}
++
++.ui-text-warn {
++  color: @warn;
++}
++
++.ui-text-danger {
++  color: @danger;
++}
++
++.ui-text-info {
++  color: @primary;
++}
++
++.ui-text-muted {
++  color: @muted;
++}
++
++/* ---- 统一三态：加载中 / 空数据 / 加载失败 ---- */
++.ui-loading {
++  display: flex;
++  align-items: center;
++  justify-content: center;
++  padding: 96rpx 32rpx;
++  font-size: @fs-aux;
++  color: @muted;
++}
++
++.ui-state {
++  display: flex;
++  flex-direction: column;
++  align-items: center;
++  padding: 96rpx 40rpx;
++  text-align: center;
++}
++
++.ui-state-icon {
++  display: flex;
++  align-items: center;
++  justify-content: center;
++  width: 96rpx;
++  height: 96rpx;
++  margin-bottom: 24rpx;
++  border-radius: 50%;
++  background: @primary-soft;
++}
++
++.ui-state-title {
++  font-size: @fs-card-title;
++  font-weight: 600;
++  color: @text;
++  line-height: 1.5;
++}
++
++.ui-state-desc {
++  margin-top: 10rpx;
++  font-size: @fs-aux;
++  color: @muted;
++  line-height: 1.6;
++}
++
++.ui-state-btn {
++  width: 280rpx;
++  height: 80rpx;
++  margin-top: 32rpx;
++  font-size: @fs-body;
++}
++
++/* 骨架占位（纯静态色块，无动画） */
++.ui-skeleton {
++  background: #E9EEF5;
++  border-radius: @radius-card;
++}
++
++/* ---- 表单字段 ---- */
++.ui-field {
++  margin-bottom: 28rpx;
++}
++
++.ui-field:last-child {
++  margin-bottom: 0;
++}
++
++.ui-label {
++  display: flex;
++  align-items: center;
++  margin-bottom: 14rpx;
++  font-size: 26rpx;
++  color: @text-sub;
++  line-height: 1.4;
++}
++
++.ui-req {
++  margin-left: 6rpx;
++  color: @danger;
++}
++
++.ui-opt {
++  margin-left: 8rpx;
++  font-size: @fs-aux;
++  font-weight: 400;
++  color: @muted;
++}
++
++.ui-input {
++  width: 100%;
++  height: @ctl-h;
++  padding: 0 24rpx;
++  box-sizing: border-box;
++  background: #F7F9FC;
++  border: 2rpx solid @border;
++  border-radius: @radius-ctl;
++  font-size: 30rpx;
++  color: @text;
++}
++
++.ui-textarea {
++  width: 100%;
++  min-height: 168rpx;
++  padding: 20rpx 24rpx;
++  box-sizing: border-box;
++  background: #F7F9FC;
++  border: 2rpx solid @border;
++  border-radius: @radius-ctl;
++  font-size: @fs-body;
++  line-height: 1.6;
++  color: @text;
++}
++
++.ui-err-border {
++  border-color: @danger;
++  background: @danger-soft;
++}
++
++.ui-err-text {
++  margin-top: 10rpx;
++  font-size: @fs-aux;
++  color: @danger;
++  line-height: 1.5;
++}
++
++.ui-counter {
++  margin-top: 8rpx;
++  text-align: right;
++  font-size: @fs-cap;
++  color: @muted;
++}
++
++.ui-pick {
++  display: flex;
++  align-items: center;
++  justify-content: space-between;
++  min-height: @ctl-h;
++  padding: 0 24rpx;
++  box-sizing: border-box;
++  background: #F7F9FC;
++  border: 2rpx solid @border;
++  border-radius: @radius-ctl;
++  font-size: @fs-body;
++  color: @text;
++}
++
++.ui-pick-value {
++  flex: 1;
++  min-width: 0;
++}
++
++.ui-pick-arrow {
++  margin-left: 12rpx;
++  font-size: 32rpx;
++  color: @muted;
++}
++
++/* ---- 底部吸底操作区（sticky，不改按钮归属与事件） ---- */
++.ui-action-bar {
++  position: sticky;
++  bottom: 0;
++  z-index: 10;
++  margin: 0 -8rpx;
++  padding: 16rpx 8rpx calc(16rpx + env(safe-area-inset-bottom));
++  background: @bg;
++  border-top: 2rpx solid @border;
++}
++
++/* ---- 提示条 ---- */
++.ui-notice {
++  padding: 20rpx 24rpx;
++  border-radius: @radius-ctl;
++  font-size: @fs-aux;
++  line-height: 1.6;
++}
++
++.ui-notice-warn {
++  background: @warn-soft;
++  color: #92400E;
++}
++
++.ui-notice-info {
++  background: @primary-soft;
++  color: @primary;
++}
+diff --git a/miniprogram/components/photo-grid/photo-grid.less b/miniprogram/components/photo-grid/photo-grid.less
+index ea65922..f7e461d 100644
+--- a/miniprogram/components/photo-grid/photo-grid.less
++++ b/miniprogram/components/photo-grid/photo-grid.less
+@@ -10,7 +10,7 @@
+   height: 184rpx;
+   border-radius: 16rpx;
+   overflow: hidden;
+-  background: #f1f5f9;
++  background: #F1F5F9;
+ }
+ 
+ .pg-img {
+@@ -21,24 +21,54 @@
+ 
+ .pg-del {
+   position: absolute;
+-  right: 8rpx;
+-  top: 8rpx;
+-  width: 40rpx;
+-  height: 40rpx;
+-  border-radius: 50%;
++  right: 0;
++  top: 0;
++  z-index: 2;
++  width: 56rpx;
++  height: 56rpx;
++  border-radius: 0 16rpx 0 16rpx;
+   background: rgba(15, 23, 42, 0.62);
+-  color: #fff;
+-  font-size: 28rpx;
+-  line-height: 38rpx;
++  color: #FFFFFF;
++  font-size: 34rpx;
++  line-height: 54rpx;
+   text-align: center;
+ }
+ 
++/* 失败照片的删除入口：压在失败遮罩之上，点击不冒泡到重试 */
++.pg-del-pending {
++  background: rgba(15, 23, 42, 0.78);
++}
++
++.pg-mask {
++  position: absolute;
++  left: 0;
++  right: 0;
++  bottom: 0;
++  padding: 8rpx 6rpx;
++  background: rgba(15, 23, 42, 0.62);
++  color: #FFFFFF;
++  font-size: 20rpx;
++  line-height: 1.4;
++  text-align: center;
++}
++
++.pg-mask-fail {
++  top: 0;
++  display: flex;
++  align-items: center;
++  justify-content: center;
++  padding: 8rpx;
++  background: rgba(229, 72, 77, 0.86);
++  font-size: 22rpx;
++}
++
+ .pg-add {
+   width: 184rpx;
+   height: 184rpx;
++  box-sizing: border-box;
+   border-radius: 16rpx;
+-  border: 2rpx dashed #cbd5e1;
+-  background: #f8fafc;
++  border: 2rpx dashed @border;
++  background: #F7F9FC;
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+@@ -48,17 +78,23 @@
+ .pg-plus {
+   font-size: 52rpx;
+   line-height: 56rpx;
+-  color: #94a3b8;
++  color: @muted;
+ }
+ 
+ .pg-hint {
+   margin-top: 6rpx;
+   font-size: 22rpx;
+-  color: #94a3b8;
++  color: @muted;
++}
++
++.pg-progress {
++  margin-top: 12rpx;
++  font-size: 24rpx;
++  color: @primary;
+ }
+ 
+ .pg-tips {
+   margin-top: 12rpx;
+   font-size: 24rpx;
+-  color: #94a3b8;
++  color: @muted;
+ }
+diff --git a/miniprogram/pages/detail/detail.less b/miniprogram/pages/detail/detail.less
+index aedaeca..0a9c377 100644
+--- a/miniprogram/pages/detail/detail.less
++++ b/miniprogram/pages/detail/detail.less
+@@ -1,34 +1,60 @@
++.detail-page {
++  display: flex;
++  flex-direction: column;
++  min-height: 100vh;
++  box-sizing: border-box;
++  background: @bg;
++}
++
++/* 吸底主操作（仅本详情页）：
++   长页 —— 操作栏 sticky 贴在可视区底部，流内占位，滚到底不遮挡内容；
++   短页 —— 操作栏由 margin-top:auto 推到页面底部；
++   页面底部 padding 归零，安全区只由操作栏内 calc(16rpx + env(safe-area-inset-bottom)) 承担一次。 */
++.ui-page.detail-page.ui-page-has-bar {
++  padding-bottom: 0;
++}
++
++.detail-page .ui-action-bar {
++  margin-top: auto;
++}
++
++/* ---- 状态摘要 ---- */
+ .detail-head {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+-  padding: 4rpx 8rpx 24rpx;
++  padding: 4rpx 4rpx 24rpx;
+ }
+ 
+ .detail-time {
+-  font-size: 24rpx;
++  margin-left: 16rpx;
++  font-size: @fs-aux;
+   color: @muted;
++  text-align: right;
+ }
+ 
++/* ---- 描述 ---- */
+ .desc {
+-  margin-top: 12rpx;
+-  font-size: 28rpx;
++  margin-top: 4rpx;
++  font-size: @fs-body;
+   line-height: 1.7;
+   color: @text;
+   word-break: break-all;
++  white-space: pre-wrap;
+ }
+ 
++/* ---- 照片区 ---- */
+ .photos {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 20rpx;
+-  margin-top: 20rpx;
++  margin-top: 8rpx;
+ }
+ 
+ .photo {
+-  width: 196rpx;
+-  height: 196rpx;
+-  border-radius: 16rpx;
++  width: 204rpx;
++  height: 204rpx;
++  border-radius: @radius-ctl;
+   overflow: hidden;
+   background: #EEF2F8;
+ }
+@@ -38,16 +64,24 @@
+   height: 100%;
+ }
+ 
+-.photo-loading {
+-  display: flex;
+-  align-items: center;
+-  justify-content: center;
+-  width: 100%;
+-  height: 120rpx;
+-  font-size: 24rpx;
++.photo-state {
++  margin-top: 8rpx;
++  padding: 36rpx 0;
++  text-align: center;
++  font-size: @fs-aux;
+   color: @muted;
+ }
+ 
+-.btn-primary {
++.photo-retry {
++  color: @primary;
++}
++
++/* ---- 补拍上传 ---- */
++.attach-btn {
+   margin-top: 24rpx;
+ }
++
++/* ---- 状态块 ---- */
++.ui-state-icon-err {
++  background: @warn-soft;
++}
+diff --git a/miniprogram/pages/home/home.less b/miniprogram/pages/home/home.less
+index f445c57..f5b0ed5 100644
+--- a/miniprogram/pages/home/home.less
++++ b/miniprogram/pages/home/home.less
+@@ -1,83 +1,65 @@
+ .home {
+-  min-height: 100vh;
+-  padding: 24rpx 24rpx 60rpx;
+-  box-sizing: border-box;
+-  background: #f5f7fa;
++  background: @bg;
+ }
+ 
++/* ---- 身份卡 ---- */
+ .hero {
+-  padding: 30rpx;
+-  border-radius: 24rpx;
+-  background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 60%, #3b82f6 100%);
+-  color: #fff;
++  padding: 32rpx 28rpx;
++  border-radius: @radius-card;
++  background: linear-gradient(135deg, @primary 0%, #2563EB 60%, #3B82F6 100%);
++  color: #FFFFFF;
++  box-shadow: 0 10rpx 28rpx rgba(29, 78, 216, 0.22);
+ }
+ 
+ .hero-top {
+   display: flex;
+-  align-items: flex-start;
++  align-items: center;
+   justify-content: space-between;
+ }
+ 
++.hero-left {
++  flex: 1;
++  min-width: 0;
++}
++
+ .hero-name {
+-  font-size: 42rpx;
++  font-size: 40rpx;
+   font-weight: 600;
+   letter-spacing: 2rpx;
++  line-height: 1.3;
+ }
+ 
+ .hero-meta {
+   margin-top: 10rpx;
+-  font-size: 24rpx;
+-  color: rgba(255, 255, 255, 0.82);
++  font-size: @fs-aux;
++  color: rgba(255, 255, 255, 0.84);
++  line-height: 1.4;
+ }
+ 
+ .avatar {
+-  width: 76rpx;
+-  height: 76rpx;
++  flex-shrink: 0;
++  width: 88rpx;
++  height: 88rpx;
++  margin-left: 20rpx;
+   border-radius: 50%;
+-  background: rgba(255, 255, 255, 0.18);
+-  color: #fff;
+-  font-size: 26rpx;
++  background: rgba(255, 255, 255, 0.2);
++  border: 2rpx solid rgba(255, 255, 255, 0.42);
++  color: #FFFFFF;
++  font-size: 28rpx;
++  font-weight: 600;
+   display: flex;
+   align-items: center;
+   justify-content: center;
+ }
+ 
+-.gps {
+-  margin-top: 24rpx;
+-  display: flex;
+-  align-items: center;
+-  font-size: 24rpx;
+-  color: rgba(255, 255, 255, 0.9);
+-}
+-
+-.dot {
+-  width: 14rpx;
+-  height: 14rpx;
+-  border-radius: 50%;
+-  margin-right: 12rpx;
+-  background: #4ade80;
+-}
+-
+-.dot-fail {
+-  background: #f87171;
+-}
+-
+-.gps-text {
+-  flex: 1;
+-}
+-
++/* ---- 主操作 ---- */
+ .cta {
+   margin-top: 24rpx;
+   height: 96rpx;
+-  line-height: 96rpx;
+-  border-radius: 20rpx;
+-  background: #1d4ed8;
+-  color: #fff;
+-  font-size: 32rpx;
+-  font-weight: 600;
+-  box-shadow: 0 10rpx 24rpx rgba(29, 78, 216, 0.28);
++  box-shadow: 0 8rpx 20rpx rgba(29, 78, 216, 0.24);
+ }
+ 
++/* ---- 统计卡 ---- */
+ .grid {
+   margin-top: 24rpx;
+   display: flex;
+@@ -89,125 +71,174 @@
+   width: calc(50% - 8rpx);
+   box-sizing: border-box;
+   padding: 24rpx;
+-  border-radius: 20rpx;
+-  background: #fff;
+-  box-shadow: 0 2rpx 12rpx rgba(15, 23, 42, 0.04);
++  border-radius: @radius-card;
++  background: @card-bg;
++  box-shadow: @shadow-card;
+ }
+ 
+-.gnum {
+-  font-size: 44rpx;
+-  font-weight: 600;
+-  color: #0f172a;
+-  line-height: 1.1;
++/* 3 张卡（经理/管理员无“本月已整改”）：首卡通栏，其余两卡并排 */
++.grid-3 .gcard:first-child {
++  width: 100%;
+ }
+ 
+-.gnum-warn {
+-  color: #b45309;
++.gcard-top {
++  display: flex;
++  align-items: center;
+ }
+ 
+-.gnum-ok {
+-  color: #15803d;
++.glab {
++  flex: 1;
++  font-size: @fs-aux;
++  color: @text-sub;
++  line-height: 1.4;
+ }
+ 
+-.glab {
+-  margin-top: 8rpx;
+-  font-size: 24rpx;
+-  color: #64748b;
++.garrow {
++  font-size: 28rpx;
++  color: #C3CAD6;
+ }
+ 
+-.card {
+-  margin-top: 20rpx;
+-  padding: 24rpx;
+-  border-radius: 20rpx;
+-  background: #fff;
+-  box-shadow: 0 2rpx 12rpx rgba(15, 23, 42, 0.04);
++.gnum {
++  margin-top: 12rpx;
++  font-size: 48rpx;
++  font-weight: 700;
++  line-height: 1.1;
++  color: @text;
+ }
+ 
+-.card-head {
+-  display: flex;
+-  align-items: center;
+-  font-size: 28rpx;
+-  font-weight: 600;
+-  color: #0f172a;
++.gnum-info {
++  color: @info;
++}
++
++.gnum-warn {
++  color: @warn;
++}
++
++.gnum-ok {
++  color: @success;
++}
++
++/* 骨架卡占位高度与真实统计卡一致 */
++.sk-card {
++  width: calc(50% - 8rpx);
++  height: 150rpx;
++  box-sizing: border-box;
+ }
+ 
++/* ---- 待办提醒 ---- */
+ .badge {
+   margin-left: 12rpx;
+-  min-width: 36rpx;
+-  padding: 0 10rpx;
+-  height: 36rpx;
+-  line-height: 36rpx;
+-  border-radius: 999rpx;
+-  background: #fee2e2;
+-  color: #b91c1c;
+-  font-size: 22rpx;
++  min-width: 40rpx;
++  height: 40rpx;
++  padding: 0 12rpx;
++  line-height: 40rpx;
++  border-radius: 100rpx;
++  background: @danger-soft;
++  color: @danger;
++  font-size: @fs-cap;
++  font-weight: 600;
+   text-align: center;
++  box-sizing: border-box;
+ }
+ 
+ .todo {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+-  padding: 16rpx 0;
+-  border-bottom: 2rpx solid #f1f5f9;
+-  font-size: 26rpx;
+-  color: #475569;
++  min-height: 84rpx;
++  padding: 14rpx 8rpx;
++  margin: 0 -8rpx;
++  border-radius: 12rpx;
++  border-bottom: 2rpx solid #F2F4F8;
++  font-size: @fs-body;
++  color: @text;
++  box-sizing: border-box;
+ }
+ 
+ .todo:last-child {
+   border-bottom: none;
+-  padding-bottom: 0;
+ }
+ 
+ .todo-text {
+   flex: 1;
++  min-width: 0;
+   margin-right: 16rpx;
++  line-height: 1.5;
+ }
+ 
+ .todo-arrow {
+-  font-size: 24rpx;
+-  color: #1d4ed8;
++  flex-shrink: 0;
++  font-size: @fs-aux;
++  color: @primary;
++}
++
++.todo-none {
++  justify-content: center;
++  color: @muted;
++  font-size: @fs-aux;
++  border-bottom: none;
+ }
+ 
++/* ---- 功能入口 ---- */
+ .entry {
+   display: flex;
+   align-items: center;
+-  justify-content: space-between;
+ }
+ 
+-.entry-warn {
+-  border: 2rpx solid #dbeafe;
++.entry-icon {
++  flex-shrink: 0;
++  width: 76rpx;
++  height: 76rpx;
++  margin-right: 20rpx;
++  border-radius: @radius-ctl;
++  font-size: 30rpx;
++  font-weight: 600;
++  display: flex;
++  align-items: center;
++  justify-content: center;
++}
++
++.entry-icon-info {
++  background: @primary-soft;
++  color: @primary;
++}
++
++.entry-icon-warn {
++  background: @warn-soft;
++  color: @warn;
++}
++
++.entry-main {
++  flex: 1;
++  min-width: 0;
+ }
+ 
+ .entry-title {
+-  font-size: 30rpx;
++  font-size: @fs-card-title;
+   font-weight: 600;
+-  color: #0f172a;
++  color: @text;
++  line-height: 1.4;
+ }
+ 
+ .entry-sub {
+   margin-top: 6rpx;
+-  font-size: 24rpx;
+-  color: #94a3b8;
++  font-size: @fs-aux;
++  color: @muted;
++  line-height: 1.4;
+ }
+ 
+ .entry-arrow {
+-  font-size: 40rpx;
+-  color: #cbd5e1;
++  flex-shrink: 0;
++  margin-left: 12rpx;
++  font-size: 36rpx;
++  color: #C3CAD6;
+ }
+ 
++/* ---- 提示 ---- */
+ .tip {
+-  margin-top: 20rpx;
+-  padding: 16rpx 20rpx;
+-  border-radius: 16rpx;
+-  background: #fff7ed;
+-  color: #c2410c;
+-  font-size: 24rpx;
++  margin-top: 4rpx;
+ }
+ 
+-.state {
+-  padding: 40rpx 0;
+-  text-align: center;
+-  font-size: 24rpx;
+-  color: #94a3b8;
++.ui-state-icon-err {
++  background: @warn-soft;
+ }
+diff --git a/miniprogram/pages/records/records.less b/miniprogram/pages/records/records.less
+index f114aab..b76a941 100644
+--- a/miniprogram/pages/records/records.less
++++ b/miniprogram/pages/records/records.less
+@@ -1,63 +1,73 @@
+ .records {
+-  min-height: 100vh;
+-  padding: 20rpx 24rpx 60rpx;
+-  box-sizing: border-box;
+-  background: #f5f7fa;
++  background: @bg;
+ }
+ 
++/* ---- 分段 tab ---- */
+ .tabs {
+   white-space: nowrap;
+-  margin-bottom: 16rpx;
++  margin-bottom: 20rpx;
+ }
+ 
+ .tab {
+-  display: inline-block;
+-  padding: 14rpx 26rpx;
++  display: inline-flex;
++  align-items: center;
++  justify-content: center;
++  min-height: 72rpx;
++  padding: 0 28rpx;
+   margin-right: 12rpx;
+-  border-radius: 999rpx;
+-  background: #fff;
+-  color: #64748b;
+-  font-size: 26rpx;
++  box-sizing: border-box;
++  border-radius: 100rpx;
++  background: @card-bg;
++  color: @text-sub;
++  font-size: @fs-body;
++  box-shadow: @shadow-card;
+ }
+ 
+ .tab.on {
+-  background: #1d4ed8;
+-  color: #fff;
++  background: @primary;
++  color: #FFFFFF;
+   font-weight: 600;
+ }
+ 
++/* ---- 本月 / 全部 ---- */
+ .filter-bar {
+   display: flex;
+   align-items: center;
+-  gap: 12rpx;
+-  margin-bottom: 16rpx;
++  gap: 16rpx;
++  margin-bottom: 20rpx;
+ }
+ 
+ .filter-chip {
+-  padding: 8rpx 24rpx;
+-  border-radius: 999rpx;
+-  background: #eef2f7;
+-  color: #64748b;
+-  font-size: 24rpx;
++  display: inline-flex;
++  align-items: center;
++  justify-content: center;
++  min-height: 64rpx;
++  padding: 0 32rpx;
++  box-sizing: border-box;
++  border-radius: 100rpx;
++  background: #EEF2F7;
++  color: @text-sub;
++  font-size: @fs-aux;
+ }
+ 
+ .filter-chip.active {
+-  background: #dbeafe;
+-  color: #1d4ed8;
++  background: @primary-soft;
++  color: @primary;
+   font-weight: 600;
+ }
+ 
++/* ---- 列表 ---- */
+ .list {
+   display: flex;
+   flex-direction: column;
+-  gap: 14rpx;
++  gap: 20rpx;
+ }
+ 
+ .item {
+-  padding: 24rpx;
+-  border-radius: 20rpx;
+-  background: #fff;
+-  box-shadow: 0 2rpx 12rpx rgba(15, 23, 42, 0.04);
++  padding: 28rpx;
++  border-radius: @radius-card;
++  background: @card-bg;
++  box-shadow: @shadow-card;
+ }
+ 
+ .item-top {
+@@ -66,53 +76,38 @@
+   justify-content: space-between;
+ }
+ 
+-.chip {
+-  padding: 4rpx 14rpx;
+-  border-radius: 999rpx;
+-  font-size: 22rpx;
+-}
+-
+-.chip-danger {
+-  background: #fee2e2;
+-  color: #b91c1c;
+-}
+-
+-.chip-normal {
+-  background: #e0f2fe;
+-  color: #0369a1;
+-}
+-
+-.chip-warn {
+-  background: #fef3c7;
+-  color: #b45309;
+-}
+-
+-.chip-done {
+-  background: #dcfce7;
+-  color: #15803d;
+-}
+-
+ .time {
+-  font-size: 22rpx;
+-  color: #94a3b8;
++  flex-shrink: 0;
++  margin-left: 16rpx;
++  font-size: @fs-aux;
++  color: @muted;
+ }
+ 
+ .title {
+-  margin-top: 12rpx;
+-  font-size: 30rpx;
++  margin-top: 14rpx;
++  font-size: @fs-card-title;
+   font-weight: 600;
+-  color: #0f172a;
++  color: @text;
++  line-height: 1.45;
++  word-break: break-all;
+ }
+ 
+ .sub {
+   margin-top: 8rpx;
+-  font-size: 24rpx;
+-  color: #64748b;
++  font-size: @fs-aux;
++  color: @text-sub;
++  line-height: 1.5;
++  word-break: break-all;
+ }
+ 
+-.state {
+-  padding: 40rpx 0;
++/* ---- 触底状态 ---- */
++.foot-state {
++  padding: 36rpx 0 8rpx;
+   text-align: center;
+-  font-size: 24rpx;
+-  color: #94a3b8;
++  font-size: @fs-aux;
++  color: @muted;
++}
++
++.ui-state-icon-err {
++  background: @warn-soft;
+ }
+diff --git a/miniprogram/pages/training/form/form.less b/miniprogram/pages/training/form/form.less
+index 16b930d..44b3930 100644
+--- a/miniprogram/pages/training/form/form.less
++++ b/miniprogram/pages/training/form/form.less
+@@ -1,5 +1,10 @@
++.tf-page {
++  background: @bg;
++}
++
++/* ---- 月份栏 ---- */
+ .month-bar {
+-  padding: 12rpx 24rpx;
++  padding: 16rpx 20rpx;
+ }
+ 
+ .month-picker {
+@@ -7,45 +12,56 @@
+ }
+ 
+ .month-pick {
+-  font-size: 32rpx;
+-  font-weight: 600;
++  background: transparent;
++  border-color: transparent;
++  padding: 0 8rpx;
++  min-height: 80rpx;
+ }
+ 
+ .month-text {
++  font-size: 32rpx;
++  font-weight: 600;
+   color: @text;
+ }
+ 
+ .month-tag {
+-  font-size: 22rpx;
+-  font-weight: 400;
+-  color: @muted;
+   margin-left: 12rpx;
++  padding: 4rpx 14rpx;
++  border-radius: 100rpx;
++  background: @neutral-bg;
++  color: @muted;
++  font-size: @fs-cap;
++  font-weight: 400;
+ }
+ 
++/* ---- 日常培训 / 周例会 ---- */
+ .tabs {
+   display: flex;
+-  background: #EDF1F8;
+-  border-radius: 999rpx;
+-  padding: 6rpx;
+   margin-bottom: 24rpx;
++  padding: 6rpx;
++  border-radius: 100rpx;
++  background: #E8EDF6;
+ }
+ 
+ .tab {
+   flex: 1;
+-  text-align: center;
+-  padding: 14rpx 0;
+-  font-size: 28rpx;
++  display: flex;
++  align-items: center;
++  justify-content: center;
++  min-height: 76rpx;
++  border-radius: 100rpx;
++  font-size: @fs-body;
+   color: @text-sub;
+-  border-radius: 999rpx;
+ }
+ 
+ .tab-on {
+-  background: #fff;
++  background: @card-bg;
+   color: @primary;
+   font-weight: 600;
+   box-shadow: 0 2rpx 8rpx rgba(29, 78, 216, 0.12);
+ }
+ 
++/* ---- 状态分段 ---- */
+ .seg {
+   display: flex;
+   gap: 16rpx;
+@@ -53,13 +69,19 @@
+ 
+ .seg-item {
+   flex: 1;
+-  text-align: center;
+-  padding: 18rpx 8rpx;
+-  font-size: 26rpx;
+-  color: @text-sub;
++  display: flex;
++  align-items: center;
++  justify-content: center;
++  min-height: 84rpx;
++  padding: 12rpx 8rpx;
++  box-sizing: border-box;
++  border-radius: @radius-ctl;
+   background: #F7F9FC;
+   border: 2rpx solid @border;
+-  border-radius: 14rpx;
++  font-size: 26rpx;
++  color: @text-sub;
++  text-align: center;
++  line-height: 1.3;
+ }
+ 
+ .seg-on {
+@@ -76,34 +98,20 @@
+   font-weight: 600;
+ }
+ 
+-.req {
+-  color: @danger;
+-  margin-left: 8rpx;
+-  font-size: 24rpx;
+-}
+-
+-.opt {
++.pick-placeholder {
+   color: @muted;
+-  margin-left: 8rpx;
+-  font-size: 24rpx;
+-  font-weight: 400;
+ }
+ 
+-.card-head .card-hint {
+-  margin-left: auto;
++/* ---- 错误 / 权限块 ---- */
++.error-inner {
++  padding: 32rpx 16rpx 16rpx;
+ }
+ 
+-.error-box {
+-  text-align: center;
+-}
+-
+-.error-text {
+-  font-size: 28rpx;
+-  color: @danger;
+-  line-height: 1.7;
+-  margin-bottom: 20rpx;
++.ui-state-icon-err {
++  background: @warn-soft;
+ }
+ 
+-.submit-btn {
++/* ---- 提交 ---- */
++.submit-wrap {
+   margin-top: 24rpx;
+ }

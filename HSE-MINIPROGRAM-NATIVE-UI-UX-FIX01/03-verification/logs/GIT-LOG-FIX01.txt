@@ -1,0 +1,211 @@
+commit 23384e59e3dfcbd12a335d2cd60d10b532935884
+Author: hse-agent <hse-agent@local>
+Date:   Fri Jan 1 20:21:21 2027 +0800
+
+    fix(uiux-fix01): photo-grid failed photo delete + progress fix, detail sticky bar safe-area polish
+    
+    - photo-grid: stable pending id (not path/index), delete failed item without touching parent photos, uploading items not deletable, retry by id, progress counts processed (success+failure), guard duplicate taps/picks, keep change event {photos:[{path,token}]} unchanged
+    
+    - detail: flex column + sticky action bar; short page pushed to bottom; safe-area counted once; display condition & onContinue untouched
+
+ miniprogram/components/photo-grid/photo-grid.less | 14 +++-
+ miniprogram/components/photo-grid/photo-grid.ts   | 99 ++++++++++++++++-------
+ miniprogram/components/photo-grid/photo-grid.wxml | 26 +++---
+ miniprogram/pages/detail/detail.less              | 16 ++++
+ miniprogram/pages/detail/detail.wxml              |  2 +-
+ 5 files changed, 114 insertions(+), 43 deletions(-)
+
+commit 8a58be0e3504064165bbc680faf3092d1d19befe
+Author: hse-agent <hse-agent@local>
+Date:   Fri Jan 1 17:18:56 2027 +0800
+
+    feat(uiux): native UI/UX sample redesign for home/records/detail/training-form
+    
+    - app.less: add v2 design tokens + .ui-* public WXSS classes (cards/buttons/tags/states/forms/action-bar/skeleton); legacy classes untouched
+    - pages/home: identity card, stat cards, todo list, entries, skeleton/error states
+    - pages/records: tabs/chips/cards restyle, separate error vs empty states, retry, footer states
+    - pages/detail: sectioned cards, photo loading/retry, sticky primary action
+    - pages/training/form: pickers, required marks, counters, photo progress, submit feedback
+    - components/photo-grid: per-photo upload progress, failed retry, larger tap targets
+    - ui-only: no route/API/permission/storage/business-flow change
+
+ miniprogram/app.less                              | 377 ++++++++++++++++++++++
+ miniprogram/components/photo-grid/photo-grid.less |  58 +++-
+ miniprogram/components/photo-grid/photo-grid.ts   |  65 +++-
+ miniprogram/components/photo-grid/photo-grid.wxml |  24 +-
+ miniprogram/pages/detail/detail.less              |  50 ++-
+ miniprogram/pages/detail/detail.ts                |  21 +-
+ miniprogram/pages/detail/detail.wxml              | 116 +++++--
+ miniprogram/pages/home/home.less                  | 253 ++++++++-------
+ miniprogram/pages/home/home.wxml                  | 112 ++++---
+ miniprogram/pages/records/records.less            | 123 ++++---
+ miniprogram/pages/records/records.ts              |  18 +-
+ miniprogram/pages/records/records.wxml            |  81 +++--
+ miniprogram/pages/training/form/form.less         |  90 +++---
+ miniprogram/pages/training/form/form.wxml         | 190 +++++++----
+ 14 files changed, 1162 insertions(+), 416 deletions(-)
+
+commit c1f0b36cb635515dd904c7c980cb72efa3f8a60b
+Author: hse-agent <hse-agent@local>
+Date:   Fri Jan 1 17:03:05 2027 +0800
+
+    baseline: snapshot of D:\WeChatProjects\miniprogram-1 (157 files, unmodified)
+
+ miniprogram/app.json                               |    69 +
+ miniprogram/app.less                               |   237 +
+ miniprogram/app.ts                                 |    16 +
+ .../components/navigation-bar/navigation-bar.json  |     5 +
+ .../components/navigation-bar/navigation-bar.less  |    96 +
+ .../components/navigation-bar/navigation-bar.ts    |   105 +
+ .../components/navigation-bar/navigation-bar.wxml  |    64 +
+ miniprogram/components/photo-grid/photo-grid.json  |     4 +
+ miniprogram/components/photo-grid/photo-grid.less  |    64 +
+ miniprogram/components/photo-grid/photo-grid.ts    |    82 +
+ miniprogram/components/photo-grid/photo-grid.wxml  |    11 +
+ miniprogram/pages/check/check.json                 |     6 +
+ miniprogram/pages/check/check.less                 |   191 +
+ miniprogram/pages/check/check.ts                   |   166 +
+ miniprogram/pages/check/check.wxml                 |    64 +
+ miniprogram/pages/confirm/confirm.json             |     3 +
+ miniprogram/pages/confirm/confirm.less             |   110 +
+ miniprogram/pages/confirm/confirm.ts               |   113 +
+ miniprogram/pages/confirm/confirm.wxml             |    28 +
+ miniprogram/pages/detail/detail.json               |     6 +
+ miniprogram/pages/detail/detail.less               |    53 +
+ miniprogram/pages/detail/detail.ts                 |   153 +
+ miniprogram/pages/detail/detail.wxml               |    75 +
+ miniprogram/pages/done/done.json                   |     3 +
+ miniprogram/pages/done/done.less                   |    69 +
+ miniprogram/pages/done/done.ts                     |    24 +
+ miniprogram/pages/done/done.wxml                   |     9 +
+ miniprogram/pages/hazard/assign/assign.json        |     3 +
+ miniprogram/pages/hazard/assign/assign.less        |    68 +
+ miniprogram/pages/hazard/assign/assign.ts          |   149 +
+ miniprogram/pages/hazard/assign/assign.wxml        |    51 +
+ miniprogram/pages/hazard/detail/detail.json        |     3 +
+ miniprogram/pages/hazard/detail/detail.less        |   117 +
+ miniprogram/pages/hazard/detail/detail.ts          |   168 +
+ miniprogram/pages/hazard/detail/detail.wxml        |   101 +
+ miniprogram/pages/hazard/form/form.json            |     6 +
+ miniprogram/pages/hazard/form/form.less            |   100 +
+ miniprogram/pages/hazard/form/form.ts              |   206 +
+ miniprogram/pages/hazard/form/form.wxml            |   159 +
+ miniprogram/pages/hazard/list/list.json            |     4 +
+ miniprogram/pages/hazard/list/list.less            |    92 +
+ miniprogram/pages/hazard/list/list.ts              |   124 +
+ miniprogram/pages/hazard/list/list.wxml            |    40 +
+ miniprogram/pages/hazard/rectify/rectify.json      |     6 +
+ miniprogram/pages/hazard/rectify/rectify.less      |    26 +
+ miniprogram/pages/hazard/rectify/rectify.ts        |    90 +
+ miniprogram/pages/hazard/rectify/rectify.wxml      |    38 +
+ miniprogram/pages/hazard/review/review.json        |     4 +
+ miniprogram/pages/hazard/review/review.less        |    76 +
+ miniprogram/pages/hazard/review/review.ts          |   110 +
+ miniprogram/pages/hazard/review/review.wxml        |    32 +
+ miniprogram/pages/hazard/todos/todos.json          |     4 +
+ miniprogram/pages/hazard/todos/todos.less          |    70 +
+ miniprogram/pages/hazard/todos/todos.ts            |   121 +
+ miniprogram/pages/hazard/todos/todos.wxml          |    37 +
+ miniprogram/pages/home/home.json                   |     5 +
+ miniprogram/pages/home/home.less                   |   213 +
+ miniprogram/pages/home/home.ts                     |   157 +
+ miniprogram/pages/home/home.wxml                   |    69 +
+ miniprogram/pages/login/login.json                 |     3 +
+ miniprogram/pages/login/login.less                 |    98 +
+ miniprogram/pages/login/login.ts                   |    84 +
+ miniprogram/pages/login/login.wxml                 |    44 +
+ miniprogram/pages/me/me.json                       |     3 +
+ miniprogram/pages/me/me.less                       |    91 +
+ miniprogram/pages/me/me.ts                         |   127 +
+ miniprogram/pages/me/me.wxml                       |    59 +
+ miniprogram/pages/noperm/noperm.json               |     3 +
+ miniprogram/pages/noperm/noperm.less               |    59 +
+ miniprogram/pages/noperm/noperm.ts                 |    22 +
+ miniprogram/pages/noperm/noperm.wxml               |     7 +
+ miniprogram/pages/password/password.json           |     3 +
+ miniprogram/pages/password/password.less           |    33 +
+ miniprogram/pages/password/password.ts             |    78 +
+ miniprogram/pages/password/password.wxml           |    22 +
+ miniprogram/pages/person/person.json               |     3 +
+ miniprogram/pages/person/person.less               |   124 +
+ miniprogram/pages/person/person.ts                 |   212 +
+ miniprogram/pages/person/person.wxml               |    66 +
+ miniprogram/pages/records/records.json             |     5 +
+ miniprogram/pages/records/records.less             |   118 +
+ miniprogram/pages/records/records.ts               |   222 +
+ miniprogram/pages/records/records.wxml             |    39 +
+ miniprogram/pages/rectify/rectify.json             |     6 +
+ miniprogram/pages/rectify/rectify.less             |   105 +
+ miniprogram/pages/rectify/rectify.ts               |   147 +
+ miniprogram/pages/rectify/rectify.wxml             |    37 +
+ miniprogram/pages/stat/stat.json                   |     5 +
+ miniprogram/pages/stat/stat.less                   |    92 +
+ miniprogram/pages/stat/stat.ts                     |   159 +
+ miniprogram/pages/stat/stat.wxml                   |    23 +
+ miniprogram/pages/training/admins/admins.json      |     3 +
+ miniprogram/pages/training/admins/admins.less      |   100 +
+ miniprogram/pages/training/admins/admins.ts        |   141 +
+ miniprogram/pages/training/admins/admins.wxml      |    54 +
+ miniprogram/pages/training/detail/detail.json      |     3 +
+ miniprogram/pages/training/detail/detail.less      |   125 +
+ miniprogram/pages/training/detail/detail.ts        |   254 +
+ miniprogram/pages/training/detail/detail.wxml      |   134 +
+ miniprogram/pages/training/form/form.json          |     6 +
+ miniprogram/pages/training/form/form.less          |   109 +
+ miniprogram/pages/training/form/form.ts            |   405 +
+ miniprogram/pages/training/form/form.wxml          |   114 +
+ miniprogram/pages/training/home/home.json          |     3 +
+ miniprogram/pages/training/home/home.less          |   209 +
+ miniprogram/pages/training/home/home.ts            |   239 +
+ miniprogram/pages/training/home/home.wxml          |   176 +
+ miniprogram/pages/training/inspect/inspect.json    |     6 +
+ miniprogram/pages/training/inspect/inspect.less    |   147 +
+ miniprogram/pages/training/inspect/inspect.ts      |   236 +
+ miniprogram/pages/training/inspect/inspect.wxml    |    85 +
+ miniprogram/pages/training/list/list.json          |     3 +
+ miniprogram/pages/training/list/list.less          |   170 +
+ miniprogram/pages/training/list/list.ts            |   210 +
+ miniprogram/pages/training/list/list.wxml          |    62 +
+ miniprogram/pages/training/onboard/onboard.json    |     6 +
+ miniprogram/pages/training/onboard/onboard.less    |   110 +
+ miniprogram/pages/training/onboard/onboard.ts      |   237 +
+ miniprogram/pages/training/onboard/onboard.wxml    |    88 +
+ miniprogram/pages/training/todos/todos.json        |     3 +
+ miniprogram/pages/training/todos/todos.less        |    67 +
+ miniprogram/pages/training/todos/todos.ts          |   112 +
+ miniprogram/pages/training/todos/todos.wxml        |    48 +
+ miniprogram/pages/training/towns/towns.json        |     3 +
+ miniprogram/pages/training/towns/towns.less        |   125 +
+ miniprogram/pages/training/towns/towns.ts          |   125 +
+ miniprogram/pages/training/towns/towns.wxml        |    62 +
+ miniprogram/pages/training/training-util.ts        |   188 +
+ miniprogram/pages/vio/vio.json                     |     3 +
+ miniprogram/pages/vio/vio.less                     |    57 +
+ miniprogram/pages/vio/vio.ts                       |    43 +
+ miniprogram/pages/vio/vio.wxml                     |    19 +
+ miniprogram/sitemap.json                           |     7 +
+ miniprogram/utils/api.ts                           |    43 +
+ miniprogram/utils/checkDraft.ts                    |    80 +
+ miniprogram/utils/config.ts                        |    11 +
+ miniprogram/utils/format.ts                        |    36 +
+ miniprogram/utils/pendingRectify.ts                |    31 +
+ miniprogram/utils/request.ts                       |   105 +
+ miniprogram/utils/session.ts                       |    82 +
+ miniprogram/utils/util.ts                          |    19 +
+ package.json                                       |    15 +
+ project.config.json                                |    52 +
+ project.private.config.json                        |    22 +
+ spec/spec.md                                       |   191 +
+ spec/tasks.md                                      |    64 +
+ tsconfig.json                                      |    30 +
+ typings/index.d.ts                                 |     8 +
+ typings/types/index.d.ts                           |     1 +
+ typings/types/wx/index.d.ts                        |    74 +
+ typings/types/wx/lib.wx.api.d.ts                   | 19671 +++++++++++++++++++
+ typings/types/wx/lib.wx.app.d.ts                   |   270 +
+ typings/types/wx/lib.wx.behavior.d.ts              |    68 +
+ typings/types/wx/lib.wx.cloud.d.ts                 |   924 +
+ typings/types/wx/lib.wx.component.d.ts             |   636 +
+ typings/types/wx/lib.wx.event.d.ts                 |  1435 ++
+ typings/types/wx/lib.wx.page.d.ts                  |   259 +
+ 157 files changed, 34798 insertions(+)

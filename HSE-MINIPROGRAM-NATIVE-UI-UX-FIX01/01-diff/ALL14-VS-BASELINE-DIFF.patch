@@ -1,0 +1,2267 @@
+diff --git a/miniprogram/app.less b/miniprogram/app.less
+index cb939da..9f133ab 100644
+--- a/miniprogram/app.less
++++ b/miniprogram/app.less
+@@ -235,3 +235,380 @@ picker {
+ .danger-text {
+   color: @danger;
+ }
++
++/* ==========================================================================
++ * v2 原生 UI 规范层（UI/UX 专项，2027-01）
++ * 只新增令牌与公共 WXSS 类，不改动上方既有令牌/公共类的取值，保证未改造页面零回归。
++ * 样板页（home / records / detail / training.form）先使用，批量阶段再逐页迁移。
++ * 规范：状态色 正常=绿 / 待处理=橙 / 处理中=蓝 / 异常逾期=红 / 禁用=灰
++ * ========================================================================== */
++@info: #1D4ED8;
++@disabled: #94A3B8;
++@disabled-bg: #E2E8F0;
++@neutral-bg: #F1F5F9;
++
++/* 字号（rpx）：页面主标题 36 / 卡片标题 30 / 正文 28 / 辅助 24 / 角标 22 */
++@fs-page-title: 36rpx;
++@fs-card-title: 30rpx;
++@fs-body: 28rpx;
++@fs-aux: 24rpx;
++@fs-cap: 22rpx;
++
++/* 间距与尺寸 */
++@page-x: 28rpx;
++@gap-card: 24rpx;
++@radius-card: 20rpx;
++@radius-ctl: 16rpx;
++@ctl-h: 88rpx;
++@btn-h: 92rpx;
++@shadow-card: 0 4rpx 16rpx rgba(15, 23, 42, 0.05);
++
++/* ---- 页面容器（tab 页使用；底部安全区由原生 tabBar 适配） ---- */
++.ui-page {
++  min-height: 100vh;
++  padding: 24rpx @page-x 48rpx;
++  box-sizing: border-box;
++  background: @bg;
++}
++
++/* 非 tab 页追加底部安全区（iPhone 底部黑条） */
++.ui-page-safe {
++  padding-bottom: calc(48rpx + env(safe-area-inset-bottom));
++}
++
++/* ---- 点击反馈（配 hover-class 使用，纯透明度变化，无动画） ---- */
++.ui-hover {
++  opacity: 0.72;
++}
++
++.ui-hover-bg {
++  background-color: #EEF2F8;
++}
++
++/* ---- 卡片 ---- */
++.ui-card {
++  background: @card-bg;
++  border-radius: @radius-card;
++  box-shadow: @shadow-card;
++  padding: 28rpx;
++  margin-bottom: @gap-card;
++}
++
++.ui-card-head {
++  display: flex;
++  align-items: center;
++  margin-bottom: 16rpx;
++  font-size: @fs-card-title;
++  font-weight: 600;
++  color: @text;
++  line-height: 1.4;
++}
++
++.ui-card-extra {
++  margin-left: auto;
++  font-size: @fs-aux;
++  font-weight: 400;
++  color: @muted;
++}
++
++/* ---- 按钮（基于原生 button，覆盖其默认样式） ---- */
++.ui-btn {
++  display: flex;
++  align-items: center;
++  justify-content: center;
++  width: 100%;
++  height: @btn-h;
++  line-height: 1;
++  margin: 0;
++  padding: 0 32rpx;
++  box-sizing: border-box;
++  border: none;
++  border-radius: @radius-ctl;
++  font-size: 32rpx;
++  font-weight: 600;
++  text-align: center;
++}
++
++button.ui-btn::after {
++  border: none;
++}
++
++.ui-btn + .ui-btn {
++  margin-top: 16rpx;
++}
++
++.ui-btn-primary {
++  background: @primary;
++  color: #FFFFFF;
++}
++
++.ui-btn-ghost {
++  background: @card-bg;
++  color: @primary;
++  border: 2rpx solid @primary;
++}
++
++.ui-btn-danger {
++  background: @danger;
++  color: #FFFFFF;
++}
++
++.ui-btn[disabled],
++.ui-btn.is-disabled {
++  background: @disabled-bg;
++  color: @disabled;
++  border-color: @disabled-bg;
++}
++
++/* ---- 状态标签（胶囊） ---- */
++.ui-tag {
++  display: inline-flex;
++  align-items: center;
++  height: 40rpx;
++  padding: 0 16rpx;
++  border-radius: 100rpx;
++  font-size: @fs-cap;
++  line-height: 1;
++  white-space: nowrap;
++  flex-shrink: 0;
++}
++
++.ui-tag-ok {
++  background: @success-soft;
++  color: @success;
++}
++
++.ui-tag-warn {
++  background: @warn-soft;
++  color: @warn;
++}
++
++.ui-tag-info {
++  background: @primary-soft;
++  color: @primary;
++}
++
++.ui-tag-danger {
++  background: @danger-soft;
++  color: @danger;
++}
++
++.ui-tag-muted {
++  background: @neutral-bg;
++  color: @muted;
++}
++
++/* 既有数据取值别名（records 的 tagType: normal / done），避免改 TS 语义 */
++.ui-tag-normal {
++  background: @primary-soft;
++  color: @primary;
++}
++
++.ui-tag-done {
++  background: @success-soft;
++  color: @success;
++}
++
++.ui-text-ok {
++  color: @success;
++}
++
++.ui-text-warn {
++  color: @warn;
++}
++
++.ui-text-danger {
++  color: @danger;
++}
++
++.ui-text-info {
++  color: @primary;
++}
++
++.ui-text-muted {
++  color: @muted;
++}
++
++/* ---- 统一三态：加载中 / 空数据 / 加载失败 ---- */
++.ui-loading {
++  display: flex;
++  align-items: center;
++  justify-content: center;
++  padding: 96rpx 32rpx;
++  font-size: @fs-aux;
++  color: @muted;
++}
++
++.ui-state {
++  display: flex;
++  flex-direction: column;
++  align-items: center;
++  padding: 96rpx 40rpx;
++  text-align: center;
++}
++
++.ui-state-icon {
++  display: flex;
++  align-items: center;
++  justify-content: center;
++  width: 96rpx;
++  height: 96rpx;
++  margin-bottom: 24rpx;
++  border-radius: 50%;
++  background: @primary-soft;
++}
++
++.ui-state-title {
++  font-size: @fs-card-title;
++  font-weight: 600;
++  color: @text;
++  line-height: 1.5;
++}
++
++.ui-state-desc {
++  margin-top: 10rpx;
++  font-size: @fs-aux;
++  color: @muted;
++  line-height: 1.6;
++}
++
++.ui-state-btn {
++  width: 280rpx;
++  height: 80rpx;
++  margin-top: 32rpx;
++  font-size: @fs-body;
++}
++
++/* 骨架占位（纯静态色块，无动画） */
++.ui-skeleton {
++  background: #E9EEF5;
++  border-radius: @radius-card;
++}
++
++/* ---- 表单字段 ---- */
++.ui-field {
++  margin-bottom: 28rpx;
++}
++
++.ui-field:last-child {
++  margin-bottom: 0;
++}
++
++.ui-label {
++  display: flex;
++  align-items: center;
++  margin-bottom: 14rpx;
++  font-size: 26rpx;
++  color: @text-sub;
++  line-height: 1.4;
++}
++
++.ui-req {
++  margin-left: 6rpx;
++  color: @danger;
++}
++
++.ui-opt {
++  margin-left: 8rpx;
++  font-size: @fs-aux;
++  font-weight: 400;
++  color: @muted;
++}
++
++.ui-input {
++  width: 100%;
++  height: @ctl-h;
++  padding: 0 24rpx;
++  box-sizing: border-box;
++  background: #F7F9FC;
++  border: 2rpx solid @border;
++  border-radius: @radius-ctl;
++  font-size: 30rpx;
++  color: @text;
++}
++
++.ui-textarea {
++  width: 100%;
++  min-height: 168rpx;
++  padding: 20rpx 24rpx;
++  box-sizing: border-box;
++  background: #F7F9FC;
++  border: 2rpx solid @border;
++  border-radius: @radius-ctl;
++  font-size: @fs-body;
++  line-height: 1.6;
++  color: @text;
++}
++
++.ui-err-border {
++  border-color: @danger;
++  background: @danger-soft;
++}
++
++.ui-err-text {
++  margin-top: 10rpx;
++  font-size: @fs-aux;
++  color: @danger;
++  line-height: 1.5;
++}
++
++.ui-counter {
++  margin-top: 8rpx;
++  text-align: right;
++  font-size: @fs-cap;
++  color: @muted;
++}
++
++.ui-pick {
++  display: flex;
++  align-items: center;
++  justify-content: space-between;
++  min-height: @ctl-h;
++  padding: 0 24rpx;
++  box-sizing: border-box;
++  background: #F7F9FC;
++  border: 2rpx solid @border;
++  border-radius: @radius-ctl;
++  font-size: @fs-body;
++  color: @text;
++}
++
++.ui-pick-value {
++  flex: 1;
++  min-width: 0;
++}
++
++.ui-pick-arrow {
++  margin-left: 12rpx;
++  font-size: 32rpx;
++  color: @muted;
++}
++
++/* ---- 底部吸底操作区（sticky，不改按钮归属与事件） ---- */
++.ui-action-bar {
++  position: sticky;
++  bottom: 0;
++  z-index: 10;
++  margin: 0 -8rpx;
++  padding: 16rpx 8rpx calc(16rpx + env(safe-area-inset-bottom));
++  background: @bg;
++  border-top: 2rpx solid @border;
++}
++
++/* ---- 提示条 ---- */
++.ui-notice {
++  padding: 20rpx 24rpx;
++  border-radius: @radius-ctl;
++  font-size: @fs-aux;
++  line-height: 1.6;
++}
++
++.ui-notice-warn {
++  background: @warn-soft;
++  color: #92400E;
++}
++
++.ui-notice-info {
++  background: @primary-soft;
++  color: @primary;
++}
+diff --git a/miniprogram/components/photo-grid/photo-grid.less b/miniprogram/components/photo-grid/photo-grid.less
+index ea65922..f7e461d 100644
+--- a/miniprogram/components/photo-grid/photo-grid.less
++++ b/miniprogram/components/photo-grid/photo-grid.less
+@@ -10,7 +10,7 @@
+   height: 184rpx;
+   border-radius: 16rpx;
+   overflow: hidden;
+-  background: #f1f5f9;
++  background: #F1F5F9;
+ }
+ 
+ .pg-img {
+@@ -21,24 +21,54 @@
+ 
+ .pg-del {
+   position: absolute;
+-  right: 8rpx;
+-  top: 8rpx;
+-  width: 40rpx;
+-  height: 40rpx;
+-  border-radius: 50%;
++  right: 0;
++  top: 0;
++  z-index: 2;
++  width: 56rpx;
++  height: 56rpx;
++  border-radius: 0 16rpx 0 16rpx;
+   background: rgba(15, 23, 42, 0.62);
+-  color: #fff;
+-  font-size: 28rpx;
+-  line-height: 38rpx;
++  color: #FFFFFF;
++  font-size: 34rpx;
++  line-height: 54rpx;
+   text-align: center;
+ }
+ 
++/* 失败照片的删除入口：压在失败遮罩之上，点击不冒泡到重试 */
++.pg-del-pending {
++  background: rgba(15, 23, 42, 0.78);
++}
++
++.pg-mask {
++  position: absolute;
++  left: 0;
++  right: 0;
++  bottom: 0;
++  padding: 8rpx 6rpx;
++  background: rgba(15, 23, 42, 0.62);
++  color: #FFFFFF;
++  font-size: 20rpx;
++  line-height: 1.4;
++  text-align: center;
++}
++
++.pg-mask-fail {
++  top: 0;
++  display: flex;
++  align-items: center;
++  justify-content: center;
++  padding: 8rpx;
++  background: rgba(229, 72, 77, 0.86);
++  font-size: 22rpx;
++}
++
+ .pg-add {
+   width: 184rpx;
+   height: 184rpx;
++  box-sizing: border-box;
+   border-radius: 16rpx;
+-  border: 2rpx dashed #cbd5e1;
+-  background: #f8fafc;
++  border: 2rpx dashed @border;
++  background: #F7F9FC;
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+@@ -48,17 +78,23 @@
+ .pg-plus {
+   font-size: 52rpx;
+   line-height: 56rpx;
+-  color: #94a3b8;
++  color: @muted;
+ }
+ 
+ .pg-hint {
+   margin-top: 6rpx;
+   font-size: 22rpx;
+-  color: #94a3b8;
++  color: @muted;
++}
++
++.pg-progress {
++  margin-top: 12rpx;
++  font-size: 24rpx;
++  color: @primary;
+ }
+ 
+ .pg-tips {
+   margin-top: 12rpx;
+   font-size: 24rpx;
+-  color: #94a3b8;
++  color: @muted;
+ }
+diff --git a/miniprogram/components/photo-grid/photo-grid.ts b/miniprogram/components/photo-grid/photo-grid.ts
+index c8f93cc..eaf1144 100644
+--- a/miniprogram/components/photo-grid/photo-grid.ts
++++ b/miniprogram/components/photo-grid/photo-grid.ts
+@@ -5,6 +5,23 @@ interface PhotoItem {
+   token: string
+ }
+ 
++type PendingStatus = 'uploading' | 'done' | 'failed'
++
++interface PendingItem {
++  /** 组件内部稳定唯一标识：同一路径重复选择、同页多个 photo-grid 也不会冲突 */
++  id: string
++  path: string
++  status: PendingStatus
++}
++
++/** 待处理项序号：只用于组件内部定位，不进入父页面数据，也不改变 change 事件结构 */
++let pendingSeq = 0
++
++function nextPendingId(): string {
++  pendingSeq += 1
++  return 'pg-' + Date.now().toString(36) + '-' + pendingSeq
++}
++
+ Component({
+   properties: {
+     /** [{ path, token }] 已选照片；token 由组件上传完成后回填 */
+@@ -15,13 +32,21 @@ Component({
+   },
+   data: {
+     uploading: false,
++    /** 本次批次中每张照片的状态（仅本地展示，不进入父页面数据） */
++    pending: [] as PendingItem[],
++    progress: '',
+   },
+   methods: {
+-    onAdd() {
+-      if (this.properties.disabled || this.data.uploading) return
++    /** 还能再选几张：已进入父页面的照片 + 未处理完的待处理项都占名额 */
++    remainCount(): number {
+       const photos = (this.properties.photos || []) as PhotoItem[]
+       const max = Number(this.properties.max) || 3
+-      const remain = max - photos.length
++      return max - photos.length - this.data.pending.length
++    },
++
++    onAdd() {
++      if (this.properties.disabled || this.data.uploading) return
++      const remain = this.remainCount()
+       if (remain <= 0) return
+       wx.showActionSheet({
+         itemList: ['拍照', '从相册选择'],
+@@ -38,33 +63,102 @@ Component({
+         sourceType: [source],
+         sizeType: ['compressed'],
+         success: (res) => {
+-          const paths = (res.tempFiles || []).map((f) => f.tempFilePath)
++          // 选图期间状态可能已变化（开始上传、被禁用、名额被占），以此刻为准再校验一次
++          if (this.properties.disabled || this.data.uploading) return
++          const fresh = this.remainCount()
++          if (fresh <= 0) return
++          const paths = (res.tempFiles || []).map((f) => f.tempFilePath).slice(0, fresh)
+           this.uploadAll(paths)
+         },
+       })
+     },
+ 
+     async uploadAll(paths: string[]) {
+-      if (!paths.length) return
+-      const base = ((this.properties.photos || []) as PhotoItem[]).slice()
+-      this.setData({ uploading: true })
++      if (!paths.length || this.properties.disabled || this.data.uploading) return
++      const total = paths.length
++      let processed = 0
++      const batch: PendingItem[] = paths.map((path) => ({
++        id: nextPendingId(),
++        path,
++        status: 'uploading' as PendingStatus,
++      }))
++      // 之前批次遗留的失败项原样保留，不被新批次覆盖
++      const existing = this.data.pending.filter((p) => p.status === 'failed')
++      this.setData({
++        uploading: true,
++        pending: existing.concat(batch),
++        progress: '上传中 0/' + total,
++      })
+       wx.showLoading({ title: '照片上传中', mask: true })
+       const added: PhotoItem[] = []
+-      for (const path of paths) {
++      for (const item of batch) {
+         try {
+-          const token = await uploadPhoto(path)
+-          added.push({ path, token })
++          const token = await uploadPhoto(item.path)
++          added.push({ path: item.path, token })
++          this.markPending(item.id, 'done')
+         } catch (e: any) {
+-          wx.showToast({ title: (e && e.message) || '照片上传失败', icon: 'none' })
++          this.markPending(item.id, 'failed')
+         }
++        // 进度按“已处理张数”计（成功 + 失败），保证显示与实际处理数量一致
++        processed += 1
++        this.setData({ progress: '上传中 ' + processed + '/' + total })
+       }
+       wx.hideLoading()
+-      this.setData({ uploading: false })
+-      if (added.length) this.triggerEvent('change', { photos: base.concat(added) })
++      // 仅保留失败项（可在网格中重试或独立删除），成功项交给父页面
++      const pending = this.data.pending.filter((p) => p.status === 'failed')
++      this.setData({ uploading: false, pending, progress: '' })
++      if (added.length) {
++        const base = ((this.properties.photos || []) as PhotoItem[]).slice()
++        this.triggerEvent('change', { photos: base.concat(added) })
++      }
++      if (pending.length) {
++        wx.showToast({ title: '有照片上传失败，可点击重试或删除', icon: 'none' })
++      }
+     },
+ 
+-    onRemove(e: any) {
++    /** 按稳定 id 更新单个待处理项，重复本地路径互不影响 */
++    markPending(id: string, status: PendingStatus) {
++      const pending = this.data.pending.map((p) => (p.id === id ? { id: p.id, path: p.path, status } : p))
++      this.setData({ pending })
++    },
++
++    async retryItem(e: any) {
++      if (this.properties.disabled || this.data.uploading) return
++      const id = String((e.currentTarget.dataset && e.currentTarget.dataset.id) || '')
++      const item = this.data.pending.find((p) => p.id === id)
++      if (!item || item.status !== 'failed') return
++      this.setData({ uploading: true, progress: '上传中 0/1' })
++      this.markPending(id, 'uploading')
++      wx.showLoading({ title: '照片上传中', mask: true })
++      try {
++        const token = await uploadPhoto(item.path)
++        wx.hideLoading()
++        const pending = this.data.pending.filter((p) => p.id !== id)
++        this.setData({ uploading: false, pending, progress: '' })
++        const base = ((this.properties.photos || []) as PhotoItem[]).slice()
++        this.triggerEvent('change', { photos: base.concat([{ path: item.path, token }]) })
++      } catch (err: any) {
++        wx.hideLoading()
++        // 重试失败：继续保留原失败项（id 不变，可再次重试或删除）
++        this.markPending(id, 'failed')
++        this.setData({ uploading: false, progress: '' })
++        wx.showToast({ title: (err && err.message) || '照片上传失败', icon: 'none' })
++      }
++    },
++
++    /** 删除失败照片：只移除组件内部待处理项，释放名额，不触发 change，不影响父页面已上传照片 */
++    onRemovePending(e: any) {
+       if (this.properties.disabled) return
++      const id = String((e.currentTarget.dataset && e.currentTarget.dataset.id) || '')
++      const item = this.data.pending.find((p) => p.id === id)
++      if (!item || item.status !== 'failed') return
++      const pending = this.data.pending.filter((p) => p.id !== id)
++      this.setData({ pending })
++    },
++
++    onRemove(e: any) {
++      // 上传进行中不允许删除父页面已上传照片，避免与批次回写交错
++      if (this.properties.disabled || this.data.uploading) return
+       const index = Number(e.currentTarget.dataset.index)
+       const photos = ((this.properties.photos || []) as PhotoItem[]).slice()
+       photos.splice(index, 1)
+diff --git a/miniprogram/components/photo-grid/photo-grid.wxml b/miniprogram/components/photo-grid/photo-grid.wxml
+index 363c497..04cc9ea 100644
+--- a/miniprogram/components/photo-grid/photo-grid.wxml
++++ b/miniprogram/components/photo-grid/photo-grid.wxml
+@@ -1,11 +1,35 @@
+ <view class="pg">
++  <!-- 已上传完成、进入父页面数据的照片 -->
+   <view class="pg-item" wx:for="{{photos}}" wx:key="path">
+     <image class="pg-img" src="{{item.path}}" mode="aspectFill" data-index="{{index}}" bindtap="onPreview" />
+-    <view class="pg-del" wx:if="{{!disabled}}" data-index="{{index}}" catchtap="onRemove">×</view>
++    <view class="pg-del" wx:if="{{!disabled}}" data-index="{{index}}" catchtap="onRemove" hover-class="ui-hover">×</view>
+   </view>
+-  <view class="pg-add" wx:if="{{photos.length < max && !disabled}}" bindtap="onAdd">
+-    <view class="pg-plus">{{uploading ? '…' : '+'}}</view>
+-    <view class="pg-hint">{{uploading ? '上传中' : '添加'}}</view>
++
++  <!-- 本次批次：上传中不可删除；失败可点击重试，也可用右上角 × 独立删除 -->
++  <view class="pg-item" wx:for="{{pending}}" wx:key="id">
++    <image class="pg-img" src="{{item.path}}" mode="aspectFill" />
++    <view class="pg-mask" wx:if="{{item.status === 'uploading'}}">上传中…</view>
++    <block wx:elif="{{item.status === 'failed'}}">
++      <view
++        class="pg-mask pg-mask-fail"
++        data-id="{{item.id}}"
++        bindtap="retryItem"
++        hover-class="ui-hover"
++      >上传失败 · 点击重试</view>
++      <view
++        class="pg-del pg-del-pending"
++        wx:if="{{!disabled}}"
++        data-id="{{item.id}}"
++        catchtap="onRemovePending"
++        hover-class="ui-hover"
++      >×</view>
++    </block>
++  </view>
++
++  <view class="pg-add" wx:if="{{photos.length + pending.length < max && !uploading && !disabled}}" bindtap="onAdd" hover-class="ui-hover">
++    <view class="pg-plus">+</view>
++    <view class="pg-hint">添加照片</view>
+   </view>
+ </view>
++<view class="pg-progress" wx:if="{{uploading && progress}}">{{progress}}</view>
+ <view class="pg-tips" wx:if="{{tips}}">{{tips}}</view>
+diff --git a/miniprogram/pages/detail/detail.less b/miniprogram/pages/detail/detail.less
+index aedaeca..0a9c377 100644
+--- a/miniprogram/pages/detail/detail.less
++++ b/miniprogram/pages/detail/detail.less
+@@ -1,34 +1,60 @@
++.detail-page {
++  display: flex;
++  flex-direction: column;
++  min-height: 100vh;
++  box-sizing: border-box;
++  background: @bg;
++}
++
++/* 吸底主操作（仅本详情页）：
++   长页 —— 操作栏 sticky 贴在可视区底部，流内占位，滚到底不遮挡内容；
++   短页 —— 操作栏由 margin-top:auto 推到页面底部；
++   页面底部 padding 归零，安全区只由操作栏内 calc(16rpx + env(safe-area-inset-bottom)) 承担一次。 */
++.ui-page.detail-page.ui-page-has-bar {
++  padding-bottom: 0;
++}
++
++.detail-page .ui-action-bar {
++  margin-top: auto;
++}
++
++/* ---- 状态摘要 ---- */
+ .detail-head {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+-  padding: 4rpx 8rpx 24rpx;
++  padding: 4rpx 4rpx 24rpx;
+ }
+ 
+ .detail-time {
+-  font-size: 24rpx;
++  margin-left: 16rpx;
++  font-size: @fs-aux;
+   color: @muted;
++  text-align: right;
+ }
+ 
++/* ---- 描述 ---- */
+ .desc {
+-  margin-top: 12rpx;
+-  font-size: 28rpx;
++  margin-top: 4rpx;
++  font-size: @fs-body;
+   line-height: 1.7;
+   color: @text;
+   word-break: break-all;
++  white-space: pre-wrap;
+ }
+ 
++/* ---- 照片区 ---- */
+ .photos {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 20rpx;
+-  margin-top: 20rpx;
++  margin-top: 8rpx;
+ }
+ 
+ .photo {
+-  width: 196rpx;
+-  height: 196rpx;
+-  border-radius: 16rpx;
++  width: 204rpx;
++  height: 204rpx;
++  border-radius: @radius-ctl;
+   overflow: hidden;
+   background: #EEF2F8;
+ }
+@@ -38,16 +64,24 @@
+   height: 100%;
+ }
+ 
+-.photo-loading {
+-  display: flex;
+-  align-items: center;
+-  justify-content: center;
+-  width: 100%;
+-  height: 120rpx;
+-  font-size: 24rpx;
++.photo-state {
++  margin-top: 8rpx;
++  padding: 36rpx 0;
++  text-align: center;
++  font-size: @fs-aux;
+   color: @muted;
+ }
+ 
+-.btn-primary {
++.photo-retry {
++  color: @primary;
++}
++
++/* ---- 补拍上传 ---- */
++.attach-btn {
+   margin-top: 24rpx;
+ }
++
++/* ---- 状态块 ---- */
++.ui-state-icon-err {
++  background: @warn-soft;
++}
+diff --git a/miniprogram/pages/detail/detail.ts b/miniprogram/pages/detail/detail.ts
+index b0d9262..15c81a1 100644
+--- a/miniprogram/pages/detail/detail.ts
++++ b/miniprogram/pages/detail/detail.ts
+@@ -38,6 +38,7 @@ Page({
+     photoPaths: [] as string[],
+     afterPaths: [] as string[],
+     photoLoading: false,
++    afterLoading: false,
+     loading: true,
+     err: '',
+     canContinue: false,
+@@ -99,6 +100,7 @@ Page({
+ 
+   async loadAfterPhotos(tokens: string[]) {
+     if (!tokens.length) return
++    this.setData({ afterLoading: true })
+     const paths: string[] = []
+     for (const token of tokens) {
+       try {
+@@ -107,7 +109,24 @@ Page({
+         // 忽略单张失败
+       }
+     }
+-    this.setData({ afterPaths: paths })
++    this.setData({ afterPaths: paths, afterLoading: false })
++  },
++
++  onRetry() {
++    if (this.data.loading || !this.data.id) return
++    this.load(this.data.id)
++  },
++
++  retryScene() {
++    const record = this.data.record
++    if (!record || this.data.photoLoading) return
++    this.loadPhotos(record.scene_photo_tokens || [])
++  },
++
++  retryAfter() {
++    const record = this.data.record
++    if (!record || this.data.afterLoading) return
++    this.loadAfterPhotos(record.rectify_photo_tokens || [])
+   },
+ 
+   preview(e: any) {
+diff --git a/miniprogram/pages/detail/detail.wxml b/miniprogram/pages/detail/detail.wxml
+index 757b25e..e42fb50 100644
+--- a/miniprogram/pages/detail/detail.wxml
++++ b/miniprogram/pages/detail/detail.wxml
+@@ -1,19 +1,28 @@
+-<view class="page-body">
+-  <view class="loading-tip" wx:if="{{loading}}">加载中…</view>
++<view class="ui-page ui-page-safe detail-page {{record && canContinue ? 'ui-page-has-bar' : ''}}">
++  <view class="ui-loading" wx:if="{{loading}}">加载中…</view>
+ 
+-  <view class="empty" wx:elif="{{err}}">
+-    <view class="empty-title">{{err}}</view>
++  <!-- 加载失败：原因 + 重试 -->
++  <view class="ui-state" wx:elif="{{err}}">
++    <view class="ui-state-icon ui-state-icon-err">
++      <icon type="warn" size="22" color="#D97706"></icon>
++    </view>
++    <view class="ui-state-title">{{err}}</view>
++    <view class="ui-state-desc">可点击下方按钮重新加载，或返回上一页稍后再试</view>
++    <button class="ui-btn ui-btn-ghost ui-state-btn" hover-class="ui-hover" bindtap="onRetry">重新加载</button>
+   </view>
+ 
+   <block wx:elif="{{record}}">
++    <!-- 状态摘要 -->
+     <view class="detail-head">
+-      <view class="tag {{record.is_violation === '是' ? 'tag-danger' : 'tag-ok'}}">
++      <view class="ui-tag {{record.is_violation === '是' ? 'ui-tag-danger' : 'ui-tag-ok'}}">
+         {{record.is_violation === '是' ? '三违' : '现场正常'}}
+       </view>
+       <view class="detail-time">{{record.inspection_time || record.created_at}}</view>
+     </view>
+ 
+-    <view class="card">
++    <!-- 基本信息 -->
++    <view class="ui-card">
++      <view class="ui-card-head">基本信息</view>
+       <view class="kv"><text class="k">巡查网格</text><text class="v">{{record.grid || '-'}}</text></view>
+       <view class="kv"><text class="k">检查人</text><text class="v">{{record.name || record.checker_name || '-'}}</text></view>
+       <view class="kv" wx:if="{{record.grid_level}}"><text class="k">网格等级</text><text class="v">{{record.grid_level}}</text></view>
+@@ -21,8 +30,9 @@
+       <view class="kv"><text class="k">记录编号</text><text class="v">{{record.record_id}}</text></view>
+     </view>
+ 
+-    <view class="card" wx:if="{{record.is_violation === '是'}}">
+-      <view class="card-head">三违信息</view>
++    <!-- 三违信息 -->
++    <view class="ui-card" wx:if="{{record.is_violation === '是'}}">
++      <view class="ui-card-head">三违信息</view>
+       <view class="kv"><text class="k">违章行为</text><text class="v strong">{{record.violation_desc || '-'}}</text></view>
+       <view class="kv"><text class="k">违章人员</text><text class="v">{{record.violation_people || '-'}}</text></view>
+       <view class="kv" wx:if="{{record.violation_sex}}"><text class="k">性别</text><text class="v">{{record.violation_sex}}</text></view>
+@@ -30,46 +40,94 @@
+       <view class="kv" wx:if="{{record.violation_job}}"><text class="k">岗位</text><text class="v">{{record.violation_job}}</text></view>
+     </view>
+ 
+-    <view class="card">
+-      <view class="card-head">问题描述</view>
++    <!-- 问题描述 -->
++    <view class="ui-card">
++      <view class="ui-card-head">问题描述</view>
+       <view class="desc">{{record.description || '-'}}</view>
+     </view>
+ 
+-    <view class="card" wx:if="{{record.photo_count}}">
+-      <view class="card-head">现场照片<text class="card-hint">{{record.photo_count}} 张</text></view>
+-      <view class="photos">
+-        <view class="photo" wx:for="{{photoPaths}}" wx:key="*this" data-index="{{index}}" bindtap="preview">
++    <!-- 现场照片 -->
++    <view class="ui-card" wx:if="{{record.photo_count}}">
++      <view class="ui-card-head">
++        <text>现场照片</text>
++        <text class="ui-card-extra">{{record.photo_count}} 张</text>
++      </view>
++      <view class="photos" wx:if="{{photoPaths.length}}">
++        <view
++          class="photo"
++          wx:for="{{photoPaths}}"
++          wx:key="*this"
++          data-index="{{index}}"
++          bindtap="preview"
++          hover-class="ui-hover"
++        >
+           <image src="{{item}}" mode="aspectFill" />
+         </view>
+-        <view class="photo-loading" wx:if="{{photoLoading}}">加载中…</view>
+-        <view class="photo-loading" wx:if="{{!photoLoading && !photoPaths.length}}">照片暂不可用</view>
+       </view>
++      <view class="photo-state" wx:if="{{photoLoading}}">照片加载中…</view>
++      <view
++        class="photo-state photo-retry"
++        wx:elif="{{photoPaths.length < record.photo_count}}"
++        bindtap="retryScene"
++        hover-class="ui-hover"
++      >{{photoPaths.length ? '部分照片未加载，点击重试' : '照片暂不可用，点击重试'}}</view>
+     </view>
+ 
+-    <view class="card" wx:if="{{record.todo_status}}">
+-      <view class="card-head">整改待办</view>
+-      <view class="kv"><text class="k">状态</text><text class="v strong">{{record.todo_status}}</text></view>
++    <!-- 整改待办 -->
++    <view class="ui-card" wx:if="{{record.todo_status}}">
++      <view class="ui-card-head">
++        <text>整改待办</text>
++        <view class="ui-tag {{record.todo_status === '已完成' ? 'ui-tag-ok' : 'ui-tag-warn'}}">{{record.todo_status}}</view>
++      </view>
+       <view class="kv" wx:if="{{record.assignee_name}}"><text class="k">接收人</text><text class="v">{{record.assignee_name}}</text></view>
+       <view class="kv" wx:if="{{record.assigner_name}}"><text class="k">指派人</text><text class="v">{{record.assigner_name}}</text></view>
+       <view class="kv" wx:if="{{record.todo_note}}"><text class="k">说明</text><text class="v">{{record.todo_note}}</text></view>
+     </view>
+ 
+-    <view class="card" wx:if="{{record.rectify_photo_count}}">
+-      <view class="card-head">整改后照片<text class="card-hint">{{record.rectify_photo_count}} 张</text></view>
+-      <view class="photos">
+-        <view class="photo" wx:for="{{afterPaths}}" wx:key="*this" data-index="{{index}}" data-scope="after" bindtap="preview">
++    <!-- 整改后照片 -->
++    <view class="ui-card" wx:if="{{record.rectify_photo_count}}">
++      <view class="ui-card-head">
++        <text>整改后照片</text>
++        <text class="ui-card-extra">{{record.rectify_photo_count}} 张</text>
++      </view>
++      <view class="photos" wx:if="{{afterPaths.length}}">
++        <view
++          class="photo"
++          wx:for="{{afterPaths}}"
++          wx:key="*this"
++          data-index="{{index}}"
++          data-scope="after"
++          bindtap="preview"
++          hover-class="ui-hover"
++        >
+           <image src="{{item}}" mode="aspectFill" />
+         </view>
+-        <view class="photo-loading" wx:if="{{!afterPaths.length}}">照片暂不可用</view>
+       </view>
++      <view class="photo-state" wx:if="{{afterLoading}}">照片加载中…</view>
++      <view
++        class="photo-state photo-retry"
++        wx:elif="{{afterPaths.length < record.rectify_photo_count}}"
++        bindtap="retryAfter"
++        hover-class="ui-hover"
++      >{{afterPaths.length ? '部分照片未加载，点击重试' : '照片暂不可用，点击重试'}}</view>
+     </view>
+ 
+-    <view class="card" wx:if="{{canAttach}}">
+-      <view class="card-head">补拍整改照片</view>
++    <!-- 补拍整改照片 -->
++    <view class="ui-card" wx:if="{{canAttach}}">
++      <view class="ui-card-head">补拍整改照片</view>
+       <photo-grid photos="{{attachPhotos}}" max="{{3}}" tips="拍摄整改完成后的现场" bind:change="onAttachPhotos" />
+-      <button class="btn-primary" bindtap="submitAttach" loading="{{attaching}}">上传整改照片</button>
++      <button
++        class="ui-btn ui-btn-primary attach-btn"
++        hover-class="ui-hover"
++        bindtap="submitAttach"
++        loading="{{attaching}}"
++        disabled="{{attaching}}"
++      >{{attaching ? '上传中…' : '上传整改照片'}}</button>
+     </view>
+-
+-    <button class="btn-primary" wx:if="{{canContinue}}" bindtap="onContinue">继续整改</button>
+   </block>
++
++  <!-- 主操作：继续整改（吸底，含安全区） -->
++  <view class="ui-action-bar" wx:if="{{record && canContinue}}">
++    <button class="ui-btn ui-btn-primary" hover-class="ui-hover" bindtap="onContinue">继续整改</button>
++  </view>
+ </view>
+diff --git a/miniprogram/pages/home/home.less b/miniprogram/pages/home/home.less
+index f445c57..f5b0ed5 100644
+--- a/miniprogram/pages/home/home.less
++++ b/miniprogram/pages/home/home.less
+@@ -1,83 +1,65 @@
+ .home {
+-  min-height: 100vh;
+-  padding: 24rpx 24rpx 60rpx;
+-  box-sizing: border-box;
+-  background: #f5f7fa;
++  background: @bg;
+ }
+ 
++/* ---- 身份卡 ---- */
+ .hero {
+-  padding: 30rpx;
+-  border-radius: 24rpx;
+-  background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 60%, #3b82f6 100%);
+-  color: #fff;
++  padding: 32rpx 28rpx;
++  border-radius: @radius-card;
++  background: linear-gradient(135deg, @primary 0%, #2563EB 60%, #3B82F6 100%);
++  color: #FFFFFF;
++  box-shadow: 0 10rpx 28rpx rgba(29, 78, 216, 0.22);
+ }
+ 
+ .hero-top {
+   display: flex;
+-  align-items: flex-start;
++  align-items: center;
+   justify-content: space-between;
+ }
+ 
++.hero-left {
++  flex: 1;
++  min-width: 0;
++}
++
+ .hero-name {
+-  font-size: 42rpx;
++  font-size: 40rpx;
+   font-weight: 600;
+   letter-spacing: 2rpx;
++  line-height: 1.3;
+ }
+ 
+ .hero-meta {
+   margin-top: 10rpx;
+-  font-size: 24rpx;
+-  color: rgba(255, 255, 255, 0.82);
++  font-size: @fs-aux;
++  color: rgba(255, 255, 255, 0.84);
++  line-height: 1.4;
+ }
+ 
+ .avatar {
+-  width: 76rpx;
+-  height: 76rpx;
++  flex-shrink: 0;
++  width: 88rpx;
++  height: 88rpx;
++  margin-left: 20rpx;
+   border-radius: 50%;
+-  background: rgba(255, 255, 255, 0.18);
+-  color: #fff;
+-  font-size: 26rpx;
++  background: rgba(255, 255, 255, 0.2);
++  border: 2rpx solid rgba(255, 255, 255, 0.42);
++  color: #FFFFFF;
++  font-size: 28rpx;
++  font-weight: 600;
+   display: flex;
+   align-items: center;
+   justify-content: center;
+ }
+ 
+-.gps {
+-  margin-top: 24rpx;
+-  display: flex;
+-  align-items: center;
+-  font-size: 24rpx;
+-  color: rgba(255, 255, 255, 0.9);
+-}
+-
+-.dot {
+-  width: 14rpx;
+-  height: 14rpx;
+-  border-radius: 50%;
+-  margin-right: 12rpx;
+-  background: #4ade80;
+-}
+-
+-.dot-fail {
+-  background: #f87171;
+-}
+-
+-.gps-text {
+-  flex: 1;
+-}
+-
++/* ---- 主操作 ---- */
+ .cta {
+   margin-top: 24rpx;
+   height: 96rpx;
+-  line-height: 96rpx;
+-  border-radius: 20rpx;
+-  background: #1d4ed8;
+-  color: #fff;
+-  font-size: 32rpx;
+-  font-weight: 600;
+-  box-shadow: 0 10rpx 24rpx rgba(29, 78, 216, 0.28);
++  box-shadow: 0 8rpx 20rpx rgba(29, 78, 216, 0.24);
+ }
+ 
++/* ---- 统计卡 ---- */
+ .grid {
+   margin-top: 24rpx;
+   display: flex;
+@@ -89,125 +71,174 @@
+   width: calc(50% - 8rpx);
+   box-sizing: border-box;
+   padding: 24rpx;
+-  border-radius: 20rpx;
+-  background: #fff;
+-  box-shadow: 0 2rpx 12rpx rgba(15, 23, 42, 0.04);
++  border-radius: @radius-card;
++  background: @card-bg;
++  box-shadow: @shadow-card;
+ }
+ 
+-.gnum {
+-  font-size: 44rpx;
+-  font-weight: 600;
+-  color: #0f172a;
+-  line-height: 1.1;
++/* 3 张卡（经理/管理员无“本月已整改”）：首卡通栏，其余两卡并排 */
++.grid-3 .gcard:first-child {
++  width: 100%;
+ }
+ 
+-.gnum-warn {
+-  color: #b45309;
++.gcard-top {
++  display: flex;
++  align-items: center;
+ }
+ 
+-.gnum-ok {
+-  color: #15803d;
++.glab {
++  flex: 1;
++  font-size: @fs-aux;
++  color: @text-sub;
++  line-height: 1.4;
+ }
+ 
+-.glab {
+-  margin-top: 8rpx;
+-  font-size: 24rpx;
+-  color: #64748b;
++.garrow {
++  font-size: 28rpx;
++  color: #C3CAD6;
+ }
+ 
+-.card {
+-  margin-top: 20rpx;
+-  padding: 24rpx;
+-  border-radius: 20rpx;
+-  background: #fff;
+-  box-shadow: 0 2rpx 12rpx rgba(15, 23, 42, 0.04);
++.gnum {
++  margin-top: 12rpx;
++  font-size: 48rpx;
++  font-weight: 700;
++  line-height: 1.1;
++  color: @text;
+ }
+ 
+-.card-head {
+-  display: flex;
+-  align-items: center;
+-  font-size: 28rpx;
+-  font-weight: 600;
+-  color: #0f172a;
++.gnum-info {
++  color: @info;
++}
++
++.gnum-warn {
++  color: @warn;
++}
++
++.gnum-ok {
++  color: @success;
++}
++
++/* 骨架卡占位高度与真实统计卡一致 */
++.sk-card {
++  width: calc(50% - 8rpx);
++  height: 150rpx;
++  box-sizing: border-box;
+ }
+ 
++/* ---- 待办提醒 ---- */
+ .badge {
+   margin-left: 12rpx;
+-  min-width: 36rpx;
+-  padding: 0 10rpx;
+-  height: 36rpx;
+-  line-height: 36rpx;
+-  border-radius: 999rpx;
+-  background: #fee2e2;
+-  color: #b91c1c;
+-  font-size: 22rpx;
++  min-width: 40rpx;
++  height: 40rpx;
++  padding: 0 12rpx;
++  line-height: 40rpx;
++  border-radius: 100rpx;
++  background: @danger-soft;
++  color: @danger;
++  font-size: @fs-cap;
++  font-weight: 600;
+   text-align: center;
++  box-sizing: border-box;
+ }
+ 
+ .todo {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+-  padding: 16rpx 0;
+-  border-bottom: 2rpx solid #f1f5f9;
+-  font-size: 26rpx;
+-  color: #475569;
++  min-height: 84rpx;
++  padding: 14rpx 8rpx;
++  margin: 0 -8rpx;
++  border-radius: 12rpx;
++  border-bottom: 2rpx solid #F2F4F8;
++  font-size: @fs-body;
++  color: @text;
++  box-sizing: border-box;
+ }
+ 
+ .todo:last-child {
+   border-bottom: none;
+-  padding-bottom: 0;
+ }
+ 
+ .todo-text {
+   flex: 1;
++  min-width: 0;
+   margin-right: 16rpx;
++  line-height: 1.5;
+ }
+ 
+ .todo-arrow {
+-  font-size: 24rpx;
+-  color: #1d4ed8;
++  flex-shrink: 0;
++  font-size: @fs-aux;
++  color: @primary;
++}
++
++.todo-none {
++  justify-content: center;
++  color: @muted;
++  font-size: @fs-aux;
++  border-bottom: none;
+ }
+ 
++/* ---- 功能入口 ---- */
+ .entry {
+   display: flex;
+   align-items: center;
+-  justify-content: space-between;
+ }
+ 
+-.entry-warn {
+-  border: 2rpx solid #dbeafe;
++.entry-icon {
++  flex-shrink: 0;
++  width: 76rpx;
++  height: 76rpx;
++  margin-right: 20rpx;
++  border-radius: @radius-ctl;
++  font-size: 30rpx;
++  font-weight: 600;
++  display: flex;
++  align-items: center;
++  justify-content: center;
++}
++
++.entry-icon-info {
++  background: @primary-soft;
++  color: @primary;
++}
++
++.entry-icon-warn {
++  background: @warn-soft;
++  color: @warn;
++}
++
++.entry-main {
++  flex: 1;
++  min-width: 0;
+ }
+ 
+ .entry-title {
+-  font-size: 30rpx;
++  font-size: @fs-card-title;
+   font-weight: 600;
+-  color: #0f172a;
++  color: @text;
++  line-height: 1.4;
+ }
+ 
+ .entry-sub {
+   margin-top: 6rpx;
+-  font-size: 24rpx;
+-  color: #94a3b8;
++  font-size: @fs-aux;
++  color: @muted;
++  line-height: 1.4;
+ }
+ 
+ .entry-arrow {
+-  font-size: 40rpx;
+-  color: #cbd5e1;
++  flex-shrink: 0;
++  margin-left: 12rpx;
++  font-size: 36rpx;
++  color: #C3CAD6;
+ }
+ 
++/* ---- 提示 ---- */
+ .tip {
+-  margin-top: 20rpx;
+-  padding: 16rpx 20rpx;
+-  border-radius: 16rpx;
+-  background: #fff7ed;
+-  color: #c2410c;
+-  font-size: 24rpx;
++  margin-top: 4rpx;
+ }
+ 
+-.state {
+-  padding: 40rpx 0;
+-  text-align: center;
+-  font-size: 24rpx;
+-  color: #94a3b8;
++.ui-state-icon-err {
++  background: @warn-soft;
+ }
+diff --git a/miniprogram/pages/home/home.wxml b/miniprogram/pages/home/home.wxml
+index 24544f0..636d130 100644
+--- a/miniprogram/pages/home/home.wxml
++++ b/miniprogram/pages/home/home.wxml
+@@ -1,4 +1,5 @@
+-<view class="home">
++<view class="home ui-page">
++  <!-- 身份卡 -->
+   <view class="hero">
+     <view class="hero-top">
+       <view class="hero-left">
+@@ -9,45 +10,85 @@
+     </view>
+   </view>
+ 
+-  <button class="cta" bindtap="goCheck">开始网格巡查</button>
++  <button class="ui-btn ui-btn-primary cta" hover-class="ui-hover" bindtap="goCheck">开始网格巡查</button>
+ 
+-  <view class="grid">
+-    <view class="gcard" data-drill="{{stats.monthDrill}}" bindtap="onDrill">
+-      <view class="gnum">{{stats.month}}</view>
+-      <view class="glab">{{stats.monthLabel}}</view>
++  <!-- 加载中：静态骨架 -->
++  <block wx:if="{{!loaded}}">
++    <view class="grid">
++      <view class="ui-skeleton sk-card"></view>
++      <view class="ui-skeleton sk-card"></view>
++      <view class="ui-skeleton sk-card"></view>
++      <view class="ui-skeleton sk-card"></view>
+     </view>
+-    <view class="gcard" data-drill="pending" bindtap="onDrill">
+-      <view class="gnum gnum-warn">{{stats.pending}}</view>
+-      <view class="glab">待整改</view>
+-    </view>
+-    <view class="gcard" wx:if="{{showRectified}}" data-drill="rectified" bindtap="onDrill">
+-      <view class="gnum gnum-ok">{{stats.rectified}}</view>
+-      <view class="glab">本月已整改</view>
+-    </view>
+-    <view class="gcard" data-drill="closed" bindtap="onDrill">
+-      <view class="gnum">{{stats.closed}}</view>
+-      <view class="glab">已闭环</view>
++    <view class="ui-loading">正在加载数据…</view>
++  </block>
++
++  <!-- 加载失败：明确原因 + 重试 -->
++  <view class="ui-state" wx:elif="{{error}}">
++    <view class="ui-state-icon ui-state-icon-err">
++      <icon type="warn" size="22" color="#D97706"></icon>
+     </view>
++    <view class="ui-state-title">{{error}}</view>
++    <view class="ui-state-desc">可点击下方按钮重新加载</view>
++    <button class="ui-btn ui-btn-ghost ui-state-btn" hover-class="ui-hover" bindtap="onPullDownRefresh">重新加载</button>
+   </view>
+ 
+-  <view class="card">
+-    <view class="card-head">
+-      <text>待办提醒</text>
+-      <text class="badge" wx:if="{{todoCount}}">{{todoCount}}</text>
++  <block wx:else>
++    <!-- 统计卡（2×2；3 卡时首卡通栏，避免右侧留白） -->
++    <view class="grid grid-{{showRectified ? '4' : '3'}}">
++      <view class="gcard" data-drill="{{stats.monthDrill}}" bindtap="onDrill" hover-class="ui-hover">
++        <view class="gcard-top">
++          <text class="glab">{{stats.monthLabel}}</text>
++          <text class="garrow">›</text>
++        </view>
++        <view class="gnum gnum-info">{{stats.month}}</view>
++      </view>
++      <view class="gcard" data-drill="pending" bindtap="onDrill" hover-class="ui-hover">
++        <view class="gcard-top">
++          <text class="glab">待整改</text>
++          <text class="garrow">›</text>
++        </view>
++        <view class="gnum gnum-warn">{{stats.pending}}</view>
++      </view>
++      <view class="gcard" wx:if="{{showRectified}}" data-drill="rectified" bindtap="onDrill" hover-class="ui-hover">
++        <view class="gcard-top">
++          <text class="glab">本月已整改</text>
++          <text class="garrow">›</text>
++        </view>
++        <view class="gnum gnum-ok">{{stats.rectified}}</view>
++      </view>
++      <view class="gcard" data-drill="closed" bindtap="onDrill" hover-class="ui-hover">
++        <view class="gcard-top">
++          <text class="glab">已闭环</text>
++          <text class="garrow">›</text>
++        </view>
++        <view class="gnum">{{stats.closed}}</view>
++      </view>
+     </view>
+-    <view
+-      class="todo {{item.arrow ? 'go' : ''}}"
+-      wx:for="{{todos}}"
+-      wx:key="index"
+-      data-tab="{{item.tab}}"
+-      bindtap="onTodoTap"
+-    >
+-      <text class="todo-text">{{item.text}}</text>
+-      <text class="todo-arrow" wx:if="{{item.arrow}}">查看 ›</text>
++
++    <!-- 待办提醒 -->
++    <view class="ui-card">
++      <view class="ui-card-head">
++        <text>待办提醒</text>
++        <text class="badge" wx:if="{{todoCount}}">{{todoCount}}</text>
++      </view>
++      <view
++        class="todo {{item.arrow ? 'todo-go' : 'todo-none'}}"
++        wx:for="{{todos}}"
++        wx:key="index"
++        data-tab="{{item.tab}}"
++        bindtap="onTodoTap"
++        hover-class="{{item.arrow ? 'ui-hover-bg' : 'none'}}"
++      >
++        <text class="todo-text">{{item.text}}</text>
++        <text class="todo-arrow" wx:if="{{item.arrow}}">查看 ›</text>
++      </view>
+     </view>
+-  </view>
++  </block>
+ 
+-  <view class="card entry" wx:if="{{isHazard}}" bindtap="goHazard">
++  <!-- 固定入口（按角色显示，取自会话，不依赖接口） -->
++  <view class="entry ui-card" wx:if="{{isHazard}}" bindtap="goHazard" hover-class="ui-hover">
++    <view class="entry-icon entry-icon-info">隐</view>
+     <view class="entry-main">
+       <view class="entry-title">隐患排查</view>
+       <view class="entry-sub">隐患登记 · 指派 · 整改 · 验收</view>
+@@ -55,7 +96,8 @@
+     <text class="entry-arrow">›</text>
+   </view>
+ 
+-  <view class="card entry entry-warn" wx:if="{{trainingEnabled}}" bindtap="goTraining">
++  <view class="entry ui-card" wx:if="{{trainingEnabled}}" bindtap="goTraining" hover-class="ui-hover">
++    <view class="entry-icon entry-icon-warn">培</view>
+     <view class="entry-main">
+       <view class="entry-title">{{trainingTitle}}</view>
+       <view class="entry-sub">日常培训 · 新员工入职 · 审核</view>
+@@ -63,7 +105,5 @@
+     <text class="entry-arrow">›</text>
+   </view>
+ 
+-  <view class="tip" wx:if="{{isTest}}">当前为测试账号，提交的数据仅用于功能验证。</view>
+-  <view class="state" wx:if="{{!loaded}}">加载中…</view>
+-  <view class="state" wx:elif="{{error}}" bindtap="onPullDownRefresh">{{error}}，点击重试</view>
++  <view class="ui-notice ui-notice-warn tip" wx:if="{{isTest}}">当前为测试账号，提交的数据仅用于功能验证。</view>
+ </view>
+diff --git a/miniprogram/pages/records/records.less b/miniprogram/pages/records/records.less
+index f114aab..b76a941 100644
+--- a/miniprogram/pages/records/records.less
++++ b/miniprogram/pages/records/records.less
+@@ -1,63 +1,73 @@
+ .records {
+-  min-height: 100vh;
+-  padding: 20rpx 24rpx 60rpx;
+-  box-sizing: border-box;
+-  background: #f5f7fa;
++  background: @bg;
+ }
+ 
++/* ---- 分段 tab ---- */
+ .tabs {
+   white-space: nowrap;
+-  margin-bottom: 16rpx;
++  margin-bottom: 20rpx;
+ }
+ 
+ .tab {
+-  display: inline-block;
+-  padding: 14rpx 26rpx;
++  display: inline-flex;
++  align-items: center;
++  justify-content: center;
++  min-height: 72rpx;
++  padding: 0 28rpx;
+   margin-right: 12rpx;
+-  border-radius: 999rpx;
+-  background: #fff;
+-  color: #64748b;
+-  font-size: 26rpx;
++  box-sizing: border-box;
++  border-radius: 100rpx;
++  background: @card-bg;
++  color: @text-sub;
++  font-size: @fs-body;
++  box-shadow: @shadow-card;
+ }
+ 
+ .tab.on {
+-  background: #1d4ed8;
+-  color: #fff;
++  background: @primary;
++  color: #FFFFFF;
+   font-weight: 600;
+ }
+ 
++/* ---- 本月 / 全部 ---- */
+ .filter-bar {
+   display: flex;
+   align-items: center;
+-  gap: 12rpx;
+-  margin-bottom: 16rpx;
++  gap: 16rpx;
++  margin-bottom: 20rpx;
+ }
+ 
+ .filter-chip {
+-  padding: 8rpx 24rpx;
+-  border-radius: 999rpx;
+-  background: #eef2f7;
+-  color: #64748b;
+-  font-size: 24rpx;
++  display: inline-flex;
++  align-items: center;
++  justify-content: center;
++  min-height: 64rpx;
++  padding: 0 32rpx;
++  box-sizing: border-box;
++  border-radius: 100rpx;
++  background: #EEF2F7;
++  color: @text-sub;
++  font-size: @fs-aux;
+ }
+ 
+ .filter-chip.active {
+-  background: #dbeafe;
+-  color: #1d4ed8;
++  background: @primary-soft;
++  color: @primary;
+   font-weight: 600;
+ }
+ 
++/* ---- 列表 ---- */
+ .list {
+   display: flex;
+   flex-direction: column;
+-  gap: 14rpx;
++  gap: 20rpx;
+ }
+ 
+ .item {
+-  padding: 24rpx;
+-  border-radius: 20rpx;
+-  background: #fff;
+-  box-shadow: 0 2rpx 12rpx rgba(15, 23, 42, 0.04);
++  padding: 28rpx;
++  border-radius: @radius-card;
++  background: @card-bg;
++  box-shadow: @shadow-card;
+ }
+ 
+ .item-top {
+@@ -66,53 +76,38 @@
+   justify-content: space-between;
+ }
+ 
+-.chip {
+-  padding: 4rpx 14rpx;
+-  border-radius: 999rpx;
+-  font-size: 22rpx;
+-}
+-
+-.chip-danger {
+-  background: #fee2e2;
+-  color: #b91c1c;
+-}
+-
+-.chip-normal {
+-  background: #e0f2fe;
+-  color: #0369a1;
+-}
+-
+-.chip-warn {
+-  background: #fef3c7;
+-  color: #b45309;
+-}
+-
+-.chip-done {
+-  background: #dcfce7;
+-  color: #15803d;
+-}
+-
+ .time {
+-  font-size: 22rpx;
+-  color: #94a3b8;
++  flex-shrink: 0;
++  margin-left: 16rpx;
++  font-size: @fs-aux;
++  color: @muted;
+ }
+ 
+ .title {
+-  margin-top: 12rpx;
+-  font-size: 30rpx;
++  margin-top: 14rpx;
++  font-size: @fs-card-title;
+   font-weight: 600;
+-  color: #0f172a;
++  color: @text;
++  line-height: 1.45;
++  word-break: break-all;
+ }
+ 
+ .sub {
+   margin-top: 8rpx;
+-  font-size: 24rpx;
+-  color: #64748b;
++  font-size: @fs-aux;
++  color: @text-sub;
++  line-height: 1.5;
++  word-break: break-all;
+ }
+ 
+-.state {
+-  padding: 40rpx 0;
++/* ---- 触底状态 ---- */
++.foot-state {
++  padding: 36rpx 0 8rpx;
+   text-align: center;
+-  font-size: 24rpx;
+-  color: #94a3b8;
++  font-size: @fs-aux;
++  color: @muted;
++}
++
++.ui-state-icon-err {
++  background: @warn-soft;
+ }
+diff --git a/miniprogram/pages/records/records.ts b/miniprogram/pages/records/records.ts
+index 4cc2b4c..fff2bbb 100644
+--- a/miniprogram/pages/records/records.ts
++++ b/miniprogram/pages/records/records.ts
+@@ -34,6 +34,7 @@ Page({
+     hasMore: false,
+     loading: false,
+     error: '',
++    emptyText: '',
+   },
+ 
+   onShow() {
+@@ -82,9 +83,14 @@ Page({
+     this.load(true)
+   },
+ 
++  onRetry() {
++    if (this.data.loading) return
++    this.load(true)
++  },
++
+   async load(reset: boolean) {
+     if (this.data.loading) return
+-    this.setData({ loading: true, error: reset ? '' : this.data.error })
++    this.setData({ loading: true, error: reset ? '' : this.data.error, emptyText: reset ? '' : this.data.emptyText })
+     const tab = this.data.tab
+     if (tab === 'my' || tab === 'sub') {
+       await this.loadRecords(reset, tab === 'my')
+@@ -122,7 +128,8 @@ Page({
+       this.setData({
+         items: reset ? rows : this.data.items.concat(rows),
+         hasMore: !!body.has_more,
+-        error: reset && !rows.length ? (this.data.month ? '本月暂无记录' : '暂无记录') : '',
++        error: '',
++        emptyText: reset && !rows.length ? (this.data.month ? '本月暂无记录' : '暂无记录') : '',
+       })
+     } catch (e) {
+       this.setData({ error: '网络异常，请检查网络后重试' })
+@@ -146,7 +153,7 @@ Page({
+         tagType: t.todo_status === '已完成' ? 'done' : 'warn',
+         kind: 'assign',
+       }))
+-      this.setData({ items: rows, hasMore: false, error: rows.length ? '' : '暂无派发记录' })
++      this.setData({ items: rows, hasMore: false, error: '', emptyText: rows.length ? '' : '暂无派发记录' })
+     } catch (e) {
+       this.setData({ error: '网络异常，请检查网络后重试' })
+     }
+@@ -183,13 +190,14 @@ Page({
+           tagType: 'warn',
+           kind: 'local',
+         }))
+-        this.setData({ items: local.concat(rows), hasMore: false, error: local.length + rows.length ? '' : '暂无待整改任务' })
++        this.setData({ items: local.concat(rows), hasMore: false, error: '', emptyText: local.length + rows.length ? '' : '暂无待整改任务' })
+         return
+       }
+       this.setData({
+         items: rows,
+         hasMore: false,
+-        error: rows.length ? '' : tab === 'review' ? '整改提交即闭环，暂无待复查记录' : '暂无记录',
++        error: '',
++        emptyText: rows.length ? '' : tab === 'review' ? '整改提交即闭环，暂无待复查记录' : '暂无记录',
+       })
+     } catch (e) {
+       this.setData({ error: '网络异常，请检查网络后重试' })
+diff --git a/miniprogram/pages/records/records.wxml b/miniprogram/pages/records/records.wxml
+index 48cd88a..b2665a5 100644
+--- a/miniprogram/pages/records/records.wxml
++++ b/miniprogram/pages/records/records.wxml
+@@ -1,4 +1,4 @@
+-<view class="records">
++<view class="records ui-page">
+   <scroll-view class="tabs" scroll-x enable-flex>
+     <view
+       class="tab {{tab === item.key ? 'on' : ''}}"
+@@ -6,34 +6,71 @@
+       wx:key="key"
+       data-key="{{item.key}}"
+       bindtap="onSwitchTab"
++      hover-class="ui-hover"
+     >{{item.label}}</view>
+   </scroll-view>
+ 
+   <view class="filter-bar" wx:if="{{tab === 'my' || tab === 'sub'}}">
+-    <view class="filter-chip {{monthMode === 'current' ? 'active' : ''}}" bindtap="onFilterCurrent">本月</view>
+-    <view class="filter-chip {{monthMode === 'all' ? 'active' : ''}}" bindtap="onFilterAll">全部</view>
++    <view
++      class="filter-chip {{monthMode === 'current' ? 'active' : ''}}"
++      bindtap="onFilterCurrent"
++      hover-class="ui-hover"
++    >本月</view>
++    <view
++      class="filter-chip {{monthMode === 'all' ? 'active' : ''}}"
++      bindtap="onFilterAll"
++      hover-class="ui-hover"
++    >全部</view>
+   </view>
+ 
+-  <view class="list">
+-    <view
+-      class="item"
+-      wx:for="{{items}}"
+-      wx:key="index"
+-      data-id="{{item.id}}"
+-      data-kind="{{item.kind}}"
+-      data-title="{{item.title}}"
+-      bindtap="openItem"
+-    >
+-      <view class="item-top">
+-        <view class="chip chip-{{item.tagType}}">{{item.tag}}</view>
+-        <view class="time">{{item.time}}</view>
+-      </view>
+-      <view class="title">{{item.title}}</view>
+-      <view class="sub" wx:if="{{item.sub}}">{{item.sub}}</view>
++  <!-- 首次加载 -->
++  <view class="ui-loading" wx:if="{{loading && !items.length}}">加载中…</view>
++
++  <!-- 加载失败：原因 + 重试 -->
++  <view class="ui-state" wx:elif="{{error && !items.length}}">
++    <view class="ui-state-icon ui-state-icon-err">
++      <icon type="warn" size="22" color="#D97706"></icon>
+     </view>
++    <view class="ui-state-title">{{error}}</view>
++    <view class="ui-state-desc">可点击下方按钮重新加载</view>
++    <button class="ui-btn ui-btn-ghost ui-state-btn" hover-class="ui-hover" bindtap="onRetry">重新加载</button>
+   </view>
+ 
+-  <view class="state" wx:if="{{loading}}">加载中…</view>
+-  <view class="state" wx:elif="{{error}}">{{error}}</view>
+-  <view class="state" wx:elif="{{hasMore}}">上拉加载更多</view>
++  <!-- 空数据 -->
++  <view class="ui-state" wx:elif="{{!items.length}}">
++    <view class="ui-state-icon">
++      <icon type="info" size="22" color="#1D4ED8"></icon>
++    </view>
++    <view class="ui-state-title">{{emptyText || '暂无记录'}}</view>
++    <view class="ui-state-desc">下拉可刷新当前列表</view>
++  </view>
++
++  <!-- 列表 -->
++  <block wx:else>
++    <view class="list">
++      <view
++        class="item"
++        wx:for="{{items}}"
++        wx:key="index"
++        data-id="{{item.id}}"
++        data-kind="{{item.kind}}"
++        data-title="{{item.title}}"
++        bindtap="openItem"
++        hover-class="ui-hover"
++      >
++        <view class="item-top">
++          <view class="ui-tag ui-tag-{{item.tagType}}">{{item.tag}}</view>
++          <view class="time">{{item.time}}</view>
++        </view>
++        <view class="title">{{item.title}}</view>
++        <view class="sub" wx:if="{{item.sub}}">{{item.sub}}</view>
++      </view>
++    </view>
++
++    <!-- 触底加载状态 -->
++    <view class="foot-state" wx:if="{{loading}}">正在加载…</view>
++    <view class="foot-state" wx:elif="{{error}}" bindtap="onRetry" hover-class="ui-hover">加载失败，点击重试</view>
++    <view class="foot-state" wx:elif="{{hasMore}}">上拉加载更多</view>
++    <view class="foot-state" wx:else>没有更多了</view>
++  </block>
+ </view>
+diff --git a/miniprogram/pages/training/form/form.less b/miniprogram/pages/training/form/form.less
+index 16b930d..44b3930 100644
+--- a/miniprogram/pages/training/form/form.less
++++ b/miniprogram/pages/training/form/form.less
+@@ -1,5 +1,10 @@
++.tf-page {
++  background: @bg;
++}
++
++/* ---- 月份栏 ---- */
+ .month-bar {
+-  padding: 12rpx 24rpx;
++  padding: 16rpx 20rpx;
+ }
+ 
+ .month-picker {
+@@ -7,45 +12,56 @@
+ }
+ 
+ .month-pick {
+-  font-size: 32rpx;
+-  font-weight: 600;
++  background: transparent;
++  border-color: transparent;
++  padding: 0 8rpx;
++  min-height: 80rpx;
+ }
+ 
+ .month-text {
++  font-size: 32rpx;
++  font-weight: 600;
+   color: @text;
+ }
+ 
+ .month-tag {
+-  font-size: 22rpx;
+-  font-weight: 400;
+-  color: @muted;
+   margin-left: 12rpx;
++  padding: 4rpx 14rpx;
++  border-radius: 100rpx;
++  background: @neutral-bg;
++  color: @muted;
++  font-size: @fs-cap;
++  font-weight: 400;
+ }
+ 
++/* ---- 日常培训 / 周例会 ---- */
+ .tabs {
+   display: flex;
+-  background: #EDF1F8;
+-  border-radius: 999rpx;
+-  padding: 6rpx;
+   margin-bottom: 24rpx;
++  padding: 6rpx;
++  border-radius: 100rpx;
++  background: #E8EDF6;
+ }
+ 
+ .tab {
+   flex: 1;
+-  text-align: center;
+-  padding: 14rpx 0;
+-  font-size: 28rpx;
++  display: flex;
++  align-items: center;
++  justify-content: center;
++  min-height: 76rpx;
++  border-radius: 100rpx;
++  font-size: @fs-body;
+   color: @text-sub;
+-  border-radius: 999rpx;
+ }
+ 
+ .tab-on {
+-  background: #fff;
++  background: @card-bg;
+   color: @primary;
+   font-weight: 600;
+   box-shadow: 0 2rpx 8rpx rgba(29, 78, 216, 0.12);
+ }
+ 
++/* ---- 状态分段 ---- */
+ .seg {
+   display: flex;
+   gap: 16rpx;
+@@ -53,13 +69,19 @@
+ 
+ .seg-item {
+   flex: 1;
+-  text-align: center;
+-  padding: 18rpx 8rpx;
+-  font-size: 26rpx;
+-  color: @text-sub;
++  display: flex;
++  align-items: center;
++  justify-content: center;
++  min-height: 84rpx;
++  padding: 12rpx 8rpx;
++  box-sizing: border-box;
++  border-radius: @radius-ctl;
+   background: #F7F9FC;
+   border: 2rpx solid @border;
+-  border-radius: 14rpx;
++  font-size: 26rpx;
++  color: @text-sub;
++  text-align: center;
++  line-height: 1.3;
+ }
+ 
+ .seg-on {
+@@ -76,34 +98,20 @@
+   font-weight: 600;
+ }
+ 
+-.req {
+-  color: @danger;
+-  margin-left: 8rpx;
+-  font-size: 24rpx;
+-}
+-
+-.opt {
++.pick-placeholder {
+   color: @muted;
+-  margin-left: 8rpx;
+-  font-size: 24rpx;
+-  font-weight: 400;
+ }
+ 
+-.card-head .card-hint {
+-  margin-left: auto;
++/* ---- 错误 / 权限块 ---- */
++.error-inner {
++  padding: 32rpx 16rpx 16rpx;
+ }
+ 
+-.error-box {
+-  text-align: center;
+-}
+-
+-.error-text {
+-  font-size: 28rpx;
+-  color: @danger;
+-  line-height: 1.7;
+-  margin-bottom: 20rpx;
++.ui-state-icon-err {
++  background: @warn-soft;
+ }
+ 
+-.submit-btn {
++/* ---- 提交 ---- */
++.submit-wrap {
+   margin-top: 24rpx;
+ }
+diff --git a/miniprogram/pages/training/form/form.wxml b/miniprogram/pages/training/form/form.wxml
+index df4618b..4fff377 100644
+--- a/miniprogram/pages/training/form/form.wxml
++++ b/miniprogram/pages/training/form/form.wxml
+@@ -1,114 +1,170 @@
+-<view class="page-body">
+-  <view class="loading-tip" wx:if="{{loading}}">正在加载培训表单…</view>
++<view class="ui-page ui-page-safe tf-page">
++  <view class="ui-loading" wx:if="{{loading}}">正在加载培训表单…</view>
+ 
+-  <view class="empty" wx:elif="{{forbidden}}">
+-    <view class="empty-title">当前账号无培训上报权限</view>
+-    <view class="empty-sub">仅乡镇作业中心经理 / 管理员可上报，安环管理部账号只能审核</view>
++  <view class="ui-state" wx:elif="{{forbidden}}">
++    <view class="ui-state-icon">
++      <icon type="info" size="22" color="#1D4ED8"></icon>
++    </view>
++    <view class="ui-state-title">当前账号无培训上报权限</view>
++    <view class="ui-state-desc">仅乡镇作业中心经理 / 管理员可上报，安环管理部账号只能审核</view>
+   </view>
+ 
+   <block wx:else>
+-    <view class="month-bar card">
++    <!-- 月份 -->
++    <view class="ui-card month-bar">
+       <picker class="month-picker" mode="selector" range="{{monthRange}}" value="{{monthIndex}}" disabled="{{monthLocked}}" bindchange="onMonthChange">
+-        <view class="pick month-pick">
+-          <text class="month-text">{{monthText}}</text>
++        <view class="ui-pick month-pick">
++          <text class="ui-pick-value month-text">{{monthText}}</text>
+           <text class="month-tag" wx:if="{{monthLocked}}">重传锁定</text>
++          <text class="ui-pick-arrow" wx:else>›</text>
+         </view>
+       </picker>
+     </view>
+ 
+-    <view class="card error-box" wx:if="{{error}}">
+-      <view class="error-text">{{error}}</view>
+-      <button class="btn btn-ghost" wx:if="{{inspectOnly}}" bindtap="goInspect">去三检表页面</button>
+-      <button class="btn btn-ghost" wx:elif="{{resubmit}}" bindtap="retry">重新加载</button>
++    <!-- 加载失败 / 需要前往三检表 -->
++    <view class="ui-card error-box" wx:if="{{error}}">
++      <view class="ui-state error-inner">
++        <view class="ui-state-icon ui-state-icon-err">
++          <icon type="warn" size="22" color="#D97706"></icon>
++        </view>
++        <view class="ui-state-title">{{error}}</view>
++        <button class="ui-btn ui-btn-ghost ui-state-btn" wx:if="{{inspectOnly}}" hover-class="ui-hover" bindtap="goInspect">去三检表页面</button>
++        <button class="ui-btn ui-btn-ghost ui-state-btn" wx:elif="{{resubmit}}" hover-class="ui-hover" bindtap="retry">重新加载</button>
++      </view>
+     </view>
+ 
+     <block wx:else>
++      <!-- 日常培训 / 周例会 -->
+       <view class="tabs" wx:if="{{manager && !resubmit}}">
+-        <view class="tab {{tab === 'daily' ? 'tab-on' : ''}}" data-tab="daily" bindtap="onTab">日常培训</view>
+-        <view class="tab {{tab === 'weekly' ? 'tab-on' : ''}}" data-tab="weekly" bindtap="onTab">周例会</view>
++        <view class="tab {{tab === 'daily' ? 'tab-on' : ''}}" data-tab="daily" bindtap="onTab" hover-class="ui-hover">日常培训</view>
++        <view class="tab {{tab === 'weekly' ? 'tab-on' : ''}}" data-tab="weekly" bindtap="onTab" hover-class="ui-hover">周例会</view>
+       </view>
+ 
++      <!-- 周例会 -->
+       <block wx:if="{{tab === 'weekly'}}">
+-        <view class="card">
+-          <view class="card-head">
+-            周例会上报
+-            <text class="card-hint">一周一条，现场会议照片必填</text>
++        <view class="ui-card">
++          <view class="ui-card-head">
++            <text>周例会上报</text>
++            <text class="ui-card-extra">一周一条，现场会议照片必填</text>
+           </view>
+ 
+-          <view class="sub-label">周次</view>
+-          <picker mode="selector" range="{{weeks}}" range-key="label" value="{{weekIndex}}" disabled="{{monthLocked}}" bindchange="onWeekChange">
+-            <view class="pick">
+-              <text>{{weeks[weekIndex].label}}</text>
+-            </view>
+-          </picker>
++          <view class="ui-field">
++            <view class="ui-label">周次</view>
++            <picker mode="selector" range="{{weeks}}" range-key="label" value="{{weekIndex}}" disabled="{{monthLocked}}" bindchange="onWeekChange">
++              <view class="ui-pick">
++                <text class="ui-pick-value">{{weeks[weekIndex].label}}</text>
++                <text class="ui-pick-arrow">›</text>
++              </view>
++            </picker>
++          </view>
+ 
+-          <view class="sub-label">本周状态</view>
+-          <view class="seg">
+-            <view class="seg-item {{week.state === '已上传' ? 'seg-on' : ''}}" data-state="已上传" bindtap="onWeekState">已上传</view>
+-            <view class="seg-item {{week.state === '本周未开例会' ? 'seg-none' : ''}}" data-state="本周未开例会" bindtap="onWeekState">本周未开例会</view>
++          <view class="ui-field">
++            <view class="ui-label">本周状态</view>
++            <view class="seg">
++              <view class="seg-item {{week.state === '已上传' ? 'seg-on' : ''}}" data-state="已上传" bindtap="onWeekState" hover-class="ui-hover">已上传</view>
++              <view class="seg-item {{week.state === '本周未开例会' ? 'seg-none' : ''}}" data-state="本周未开例会" bindtap="onWeekState" hover-class="ui-hover">本周未开例会</view>
++            </view>
+           </view>
+ 
+-          <block wx:if="{{week.state === '本周未开例会'}}">
+-            <view class="sub-label">未开例会原因<text class="req">*</text></view>
+-            <textarea class="textarea" value="{{week.reason}}" maxlength="100" placeholder="请说明本周未开例会的原因（≤100 字）" bindinput="onWeekReason" />
+-          </block>
++          <view class="ui-field" wx:if="{{week.state === '本周未开例会'}}">
++            <view class="ui-label">未开例会原因<text class="ui-req">*</text></view>
++            <textarea class="ui-textarea" value="{{week.reason}}" maxlength="100" placeholder="请说明本周未开例会的原因（≤100 字）" cursor-spacing="20" bindinput="onWeekReason" />
++            <view class="ui-counter">{{week.reason.length}}/100</view>
++          </view>
+ 
+           <block wx:if="{{week.state === '已上传'}}">
+-            <view class="sub-label">签到表照片<text class="opt">选填</text></view>
+-            <photo-grid photos="{{week.signPhotos}}" max="{{3}}" tips="选填，最多 3 张" bind:change="onWeekPhotos" data-slot="sign" />
+-            <view class="sub-label">现场会议照片<text class="req">*</text></view>
+-            <photo-grid photos="{{week.scenePhotos}}" max="{{5}}" tips="必填，1~5 张" bind:change="onWeekPhotos" data-slot="scene" />
++            <view class="ui-field">
++              <view class="ui-label">签到表照片<text class="ui-opt">选填</text></view>
++              <photo-grid photos="{{week.signPhotos}}" max="{{3}}" tips="选填，最多 3 张" bind:change="onWeekPhotos" data-slot="sign" />
++            </view>
++            <view class="ui-field">
++              <view class="ui-label">现场会议照片<text class="ui-req">*</text></view>
++              <photo-grid photos="{{week.scenePhotos}}" max="{{5}}" tips="必填，1~5 张" bind:change="onWeekPhotos" data-slot="scene" />
++            </view>
+           </block>
+         </view>
+       </block>
+ 
++      <!-- 日常培训 -->
+       <block wx:else>
+-        <view class="card" wx:for="{{items}}" wx:key="key">
+-          <view class="card-head">
+-            {{item.label}}
+-            <text class="card-hint">{{item.optional ? '选填' : '必填'}}</text>
++        <view class="ui-card" wx:for="{{items}}" wx:key="key">
++          <view class="ui-card-head">
++            <text>{{item.label}}</text>
++            <text class="ui-card-extra">{{item.optional ? '选填' : '必填'}}</text>
+           </view>
+ 
+-          <view class="sub-label">本月状态</view>
+-          <view class="seg">
+-            <view class="seg-item {{item.state === '已上传' ? 'seg-on' : ''}}" data-index="{{index}}" data-state="已上传" bindtap="onItemState">已上传</view>
+-            <view class="seg-item {{item.state === '本月无此类培训' ? 'seg-none' : ''}}" data-index="{{index}}" data-state="本月无此类培训" bindtap="onItemState">本月无此类培训</view>
++          <view class="ui-field">
++            <view class="ui-label">本月状态</view>
++            <view class="seg">
++              <view class="seg-item {{item.state === '已上传' ? 'seg-on' : ''}}" data-index="{{index}}" data-state="已上传" bindtap="onItemState" hover-class="ui-hover">已上传</view>
++              <view class="seg-item {{item.state === '本月无此类培训' ? 'seg-none' : ''}}" data-index="{{index}}" data-state="本月无此类培训" bindtap="onItemState" hover-class="ui-hover">本月无此类培训</view>
++            </view>
+           </view>
+ 
+-          <block wx:if="{{item.state === '本月无此类培训'}}">
+-            <view class="sub-label">未开展原因<text class="req">*</text></view>
+-            <textarea class="textarea" value="{{item.reason}}" maxlength="100" placeholder="请说明本月未开展原因（≤100 字）" data-index="{{index}}" bindinput="onItemReason" />
+-          </block>
++          <view class="ui-field" wx:if="{{item.state === '本月无此类培训'}}">
++            <view class="ui-label">未开展原因<text class="ui-req">*</text></view>
++            <textarea class="ui-textarea" value="{{item.reason}}" maxlength="100" placeholder="请说明本月未开展原因（≤100 字）" data-index="{{index}}" cursor-spacing="20" bindinput="onItemReason" />
++            <view class="ui-counter">{{item.reason.length}}/100</view>
++          </view>
+ 
+           <block wx:if="{{item.state === '已上传'}}">
+-            <view class="sub-label">培训日期<text class="opt">选填</text></view>
+-            <picker mode="date" value="{{item.trainDate}}" data-index="{{index}}" bindchange="onItemDate">
+-              <view class="pick">{{item.trainDate || '请选择日期'}}</view>
+-            </picker>
++            <view class="ui-field">
++              <view class="ui-label">培训日期<text class="ui-opt">选填</text></view>
++              <picker mode="date" value="{{item.trainDate}}" data-index="{{index}}" bindchange="onItemDate">
++                <view class="ui-pick">
++                  <text class="ui-pick-value {{item.trainDate ? '' : 'pick-placeholder'}}">{{item.trainDate || '请选择日期'}}</text>
++                  <text class="ui-pick-arrow">›</text>
++                </view>
++              </picker>
++            </view>
+ 
+-            <view class="sub-label">{{item.signLabel}}<text class="{{item.optional ? 'opt' : 'req'}}">{{item.optional ? '选填' : '必填'}}</text></view>
+-            <photo-grid photos="{{item.signPhotos}}" max="{{item.signMax}}" tips="{{item.signTips}}" bind:change="onItemPhotos" data-index="{{index}}" data-slot="sign" />
++            <view class="ui-field">
++              <view class="ui-label">{{item.signLabel}}<text class="{{item.optional ? 'ui-opt' : 'ui-req'}}">{{item.optional ? '选填' : '必填'}}</text></view>
++              <photo-grid photos="{{item.signPhotos}}" max="{{item.signMax}}" tips="{{item.signTips}}" bind:change="onItemPhotos" data-index="{{index}}" data-slot="sign" />
++            </view>
+ 
+-            <view class="sub-label">{{item.sceneLabel}}<text class="{{item.optional ? 'opt' : 'req'}}">{{item.optional ? '选填' : '必填'}}</text></view>
+-            <photo-grid photos="{{item.scenePhotos}}" max="{{item.sceneMax}}" tips="{{item.sceneTips}}" bind:change="onItemPhotos" data-index="{{index}}" data-slot="scene" />
++            <view class="ui-field">
++              <view class="ui-label">{{item.sceneLabel}}<text class="{{item.optional ? 'ui-opt' : 'ui-req'}}">{{item.optional ? '选填' : '必填'}}</text></view>
++              <photo-grid photos="{{item.scenePhotos}}" max="{{item.sceneMax}}" tips="{{item.sceneTips}}" bind:change="onItemPhotos" data-index="{{index}}" data-slot="scene" />
++            </view>
+           </block>
+         </view>
+ 
+-        <view class="card" wx:if="{{!resubmit}}">
+-          <view class="card-head">补充信息<text class="card-hint">选填，保存到备注</text></view>
+-          <view class="sub-label">参训对象</view>
+-          <input class="input" value="{{extra.people}}" maxlength="40" placeholder="如：全体驾驶员" data-key="people" bindinput="onExtra" />
+-          <view class="sub-label">参训人数</view>
+-          <input class="input" type="number" value="{{extra.count}}" maxlength="6" placeholder="如：18" data-key="count" bindinput="onExtra" />
+-          <view class="sub-label">培训地点</view>
+-          <input class="input" value="{{extra.place}}" maxlength="40" placeholder="如：作业中心会议室" data-key="place" bindinput="onExtra" />
+-          <view class="sub-label">培训内容</view>
+-          <textarea class="textarea" value="{{extra.content}}" maxlength="120" placeholder="简要填写培训内容" data-key="content" bindinput="onExtra" />
++        <view class="ui-card" wx:if="{{!resubmit}}">
++          <view class="ui-card-head">
++            <text>补充信息</text>
++            <text class="ui-card-extra">选填，保存到备注</text>
++          </view>
++          <view class="ui-field">
++            <view class="ui-label">参训对象</view>
++            <input class="ui-input" value="{{extra.people}}" maxlength="40" placeholder="如：全体驾驶员" cursor-spacing="20" data-key="people" bindinput="onExtra" />
++          </view>
++          <view class="ui-field">
++            <view class="ui-label">参训人数</view>
++            <input class="ui-input" type="number" value="{{extra.count}}" maxlength="6" placeholder="如：18" cursor-spacing="20" data-key="count" bindinput="onExtra" />
++          </view>
++          <view class="ui-field">
++            <view class="ui-label">培训地点</view>
++            <input class="ui-input" value="{{extra.place}}" maxlength="40" placeholder="如：作业中心会议室" cursor-spacing="20" data-key="place" bindinput="onExtra" />
++          </view>
++          <view class="ui-field">
++            <view class="ui-label">培训内容</view>
++            <textarea class="ui-textarea" value="{{extra.content}}" maxlength="120" placeholder="简要填写培训内容" cursor-spacing="20" data-key="content" bindinput="onExtra" />
++            <view class="ui-counter">{{extra.content.length}}/120</view>
++          </view>
+         </view>
+       </block>
+ 
+       <view class="foot-tip">照片拍摄后将自动压缩并水印日期；提交后进入待审核，审核不通过可修改后重传。</view>
+-      <button class="btn btn-primary submit-btn" disabled="{{submitting}}" bindtap="submit">{{submitting ? '正在提交…' : '提交培训记录'}}</button>
++      <view class="submit-wrap">
++        <button
++          class="ui-btn ui-btn-primary"
++          hover-class="ui-hover"
++          disabled="{{submitting}}"
++          loading="{{submitting}}"
++          bindtap="submit"
++        >{{submitting ? '正在提交…' : '提交培训记录'}}</button>
++      </view>
+     </block>
+   </block>
+ </view>

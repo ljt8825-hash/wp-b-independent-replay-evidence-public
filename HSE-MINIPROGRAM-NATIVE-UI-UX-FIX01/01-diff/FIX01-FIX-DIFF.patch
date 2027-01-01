@@ -1,0 +1,288 @@
+diff --git a/miniprogram/components/photo-grid/photo-grid.less b/miniprogram/components/photo-grid/photo-grid.less
+index 039f221..f7e461d 100644
+--- a/miniprogram/components/photo-grid/photo-grid.less
++++ b/miniprogram/components/photo-grid/photo-grid.less
+@@ -23,16 +23,22 @@
+   position: absolute;
+   right: 0;
+   top: 0;
+-  width: 48rpx;
+-  height: 48rpx;
++  z-index: 2;
++  width: 56rpx;
++  height: 56rpx;
+   border-radius: 0 16rpx 0 16rpx;
+   background: rgba(15, 23, 42, 0.62);
+   color: #FFFFFF;
+-  font-size: 30rpx;
+-  line-height: 46rpx;
++  font-size: 34rpx;
++  line-height: 54rpx;
+   text-align: center;
+ }
+ 
++/* 失败照片的删除入口：压在失败遮罩之上，点击不冒泡到重试 */
++.pg-del-pending {
++  background: rgba(15, 23, 42, 0.78);
++}
++
+ .pg-mask {
+   position: absolute;
+   left: 0;
+diff --git a/miniprogram/components/photo-grid/photo-grid.ts b/miniprogram/components/photo-grid/photo-grid.ts
+index bed7a5d..eaf1144 100644
+--- a/miniprogram/components/photo-grid/photo-grid.ts
++++ b/miniprogram/components/photo-grid/photo-grid.ts
+@@ -5,9 +5,21 @@ interface PhotoItem {
+   token: string
+ }
+ 
++type PendingStatus = 'uploading' | 'done' | 'failed'
++
+ interface PendingItem {
++  /** 组件内部稳定唯一标识：同一路径重复选择、同页多个 photo-grid 也不会冲突 */
++  id: string
+   path: string
+-  status: 'uploading' | 'done' | 'failed'
++  status: PendingStatus
++}
++
++/** 待处理项序号：只用于组件内部定位，不进入父页面数据，也不改变 change 事件结构 */
++let pendingSeq = 0
++
++function nextPendingId(): string {
++  pendingSeq += 1
++  return 'pg-' + Date.now().toString(36) + '-' + pendingSeq
+ }
+ 
+ Component({
+@@ -20,16 +32,21 @@ Component({
+   },
+   data: {
+     uploading: false,
+-    /** 本次上传批次中每张照片的状态（仅本地展示，不进入父页面数据） */
++    /** 本次批次中每张照片的状态（仅本地展示，不进入父页面数据） */
+     pending: [] as PendingItem[],
+     progress: '',
+   },
+   methods: {
+-    onAdd() {
+-      if (this.properties.disabled || this.data.uploading) return
++    /** 还能再选几张：已进入父页面的照片 + 未处理完的待处理项都占名额 */
++    remainCount(): number {
+       const photos = (this.properties.photos || []) as PhotoItem[]
+       const max = Number(this.properties.max) || 3
+-      const remain = max - photos.length - this.data.pending.length
++      return max - photos.length - this.data.pending.length
++    },
++
++    onAdd() {
++      if (this.properties.disabled || this.data.uploading) return
++      const remain = this.remainCount()
+       if (remain <= 0) return
+       wx.showActionSheet({
+         itemList: ['拍照', '从相册选择'],
+@@ -46,37 +63,48 @@ Component({
+         sourceType: [source],
+         sizeType: ['compressed'],
+         success: (res) => {
+-          const paths = (res.tempFiles || []).map((f) => f.tempFilePath)
++          // 选图期间状态可能已变化（开始上传、被禁用、名额被占），以此刻为准再校验一次
++          if (this.properties.disabled || this.data.uploading) return
++          const fresh = this.remainCount()
++          if (fresh <= 0) return
++          const paths = (res.tempFiles || []).map((f) => f.tempFilePath).slice(0, fresh)
+           this.uploadAll(paths)
+         },
+       })
+     },
+ 
+     async uploadAll(paths: string[]) {
+-      if (!paths.length) return
++      if (!paths.length || this.properties.disabled || this.data.uploading) return
+       const total = paths.length
+-      let done = 0
++      let processed = 0
++      const batch: PendingItem[] = paths.map((path) => ({
++        id: nextPendingId(),
++        path,
++        status: 'uploading' as PendingStatus,
++      }))
++      // 之前批次遗留的失败项原样保留，不被新批次覆盖
+       const existing = this.data.pending.filter((p) => p.status === 'failed')
+       this.setData({
+         uploading: true,
+-        pending: existing.concat(paths.map((path) => ({ path, status: 'uploading' as PendingItem['status'] }))),
++        pending: existing.concat(batch),
+         progress: '上传中 0/' + total,
+       })
+       wx.showLoading({ title: '照片上传中', mask: true })
+       const added: PhotoItem[] = []
+-      for (const path of paths) {
++      for (const item of batch) {
+         try {
+-          const token = await uploadPhoto(path)
+-          added.push({ path, token })
+-          done += 1
+-          this.markPending(path, 'done')
+-          this.setData({ progress: '上传中 ' + done + '/' + total })
++          const token = await uploadPhoto(item.path)
++          added.push({ path: item.path, token })
++          this.markPending(item.id, 'done')
+         } catch (e: any) {
+-          this.markPending(path, 'failed')
++          this.markPending(item.id, 'failed')
+         }
++        // 进度按“已处理张数”计（成功 + 失败），保证显示与实际处理数量一致
++        processed += 1
++        this.setData({ progress: '上传中 ' + processed + '/' + total })
+       }
+       wx.hideLoading()
+-      // 仅保留失败项（在网格中显示“上传失败 · 重试”），成功项交给父页面
++      // 仅保留失败项（可在网格中重试或独立删除），成功项交给父页面
+       const pending = this.data.pending.filter((p) => p.status === 'failed')
+       this.setData({ uploading: false, pending, progress: '' })
+       if (added.length) {
+@@ -84,40 +112,53 @@ Component({
+         this.triggerEvent('change', { photos: base.concat(added) })
+       }
+       if (pending.length) {
+-        wx.showToast({ title: '有照片上传失败，点击重试', icon: 'none' })
++        wx.showToast({ title: '有照片上传失败，可点击重试或删除', icon: 'none' })
+       }
+     },
+ 
+-    markPending(path: string, status: PendingItem['status']) {
+-      const pending = this.data.pending.map((p) => (p.path === path ? { path: p.path, status } : p))
++    /** 按稳定 id 更新单个待处理项，重复本地路径互不影响 */
++    markPending(id: string, status: PendingStatus) {
++      const pending = this.data.pending.map((p) => (p.id === id ? { id: p.id, path: p.path, status } : p))
+       this.setData({ pending })
+     },
+ 
+     async retryItem(e: any) {
+       if (this.properties.disabled || this.data.uploading) return
+-      const index = Number(e.currentTarget.dataset.index)
+-      const item = this.data.pending[index]
++      const id = String((e.currentTarget.dataset && e.currentTarget.dataset.id) || '')
++      const item = this.data.pending.find((p) => p.id === id)
+       if (!item || item.status !== 'failed') return
+-      this.setData({ uploading: true })
+-      this.markPending(item.path, 'uploading')
++      this.setData({ uploading: true, progress: '上传中 0/1' })
++      this.markPending(id, 'uploading')
+       wx.showLoading({ title: '照片上传中', mask: true })
+       try {
+         const token = await uploadPhoto(item.path)
+         wx.hideLoading()
+-        const pending = this.data.pending.filter((p) => p.path !== item.path)
+-        this.setData({ uploading: false, pending })
++        const pending = this.data.pending.filter((p) => p.id !== id)
++        this.setData({ uploading: false, pending, progress: '' })
+         const base = ((this.properties.photos || []) as PhotoItem[]).slice()
+         this.triggerEvent('change', { photos: base.concat([{ path: item.path, token }]) })
+       } catch (err: any) {
+         wx.hideLoading()
+-        this.markPending(item.path, 'failed')
+-        this.setData({ uploading: false })
++        // 重试失败：继续保留原失败项（id 不变，可再次重试或删除）
++        this.markPending(id, 'failed')
++        this.setData({ uploading: false, progress: '' })
+         wx.showToast({ title: (err && err.message) || '照片上传失败', icon: 'none' })
+       }
+     },
+ 
+-    onRemove(e: any) {
++    /** 删除失败照片：只移除组件内部待处理项，释放名额，不触发 change，不影响父页面已上传照片 */
++    onRemovePending(e: any) {
+       if (this.properties.disabled) return
++      const id = String((e.currentTarget.dataset && e.currentTarget.dataset.id) || '')
++      const item = this.data.pending.find((p) => p.id === id)
++      if (!item || item.status !== 'failed') return
++      const pending = this.data.pending.filter((p) => p.id !== id)
++      this.setData({ pending })
++    },
++
++    onRemove(e: any) {
++      // 上传进行中不允许删除父页面已上传照片，避免与批次回写交错
++      if (this.properties.disabled || this.data.uploading) return
+       const index = Number(e.currentTarget.dataset.index)
+       const photos = ((this.properties.photos || []) as PhotoItem[]).slice()
+       photos.splice(index, 1)
+diff --git a/miniprogram/components/photo-grid/photo-grid.wxml b/miniprogram/components/photo-grid/photo-grid.wxml
+index c6bf29a..04cc9ea 100644
+--- a/miniprogram/components/photo-grid/photo-grid.wxml
++++ b/miniprogram/components/photo-grid/photo-grid.wxml
+@@ -5,17 +5,25 @@
+     <view class="pg-del" wx:if="{{!disabled}}" data-index="{{index}}" catchtap="onRemove" hover-class="ui-hover">×</view>
+   </view>
+ 
+-  <!-- 本次批次：上传中 / 失败可重试 -->
+-  <view class="pg-item" wx:for="{{pending}}" wx:key="path">
++  <!-- 本次批次：上传中不可删除；失败可点击重试，也可用右上角 × 独立删除 -->
++  <view class="pg-item" wx:for="{{pending}}" wx:key="id">
+     <image class="pg-img" src="{{item.path}}" mode="aspectFill" />
+     <view class="pg-mask" wx:if="{{item.status === 'uploading'}}">上传中…</view>
+-    <view
+-      class="pg-mask pg-mask-fail"
+-      wx:elif="{{item.status === 'failed'}}"
+-      data-index="{{index}}"
+-      bindtap="retryItem"
+-      hover-class="ui-hover"
+-    >上传失败 · 点击重试</view>
++    <block wx:elif="{{item.status === 'failed'}}">
++      <view
++        class="pg-mask pg-mask-fail"
++        data-id="{{item.id}}"
++        bindtap="retryItem"
++        hover-class="ui-hover"
++      >上传失败 · 点击重试</view>
++      <view
++        class="pg-del pg-del-pending"
++        wx:if="{{!disabled}}"
++        data-id="{{item.id}}"
++        catchtap="onRemovePending"
++        hover-class="ui-hover"
++      >×</view>
++    </block>
+   </view>
+ 
+   <view class="pg-add" wx:if="{{photos.length + pending.length < max && !uploading && !disabled}}" bindtap="onAdd" hover-class="ui-hover">
+diff --git a/miniprogram/pages/detail/detail.less b/miniprogram/pages/detail/detail.less
+index 44dc7bc..0a9c377 100644
+--- a/miniprogram/pages/detail/detail.less
++++ b/miniprogram/pages/detail/detail.less
+@@ -1,7 +1,23 @@
+ .detail-page {
++  display: flex;
++  flex-direction: column;
++  min-height: 100vh;
++  box-sizing: border-box;
+   background: @bg;
+ }
+ 
++/* 吸底主操作（仅本详情页）：
++   长页 —— 操作栏 sticky 贴在可视区底部，流内占位，滚到底不遮挡内容；
++   短页 —— 操作栏由 margin-top:auto 推到页面底部；
++   页面底部 padding 归零，安全区只由操作栏内 calc(16rpx + env(safe-area-inset-bottom)) 承担一次。 */
++.ui-page.detail-page.ui-page-has-bar {
++  padding-bottom: 0;
++}
++
++.detail-page .ui-action-bar {
++  margin-top: auto;
++}
++
+ /* ---- 状态摘要 ---- */
+ .detail-head {
+   display: flex;
+diff --git a/miniprogram/pages/detail/detail.wxml b/miniprogram/pages/detail/detail.wxml
+index 51414e1..e42fb50 100644
+--- a/miniprogram/pages/detail/detail.wxml
++++ b/miniprogram/pages/detail/detail.wxml
+@@ -1,4 +1,4 @@
+-<view class="ui-page ui-page-safe detail-page">
++<view class="ui-page ui-page-safe detail-page {{record && canContinue ? 'ui-page-has-bar' : ''}}">
+   <view class="ui-loading" wx:if="{{loading}}">加载中…</view>
+ 
+   <!-- 加载失败：原因 + 重试 -->

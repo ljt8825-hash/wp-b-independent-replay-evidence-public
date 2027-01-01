@@ -1,0 +1,15 @@
+ miniprogram/app.less                              | 377 ++++++++++++++++++++++
+ miniprogram/components/photo-grid/photo-grid.less |  64 +++-
+ miniprogram/components/photo-grid/photo-grid.ts   | 122 ++++++-
+ miniprogram/components/photo-grid/photo-grid.wxml |  32 +-
+ miniprogram/pages/detail/detail.less              |  66 +++-
+ miniprogram/pages/detail/detail.ts                |  21 +-
+ miniprogram/pages/detail/detail.wxml              | 116 +++++--
+ miniprogram/pages/home/home.less                  | 253 ++++++++-------
+ miniprogram/pages/home/home.wxml                  | 112 ++++---
+ miniprogram/pages/records/records.less            | 123 ++++---
+ miniprogram/pages/records/records.ts              |  18 +-
+ miniprogram/pages/records/records.wxml            |  81 +++--
+ miniprogram/pages/training/form/form.less         |  90 +++---
+ miniprogram/pages/training/form/form.wxml         | 190 +++++++----
+ 14 files changed, 1241 insertions(+), 424 deletions(-)

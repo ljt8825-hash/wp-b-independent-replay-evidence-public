@@ -1,0 +1,16 @@
+connected
+mock injected
+reLaunch home
+reLaunched home
+SHOT G:\hse-dashboard\HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01\04-screenshots\after-fix-regression\feature-A-home.png 49633
+SHOT G:\hse-dashboard\HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01\04-screenshots\after-fix-regression\feature-A-home-error.png 42211
+SHOT G:\hse-dashboard\HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01\04-screenshots\after-fix-regression\feature-B-records.png 47604
+SHOT G:\hse-dashboard\HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01\04-screenshots\after-fix-regression\feature-B-records-error.png 22656
+SHOT G:\hse-dashboard\HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01\04-screenshots\after-fix-regression\feature-C-detail.png 38480
+SHOT G:\hse-dashboard\HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01\04-screenshots\after-fix-regression\feature-C-detail-photos.png 66769
+SHOT G:\hse-dashboard\HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01\04-screenshots\after-fix-regression\feature-C-detail-bottom.png 66769
+SHOT G:\hse-dashboard\HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01\04-screenshots\after-fix-regression\feature-C-detail-error.png 18258
+SHOT G:\hse-dashboard\HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01\04-screenshots\after-fix-regression\feature-D-training-form.png 38824
+SHOT G:\hse-dashboard\HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01\04-screenshots\after-fix-regression\feature-D-training-form-filled.png 35345
+SHOT G:\hse-dashboard\HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01\04-screenshots\after-fix-regression\feature-D-training-weekly.png 29091
+DONE mode=feature

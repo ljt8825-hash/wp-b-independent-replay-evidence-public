@@ -1,0 +1,12 @@
+ORIGINAL PROJECT PROTECTION RECHECK (FIX01)
+original dir: D:\WeChatProjects\miniprogram-1
+baseline manifest: G:\hse-dashboard\HSE-MINIPROGRAM-NATIVE-UI-UX\01-baseline\ORIGINAL_BASELINE_SHA256.txt
+manifest sha256: 947c47ad8c80304589dec9fcd50844f0038673ba35616dfa4288b16e8352ce8e
+manifest entries: 157
+current files: 157
+sha256 match: 157
+sha256 diff: 0
+missing: 0
+extra: 0
+RESULT: PASS
+checkedAt: 2027-01-01 (UTC+8)

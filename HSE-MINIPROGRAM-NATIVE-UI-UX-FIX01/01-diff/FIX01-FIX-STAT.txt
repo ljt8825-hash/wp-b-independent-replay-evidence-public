@@ -1,0 +1,6 @@
+ miniprogram/components/photo-grid/photo-grid.less | 14 +++-
+ miniprogram/components/photo-grid/photo-grid.ts   | 99 ++++++++++++++++-------
+ miniprogram/components/photo-grid/photo-grid.wxml | 26 +++---
+ miniprogram/pages/detail/detail.less              | 16 ++++
+ miniprogram/pages/detail/detail.wxml              |  2 +-
+ 5 files changed, 114 insertions(+), 43 deletions(-)

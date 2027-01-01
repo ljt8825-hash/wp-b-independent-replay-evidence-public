@@ -1,0 +1,7 @@
+TypeScript check — FIX01 (after commit 23384e59e3dfcbd12a335d2cd60d10b532935884)
+command1: npx -y -p typescript@5.4.5 tsc --noEmit --skipLibCheck -p tsconfig.json
+exit1: 0
+stdout/stderr1: 
+command2: npx -y -p typescript@5.4.5 tsc --noEmit -p tsconfig.json
+exit2: 2  (基线与上轮同样为 2，唯一报错为第三方 typings 既有错误)
+stdout/stderr2: typings/types/wx/lib.wx.app.d.ts(265,57): error TS2344: Type 'T' does not satisfy the constraint 'IAnyObject'. 
