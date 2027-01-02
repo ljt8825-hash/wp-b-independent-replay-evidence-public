@@ -1,0 +1,28 @@
+<view class="ui-page ui-page-safe">
+  <view class="ui-card">
+    <view class="ui-card-head">三违行为</view>
+    <view class="violation">{{violation}}</view>
+  </view>
+
+  <view class="ui-card person-card">
+    <view class="ui-avatar p-avatar">{{person.name[0]}}</view>
+    <view class="p-main">
+      <view class="p-name">{{person.name}}</view>
+      <view class="p-meta">{{person.job || '—'}}<text wx:if="{{person.team}}"> · {{person.team}}</text></view>
+      <view class="p-meta" wx:if="{{person.tel}}">{{person.tel}}</view>
+    </view>
+    <view class="call" bindtap="onCall" wx:if="{{person.tel}}">拨号</view>
+  </view>
+
+  <view class="ui-card" wx:if="{{photos.length}}">
+    <view class="ui-card-head">现场照片</view>
+    <image class="shot" src="{{photos[0].path}}" mode="aspectFill" />
+  </view>
+
+  <view class="ui-card">
+    <view class="ui-card-head">现在整改吗？</view>
+    <button class="ui-btn ui-btn-primary" bindtap="onNow" loading="{{submitting}}">现在整改</button>
+    <button class="ui-btn ui-btn-ghost" bindtap="onLater" loading="{{submitting}}">稍后整改</button>
+    <view class="hint">选择「稍后整改」会先保存记录，可在「台账 · 我的整改」继续。</view>
+  </view>
+</view>

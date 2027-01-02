@@ -1,0 +1,72 @@
+<view class="ui-page ui-page-safe">
+  <view class="ui-page-head">
+    <view class="ui-page-title">{{title}}</view>
+    <view class="ui-page-sub" wx:if="{{currentUnder}}">下级：{{currentUnder}}</view>
+  </view>
+
+  <view class="ui-card search-card">
+    <view class="search">
+      <input class="ui-input search-input" placeholder="按姓名 / 工号搜索" value="{{keyword}}" bindinput="onKeyword" bindconfirm="onSearch" />
+      <view class="ui-btn ui-btn-primary search-btn" bindtap="onSearch">{{searching ? '…' : '搜索'}}</view>
+    </view>
+  </view>
+
+  <block wx:if="{{results.length}}">
+    <view class="ui-section-title">搜索结果</view>
+    <view class="ui-row" wx:for="{{results}}" wx:key="index" data-index="{{index}}" data-scope="results" bindtap="onPick" hover-class="ui-hover-bg">
+      <view class="ui-avatar">{{item.name[0]}}</view>
+      <view class="ui-row-main">
+        <view class="ui-row-title">{{item.name}}</view>
+        <view class="ui-row-meta">{{item.meta}}</view>
+      </view>
+      <text class="ui-row-arrow">选择</text>
+    </view>
+  </block>
+
+  <block wx:if="{{!results.length && view === 'towns'}}">
+    <view class="ui-section-title">责任单位</view>
+    <view class="ui-row" wx:for="{{towns}}" wx:key="index" data-name="{{item.name}}" bindtap="openTown" hover-class="ui-hover-bg">
+      <view class="ui-avatar avatar-town">{{item.name[0]}}</view>
+      <view class="ui-row-main">
+        <view class="ui-row-title">{{item.name}}</view>
+        <view class="ui-row-meta">{{item.meta}}</view>
+      </view>
+      <text class="ui-row-arrow">›</text>
+    </view>
+  </block>
+
+  <block wx:if="{{!results.length && view === 'townPeople'}}">
+    <view class="ui-back" bindtap="backToTowns">‹ 返回责任单位</view>
+    <view class="ui-section-title">{{townName}}</view>
+    <view class="ui-row" wx:for="{{townPeople}}" wx:key="index" data-index="{{index}}" data-scope="town" bindtap="onPick" hover-class="ui-hover-bg">
+      <view class="ui-avatar">{{item.name[0]}}</view>
+      <view class="ui-row-main">
+        <view class="ui-row-title">{{item.name}}</view>
+        <view class="ui-row-meta">{{item.meta}}</view>
+      </view>
+      <text class="ui-row-arrow">选择</text>
+    </view>
+  </block>
+
+  <block wx:if="{{!results.length && view === 'people'}}">
+    <view class="ui-back" wx:if="{{currentUnder}}" bindtap="backToRoot">‹ 返回上一级</view>
+    <view class="ui-section-title">直属人员</view>
+    <view class="ui-row" wx:for="{{people}}" wx:key="index">
+      <view class="ui-avatar">{{item.name[0]}}</view>
+      <view class="ui-row-main" data-index="{{index}}" data-scope="people" bindtap="onPick">
+        <view class="ui-row-title">{{item.name}}</view>
+        <view class="ui-row-meta">{{item.meta}}</view>
+      </view>
+      <text class="drill" wx:if="{{mode === 'admin'}}" data-name="{{item.name}}" catchtap="loadUnder">下级 ›</text>
+      <text class="ui-row-arrow" data-index="{{index}}" data-scope="people" bindtap="onPick">选择</text>
+    </view>
+  </block>
+
+  <view class="ui-loading" wx:if="{{loading}}">加载中…</view>
+  <view class="ui-state" wx:elif="{{error}}">
+    <view class="ui-state-title">{{error}}</view>
+  </view>
+  <view class="ui-state" wx:elif="{{!results.length && !towns.length && !people.length && !townPeople.length}}">
+    <view class="ui-state-title">暂无可选人员</view>
+  </view>
+</view>

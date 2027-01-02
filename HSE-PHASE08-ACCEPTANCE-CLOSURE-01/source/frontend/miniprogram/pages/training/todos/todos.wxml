@@ -1,0 +1,48 @@
+<view class="ui-page ui-page-safe">
+  <view class="ui-loading" wx:if="{{loading}}">正在加载退回待办…</view>
+
+  <view class="ui-card error-box" wx:elif="{{error}}">
+    <view class="error-text">{{error}}</view>
+    <button class="ui-btn ui-btn-ghost" bindtap="retry">重试</button>
+  </view>
+
+  <block wx:else>
+    <view class="head-line">
+      <text class="head-title">退回待办</text>
+      <text class="ui-tag {{total > 0 ? 'ui-tag-danger' : 'ui-tag-ok'}}">{{total}} 条</text>
+    </view>
+
+    <view class="ui-state" wx:if="{{!total}}">
+      <view class="ui-state-title" wx:if="{{auditor}}">审核角色没有退回待办</view>
+      <view class="ui-state-title" wx:else>暂无退回待办</view>
+      <view class="ui-state-desc" wx:if="{{auditor}}">退回记录由提交人修改后重传，审核侧无需处理</view>
+      <view class="ui-state-desc" wx:else>被安环管理部退回的记录会出现在这里</view>
+    </view>
+
+    <block wx:if="{{daily.length}}">
+      <view class="ui-section-title">日常培训（{{daily.length}}）</view>
+      <view class="ui-card todo" wx:for="{{daily}}" wx:key="recordId" wx:for-item="it">
+        <view class="todo-main" data-id="{{it.recordId}}" data-kind="{{it.kind}}" bindtap="openDetail">
+          <view class="todo-title">{{it.title}}</view>
+          <view class="todo-reason">退回原因：{{it.rejectReason || '—'}}</view>
+          <view class="todo-sub">{{it.reviewTime || '—'}}<text wx:if="{{it.reviewer}}"> · {{it.reviewer}}</text></view>
+        </view>
+        <button class="ui-btn ui-btn-primary todo-btn" data-id="{{it.recordId}}" data-kind="{{it.kind}}" data-category="{{it.category}}" data-month="{{it.month}}" catchtap="resubmitItem">重新提交</button>
+      </view>
+    </block>
+
+    <block wx:if="{{onboard.length}}">
+      <view class="ui-section-title">入职培训（{{onboard.length}}）</view>
+      <view class="ui-card todo" wx:for="{{onboard}}" wx:key="recordId" wx:for-item="it">
+        <view class="todo-main" data-id="{{it.recordId}}" data-kind="{{it.kind}}" bindtap="openDetail">
+          <view class="todo-title">{{it.title}}</view>
+          <view class="todo-reason">退回原因：{{it.rejectReason || '—'}}</view>
+          <view class="todo-sub">{{it.reviewTime || '—'}}<text wx:if="{{it.reviewer}}"> · {{it.reviewer}}</text></view>
+        </view>
+        <button class="ui-btn ui-btn-primary todo-btn" data-id="{{it.recordId}}" data-kind="{{it.kind}}" data-category="{{it.category}}" data-month="{{it.month}}" catchtap="resubmitItem">重新提交</button>
+      </view>
+    </block>
+
+    <view class="foot-tip">重新提交会生成新版本记录，原记录自动作废；三检表请到「三检表」页面按驾驶员重传。</view>
+  </block>
+</view>

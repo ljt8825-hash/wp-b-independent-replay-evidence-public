@@ -1,0 +1,62 @@
+<view class="ui-page ui-page-safe">
+  <view class="ui-loading" wx:if="{{loading}}">正在加载审核数据…</view>
+
+  <view class="ui-state" wx:elif="{{forbidden}}">
+    <view class="ui-state-title">该页面仅供安环管理部审核使用</view>
+    <view class="ui-state-desc">当前账号无培训审核权限</view>
+  </view>
+
+  <block wx:else>
+    <view class="month-bar card">
+      <picker class="month-picker" mode="selector" range="{{monthRange}}" value="{{monthIndex}}" bindchange="onMonthChange">
+        <view class="pick month-pick">
+          <text class="month-text">{{monthText}}</text>
+        </view>
+      </picker>
+    </view>
+
+    <view class="ui-card error-box" wx:if="{{error}}">
+      <view class="error-text">{{error}}</view>
+      <button class="ui-btn ui-btn-ghost" bindtap="retry">重试</button>
+    </view>
+
+    <block wx:else>
+      <view class="ui-stats">
+        <view class="ui-stat">
+          <text class="ui-stat-num warn">{{totals.pending}}</text>
+          <text class="ui-stat-lab">待审核</text>
+        </view>
+        <view class="ui-stat">
+          <text class="ui-stat-num ok">{{totals.approved}}</text>
+          <text class="ui-stat-lab">已通过</text>
+        </view>
+        <view class="ui-stat">
+          <text class="ui-stat-num danger">{{totals.rejected}}</text>
+          <text class="ui-stat-lab">未通过</text>
+        </view>
+      </view>
+
+      <view class="all-line" wx:if="{{totalPending > 0}}" bindtap="openAll">
+        <text>查看全部 {{totalPending}} 条待审核</text>
+        <text class="all-arrow">›</text>
+      </view>
+
+      <view class="ui-state" wx:if="{{!towns.length}}">
+        <view class="ui-state-title">本月暂无乡镇提交培训</view>
+        <view class="ui-state-desc">切换月份或等待乡镇上报后再来审核</view>
+      </view>
+
+      <view class="ui-row town" wx:for="{{towns}}" wx:key="town" data-town="{{item.town}}" bindtap="openTown">
+        <view class="ui-row-main">
+          <view class="ui-row-title">{{item.town || '未识别乡镇'}}</view>
+          <view class="ui-row-meta">本月 {{item.total}} 条 · 已通过 {{item.approved}} · 未通过 {{item.rejected}}</view>
+          <view class="ui-row-meta" wx:if="{{item.lastSubmit}}">最近提交：{{item.lastSubmit}}</view>
+        </view>
+        <view class="town-right">
+          <text class="ui-tag {{item.pending > 0 ? 'ui-tag-warn' : 'ui-tag-ok'}}">{{item.pending > 0 ? '待审 ' + item.pending : '已清空'}}</text>
+          <text class="ui-row-arrow">›</text>
+        </view>
+      </view>
+    </block>
+  </block>
+</view>

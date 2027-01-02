@@ -1,0 +1,68 @@
+[
+  {
+    "file": "__tests__/hazard-edit-delete-boundary.unit.test.js",
+    "fullName": "WP-04 状态流转与删除边界 9. review / close 仍为 fail-closed（零写入）",
+    "nonStackSummary": "TypeError: Cannot read properties of undefined (reading 'release')",
+    "fp": "4c1866373c33adde7add7759bd5eb6a30c2c42615ff36be557e7cbe6b7ec7c03"
+  },
+  {
+    "file": "__tests__/import-personnel-behavior.unit.test.js",
+    "fullName": "批内接受集时序与导入结果状态（任务11） 第1行 INSERT 因 DB active 冲突被拒 → 第2行 UPDATE 该目标以 excludeId 查无其他冲突允许 UPDATE",
+    "nonStackSummary": "Error: expect(received).toBe(expected) // Object.is equality |Expected: 0 |Received: 1",
+    "fp": "59a8108cb16eb68c7f44b15d6134e1f6b141862417efef770919d4465bcc3ebb"
+  },
+  {
+    "file": "__tests__/import-personnel-behavior.unit.test.js",
+    "fullName": "批内接受集时序与导入结果状态（任务11） 第1行 UPDATE、第2行 INSERT 最终同 key active → 按源行顺序接受 UPDATE、拒绝 INSERT",
+    "nonStackSummary": "Error: expect(received).toBe(expected) // Object.is equality |Expected: 1 |Received: 0",
+    "fp": "36a6f8d147e65e8ab41b6513e295ea167a8c0be50c826c50cc39b72841fc27d9"
+  },
+  {
+    "file": "__tests__/import-personnel-behavior.unit.test.js",
+    "fullName": "批内接受集时序与导入结果状态（任务11） 同一 UPDATE 目标：第1行外部冲突失败不占位，第2行独立校验成功",
+    "nonStackSummary": "Error: expect(received).toBe(expected) // Object.is equality |Expected: 1 |Received: 0",
+    "fp": "1a62cca53b671284f6fd10f4b7e6bb780482a47d7ad02ff57d2405bf87b8aca6"
+  },
+  {
+    "file": "__tests__/import-personnel-behavior.unit.test.js",
+    "fullName": "通用导入 personnel 真实闭环（任务8：列白名单 + PG 护栏） 不同保单号（P2）也不能绕过重复当前保单检查 → duplicate_active_policy，不 INSERT",
+    "nonStackSummary": "Error: expect(received).toBe(expected) // Object.is equality |Expected: 0 |Received: 1",
+    "fp": "3dbb852695f29aaf1ccf833faf837858422d74b381dea8a77adc0488bd0fc6e0"
+  },
+  {
+    "file": "__tests__/import-personnel-behavior.unit.test.js",
+    "fullName": "通用导入 personnel 真实闭环（任务8：列白名单 + PG 护栏） 命中 conflict（同 employee_id+险种+保单号）→ 排除自身后无冲突 → UPDATE 使用白名单列",
+    "nonStackSummary": "Error: expect(received).toBeDefined() |Received: undefined",
+    "fp": "97125152fed6c5d5fe7d61b5a629f34b3f46e5185e164fb2e936408a4a8ca689"
+  },
+  {
+    "file": "__tests__/import-personnel-behavior.unit.test.js",
+    "fullName": "通用导入同目标 UPDATE 可达（任务9） 目标存在 + 另一张当前有效保单 → duplicate_active_policy 拒绝，不 UPDATE",
+    "nonStackSummary": "TypeError: Cannot read properties of undefined (reading 'some')",
+    "fp": "f54afe6ffd11179da62ad812ed3000bdb4b42391fec4e341b7543e24e1b2f425"
+  },
+  {
+    "file": "__tests__/import-personnel-behavior.unit.test.js",
+    "fullName": "通用导入同目标 UPDATE 可达（任务9） 同一当前保单：目标行存在（同 employee+type+policy）且排除目标后无其他冲突 → UPDATE 成功",
+    "nonStackSummary": "Error: expect(received).toBe(expected) // Object.is equality |Expected: 1 |Received: 0",
+    "fp": "6ec8a7bf219d40f9d41b492b186e17c2cab13608717385bf1ea4bc516ff70075"
+  },
+  {
+    "file": "services/ai/aiCapabilityLayer.unit.test.js",
+    "fullName": "Prompt Registry（aiPromptRegistry） aiService 9 个模板引用应已注册",
+    "nonStackSummary": "Error: expect(received).toBe(expected) // Object.is equality |Expected: 10 |Received: 18",
+    "fp": "387a3c5fbe44dad6486d6a62baf29b0793cfa2bfeccba2c60d481e79eb2e6f57"
+  },
+  {
+    "file": "services/ai/aiCapabilityLayer.unit.test.js",
+    "fullName": "Provider 注册表（aiProviderRegistry） GrokProvider 统一接口契约：name/type/capabilities/getMetadata/chat 委托 aiService",
+    "nonStackSummary": "Error: expect(jest.fn()).toHaveBeenCalledWith(...expected) |Expected: \"hi\", undefined |Received: \"hi\", {\"provider\": \"grok\"} |Number of calls: 1",
+    "fp": "534c0f2f7469091755ede90c1a9e91e1315b09c46a57166254ad222fe8f52d03"
+  },
+  {
+    "file": "services/ruleEngine/__tests__/violationAdapter.unit.test.js",
+    "fullName": "violationAdapter · scan 计分口径 公司查处 5 分 / 乡镇查处 1 分 / 未标注 1 分；非考核对象与无日期跳过；口径 scanned=2 assessed=1",
+    "nonStackSummary": "Error: expect(received).toBe(expected) // Object.is equality |Expected: 5 |Received: 1",
+    "fp": "5e75a7d7cafec5967be056abb705d09e78e5812ad61fe343820a4f09967de3d4"
+  }
+]

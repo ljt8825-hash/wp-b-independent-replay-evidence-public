@@ -1,0 +1,11 @@
+[PASS] LEG-00 三角色登录与隔离库确认 -> HTTP 200 | admin/hse_manager/viewer
+[PASS] LEG-01 历史 token 存储字段盘点：legacy_feishu_file_token varchar(64) + legacy_source_base + migration_batch_id -> HTTP 200 | before=2, columns=[{"column_name":"legacy_feishu_file_token","data_type":"character varying","character_maximum_length":64},{"column_name":"legacy_source_base","data_type":"character varying","character_maximum_length":32},{"column_name":"migration_batch_id","data_type":"character varying","character_maximum_length":40}]
+[PASS] LEG-02 已迁移历史 token：审核员走统一鉴权读取 200，返回预签名 URL -> HTTP 200 | attachmentId=4, urlHost=mock-cos.local
+[PASS] LEG-03 已迁移历史 token：上传者本人仍可读取 200 -> HTTP 200 | same owner
+[PASS] LEG-04 已迁移历史 token：无权 viewer 仍 403（未放宽权限） -> HTTP 403 | code=ATTACHMENT_FORBIDDEN
+[PASS] LEG-05 已迁移历史 token：匿名请求 401 -> HTTP 401 | 认证边界未绕过
+[PASS] LEG-06 未迁移历史 token：404 LEGACY_ATTACHMENT_NOT_MIGRATED -> HTTP 404 | errorCode=LEGACY_ATTACHMENT_NOT_MIGRATED
+[PASS] LEG-07 超长/异常历史 token（>200）：受控 400 -> HTTP 400 | code=INVALID_LEGACY_ATTACHMENT_TOKEN
+[PASS] LEG-08 未绑定（staging）历史 token：审核员 403、上传者本人 200（权限未放宽） -> HTTP 403 | reviewer=403, uploader=200, att=68
+[PASS] LEG-09 Express 未挂载旧 /api/mobile/photo?ft= 路由 -> 404（需旧 CF Worker/网关兼容层提供） -> HTTP 404 | EXTERNAL_DEPENDENCY：旧照片兼容层/历史数据实机验证 NOT_RUN
+SUMMARY total=10 passed=10 failed=0

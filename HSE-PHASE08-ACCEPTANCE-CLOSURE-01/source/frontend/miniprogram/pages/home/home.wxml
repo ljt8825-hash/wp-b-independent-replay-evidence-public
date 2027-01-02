@@ -1,0 +1,109 @@
+<view class="home ui-page">
+  <!-- 身份卡 -->
+  <view class="hero">
+    <view class="hero-top">
+      <view class="hero-left">
+        <view class="hero-name">{{employee.name || '—'}}</view>
+        <view class="hero-meta">{{roleText}} · {{employee.department || '—'}}</view>
+      </view>
+      <view class="avatar">{{avatarText}}</view>
+    </view>
+  </view>
+
+  <button class="ui-btn ui-btn-primary cta" hover-class="ui-hover" bindtap="goCheck">开始网格巡查</button>
+
+  <!-- 加载中：静态骨架 -->
+  <block wx:if="{{!loaded}}">
+    <view class="grid">
+      <view class="ui-skeleton sk-card"></view>
+      <view class="ui-skeleton sk-card"></view>
+      <view class="ui-skeleton sk-card"></view>
+      <view class="ui-skeleton sk-card"></view>
+    </view>
+    <view class="ui-loading">正在加载数据…</view>
+  </block>
+
+  <!-- 加载失败：明确原因 + 重试 -->
+  <view class="ui-state" wx:elif="{{error}}">
+    <view class="ui-state-icon ui-state-icon-err">
+      <icon type="warn" size="22" color="#D97706"></icon>
+    </view>
+    <view class="ui-state-title">{{error}}</view>
+    <view class="ui-state-desc">可点击下方按钮重新加载</view>
+    <button class="ui-btn ui-btn-ghost ui-state-btn" hover-class="ui-hover" bindtap="onPullDownRefresh">重新加载</button>
+  </view>
+
+  <block wx:else>
+    <!-- 统计卡（2×2；3 卡时首卡通栏，避免右侧留白） -->
+    <view class="grid grid-{{showRectified ? '4' : '3'}}">
+      <view class="gcard" data-drill="{{stats.monthDrill}}" bindtap="onDrill" hover-class="ui-hover">
+        <view class="gcard-top">
+          <text class="glab">{{stats.monthLabel}}</text>
+          <text class="garrow">›</text>
+        </view>
+        <view class="gnum gnum-info">{{stats.month}}</view>
+      </view>
+      <view class="gcard" data-drill="pending" bindtap="onDrill" hover-class="ui-hover">
+        <view class="gcard-top">
+          <text class="glab">待整改</text>
+          <text class="garrow">›</text>
+        </view>
+        <view class="gnum gnum-warn">{{stats.pending}}</view>
+      </view>
+      <view class="gcard" wx:if="{{showRectified}}" data-drill="rectified" bindtap="onDrill" hover-class="ui-hover">
+        <view class="gcard-top">
+          <text class="glab">本月已整改</text>
+          <text class="garrow">›</text>
+        </view>
+        <view class="gnum gnum-ok">{{stats.rectified}}</view>
+      </view>
+      <view class="gcard" data-drill="closed" bindtap="onDrill" hover-class="ui-hover">
+        <view class="gcard-top">
+          <text class="glab">已闭环</text>
+          <text class="garrow">›</text>
+        </view>
+        <view class="gnum">{{stats.closed}}</view>
+      </view>
+    </view>
+
+    <!-- 待办提醒 -->
+    <view class="ui-card">
+      <view class="ui-card-head">
+        <text>待办提醒</text>
+        <text class="badge" wx:if="{{todoCount}}">{{todoCount}}</text>
+      </view>
+      <view
+        class="todo {{item.arrow ? 'todo-go' : 'todo-none'}}"
+        wx:for="{{todos}}"
+        wx:key="index"
+        data-tab="{{item.tab}}"
+        bindtap="onTodoTap"
+        hover-class="{{item.arrow ? 'ui-hover-bg' : 'none'}}"
+      >
+        <text class="todo-text">{{item.text}}</text>
+        <text class="todo-arrow" wx:if="{{item.arrow}}">查看 ›</text>
+      </view>
+    </view>
+  </block>
+
+  <!-- 固定入口（按角色显示，取自会话，不依赖接口） -->
+  <view class="entry ui-card" wx:if="{{isHazard}}" bindtap="goHazard" hover-class="ui-hover">
+    <view class="entry-icon entry-icon-info">隐</view>
+    <view class="entry-main">
+      <view class="entry-title">隐患排查</view>
+      <view class="entry-sub">隐患登记 · 指派 · 整改 · 验收</view>
+    </view>
+    <text class="entry-arrow">›</text>
+  </view>
+
+  <view class="entry ui-card" wx:if="{{trainingEnabled}}" bindtap="goTraining" hover-class="ui-hover">
+    <view class="entry-icon entry-icon-warn">培</view>
+    <view class="entry-main">
+      <view class="entry-title">{{trainingTitle}}</view>
+      <view class="entry-sub">日常培训 · 新员工入职 · 审核</view>
+    </view>
+    <text class="entry-arrow">›</text>
+  </view>
+
+  <view class="ui-notice ui-notice-warn tip" wx:if="{{isTest}}">当前为测试账号，提交的数据仅用于功能验证。</view>
+</view>

@@ -1,0 +1,5 @@
+{
+  "navigationBarTitleText": "巡查台账",
+  "enablePullDownRefresh": true,
+  "onReachBottomDistance": 80
+}

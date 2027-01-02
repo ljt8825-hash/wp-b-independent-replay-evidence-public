@@ -1,0 +1,113 @@
+.records {
+  background: @bg;
+}
+
+/* ---- 分段 tab ---- */
+.tabs {
+  white-space: nowrap;
+  margin-bottom: 20rpx;
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 72rpx;
+  padding: 0 28rpx;
+  margin-right: 12rpx;
+  box-sizing: border-box;
+  border-radius: 100rpx;
+  background: @card-bg;
+  color: @text-sub;
+  font-size: @fs-body;
+  box-shadow: @shadow-card;
+}
+
+.tab.on {
+  background: @primary;
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+/* ---- 本月 / 全部 ---- */
+.filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin-bottom: 20rpx;
+}
+
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 64rpx;
+  padding: 0 32rpx;
+  box-sizing: border-box;
+  border-radius: 100rpx;
+  background: #EEF2F7;
+  color: @text-sub;
+  font-size: @fs-aux;
+}
+
+.filter-chip.active {
+  background: @primary-soft;
+  color: @primary;
+  font-weight: 600;
+}
+
+/* ---- 列表 ---- */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.item {
+  padding: 28rpx;
+  border-radius: @radius-card;
+  background: @card-bg;
+  box-shadow: @shadow-card;
+}
+
+.item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.time {
+  flex-shrink: 0;
+  margin-left: 16rpx;
+  font-size: @fs-aux;
+  color: @muted;
+}
+
+.title {
+  margin-top: 14rpx;
+  font-size: @fs-card-title;
+  font-weight: 600;
+  color: @text;
+  line-height: 1.45;
+  word-break: break-all;
+}
+
+.sub {
+  margin-top: 8rpx;
+  font-size: @fs-aux;
+  color: @text-sub;
+  line-height: 1.5;
+  word-break: break-all;
+}
+
+/* ---- 触底状态 ---- */
+.foot-state {
+  padding: 36rpx 0 8rpx;
+  text-align: center;
+  font-size: @fs-aux;
+  color: @muted;
+}
+
+.ui-state-icon-err {
+  background: @warn-soft;
+}

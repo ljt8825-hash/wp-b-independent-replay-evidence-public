@@ -1,0 +1,62 @@
+<view class="ui-page ui-page-safe">
+  <view class="month-bar card">
+    <picker class="month-picker" mode="selector" range="{{monthRange}}" value="{{monthIndex}}" bindchange="onMonthChange">
+      <view class="pick month-pick">
+        <text class="month-text">{{monthText}}</text>
+        <text class="month-sub">培训记录</text>
+      </view>
+    </picker>
+  </view>
+
+  <view class="ui-card filter" wx:if="{{audit}}">
+    <view class="filter-row">
+      <input class="filter-input" value="{{unitInput}}" placeholder="按单位筛选，如 津城街道" bindinput="onUnitInput" confirm-type="search" bindconfirm="applyUnit" />
+      <view class="filter-btn" bindtap="applyUnit">查询</view>
+      <view class="filter-clear" wx:if="{{unit}}" bindtap="clearUnit">清空</view>
+    </view>
+    <view class="filter-hint" wx:if="{{unit}}">当前单位：{{unit}}</view>
+  </view>
+
+  <scroll-view class="chips" scroll-x="{{true}}" wx:if="{{statusTabs.length}}">
+    <view class="chip {{(status === '' && tab === '全部') || status === tab ? 'chip-on' : ''}}" wx:for="{{statusTabs}}" wx:key="*this" wx:for-item="tab" data-status="{{tab}}" bindtap="onStatus">{{tab}}</view>
+  </scroll-view>
+
+  <scroll-view class="chips" scroll-x="{{true}}">
+    <view class="chip {{cat === item.key ? 'chip-on' : ''}}" wx:for="{{catTabs}}" wx:key="key" data-cat="{{item.key}}" bindtap="onCat">{{item.label}}</view>
+  </scroll-view>
+
+  <view class="ui-loading" wx:if="{{loading}}">正在加载培训记录…</view>
+
+  <view class="ui-card error-box" wx:elif="{{error}}">
+    <view class="error-text">{{error}}</view>
+    <button class="ui-btn ui-btn-ghost" bindtap="retry">重试</button>
+  </view>
+
+  <block wx:else>
+    <view class="count-line">共 {{total}} 条记录</view>
+
+    <view class="ui-state" wx:if="{{!groups.length}}">
+      <view class="ui-state-title">暂无培训记录</view>
+      <view class="ui-state-desc">调整月份、单位或状态后再试</view>
+    </view>
+
+    <view class="ui-card group" wx:for="{{groups}}" wx:key="batch" wx:for-item="g">
+      <view class="group-head">
+        <view class="group-left">
+          <view class="group-name">{{g.name}}</view>
+          <view class="group-sub">{{g.dept || '—'}}<text wx:if="{{g.town}}"> · {{g.town}}</text></view>
+        </view>
+        <view class="group-time">{{g.submitTime}}</view>
+      </view>
+
+      <view class="rec" wx:for="{{g.items}}" wx:key="recordId" wx:for-item="it" data-id="{{it.recordId}}" data-kind="{{it.kind}}" bindtap="openItem">
+        <view class="rec-main">
+          <view class="rec-title">{{it.title}}</view>
+          <view class="rec-sub" wx:if="{{it.note}}">{{it.note}}</view>
+        </view>
+        <text class="ui-tag {{it.cls}}">{{it.status}}</text>
+        <text class="rec-arrow">›</text>
+      </view>
+    </view>
+  </block>
+</view>

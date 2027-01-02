@@ -1,0 +1,244 @@
+.home {
+  background: @bg;
+}
+
+/* ---- 身份卡 ---- */
+.hero {
+  padding: 32rpx 28rpx;
+  border-radius: @radius-card;
+  background: linear-gradient(135deg, @primary 0%, #2563EB 60%, #3B82F6 100%);
+  color: #FFFFFF;
+  box-shadow: 0 10rpx 28rpx rgba(29, 78, 216, 0.22);
+}
+
+.hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.hero-left {
+  flex: 1;
+  min-width: 0;
+}
+
+.hero-name {
+  font-size: 40rpx;
+  font-weight: 600;
+  letter-spacing: 2rpx;
+  line-height: 1.3;
+}
+
+.hero-meta {
+  margin-top: 10rpx;
+  font-size: @fs-aux;
+  color: rgba(255, 255, 255, 0.84);
+  line-height: 1.4;
+}
+
+.avatar {
+  flex-shrink: 0;
+  width: 88rpx;
+  height: 88rpx;
+  margin-left: 20rpx;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  border: 2rpx solid rgba(255, 255, 255, 0.42);
+  color: #FFFFFF;
+  font-size: 28rpx;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ---- 主操作 ---- */
+.cta {
+  margin-top: 24rpx;
+  height: 96rpx;
+  box-shadow: 0 8rpx 20rpx rgba(29, 78, 216, 0.24);
+}
+
+/* ---- 统计卡 ---- */
+.grid {
+  margin-top: 24rpx;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+}
+
+.gcard {
+  width: calc(50% - 8rpx);
+  box-sizing: border-box;
+  padding: 24rpx;
+  border-radius: @radius-card;
+  background: @card-bg;
+  box-shadow: @shadow-card;
+}
+
+/* 3 张卡（经理/管理员无“本月已整改”）：首卡通栏，其余两卡并排 */
+.grid-3 .gcard:first-child {
+  width: 100%;
+}
+
+.gcard-top {
+  display: flex;
+  align-items: center;
+}
+
+.glab {
+  flex: 1;
+  font-size: @fs-aux;
+  color: @text-sub;
+  line-height: 1.4;
+}
+
+.garrow {
+  font-size: 28rpx;
+  color: #C3CAD6;
+}
+
+.gnum {
+  margin-top: 12rpx;
+  font-size: 48rpx;
+  font-weight: 700;
+  line-height: 1.1;
+  color: @text;
+}
+
+.gnum-info {
+  color: @info;
+}
+
+.gnum-warn {
+  color: @warn;
+}
+
+.gnum-ok {
+  color: @success;
+}
+
+/* 骨架卡占位高度与真实统计卡一致 */
+.sk-card {
+  width: calc(50% - 8rpx);
+  height: 150rpx;
+  box-sizing: border-box;
+}
+
+/* ---- 待办提醒 ---- */
+.badge {
+  margin-left: 12rpx;
+  min-width: 40rpx;
+  height: 40rpx;
+  padding: 0 12rpx;
+  line-height: 40rpx;
+  border-radius: 100rpx;
+  background: @danger-soft;
+  color: @danger;
+  font-size: @fs-cap;
+  font-weight: 600;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.todo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 84rpx;
+  padding: 14rpx 8rpx;
+  margin: 0 -8rpx;
+  border-radius: 12rpx;
+  border-bottom: 2rpx solid #F2F4F8;
+  font-size: @fs-body;
+  color: @text;
+  box-sizing: border-box;
+}
+
+.todo:last-child {
+  border-bottom: none;
+}
+
+.todo-text {
+  flex: 1;
+  min-width: 0;
+  margin-right: 16rpx;
+  line-height: 1.5;
+}
+
+.todo-arrow {
+  flex-shrink: 0;
+  font-size: @fs-aux;
+  color: @primary;
+}
+
+.todo-none {
+  justify-content: center;
+  color: @muted;
+  font-size: @fs-aux;
+  border-bottom: none;
+}
+
+/* ---- 功能入口 ---- */
+.entry {
+  display: flex;
+  align-items: center;
+}
+
+.entry-icon {
+  flex-shrink: 0;
+  width: 76rpx;
+  height: 76rpx;
+  margin-right: 20rpx;
+  border-radius: @radius-ctl;
+  font-size: 30rpx;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.entry-icon-info {
+  background: @primary-soft;
+  color: @primary;
+}
+
+.entry-icon-warn {
+  background: @warn-soft;
+  color: @warn;
+}
+
+.entry-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.entry-title {
+  font-size: @fs-card-title;
+  font-weight: 600;
+  color: @text;
+  line-height: 1.4;
+}
+
+.entry-sub {
+  margin-top: 6rpx;
+  font-size: @fs-aux;
+  color: @muted;
+  line-height: 1.4;
+}
+
+.entry-arrow {
+  flex-shrink: 0;
+  margin-left: 12rpx;
+  font-size: 36rpx;
+  color: #C3CAD6;
+}
+
+/* ---- 提示 ---- */
+.tip {
+  margin-top: 4rpx;
+}
+
+.ui-state-icon-err {
+  background: @warn-soft;
+}

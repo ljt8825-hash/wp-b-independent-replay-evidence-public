@@ -1,0 +1,101 @@
+<view class="ui-page ui-page-safe">
+  <view class="ui-loading" wx:if="{{loading}}">加载中…</view>
+
+  <view class="ui-state" wx:elif="{{err}}">
+    <view class="ui-state-title">{{err}}</view>
+    <view class="ui-state-desc">请稍后重试</view>
+  </view>
+
+  <block wx:elif="{{item}}">
+    <view class="chain">
+      <view class="chain-item {{index <= step ? 'on' : ''}}" wx:for="{{chain}}" wx:key="*this">
+        <view class="chain-dot">{{index + 1}}</view>
+        <view class="chain-label">{{item}}</view>
+      </view>
+    </view>
+
+    <view class="ui-card">
+      <view class="hz-tags">
+        <text class="ui-tag ui-tag-normal">{{item.category || '未分类'}}</text>
+        <text class="ui-tag {{item.level === '重大隐患' ? 'ui-tag-danger' : 'ui-tag-warn'}}">{{item.level || '一般隐患'}}</text>
+        <text class="ui-tag {{item.overdue ? 'ui-tag-danger' : 'ui-tag-ok'}}">{{item.overdue ? '已逾期' : (item.status || '待整改')}}</text>
+      </view>
+      <view class="kv"><text class="k">隐患编号</text><text class="v">{{item.hazardNo || '-'}}</text></view>
+      <view class="kv"><text class="k">排查人</text><text class="v">{{item.finderName || '-'}}（{{item.finderDept || '-'}}）</text></view>
+      <view class="kv" wx:if="{{item.finderPosition}}"><text class="k">排查人职位</text><text class="v">{{item.finderPosition}}</text></view>
+      <view class="kv"><text class="k">排查时间</text><text class="v">{{item.findTime || '-'}}</text></view>
+      <view class="kv"><text class="k">隐患位置</text><text class="v">{{item.location || '未填写'}}</text></view>
+      <view class="kv" wx:if="{{item.latitude && item.longitude}}">
+        <text class="k">坐标</text><text class="v">{{item.latitude}}, {{item.longitude}}</text>
+      </view>
+    </view>
+
+    <view class="ui-card">
+      <view class="ui-card-head">隐患描述</view>
+      <view class="desc">{{item.description || '-'}}</view>
+    </view>
+
+    <view class="ui-card" wx:if="{{item.basis || item.suggestion || item.threeViolation || item.majorHazard || item.riskLevel}}">
+      <view class="ui-card-head">AI 识别结果</view>
+      <view class="kv" wx:if="{{item.threeViolation}}"><text class="k">三违判定</text><text class="v">{{item.threeViolation}}</text></view>
+      <view class="kv" wx:if="{{item.majorHazard}}"><text class="k">重大隐患</text><text class="v">{{item.majorHazard}}</text></view>
+      <view class="kv" wx:if="{{item.riskLevel}}"><text class="k">风险等级</text><text class="v">{{item.riskLevel}}</text></view>
+      <view class="kv" wx:if="{{item.basis}}"><text class="k">整改依据</text><text class="v">{{item.basis}}</text></view>
+      <view class="kv" wx:if="{{item.suggestion}}"><text class="k">整改建议</text><text class="v">{{item.suggestion}}</text></view>
+    </view>
+
+    <view class="ui-card" wx:if="{{item.photoTokens.length}}">
+      <view class="ui-card-head">现场照片<text class="ui-card-extra">{{item.photoTokens.length}} 张</text></view>
+      <view class="ui-photos">
+        <view class="ui-photo photo" wx:for="{{scenePaths}}" wx:key="*this" data-index="{{index}}" data-scope="scene" bindtap="preview">
+          <image src="{{item}}" mode="aspectFill" />
+        </view>
+        <view class="photo-tip" wx:if="{{!scenePaths.length}}">{{photoLoading ? '照片加载中…' : '照片暂不可用'}}</view>
+      </view>
+    </view>
+
+    <view class="ui-card">
+      <view class="ui-card-head">整改进展</view>
+      <view class="kv" wx:if="{{item.rectifierName}}">
+        <text class="k">整改人</text>
+        <text class="v">{{item.rectifierName}}{{item.rectifierDept ? '（' + item.rectifierDept + '）' : ''}}</text>
+      </view>
+      <view class="kv" wx:if="{{item.assignerName}}"><text class="k">指派人</text><text class="v">{{item.assignerName}} {{item.assignedAt}}</text></view>
+      <view class="kv" wx:if="{{item.deadline}}"><text class="k">整改期限</text><text class="v {{item.overdue ? 'danger-text' : ''}}">{{item.deadline}}{{item.overdue ? ' · 已逾期' : ''}}</text></view>
+      <view class="kv" wx:if="{{item.rectifySubmittedAt}}"><text class="k">整改提交</text><text class="v">{{item.rectifySubmittedAt}}</text></view>
+      <view class="kv" wx:if="{{item.rectifyNote}}"><text class="k">整改说明</text><text class="v">{{item.rectifyNote}}</text></view>
+      <view class="kv" wx:if="{{item.reviewer}}"><text class="k">验收人</text><text class="v">{{item.reviewer}} {{item.reviewAt}}</text></view>
+      <view class="kv" wx:if="{{item.reviewResult}}"><text class="k">验收结论</text><text class="v">{{item.reviewResult}}</text></view>
+      <view class="kv" wx:if="{{item.closedAt}}"><text class="k">闭环时间</text><text class="v">{{item.closedAt}}</text></view>
+      <view class="kv" wx:if="{{item.rejectCount}}"><text class="k">打回次数</text><text class="v danger-text">{{item.rejectCount}} 次</text></view>
+      <view class="ui-muted-tip" wx:if="{{!item.rectifierName && !item.reviewer}}">尚未指派整改人</view>
+
+      <block wx:if="{{item.rectifyPhotoTokens.length}}">
+        <view class="ui-label">整改后照片（{{item.rectifyPhotoTokens.length}} 张）</view>
+        <view class="ui-photos">
+          <view class="ui-photo photo" wx:for="{{rectPaths}}" wx:key="*this" data-index="{{index}}" data-scope="rect" bindtap="preview">
+            <image src="{{item}}" mode="aspectFill" />
+          </view>
+          <view class="photo-tip" wx:if="{{!rectPaths.length}}">{{photoLoading ? '照片加载中…' : '照片暂不可用'}}</view>
+        </view>
+      </block>
+    </view>
+
+    <button class="ui-btn ui-btn-primary" wx:if="{{canAssign}}" bindtap="goAssign">指派整改</button>
+    <button class="ui-btn ui-btn-primary" wx:if="{{canRectify}}" bindtap="goRectify">去提交整改</button>
+
+    <block wx:if="{{canReview}}">
+      <view class="ui-action-row review-bar">
+        <button class="ui-btn ui-btn-primary review-half" bindtap="passReview" loading="{{reviewing}}" disabled="{{reviewing}}">验收通过</button>
+        <button class="ui-btn ui-btn-ghost review-half" bindtap="onRejectTap" disabled="{{reviewing}}">打回</button>
+      </view>
+      <block wx:if="{{showReject}}">
+        <view class="ui-card reject-card">
+          <view class="ui-label">打回原因（选填，整改人可见）</view>
+          <textarea class="ui-textarea" value="{{rejectComment}}" maxlength="200" placeholder="请说明需要重新整改的问题" bindinput="onRejectInput" />
+          <button class="ui-btn ui-btn-primary reject-btn" bindtap="confirmReject" loading="{{reviewing}}" disabled="{{reviewing}}">确认打回</button>
+        </view>
+      </block>
+    </block>
+  </block>
+</view>

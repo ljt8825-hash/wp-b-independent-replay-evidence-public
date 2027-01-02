@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "登记隐患",
+  "usingComponents": {
+    "photo-grid": "../../../components/photo-grid/photo-grid"
+  }
+}

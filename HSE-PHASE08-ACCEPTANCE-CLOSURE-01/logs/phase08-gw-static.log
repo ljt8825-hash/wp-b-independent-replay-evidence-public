@@ -1,0 +1,16 @@
+[PASS] GWS-01 前端枚举路径总数 = 36（PHASE07 35 + 新增 legacy v1 1） | count=36
+[PASS] GWS-02 原有 35 条路径全部保持且无删除 | legacy v1={"frontendPath":"/api/mobile/v1/attachments/legacy/","rule":"R4","destination":"/api/mobile/v1/attachments/legacy/"}
+[PASS] GWS-03 所有 /api/mobile/* 路径命中 R1-R6，无未知规则 | {"R6":30,"R1":1,"R2":1,"R5":1,"R4":3}
+[PASS] GWS-04 legacy v1 映射到 R4，不命中 R5/R6 | {"frontendPath":"/api/mobile/v1/attachments/legacy/","rule":"R4","destination":"/api/mobile/v1/attachments/legacy/"}
+[PASS] GWS-05 旧照片精确规则 R5 与 /api/mobile/photo-extra 区分（photo-extra 走 R6） | 
+[PASS] GWS-06 R1 exact login 原样代理 | 
+[PASS] GWS-07 R2 exact password -> v1 account/password | 
+[PASS] GWS-08 R3 exact upload -> v1 attachments | 
+[PASS] GWS-09 R5 exact photo 明确返回 404 | 
+[PASS] GWS-10 R4 ^~ v1 原样透传 | 
+[PASS] GWS-11 R6 ^~ 旧业务前缀 rewrite -> v1 | 
+[PASS] GWS-12 所有 HSE 上游 proxy 块显式转发 Authorization（不新增/不修改客户端认证） | proxy_pass=5, authForward=5
+[PASS] GWS-13 评审稿未包含真实生产域名/IP、未包含对象存储预签名域名 | 仅占位 upstream 127.0.0.1:3000
+[PASS] GWS-14 评审稿声明未应用生产且真实 Nginx 验证为 NOT_RUN | 
+[PASS] GWS-15 R5 注释说明客户端先调用 legacy v1 后再回退，不并入 R6 | 
+SUMMARY total=15 passed=15 failed=0

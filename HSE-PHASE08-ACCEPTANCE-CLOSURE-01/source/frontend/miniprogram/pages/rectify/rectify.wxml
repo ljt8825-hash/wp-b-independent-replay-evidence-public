@@ -1,0 +1,37 @@
+<view class="ui-page ui-page-safe">
+  <view class="ui-card" wx:if="{{violation}}">
+    <view class="ui-card-head">整改事项</view>
+    <view class="violation">{{violation}}</view>
+    <view class="rid">记录号 {{rid}}</view>
+  </view>
+
+  <view class="ui-card">
+    <view class="ui-card-head">整改后照片（必填）</view>
+    <photo-grid photos="{{photos}}" max="{{3}}" tips="拍下整改完成后的现场" bind:change="onPhotos" />
+  </view>
+
+  <view class="ui-card">
+    <view class="ui-card-head">整改说明（选填）</view>
+    <textarea class="ui-textarea" placeholder="补充整改情况" value="{{note}}" maxlength="200" bindinput="onNote" />
+  </view>
+
+  <view class="ui-card" wx:if="{{canTransfer}}">
+    <view class="transfer-head" bindtap="openTransfer">
+      <text class="ui-card-head transfer-title">转派给本作业中心人员</text>
+      <text class="toggle">{{showTransfer ? '收起' : '展开'}}</text>
+    </view>
+    <view wx:if="{{showTransfer}}">
+      <view class="sub-row" wx:for="{{subs}}" wx:key="index" data-index="{{index}}" bindtap="onTransfer">
+        <view class="sub-main">
+          <view class="sub-name">{{item.name}}</view>
+          <view class="sub-meta">{{item.meta}}</view>
+        </view>
+        <text class="sub-arrow" wx:if="{{transferring}}">…</text>
+        <text class="sub-arrow" wx:else>转派 ›</text>
+      </view>
+      <view class="ui-loading" wx:if="{{!subs.length}}">暂无可转派人员</view>
+    </view>
+  </view>
+
+  <button class="ui-btn ui-btn-primary" bindtap="onSubmit" loading="{{submitting}}">提交整改</button>
+</view>

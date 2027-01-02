@@ -1,0 +1,64 @@
+<view class="ui-page check">
+  <view class="quick">
+    <view class="quick-item" bindtap="goRectifyList">
+      <text class="quick-label">我的整改</text>
+      <text class="quick-badge" wx:if="{{myPending}}">{{myPending}}</text>
+    </view>
+    <view class="quick-item" wx:if="{{isDispatchRole}}" bindtap="goDispatchList">
+      <text class="quick-label">派发记录</text>
+      <text class="quick-badge" wx:if="{{dispatchPending}}">{{dispatchPending}}</text>
+    </view>
+  </view>
+
+  <view class="stepper">
+    <view class="step {{step >= 1 ? 'on' : ''}}">
+      <text class="step-no">1</text>
+      <text>现场拍照</text>
+    </view>
+    <view class="line {{step >= 2 ? 'on' : ''}}"></view>
+    <view class="step {{step >= 2 ? 'on' : ''}}">
+      <text class="step-no">2</text>
+      <text>巡查判定</text>
+    </view>
+  </view>
+
+  <view class="ui-card" wx:if="{{step === 1}}">
+    <view class="label">现场照片（可跳过）</view>
+    <photo-grid photos="{{photos}}" max="{{3}}" tips="照片随记录一起上报到台账" bind:change="onPhotos" />
+    <view class="grid-line" wx:if="{{grid}}">巡查网格：{{grid}}</view>
+    <view class="warn" wx:if="{{!metaReady && metaMessage}}">{{metaMessage}}</view>
+    <button class="ui-btn ui-btn-primary" bindtap="toClassify" loading="{{!metaReady}}">下一步</button>
+  </view>
+
+  <view wx:elif="{{step === 2}}">
+    <view class="ui-card">
+      <view class="label">本次巡查是否发现三违行为？</view>
+      <view class="choice choice-danger" bindtap="startVio">
+        <view class="choice-title">是三违</view>
+        <view class="choice-sub">记录违章人员，派发整改任务</view>
+        <text class="choice-arrow">›</text>
+      </view>
+      <view class="choice" bindtap="showPatrol">
+        <view class="choice-title">不是三违</view>
+        <view class="choice-sub">记录普通巡查结果</view>
+        <text class="choice-arrow">›</text>
+      </view>
+      <view class="back-link" bindtap="backToPhoto">返回上一页</view>
+    </view>
+
+    <view class="ui-card" wx:if="{{showPatrolForm}}">
+      <view class="label">巡查结果</view>
+      <picker range="{{problemTypes}}" value="{{problemIndex}}" bindchange="onProblem">
+        <view class="picker">{{problemTypes[problemIndex] || '请选择巡查结果'}}</view>
+      </picker>
+      <textarea
+        class="ui-textarea"
+        placeholder="补充说明（选填）"
+        value="{{description}}"
+        maxlength="200"
+        bindinput="onDesc"
+      />
+      <button class="ui-btn ui-btn-primary" bindtap="submitPatrol" loading="{{submitting}}">提交巡查</button>
+    </view>
+  </view>
+</view>

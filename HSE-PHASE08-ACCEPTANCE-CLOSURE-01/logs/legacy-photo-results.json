@@ -1,0 +1,79 @@
+{
+  "total": 10,
+  "passed": 10,
+  "failed": 0,
+  "syntheticOnly": true,
+  "realLegacyProductionDataTest": "NOT_RUN",
+  "results": [
+    {
+      "id": "LEG-00",
+      "name": "三角色登录与隔离库确认",
+      "pass": true,
+      "httpStatus": 200,
+      "detail": "admin/hse_manager/viewer"
+    },
+    {
+      "id": "LEG-01",
+      "name": "历史 token 存储字段盘点：legacy_feishu_file_token varchar(64) + legacy_source_base + migration_batch_id",
+      "pass": true,
+      "httpStatus": 200,
+      "detail": "before=2, columns=[{\"column_name\":\"legacy_feishu_file_token\",\"data_type\":\"character varying\",\"character_maximum_length\":64},{\"column_name\":\"legacy_source_base\",\"data_type\":\"character varying\",\"character_maximum_length\":32},{\"column_name\":\"migration_batch_id\",\"data_type\":\"character varying\",\"character_maximum_length\":40}]"
+    },
+    {
+      "id": "LEG-02",
+      "name": "已迁移历史 token：审核员走统一鉴权读取 200，返回预签名 URL",
+      "pass": true,
+      "httpStatus": 200,
+      "detail": "attachmentId=4, urlHost=mock-cos.local"
+    },
+    {
+      "id": "LEG-03",
+      "name": "已迁移历史 token：上传者本人仍可读取 200",
+      "pass": true,
+      "httpStatus": 200,
+      "detail": "same owner"
+    },
+    {
+      "id": "LEG-04",
+      "name": "已迁移历史 token：无权 viewer 仍 403（未放宽权限）",
+      "pass": true,
+      "httpStatus": 403,
+      "detail": "code=ATTACHMENT_FORBIDDEN"
+    },
+    {
+      "id": "LEG-05",
+      "name": "已迁移历史 token：匿名请求 401",
+      "pass": true,
+      "httpStatus": 401,
+      "detail": "认证边界未绕过"
+    },
+    {
+      "id": "LEG-06",
+      "name": "未迁移历史 token：404 LEGACY_ATTACHMENT_NOT_MIGRATED",
+      "pass": true,
+      "httpStatus": 404,
+      "detail": "errorCode=LEGACY_ATTACHMENT_NOT_MIGRATED"
+    },
+    {
+      "id": "LEG-07",
+      "name": "超长/异常历史 token（>200）：受控 400",
+      "pass": true,
+      "httpStatus": 400,
+      "detail": "code=INVALID_LEGACY_ATTACHMENT_TOKEN"
+    },
+    {
+      "id": "LEG-08",
+      "name": "未绑定（staging）历史 token：审核员 403、上传者本人 200（权限未放宽）",
+      "pass": true,
+      "httpStatus": 403,
+      "detail": "reviewer=403, uploader=200, att=68"
+    },
+    {
+      "id": "LEG-09",
+      "name": "Express 未挂载旧 /api/mobile/photo?ft= 路由 -> 404（需旧 CF Worker/网关兼容层提供）",
+      "pass": true,
+      "httpStatus": 404,
+      "detail": "EXTERNAL_DEPENDENCY：旧照片兼容层/历史数据实机验证 NOT_RUN"
+    }
+  ]
+}

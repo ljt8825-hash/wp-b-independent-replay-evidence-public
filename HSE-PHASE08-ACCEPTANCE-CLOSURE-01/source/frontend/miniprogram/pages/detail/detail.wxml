@@ -1,0 +1,133 @@
+<view class="ui-page ui-page-safe detail-page {{record && canContinue ? 'ui-page-has-bar' : ''}}">
+  <view class="ui-loading" wx:if="{{loading}}">加载中…</view>
+
+  <!-- 加载失败：原因 + 重试 -->
+  <view class="ui-state" wx:elif="{{err}}">
+    <view class="ui-state-icon ui-state-icon-err">
+      <icon type="warn" size="22" color="#D97706"></icon>
+    </view>
+    <view class="ui-state-title">{{err}}</view>
+    <view class="ui-state-desc">可点击下方按钮重新加载，或返回上一页稍后再试</view>
+    <button class="ui-btn ui-btn-ghost ui-state-btn" hover-class="ui-hover" bindtap="onRetry">重新加载</button>
+  </view>
+
+  <block wx:elif="{{record}}">
+    <!-- 状态摘要 -->
+    <view class="detail-head">
+      <view class="ui-tag {{record.is_violation === '是' ? 'ui-tag-danger' : 'ui-tag-ok'}}">
+        {{record.is_violation === '是' ? '三违' : '现场正常'}}
+      </view>
+      <view class="detail-time">{{record.inspection_time || record.created_at}}</view>
+    </view>
+
+    <!-- 基本信息 -->
+    <view class="ui-card">
+      <view class="ui-card-head">基本信息</view>
+      <view class="kv"><text class="k">巡查网格</text><text class="v">{{record.grid || '-'}}</text></view>
+      <view class="kv"><text class="k">检查人</text><text class="v">{{record.name || record.checker_name || '-'}}</text></view>
+      <view class="kv" wx:if="{{record.grid_level}}"><text class="k">网格等级</text><text class="v">{{record.grid_level}}</text></view>
+      <view class="kv"><text class="k">问题类型</text><text class="v">{{record.problem_type || '-'}}</text></view>
+      <view class="kv"><text class="k">记录编号</text><text class="v">{{record.record_id}}</text></view>
+    </view>
+
+    <!-- 三违信息 -->
+    <view class="ui-card" wx:if="{{record.is_violation === '是'}}">
+      <view class="ui-card-head">三违信息</view>
+      <view class="kv"><text class="k">违章行为</text><text class="v strong">{{record.violation_desc || '-'}}</text></view>
+      <view class="kv"><text class="k">违章人员</text><text class="v">{{record.violation_people || '-'}}</text></view>
+      <view class="kv" wx:if="{{record.violation_sex}}"><text class="k">性别</text><text class="v">{{record.violation_sex}}</text></view>
+      <view class="kv" wx:if="{{record.violation_age}}"><text class="k">年龄</text><text class="v">{{record.violation_age}}</text></view>
+      <view class="kv" wx:if="{{record.violation_job}}"><text class="k">岗位</text><text class="v">{{record.violation_job}}</text></view>
+    </view>
+
+    <!-- 问题描述 -->
+    <view class="ui-card">
+      <view class="ui-card-head">问题描述</view>
+      <view class="desc">{{record.description || '-'}}</view>
+    </view>
+
+    <!-- 现场照片 -->
+    <view class="ui-card" wx:if="{{record.photo_count}}">
+      <view class="ui-card-head">
+        <text>现场照片</text>
+        <text class="ui-card-extra">{{record.photo_count}} 张</text>
+      </view>
+      <view class="photos" wx:if="{{photoPaths.length}}">
+        <view
+          class="photo"
+          wx:for="{{photoPaths}}"
+          wx:key="*this"
+          data-index="{{index}}"
+          bindtap="preview"
+          hover-class="ui-hover"
+        >
+          <image src="{{item}}" mode="aspectFill" />
+        </view>
+      </view>
+      <view class="photo-state" wx:if="{{photoLoading}}">照片加载中…</view>
+      <view
+        class="photo-state photo-retry"
+        wx:elif="{{photoPaths.length < record.photo_count}}"
+        bindtap="retryScene"
+        hover-class="ui-hover"
+      >{{photoPaths.length ? '部分照片未加载，点击重试' : '照片暂不可用，点击重试'}}</view>
+    </view>
+
+    <!-- 整改待办 -->
+    <view class="ui-card" wx:if="{{record.todo_status}}">
+      <view class="ui-card-head">
+        <text>整改待办</text>
+        <view class="ui-tag {{record.todo_status === '已完成' ? 'ui-tag-ok' : 'ui-tag-warn'}}">{{record.todo_status}}</view>
+      </view>
+      <view class="kv" wx:if="{{record.assignee_name}}"><text class="k">接收人</text><text class="v">{{record.assignee_name}}</text></view>
+      <view class="kv" wx:if="{{record.assigner_name}}"><text class="k">指派人</text><text class="v">{{record.assigner_name}}</text></view>
+      <view class="kv" wx:if="{{record.todo_note}}"><text class="k">说明</text><text class="v">{{record.todo_note}}</text></view>
+    </view>
+
+    <!-- 整改后照片 -->
+    <view class="ui-card" wx:if="{{record.rectify_photo_count}}">
+      <view class="ui-card-head">
+        <text>整改后照片</text>
+        <text class="ui-card-extra">{{record.rectify_photo_count}} 张</text>
+      </view>
+      <view class="photos" wx:if="{{afterPaths.length}}">
+        <view
+          class="photo"
+          wx:for="{{afterPaths}}"
+          wx:key="*this"
+          data-index="{{index}}"
+          data-scope="after"
+          bindtap="preview"
+          hover-class="ui-hover"
+        >
+          <image src="{{item}}" mode="aspectFill" />
+        </view>
+      </view>
+      <view class="photo-state" wx:if="{{afterLoading}}">照片加载中…</view>
+      <view
+        class="photo-state photo-retry"
+        wx:elif="{{afterPaths.length < record.rectify_photo_count}}"
+        bindtap="retryAfter"
+        hover-class="ui-hover"
+      >{{afterPaths.length ? '部分照片未加载，点击重试' : '照片暂不可用，点击重试'}}</view>
+    </view>
+
+    <!-- 补拍整改照片 -->
+    <view class="ui-card" wx:if="{{canAttach}}">
+      <view class="ui-card-head">补拍整改照片</view>
+      <photo-grid photos="{{attachPhotos}}" max="{{3}}" tips="拍摄整改完成后的现场" bind:change="onAttachPhotos" />
+      <button
+        class="ui-btn ui-btn-primary attach-btn"
+        hover-class="ui-hover"
+        bindtap="submitAttach"
+        loading="{{attaching}}"
+        disabled="{{attaching}}"
+      >{{attaching ? '上传中…' : '上传整改照片'}}</button>
+    </view>
+  </block>
+
+  <!-- 主操作：继续整改（吸底，含安全区） -->
+  <view class="ui-action-bar" wx:if="{{record && canContinue}}">
+    <button class="ui-btn ui-btn-primary" hover-class="ui-hover" bindtap="onContinue">继续整改</button>
+  </view>
+</view>

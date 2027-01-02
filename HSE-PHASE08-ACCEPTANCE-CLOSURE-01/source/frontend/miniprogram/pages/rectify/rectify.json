@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "整改",
+  "usingComponents": {
+    "photo-grid": "../../components/photo-grid/photo-grid"
+  }
+}

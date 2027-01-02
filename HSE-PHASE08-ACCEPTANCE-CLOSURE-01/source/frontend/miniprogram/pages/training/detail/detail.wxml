@@ -1,0 +1,134 @@
+<view class="ui-page ui-page-safe">
+  <view class="ui-loading" wx:if="{{loading}}">正在加载培训详情…</view>
+
+  <view class="ui-card error-box" wx:elif="{{error}}">
+    <view class="error-text">{{error}}</view>
+    <button class="ui-btn ui-btn-ghost" bindtap="retry">重新加载</button>
+  </view>
+
+  <block wx:else>
+    <view class="ui-card">
+      <view class="detail-title">{{title}}</view>
+      <view class="detail-tags">
+        <text class="ui-tag {{statusCls}}">{{status || '—'}}</text>
+        <text class="tag">第 {{record.version || 1}} 版</text>
+        <text class="tag" wx:if="{{record.originId}}">重传</text>
+        <text class="tag" wx:if="{{record.recordStatus && record.recordStatus !== '有效'}}">{{record.recordStatus}}</text>
+      </view>
+
+      <view class="kv" wx:if="{{kind === 'onboard'}}">
+        <text class="k">员工姓名</text>
+        <text class="v strong">{{record.empName || '—'}}</text>
+      </view>
+      <view class="kv" wx:if="{{kind === 'onboard'}}">
+        <text class="k">员工工号</text>
+        <text class="v">{{record.empCode || '—'}}</text>
+      </view>
+      <view class="kv" wx:if="{{kind === 'onboard'}}">
+        <text class="k">所属班组</text>
+        <text class="v">{{record.empTeam || '—'}}</text>
+      </view>
+      <view class="kv" wx:if="{{kind === 'onboard'}}">
+        <text class="k">入职日期</text>
+        <text class="v">{{record.hireDate || '—'}}</text>
+      </view>
+
+      <view class="kv">
+        <text class="k">所属月份</text>
+        <text class="v">{{monthText}}</text>
+      </view>
+      <view class="kv" wx:if="{{kind === 'daily'}}">
+        <text class="k">培训日期</text>
+        <text class="v">{{record.trainDate || '未填写'}}</text>
+      </view>
+      <view class="kv" wx:if="{{kind === 'daily'}}">
+        <text class="k">培训状态</text>
+        <text class="v">{{record.state || '—'}}</text>
+      </view>
+      <view class="kv" wx:if="{{record.state === '本月无此类培训' || record.state === '本周未开例会'}}">
+        <text class="k">未开展原因</text>
+        <text class="v">{{record.noReason || '—'}}</text>
+      </view>
+      <view class="kv">
+        <text class="k">提交人</text>
+        <text class="v">{{record.submitterName || '—'}}<text class="sub" wx:if="{{record.submitterRole}}">（{{record.submitterRole}}）</text></text>
+      </view>
+      <view class="kv">
+        <text class="k">提交部门</text>
+        <text class="v">{{record.submitterDept || '—'}}</text>
+      </view>
+      <view class="kv" wx:if="{{record.town}}">
+        <text class="k">所属乡镇</text>
+        <text class="v">{{record.town}}</text>
+      </view>
+      <view class="kv">
+        <text class="k">提交时间</text>
+        <text class="v">{{submitTime || '—'}}</text>
+      </view>
+      <view class="kv">
+        <text class="k">审核人</text>
+        <text class="v">{{record.reviewer || '待审核'}}</text>
+      </view>
+      <view class="kv" wx:if="{{reviewTime}}">
+        <text class="k">审核时间</text>
+        <text class="v">{{reviewTime}}</text>
+      </view>
+      <view class="kv" wx:if="{{record.note}}">
+        <text class="k">备注</text>
+        <text class="v">{{record.note}}</text>
+      </view>
+    </view>
+
+    <view class="ui-card reject-card" wx:if="{{record.reviewStatus === '未通过' && record.rejectReason}}">
+      <view class="reject-title">退回原因</view>
+      <view class="reject-text">{{record.rejectReason}}</view>
+    </view>
+
+    <block wx:if="{{sections.length}}">
+      <view class="ui-card" wx:for="{{sections}}" wx:key="label" wx:for-index="si">
+        <view class="ui-card-head">
+          {{item.label}}
+          <text class="ui-card-extra">{{item.loading ? item.tokens.length : item.paths.length}} 张</text>
+        </view>
+        <view class="ui-loading photo-loading" wx:if="{{item.loading}}">照片加载中…</view>
+        <view class="ui-photos" wx:else>
+          <image class="ui-photo photo" wx:for="{{item.paths}}" wx:for-item="p" wx:for-index="pi" wx:key="*this" src="{{p}}" mode="aspectFill" data-si="{{si}}" data-pi="{{pi}}" bindtap="preview" />
+        </view>
+      </view>
+    </block>
+    <view class="ui-card empty-photo" wx:else>
+      <view class="ui-state-title">该记录未上传照片</view>
+      <view class="ui-state-desc" wx:if="{{kind === 'daily' && record.state !== '本月无此类培训'}}">如为上传记录，请联系提交人补充材料</view>
+    </view>
+
+    <view class="ui-card" wx:if="{{history.length}}">
+      <view class="ui-card-head">版本记录</view>
+      <view class="his" wx:for="{{history}}" wx:key="version">
+        <view class="his-main">
+          <text class="his-ver">v{{item.version}}{{item.current ? '（当前）' : ''}}</text>
+          <text class="ui-tag {{item.cls}}">{{item.status}}</text>
+        </view>
+        <view class="his-sub">{{item.time || '—'}}<text wx:if="{{item.reviewer}}"> · {{item.reviewer}}</text></view>
+        <view class="his-reason" wx:if="{{item.reason}}">退回原因：{{item.reason}}</view>
+      </view>
+    </view>
+
+    <view class="ui-card reject-panel" wx:if="{{showReject}}">
+      <view class="ui-card-head">退回原因<text class="ui-card-extra">必填，≤200 字</text></view>
+      <textarea class="ui-textarea" value="{{rejectReason}}" maxlength="200" placeholder="请写明不通过原因，提交人可按此修改后重传" bindinput="onRejectReason" />
+      <view class="ui-action-row reject-actions">
+        <button class="ui-btn ui-btn-ghost half" bindtap="toggleReject">取消</button>
+        <button class="ui-btn ui-btn-primary half" disabled="{{submitting}}" bindtap="submitReject">确认退回</button>
+      </view>
+    </view>
+
+    <view class="ui-action-row actions" wx:if="{{canReview || canReapprove || canResubmit}}">
+      <block wx:if="{{canReview}}">
+        <button class="ui-btn ui-btn-ghost half" bindtap="toggleReject">退回</button>
+        <button class="ui-btn ui-btn-primary half" disabled="{{submitting}}" bindtap="approve">通过</button>
+      </block>
+      <button class="ui-btn ui-btn-primary full" wx:elif="{{canReapprove}}" disabled="{{submitting}}" bindtap="approve">改为通过</button>
+      <button class="ui-btn ui-btn-primary full" wx:elif="{{canResubmit}}" bindtap="resubmit">修改后重传</button>
+    </view>
+  </block>
+</view>

@@ -1,0 +1,100 @@
+[
+  {
+    "name": "13-hazard-form",
+    "url": "/pages/hazard/form/form",
+    "route": "pages/hazard/form/form",
+    "screenshot": "13-hazard-form.png",
+    "size": 23105
+  },
+  {
+    "name": "14-hazard-detail",
+    "url": "/pages/hazard/detail/detail?id=HZ20270101-003",
+    "route": "pages/hazard/detail/detail",
+    "screenshot": "14-hazard-detail.png",
+    "size": 45156
+  },
+  {
+    "name": "15-hazard-assign",
+    "url": "/pages/hazard/assign/assign?id=HZ20270101-003",
+    "route": "pages/hazard/assign/assign",
+    "screenshot": "15-hazard-assign.png",
+    "size": 42357
+  },
+  {
+    "name": "16-hazard-todos",
+    "url": "/pages/hazard/todos/todos",
+    "route": "pages/hazard/todos/todos",
+    "screenshot": "16-hazard-todos.png",
+    "size": 25826
+  },
+  {
+    "name": "17-hazard-rectify",
+    "url": "/pages/hazard/rectify/rectify?id=HZ20270101-003",
+    "route": "pages/hazard/rectify/rectify",
+    "screenshot": "17-hazard-rectify.png",
+    "size": 40460
+  },
+  {
+    "name": "18-hazard-review",
+    "url": "/pages/hazard/review/review",
+    "route": "pages/hazard/review/review",
+    "screenshot": "18-hazard-review.png",
+    "size": 25419
+  },
+  {
+    "name": "19-training-home",
+    "url": "/pages/training/home/home",
+    "route": "pages/training/home/home",
+    "screenshot": "19-training-home.png",
+    "size": 50372
+  },
+  {
+    "name": "20-training-onboard",
+    "url": "/pages/training/onboard/onboard",
+    "route": "pages/training/onboard/onboard",
+    "screenshot": "20-training-onboard.png",
+    "size": 26547
+  },
+  {
+    "name": "21-training-towns",
+    "url": "/pages/training/towns/towns",
+    "route": "pages/training/towns/towns",
+    "screenshot": "21-training-towns.png",
+    "size": 14919
+  },
+  {
+    "name": "22-training-admins",
+    "url": "/pages/training/admins/admins",
+    "route": "pages/training/admins/admins",
+    "screenshot": "22-training-admins.png",
+    "size": 15025
+  },
+  {
+    "name": "23-training-list",
+    "url": "/pages/training/list/list",
+    "route": "pages/training/list/list",
+    "screenshot": "23-training-list.png",
+    "size": 42317
+  },
+  {
+    "name": "24-training-detail",
+    "url": "/pages/training/detail/detail?kind=daily&id=T20270105-001",
+    "route": "pages/training/detail/detail",
+    "screenshot": "24-training-detail.png",
+    "size": 38571
+  },
+  {
+    "name": "25-training-todos",
+    "url": "/pages/training/todos/todos",
+    "route": "pages/training/todos/todos",
+    "screenshot": "25-training-todos.png",
+    "size": 29295
+  },
+  {
+    "name": "26-training-inspect",
+    "url": "/pages/training/inspect/inspect",
+    "route": "pages/training/inspect/inspect",
+    "screenshot": "26-training-inspect.png",
+    "size": 35020
+  }
+]

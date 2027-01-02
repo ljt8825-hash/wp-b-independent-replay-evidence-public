@@ -1,0 +1,22 @@
+<view class="ui-page ui-page-safe">
+  <view class="ui-page-head">
+    <view class="ui-page-title">选择三违行为</view>
+    <view class="ui-page-sub">选中后进入违章人员选择</view>
+  </view>
+
+  <view class="ui-opt-grid vio-grid" wx:if="{{violations.length}}">
+    <view
+      class="ui-opt vio-item {{selected === item ? 'on' : ''}}"
+      wx:for="{{violations}}"
+      wx:key="*this"
+      data-value="{{item}}"
+      bindtap="onPick"
+    >{{item}}</view>
+  </view>
+
+  <view class="ui-loading" wx:if="{{loading}}">加载中…</view>
+  <view class="ui-state" wx:elif="{{error}}" bindtap="onRetry">
+    <view class="ui-state-title">{{error}}</view>
+    <view class="ui-state-desc">点击重试</view>
+  </view>
+</view>

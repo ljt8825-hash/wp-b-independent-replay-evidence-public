@@ -1,0 +1,176 @@
+<view class="ui-page ui-page-safe">
+  <view class="ui-loading" wx:if="{{loading}}">正在加载培训数据…</view>
+
+  <view class="ui-state" wx:elif="{{forbidden}}">
+    <view class="ui-state-title">当前账号无安全培训权限</view>
+    <view class="ui-state-desc">仅乡镇作业中心经理 / 管理员及安环管理部审核人员可使用</view>
+  </view>
+
+  <block wx:else>
+    <view class="month-bar">
+      <view class="month-arrow" bindtap="prevMonth">‹</view>
+      <picker class="month-picker" mode="selector" range="{{monthRange}}" value="{{monthIndex}}" bindchange="onMonthChange">
+        <view class="month-main">
+          <view class="month-text">{{monthText}}</view>
+          <view class="month-sub">培训归属月份 · 点击切换</view>
+        </view>
+      </picker>
+      <view class="month-arrow" bindtap="nextMonth">›</view>
+    </view>
+
+    <view class="role-line">
+      <text class="role-text">{{roleText}}</text>
+      <text class="role-town" wx:if="{{town}}">{{town}}</text>
+      <text class="ui-tag ui-tag-warn" wx:if="{{isTest}}">测试账号</text>
+    </view>
+
+    <view class="ui-card error-box" wx:if="{{error}}">
+      <view class="error-text">{{error}}</view>
+      <button class="ui-btn ui-btn-ghost error-btn" bindtap="retry">重试</button>
+    </view>
+
+    <block wx:elif="{{mode === 'audit'}}">
+      <view class="ui-stats">
+        <view class="ui-stat" data-status="待审核" bindtap="goStat">
+          <text class="ui-stat-num warn">{{totals.pending}}</text>
+          <text class="ui-stat-lab">待审核</text>
+        </view>
+        <view class="ui-stat" data-status="已通过" bindtap="goStat">
+          <text class="ui-stat-num ok">{{totals.approved}}</text>
+          <text class="ui-stat-lab">已通过</text>
+        </view>
+        <view class="ui-stat" data-status="未通过" bindtap="goStat">
+          <text class="ui-stat-num danger">{{totals.rejected}}</text>
+          <text class="ui-stat-lab">未通过</text>
+        </view>
+      </view>
+
+      <view class="ui-card ui-row action" data-act="towns" bindtap="go">
+        <view class="ui-row-main">
+          <view class="ui-row-title">待审核乡镇</view>
+          <view class="ui-row-meta">按乡镇查看本月提交与审核状态</view>
+        </view>
+        <text class="ui-row-arrow">›</text>
+      </view>
+
+      <view class="ui-card ui-row action" data-act="admins" bindtap="go">
+        <view class="ui-row-main">
+          <view class="ui-row-title">待审核管理员</view>
+          <view class="ui-row-meta">按提交人汇总本月待审核记录</view>
+        </view>
+        <text class="ui-row-arrow">›</text>
+      </view>
+
+      <view class="ui-card ui-row action" data-act="todos" bindtap="go">
+        <view class="ui-row-main">
+          <view class="ui-row-title">退回待办</view>
+          <view class="ui-row-meta">安环审核侧无需处理，退回由提交人重传</view>
+        </view>
+        <text class="ui-row-arrow">›</text>
+      </view>
+
+      <view class="ui-card ui-row action" data-act="inspect" bindtap="go">
+        <view class="ui-row-main">
+          <view class="ui-row-title">三检表</view>
+          <view class="ui-row-meta">查看本月三检表记录与审核状态</view>
+        </view>
+        <text class="ui-row-arrow">›</text>
+      </view>
+
+      <view class="ui-card ui-row action" data-act="list" bindtap="go">
+        <view class="ui-row-main">
+          <view class="ui-row-title">全部培训记录</view>
+          <view class="ui-row-meta">本月所有乡镇 / 全部部门记录</view>
+        </view>
+        <text class="ui-row-arrow">›</text>
+      </view>
+
+      <view class="ui-card notice">
+        <view class="notice-title">审核口径</view>
+        <view class="notice-text">逐条审核（一类培训一条）：不通过只退那一条，其余照常通过；不通过必须填写原因，提交人修改后重传会生成新版本。</view>
+      </view>
+    </block>
+
+    <block wx:else>
+      <view class="ui-stats">
+        <view class="ui-stat" data-status="" bindtap="goStat">
+          <text class="ui-stat-num">{{stats.total}}</text>
+          <text class="ui-stat-lab">本月提交</text>
+        </view>
+        <view class="ui-stat" data-status="待审核" bindtap="goStat">
+          <text class="ui-stat-num warn">{{stats.pending}}</text>
+          <text class="ui-stat-lab">待审核</text>
+        </view>
+        <view class="ui-stat" data-status="已通过" bindtap="goStat">
+          <text class="ui-stat-num ok">{{stats.approved}}</text>
+          <text class="ui-stat-lab">已通过</text>
+        </view>
+        <view class="ui-stat" data-status="未通过" bindtap="goStat">
+          <text class="ui-stat-num danger">{{stats.rejected}}</text>
+          <text class="ui-stat-lab">未通过</text>
+        </view>
+      </view>
+
+      <view class="ui-card ui-row action" data-act="form" bindtap="go">
+        <view class="ui-row-main">
+          <view class="ui-row-title">日常培训上报</view>
+          <view class="ui-row-meta">{{manager ? '管理员 / 驾驶员必填，其他人员培训选填' : '月度培训：签到表 + 现场培训照片'}}</view>
+        </view>
+        <text class="ui-row-arrow">›</text>
+      </view>
+
+      <view class="ui-card ui-row action" data-act="onboard" bindtap="go">
+        <view class="ui-row-main">
+          <view class="ui-row-title">
+            新员工入职培训
+            <text class="danger-text" wx:if="{{onboardUntrained > 0}}">-{{onboardUntrained}}人未培训</text>
+            <text class="ok-text" wx:elif="{{onboardUntrained === 0}}">-本月已全部完成</text>
+          </view>
+          <view class="ui-row-meta">名单按花名册入职日期自动抓取，6 个拍照位缺一不可</view>
+        </view>
+        <text class="ui-row-arrow">›</text>
+      </view>
+
+      <view class="ui-card ui-row action" data-act="inspect" bindtap="go" wx:if="{{manager}}">
+        <view class="ui-row-main">
+          <view class="ui-row-title">三检表上报</view>
+          <view class="ui-row-meta">按驾驶员逐人上报：三检表照片 1 张 + 现场检查照片 1~5 张</view>
+        </view>
+        <text class="ui-row-arrow">›</text>
+      </view>
+
+      <view class="ui-card ui-row action" data-act="todos" bindtap="go">
+        <view class="ui-row-main">
+          <view class="ui-row-title">退回待办</view>
+          <view class="ui-row-meta">被安环退回的记录，修改后重传生成新版本</view>
+        </view>
+        <text class="ui-tag ui-tag-danger" wx:if="{{todoCount > 0}}">{{todoCount}} 条</text>
+        <text class="ui-tag ui-tag-ok" wx:else>无</text>
+      </view>
+
+      <view class="ui-card ui-row action" data-act="list" bindtap="go">
+        <view class="ui-row-main">
+          <view class="ui-row-title">我的记录</view>
+          <view class="ui-row-meta">仅本人提交 · 按批次查看本月与历史</view>
+        </view>
+        <text class="ui-row-arrow">›</text>
+      </view>
+
+      <view class="ui-card">
+        <view class="ui-card-head">{{manager ? '四类日常培训进度' : '月度培训进度'}}</view>
+        <view class="progress-row" wx:for="{{progress}}" wx:key="label">
+          <text class="progress-label">{{item.label}}</text>
+          <text class="ui-tag {{item.cls}}">{{item.text}}</text>
+        </view>
+      </view>
+
+      <view class="ui-card reminder" wx:if="{{reminderMissing.length}}">
+        <view class="ui-card-head">本月未完成提醒</view>
+        <view class="reminder-row" wx:for="{{reminderMissing}}" wx:key="*this">
+          <text class="reminder-dot">·</text>
+          <text class="reminder-text">{{item}}</text>
+        </view>
+      </view>
+    </block>
+  </block>
+</view>

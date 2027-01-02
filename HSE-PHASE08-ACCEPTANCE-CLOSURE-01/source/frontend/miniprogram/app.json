@@ -1,0 +1,69 @@
+{
+  "pages": [
+    "pages/home/home",
+    "pages/check/check",
+    "pages/records/records",
+    "pages/me/me",
+    "pages/login/login",
+    "pages/password/password",
+    "pages/detail/detail",
+    "pages/stat/stat",
+    "pages/vio/vio",
+    "pages/person/person",
+    "pages/confirm/confirm",
+    "pages/rectify/rectify",
+    "pages/done/done",
+    "pages/noperm/noperm",
+    "pages/hazard/list/list",
+    "pages/hazard/form/form",
+    "pages/hazard/detail/detail",
+    "pages/hazard/assign/assign",
+    "pages/hazard/todos/todos",
+    "pages/hazard/rectify/rectify",
+    "pages/hazard/review/review",
+    "pages/training/home/home",
+    "pages/training/form/form",
+    "pages/training/onboard/onboard",
+    "pages/training/towns/towns",
+    "pages/training/admins/admins",
+    "pages/training/list/list",
+    "pages/training/detail/detail",
+    "pages/training/todos/todos",
+    "pages/training/inspect/inspect"
+  ],
+  "window": {
+    "backgroundTextStyle": "dark",
+    "navigationBarBackgroundColor": "#1D4ED8",
+    "navigationBarTitleText": "昼巡日课本",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#F5F7FA"
+  },
+  "tabBar": {
+    "color": "#8A94A6",
+    "selectedColor": "#1D4ED8",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/home/home",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/check/check",
+        "text": "巡查"
+      },
+      {
+        "pagePath": "pages/records/records",
+        "text": "台账"
+      },
+      {
+        "pagePath": "pages/me/me",
+        "text": "我的"
+      }
+    ]
+  },
+  "__usePrivacyCheck__": true,
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

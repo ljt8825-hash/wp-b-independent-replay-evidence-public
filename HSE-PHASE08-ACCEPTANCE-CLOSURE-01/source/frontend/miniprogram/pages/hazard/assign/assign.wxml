@@ -1,0 +1,51 @@
+<view class="ui-page ui-page-safe">
+  <view class="ui-state" wx:if="{{err}}">
+    <view class="ui-state-title">{{err}}</view>
+  </view>
+
+  <block wx:else>
+    <view class="ui-card">
+      <view class="ui-card-head">待指派隐患</view>
+      <view class="brief" wx:if="{{brief}}">
+        <view class="brief-title">{{brief.category}} · {{brief.level}}</view>
+        <view class="brief-desc">{{brief.description}}</view>
+        <view class="brief-loc" wx:if="{{brief.location}}">位置：{{brief.location}}</view>
+      </view>
+      <view class="brief" wx:else>{{briefFailed ? '隐患信息读取失败，仍可从下方选择整改人提交' : '正在读取隐患信息…'}}</view>
+    </view>
+
+    <view class="ui-card">
+      <view class="ui-card-head">整改人<text class="ui-card-extra">必选</text></view>
+      <view class="step-hint">仅可指派给安环管理部内部人员</view>
+      <input class="ui-input" value="{{q}}" maxlength="32" placeholder="搜索姓名 / 手机号 / 部门" bindinput="onSearchInput" />
+
+      <view class="ui-loading" wx:if="{{loadingCands}}">正在加载候选人…</view>
+      <view class="cand-tip" wx:elif="{{candErr}}">{{candErr}}</view>
+      <view class="cand-list ui-list" wx:else>
+        <view
+          class="cand ui-opt {{selectedCode === item.code ? 'on' : ''}}"
+          wx:for="{{cands}}"
+          wx:key="code"
+          data-code="{{item.code}}"
+          data-name="{{item.name}}"
+          bindtap="onSelect"
+        >
+          <view class="cand-name">{{item.name}}</view>
+          <view class="cand-meta">{{item.meta || '安环管理部'}} · {{item.code}}</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="ui-card">
+      <view class="ui-card-head">整改期限<text class="ui-card-extra">必选</text></view>
+      <view class="step-hint">到期未整改将标注逾期，默认一周内。</view>
+      <picker mode="date" value="{{deadline}}" bindchange="onDeadline">
+        <view class="ui-input pick">{{deadline}}</view>
+      </picker>
+      <view class="ui-label">备注（选填）</view>
+      <textarea class="ui-textarea" value="{{note}}" maxlength="200" placeholder="指派说明，如整改要求" bindinput="onNote" />
+    </view>
+
+    <button class="ui-btn ui-btn-primary" bindtap="submit" loading="{{submitting}}" disabled="{{submitting}}">确认指派</button>
+  </block>
+</view>

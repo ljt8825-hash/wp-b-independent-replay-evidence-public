@@ -1,0 +1,17 @@
+{
+  "version": "HSE-FIX03-ACCEPTANCE-FIX01-COMPAT-MAP-1.0.0",
+  "rules": [
+    "Only structures listed in extraObjects may be accepted as mapped historical differences; MANUAL_BLOCK remains failing.",
+    "Any extra table/column/constraint/index not listed here is fail-closed (unknownExtraDifferences).",
+    "The migration ledger table schema_migrations is excluded from business fingerprint and explicitly mapped to run-migrations.cjs LEDGER_DDL."
+  ],
+  "excludedObjects": [
+    {
+      "kind": "table",
+      "key": "public.schema_migrations",
+      "disposition": "MIGRATION",
+      "mapping": "Created/adopted inside the same transaction by run-migrations.cjs LEDGER_DDL; not a business table."
+    }
+  ],
+  "extraObjects": []
+}

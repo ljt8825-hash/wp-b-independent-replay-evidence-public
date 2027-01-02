@@ -1,0 +1,88 @@
+<view class="ui-page ui-page-safe">
+  <view class="ui-loading" wx:if="{{loading}}">正在加载新员工名单…</view>
+
+  <view class="ui-state" wx:elif="{{forbidden}}">
+    <view class="ui-state-title">当前账号无入职培训上报权限</view>
+    <view class="ui-state-desc">仅乡镇作业中心经理 / 管理员可上报，安环管理部账号只能审核</view>
+  </view>
+
+  <view class="ui-card error-box" wx:elif="{{error}}">
+    <view class="error-text">{{error}}</view>
+    <button class="ui-btn ui-btn-ghost" bindtap="retry">重新加载</button>
+  </view>
+
+  <block wx:else>
+    <view class="month-bar card">
+      <picker class="month-picker" mode="selector" range="{{monthRange}}" value="{{monthIndex}}" disabled="{{resubmit}}" bindchange="onMonthChange">
+        <view class="pick month-pick">
+          <text class="month-text">{{monthText}}</text>
+          <text class="month-tag" wx:if="{{resubmit}}">重传锁定</text>
+        </view>
+      </picker>
+    </view>
+
+    <block wx:if="{{view === 'list'}}">
+      <view class="list-head">
+        <text class="list-title">本月新员工</text>
+        <text class="list-count">{{total}} 人待培训</text>
+      </view>
+      <view class="foot-tip list-tip" wx:if="{{town}}">名单来源：花名册入职日期 · {{town}}，已离职人员自动排除</view>
+
+      <view class="ui-state" wx:if="{{!candidates.length}}">
+        <view class="ui-state-title">本月暂无待培训的新员工</view>
+        <view class="ui-state-desc">花名册中本月入职或从未完成三级教育的人员会出现在这里</view>
+      </view>
+
+      <view class="ui-row cand" wx:for="{{candidates}}" wx:key="code" data-code="{{item.code}}" bindtap="onSelect">
+        <view class="ui-row-main">
+          <view class="ui-row-title cand-name">
+            {{item.name || '—'}}
+            <text class="ui-tag ui-tag-warn" wx:if="{{item.isNewHire}}">本月入职</text>
+          </view>
+          <view class="ui-row-meta">{{item.code}} · {{item.dept || '—'}}</view>
+          <view class="ui-row-meta">入职日期：{{item.hireDate || '—'}}</view>
+        </view>
+        <text class="ui-tag ui-tag-ok" wx:if="{{item.submitted}}">已提交</text>
+        <text class="ui-row-arrow" wx:else>›</text>
+      </view>
+    </block>
+
+    <block wx:else>
+      <view class="ui-back back-line" bindtap="backToList">
+        <text class="back-arrow">‹</text>
+        <text>{{resubmit ? '返回上一页' : '返回新员工名单'}}</text>
+      </view>
+
+      <view class="ui-card">
+        <view class="ui-card-head">{{resubmit ? '重传入职培训' : '入职培训'}}</view>
+        <view class="kv">
+          <text class="k">姓名</text>
+          <text class="v strong">{{current.name || '—'}}</text>
+        </view>
+        <view class="kv">
+          <text class="k">员工工号</text>
+          <text class="v">{{current.code || '—'}}</text>
+        </view>
+        <view class="kv">
+          <text class="k">所属部门</text>
+          <text class="v">{{current.dept || '—'}}</text>
+        </view>
+        <view class="kv">
+          <text class="k">入职日期</text>
+          <text class="v">{{current.hireDate || '—'}}</text>
+        </view>
+      </view>
+
+      <view class="ui-card" wx:for="{{slots}}" wx:key="key">
+        <view class="ui-card-head">
+          {{item.label}}
+          <text class="ui-card-extra">必填 · 1 张</text>
+        </view>
+        <photo-grid photos="{{item.photos}}" max="{{1}}" tips="请拍摄清晰的原始材料" bind:change="onSlotPhotos" data-index="{{index}}" />
+      </view>
+
+      <view class="foot-tip">6 个拍照位缺一不可；提交后进入安环管理部审核，审核不通过需重新补拍。</view>
+      <button class="ui-btn ui-btn-primary submit-btn" disabled="{{submitting}}" bindtap="submit">{{submitting ? '正在提交…' : '提交入职培训'}}</button>
+    </block>
+  </block>
+</view>

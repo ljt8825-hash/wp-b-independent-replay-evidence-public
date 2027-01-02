@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "三检表上报",
+  "usingComponents": {
+    "photo-grid": "../../../components/photo-grid/photo-grid"
+  }
+}

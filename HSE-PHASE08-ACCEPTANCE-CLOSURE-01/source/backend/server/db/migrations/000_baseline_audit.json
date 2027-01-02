@@ -1,0 +1,746 @@
+{
+  "generator": "tools/build-baseline-migration.cjs",
+  "generatedFromCommit": "1d144f2cb4fa266e35e66aa0dd5e5e494875eef2",
+  "baseline": {
+    "file": "000_baseline_schema.sql",
+    "bytes": 691921,
+    "sha256": "1a0d6b555f520df6c05d5fc0ad697f1c037aad8bc0c163b800908e001df31a12"
+  },
+  "credentialGuard": {
+    "defaultAdminSeedRemoved": true,
+    "forbiddenChecks": [
+      "admin123",
+      "bcrypt hash literal",
+      "INSERT INTO users",
+      "INSERT INTO employee",
+      "UPDATE users SET password_hash",
+      "UPDATE employee SET",
+      "DELETE FROM",
+      "TRUNCATE",
+      "ON CONFLICT ... DO UPDATE"
+    ],
+    "conflictUpdatesNeutralized": 3
+  },
+  "reviewedPendingAllowlist": {
+    "20261201_accident_closure_schema.sql": {
+      "classification": "technical-schema-compatible-runtime",
+      "runtimeEvidence": [
+        "server/services/accidentService.js (accidents/accident_rectifications columns and indexes)"
+      ],
+      "decision": "allow-schema-strip-dml"
+    },
+    "20261204_hazard_inspection_link.sql": {
+      "classification": "technical-schema-compatible-runtime",
+      "runtimeEvidence": [
+        "server/services/hazardService.js / hazard_record linkage (hazard_record_id, inspection_record_id, uq_hazards_hazard_record_alive)"
+      ],
+      "decision": "allow-schema-strip-dml"
+    },
+    "20261229_accident_aux_tables.sql": {
+      "classification": "technical-schema-compatible-runtime",
+      "runtimeEvidence": [
+        "server/services/accidentService.js (accident_attachments, accident_versions, accident_rectifications, accident_investigations)"
+      ],
+      "decision": "allow-schema-strip-dml"
+    },
+    "20261229_sprint12_schema_drift.sql": {
+      "classification": "technical-schema-compatible-runtime",
+      "runtimeEvidence": [
+        "server/routes/menus.js (menus.is_deleted)",
+        "server/services/siteMgmtService.js (employee.employment_relation/leave_date)",
+        "ruleEngine/categoryCap.js (target_role)",
+        "assessmentScoringEngine (metric_id nullable)",
+        "hse_assessment_event_log idempotency table"
+      ],
+      "decision": "allow-schema-strip-dml"
+    },
+    "20261229_sprint12_schema_drift_02_assessment_tables.sql": {
+      "classification": "technical-schema-compatible-runtime",
+      "runtimeEvidence": [
+        "ruleEngine metric rule table",
+        "assessment monthly score ledger",
+        "category_limit runtime columns"
+      ],
+      "decision": "allow-schema-strip-dml"
+    },
+    "20261229_sprint13_assessment_deduction_dedup.sql": {
+      "classification": "technical-schema-compatible-runtime",
+      "runtimeEvidence": [
+        "ruleEngine/deductionWriter.js business idempotency keys; event log retry observability columns"
+      ],
+      "decision": "allow-schema-strip-dml"
+    },
+    "20261230_fix01_assessment_event_compensation.sql": {
+      "classification": "technical-schema-compatible-runtime",
+      "runtimeEvidence": [
+        "Sprint13-FIX01 assessment event claim/compensation (claimed_at)"
+      ],
+      "decision": "allow-schema-strip-dml"
+    }
+  },
+  "sources": [
+    {
+      "rel": "server/routes/file-records.js#ensureTableInit",
+      "phase": "pre",
+      "sha256": "424a036a4b1ead94c02736c53e8743282dfeccb6c17c24e76a544e3b9878836c",
+      "bytes": 0,
+      "stripped": 0,
+      "note": "official runtime CREATE TABLE file_records extracted verbatim"
+    },
+    {
+      "rel": "sql/auth_schema.sql",
+      "phase": "pre",
+      "sha256": "cdc0919fd19280cb53b8632816f7bdb8f3f31bb47657e5c5eedc5466c6633c06",
+      "bytes": 2762,
+      "stripped": 0,
+      "pendingReview": null
+    },
+    {
+      "rel": "sql/unified_schema.sql",
+      "phase": "pre",
+      "sha256": "7d7ea45ea1edef72a0df910edd05143538d51d0fcc68e79122cfe18361c0780a",
+      "bytes": 48410,
+      "stripped": 0,
+      "pendingReview": null
+    },
+    {
+      "rel": "sql/migrate_rbac.sql",
+      "phase": "pre",
+      "sha256": "eb6aebbf84875bb537aee9f52ff86979d77189ec8cc586dfbb946704ae1c8000",
+      "bytes": 15362,
+      "stripped": 0,
+      "pendingReview": null
+    },
+    {
+      "rel": "sql/migrate_workflow.sql",
+      "phase": "pre",
+      "sha256": "76a9c929770ae19640b4949e1b2553861f18de62385a0a564cff1ca245d526d4",
+      "bytes": 4579,
+      "stripped": 2,
+      "pendingReview": null
+    },
+    {
+      "rel": "sql/migrate_notifications.sql",
+      "phase": "pre",
+      "sha256": "4f965567f3ae2ba4e955202bbee6c0326857597bce67e495ec8ebaac80ee4b38",
+      "bytes": 1111,
+      "stripped": 2,
+      "pendingReview": null
+    },
+    {
+      "rel": "sql/migrate_emergency_objectives.sql",
+      "phase": "pre",
+      "sha256": "66f026f37b6a20ab5dae87e18f5487d0b801ee48c635aba7c7ccd919244053c0",
+      "bytes": 5154,
+      "stripped": 2,
+      "pendingReview": null
+    },
+    {
+      "rel": "sql/v2_document_tables.sql",
+      "phase": "pre",
+      "sha256": "5906f2335ff35ef7d74c73f65c194fd14ae87396b6783832d7c7c7e973851ff2",
+      "bytes": 9603,
+      "stripped": 0,
+      "pendingReview": null
+    },
+    {
+      "rel": "server/sql/hse_employee_master_v59_migration.sql",
+      "phase": "pre",
+      "sha256": "28d9a412ac9624ecbf7cab58a71aaa502696814be2a893728ebb435ebae23d7b",
+      "bytes": 15341,
+      "stripped": 2,
+      "pendingReview": null
+    },
+    {
+      "rel": "server/sql/hse_employee_master_v60_hardening.sql",
+      "phase": "pre",
+      "sha256": "55c1b81343bf398a36c3c689f1b61c82ab383b88295623a5171729864664c440",
+      "bytes": 3593,
+      "stripped": 2,
+      "pendingReview": null
+    },
+    {
+      "rel": "server/sql/hse_employee_master_v61_extension.sql",
+      "phase": "pre",
+      "sha256": "561fc6648b26810cc24a22e766f4a5e4211e5e83288862c7b85119313d728d7b",
+      "bytes": 12275,
+      "stripped": 2,
+      "pendingReview": null
+    },
+    {
+      "rel": "server/sql/hse_employee_master_v62_extension.sql",
+      "phase": "pre",
+      "sha256": "47022060aab48e53ab4d1e9ae0b81d8894690334feb2a42163809c1c493f7626",
+      "bytes": 11288,
+      "stripped": 2,
+      "pendingReview": null
+    },
+    {
+      "rel": "server/sql/hse_employee_master_v63_extension.sql",
+      "phase": "pre",
+      "sha256": "aeb7029f53e5b157a957303d1e05573409951e23bac06624b7d54e9f02e07426",
+      "bytes": 15652,
+      "stripped": 2,
+      "pendingReview": null
+    },
+    {
+      "rel": "server/sql/hse_employee_master_v64_extension.sql",
+      "phase": "pre",
+      "sha256": "13405fd0f66721ca5538ce18d932b0f549925855756c11aeb822774068c40504",
+      "bytes": 19492,
+      "stripped": 2,
+      "pendingReview": null
+    },
+    {
+      "rel": "server/sql/hse_employee_master_v65_extension.sql",
+      "phase": "pre",
+      "sha256": "d5c4a7191131c369940751f738ae17ce76b20e393256aa393a9bc680f0314b26",
+      "bytes": 8993,
+      "stripped": 2,
+      "pendingReview": null
+    },
+    {
+      "rel": "server/sql/hse_employee_master_v66_extension.sql",
+      "phase": "pre",
+      "sha256": "875df5ff65d3afc03b1c02ad6d0c947b5f423fe382072f3b32215454f4ad4295",
+      "bytes": 13737,
+      "stripped": 2,
+      "pendingReview": null
+    },
+    {
+      "rel": "server/sql/hse_employee_master_v67_extension.sql",
+      "phase": "pre",
+      "sha256": "eb4c5d9ded7b82db406a44bef743592ba0a4b342b4993e3d3f49b2e82fa05ce7",
+      "bytes": 1385,
+      "stripped": 2,
+      "pendingReview": null
+    },
+    {
+      "rel": "server/sql/hse_employee_master_v68_extension.sql",
+      "phase": "pre",
+      "sha256": "4c36f8a09b5fccba9240e7623e25542b2fdfd7b1a36d3e4f89f78602f62a6c4d",
+      "bytes": 17356,
+      "stripped": 2,
+      "pendingReview": null
+    },
+    {
+      "rel": "server/sql/hse_org_center_v68_migration.sql",
+      "phase": "pre",
+      "sha256": "7183fc1a18eff02f714e33c72858fd9c1d97d94fe297684b8acd66a1cdeec3a1",
+      "bytes": 16148,
+      "stripped": 2,
+      "pendingReview": null
+    },
+    {
+      "rel": "server/sql/hse_org_center_v68_init_data.sql",
+      "phase": "pre",
+      "sha256": "ec346ed98a7c89eb992c345523325f15c39616c9b70d874fbeb07c0cb2cbaee0",
+      "bytes": 10123,
+      "stripped": 2,
+      "pendingReview": null
+    },
+    {
+      "rel": "server/sql/hse_base_data_v69_migration.sql",
+      "phase": "pre",
+      "sha256": "352480a31fff4ac5467906b9ccacf3934a7805621c45a3c3158b28298b870563",
+      "bytes": 29207,
+      "stripped": 2,
+      "pendingReview": null
+    },
+    {
+      "rel": "server/sql/hse_base_data_v69_init_data.sql",
+      "phase": "pre",
+      "sha256": "724dad311b2e8f727802fba7a517c27928e885efe59d3f0c71f60c22577ef412",
+      "bytes": 42307,
+      "stripped": 2,
+      "pendingReview": null
+    },
+    {
+      "rel": "server/sql/fix_employee_import_batch_fields.sql",
+      "phase": "pre",
+      "sha256": "5611bc68a1a0d54c6e07e010d7a109c9a1a132a9f52956cb3c4b942cf7510873",
+      "bytes": 560,
+      "stripped": 0,
+      "pendingReview": null
+    },
+    {
+      "rel": "server/sql/fix_employee_import_pending_fields.sql",
+      "phase": "pre",
+      "sha256": "d1fa84e6166ff44a129cb50f7dedcba28cd0614294a24cce269c210de4fcc26d",
+      "bytes": 2275,
+      "stripped": 8,
+      "pendingReview": null
+    },
+    {
+      "rel": "server/sql/sprint5_6_employee_master_migration.sql",
+      "phase": "pre",
+      "sha256": "d08615eaddcea33777d9b627ba71451ea89af87a8f23491b0c750fe1e7d9b86a",
+      "bytes": 22321,
+      "stripped": 2,
+      "pendingReview": null
+    },
+    {
+      "rel": "server/sql/_130_employee_assignment_dept_name.sql",
+      "phase": "pre",
+      "sha256": "47fb4fe1552848794170e1f8d1ea68f0672ef1acde996fa1cb71194139235b08",
+      "bytes": 1824,
+      "stripped": 0,
+      "pendingReview": null
+    },
+    {
+      "rel": "server/sql/hse_fix_v_employee_org_full.sql",
+      "phase": "pre",
+      "sha256": "a1510212b2f3cb30123146f2549b0ec86231af8d0f2470d265ce14cfc8087f2a",
+      "bytes": 3616,
+      "stripped": 0,
+      "pendingReview": null
+    },
+    {
+      "rel": "server/sql/_93_view_hardening_run.sql",
+      "phase": "pre",
+      "sha256": "37b3dc489dfecf99718c15fd6b4e4e19a86b5531efa33e15a857801493ac38f5",
+      "bytes": 2053,
+      "stripped": 0,
+      "pendingReview": null
+    },
+    {
+      "rel": "server/sql/hse_core_v1_migration.sql",
+      "phase": "pre",
+      "sha256": "fe5d34042178f664071759fc9f268fc184ac669a4ecbd6e68149da81678fdcb4",
+      "bytes": 9171,
+      "stripped": 0,
+      "pendingReview": null
+    },
+    {
+      "rel": "server/sql/hse_chain_v42_migration.sql",
+      "phase": "pre",
+      "sha256": "747b00cd062327143728646fe07697099be7687f36043213f287e110857ec37b",
+      "bytes": 7574,
+      "stripped": 0,
+      "pendingReview": null
+    },
+    {
+      "rel": "server/sql/hse_workflow_v43_migration.sql",
+      "phase": "pre",
+      "sha256": "986970ede84b3b67078316a6e2cecf5e116a80b79ac7cc292388d6839b743bfe",
+      "bytes": 7013,
+      "stripped": 0,
+      "pendingReview": null
+    },
+    {
+      "rel": "server/sql/hse_statistics_v50_migration.sql",
+      "phase": "pre",
+      "sha256": "5b947bd67d5f2f2587a416081d22ac5b8b53b6a8f932c80044369dd82bda9ca2",
+      "bytes": 9702,
+      "stripped": 0,
+      "pendingReview": null
+    },
+    {
+      "rel": "server/sql/hse_report_v52_migration.sql",
+      "phase": "pre",
+      "sha256": "e883129c8156299f1f0e1589cb8e398655930a90084b699a0c36303c8b5944f7",
+      "bytes": 6228,
+      "stripped": 1,
+      "pendingReview": null
+    },
+    {
+      "rel": "server/sql/hse_report_v53_migration.sql",
+      "phase": "pre",
+      "sha256": "241e59e03765251b155324c42f02863736fcf42ad52ea027c9bdf4e4695b8e54",
+      "bytes": 6063,
+      "stripped": 0,
+      "pendingReview": null
+    },
+    {
+      "rel": "server/sql/hse_standard_v54_migration.sql",
+      "phase": "pre",
+      "sha256": "8ab5ab7b08772b315dfcf086b9b174a2f635788df12b6f05684f2c305eb0a7fa",
+      "bytes": 36463,
+      "stripped": 2,
+      "pendingReview": null
+    },
+    {
+      "rel": "server/sql/hse_standard_relation_v55_migration.sql",
+      "phase": "pre",
+      "sha256": "75e4b2dd1f63e9220638e42ca9370fa22f0179a47e54c407060bcdc902b5d5d9",
+      "bytes": 5473,
+      "stripped": 2,
+      "pendingReview": null
+    },
+    {
+      "rel": "server/sql/hse_standard_evaluation_ai_v56_migration.sql",
+      "phase": "pre",
+      "sha256": "5c1c06259e6cad9ffacc26ac1d3f56294e2e2c5195650139fd1a8502272e33fd",
+      "bytes": 7045,
+      "stripped": 2,
+      "pendingReview": null
+    },
+    {
+      "rel": "server/sql/hse_self_assessment_report_v57_migration.sql",
+      "phase": "pre",
+      "sha256": "ebc59f86efdc7fb0507f3a0585e1f85edca85a9fd8d3596067c8c9f858438b76",
+      "bytes": 4335,
+      "stripped": 2,
+      "pendingReview": null
+    },
+    {
+      "rel": "server/sql/hse_batch_import_v58_migration.sql",
+      "phase": "pre",
+      "sha256": "da2bcbbe02d53a8de926a3889a003003e85912f4a46565e381d7875c6d64e2e1",
+      "bytes": 7709,
+      "stripped": 2,
+      "pendingReview": null
+    },
+    {
+      "rel": "server/sql/hse_import_tables_v69_patch.sql",
+      "phase": "pre",
+      "sha256": "14dfd0943f8de11d4460cd522dac595ec86ca6807e8510555346712555cd1955",
+      "bytes": 4056,
+      "stripped": 0,
+      "pendingReview": null
+    },
+    {
+      "rel": "server/sql/hse_assessment_plan_migration.sql",
+      "phase": "pre",
+      "sha256": "ef860ee72023def412ec9344ba6297e83981d4278eefbe4e7722e00595d57d15",
+      "bytes": 3555,
+      "stripped": 0,
+      "pendingReview": null
+    },
+    {
+      "rel": "server/sql/sprint10d2_assessment_init.sql",
+      "phase": "pre",
+      "sha256": "9a9af889da9a8846a1f5569003473dc5a92fe4285d01050759e10a486140e694",
+      "bytes": 19306,
+      "stripped": 2,
+      "pendingReview": null
+    },
+    {
+      "rel": "server/sql/sprint_assessment_rule_engine_tables.sql",
+      "phase": "pre",
+      "sha256": "88d5d3b39561711db1e4a127872eef5ebac70449bf0af179d8c5f4e5a51b1f6c",
+      "bytes": 19540,
+      "stripped": 2,
+      "pendingReview": null
+    },
+    {
+      "rel": "server/sql/sprint_assessment_auto_init.sql",
+      "phase": "pre",
+      "sha256": "f1beeb7d027a8a0ce9f46c14d989b89eac5460b9216bd50068ec4482c1733cbe",
+      "bytes": 8532,
+      "stripped": 2,
+      "pendingReview": null
+    },
+    {
+      "rel": "server/sql/sprint7_warning_center_migration.sql",
+      "phase": "pre",
+      "sha256": "b4a3d7cda8e05cc506bb9d894479ee838e927634fdc27406e7ebd1ae68ca037c",
+      "bytes": 15288,
+      "stripped": 0,
+      "pendingReview": null
+    },
+    {
+      "rel": "server/sql/sprint7c_warning_optimization_migration.sql",
+      "phase": "pre",
+      "sha256": "b43f7cae7eba939a253d337a42ccf7622cf2c7cfa8afda8a03b888693681dcc9",
+      "bytes": 7054,
+      "stripped": 0,
+      "pendingReview": null
+    },
+    {
+      "rel": "server/sql/sprint11_1_p0_foundation_migration.sql",
+      "phase": "pre",
+      "sha256": "bd26c53e99733057e567a5bfc309cde7cb7f41089ef0cb90e1d83b6b4fd4861d",
+      "bytes": 9055,
+      "stripped": 2,
+      "pendingReview": null
+    },
+    {
+      "rel": "server/sql/hse_todo_sources_migration.sql",
+      "phase": "pre",
+      "sha256": "45fb6b318f2d89d096b2e0528e706679816e2566633ffb7b4a9f7c48bfbd3009",
+      "bytes": 4173,
+      "stripped": 0,
+      "pendingReview": null
+    },
+    {
+      "rel": "server/sql/hse_training_ledger_monthly_migration.sql",
+      "phase": "pre",
+      "sha256": "46fa7bba48996983f38aca4b89fdc2a14ae3d85859cb1e0ac74ae11c60f6436d",
+      "bytes": 1471,
+      "stripped": 0,
+      "pendingReview": null
+    },
+    {
+      "rel": "server/sql/sprint_hse_untrained_migration.sql",
+      "phase": "pre",
+      "sha256": "9f6a837c750764719e628cc825da96a41bb9f3826a81565523a620c153897d07",
+      "bytes": 1749,
+      "stripped": 0,
+      "pendingReview": null
+    },
+    {
+      "rel": "server/sql/sprint_resp_meeting_tables.sql",
+      "phase": "pre",
+      "sha256": "b978172054604ea4379c9475a1e5291d9608e4c4b77c6fa2e4b8da7f17886985",
+      "bytes": 5433,
+      "stripped": 2,
+      "pendingReview": null
+    },
+    {
+      "rel": "server/sql/20260831_transfer_station_check_migration.sql",
+      "phase": "pre",
+      "sha256": "a157bb950fb83d0406f52f8a01aa614f9dc1e4dc05505b7b02aac50ca2690f67",
+      "bytes": 3274,
+      "stripped": 0,
+      "pendingReview": null
+    },
+    {
+      "rel": "server/sql/20260831_vehicle_check_record_migration.sql",
+      "phase": "pre",
+      "sha256": "ceaa1b23f939efc43a68c6c1a27c8a68f64e09e357a5aaf7dfaca090d66d3da6",
+      "bytes": 3815,
+      "stripped": 0,
+      "pendingReview": null
+    },
+    {
+      "rel": "server/sql/vehicle_master_convergence.sql",
+      "phase": "pre",
+      "sha256": "2d9f7874a50971e2d64f04f01d986360892cc39a1b349acaeecd4d6add9eb801",
+      "bytes": 3660,
+      "stripped": 0,
+      "pendingReview": null
+    },
+    {
+      "rel": "server/create_regulations_table.sql",
+      "phase": "pre",
+      "sha256": "824143830df0525a3729e6b95ac76177592e27be44689cf156f04fcd655e7843",
+      "bytes": 799,
+      "stripped": 0,
+      "pendingReview": null
+    },
+    {
+      "rel": "server/sql/regulations_v2_migration.sql",
+      "phase": "pre",
+      "sha256": "343775d1a20d43b2488d2594b3cbd2756a9d711651e748f01b3a9f48698c764c",
+      "bytes": 4705,
+      "stripped": 0,
+      "pendingReview": null
+    },
+    {
+      "rel": "server/sql/sprint6a_compatibility_views.sql",
+      "phase": "pre",
+      "sha256": "2563857675167349692058ab0abdac912d602ee9a0d2c23d8ff204c69cbcaae6",
+      "bytes": 1000,
+      "stripped": 0,
+      "pendingReview": null
+    },
+    {
+      "rel": "server/init-tables.js#training_records",
+      "phase": "pre",
+      "sha256": "0f292e6d5f1b047e6457361004d898a494b4a8ace2df82b686edc7c0c9b173df",
+      "bytes": 0,
+      "stripped": 0,
+      "note": "official runtime CREATE TABLE training_records extracted verbatim"
+    },
+    {
+      "rel": "server/sql/grid_inspection_records.sql",
+      "phase": "extra-before-reference",
+      "sha256": "0dbc7a80d61fe96a7c08d8a61c2ae9bba46a381dcd013c8ba2565c3a1427448c",
+      "bytes": 3381,
+      "stripped": 0,
+      "pendingReview": null
+    },
+    {
+      "rel": "server/db/migrations/011_legacy_core_schema.sql",
+      "phase": "reference",
+      "gitRef": "84ebfeef978f4463885437c6ce66de6ab7103a31",
+      "sha256": "e741437ac271526f3ba857928a3c2726e519b997f6ee4f6eb1cb29714cf011fa",
+      "bytes": 18168,
+      "stripped": 0
+    },
+    {
+      "rel": "server/db/migrations/012_runtime_module_tables.sql",
+      "phase": "reference",
+      "gitRef": "84ebfeef978f4463885437c6ce66de6ab7103a31",
+      "sha256": "286258ed1943a327ed669981fcef8a6b2b43db70826551e4b3661fe74a7ffcc6",
+      "bytes": 22702,
+      "stripped": 0
+    },
+    {
+      "rel": "server/db/migrations/013_legacy_schema_upgrade_compat.sql",
+      "phase": "reference",
+      "gitRef": "84ebfeef978f4463885437c6ce66de6ab7103a31",
+      "sha256": "0829c7da36fa67e7daed275cbdc284a02bdba8e6660f944d37d4a33a99d29131",
+      "bytes": 5412,
+      "stripped": 0
+    },
+    {
+      "rel": "server/db/migrations/014_rule_engine_observability_columns.sql",
+      "phase": "reference",
+      "gitRef": "84ebfeef978f4463885437c6ce66de6ab7103a31",
+      "sha256": "ddcf6e57983c923dc981fc7937698787f9bc79325d56d6b6b2ae62d9f5def9d0",
+      "bytes": 2890,
+      "stripped": 2
+    },
+    {
+      "rel": "sql/sprint10_accident_core_columns.sql",
+      "phase": "post",
+      "sha256": "e2d0d980cbfaaa1951c142b21fa98dc090980edaa0468243e741bcf61bc3f565",
+      "bytes": 1845,
+      "stripped": 2,
+      "pendingReview": null
+    },
+    {
+      "rel": "sql/sprint10_hazard_core_columns.sql",
+      "phase": "post",
+      "sha256": "694cf5ccdc4c983f6ecca997461687a32a7807f19e7b1b195ef86ddff4cced43",
+      "bytes": 1269,
+      "stripped": 2,
+      "pendingReview": null
+    },
+    {
+      "rel": "sql/sprint10_sys_operation_log_columns.sql",
+      "phase": "post",
+      "sha256": "a27d593ddc8df4f09d7b8fcbde71833562151633d90e45036dfa718f4a2c0fa4",
+      "bytes": 1247,
+      "stripped": 2,
+      "pendingReview": null
+    },
+    {
+      "rel": "sql/sprint10_violation_records_source_type.sql",
+      "phase": "post",
+      "sha256": "7cbaadb38f46fad19bc88db36688864d2fc46a093551639e01e49c5ad84fcabb",
+      "bytes": 654,
+      "stripped": 2,
+      "pendingReview": null
+    },
+    {
+      "rel": "server/sql/hse_accidents_reporter_id.sql",
+      "phase": "post",
+      "sha256": "70908680967335e0eddcb35aafbf14cb42f9051a45cec83f7f0f76cbe221c157",
+      "bytes": 1691,
+      "stripped": 0,
+      "pendingReview": null
+    },
+    {
+      "rel": "server/sql/pending-approval/20261201_accident_closure_schema.sql",
+      "phase": "post",
+      "sha256": "10351c32a95569da54a1e566c9b63383ccbfd42e59a80b6632db2bf4d324cf1d",
+      "bytes": 4071,
+      "stripped": 2,
+      "pendingReview": {
+        "classification": "technical-schema-compatible-runtime",
+        "runtimeEvidence": [
+          "server/services/accidentService.js (accidents/accident_rectifications columns and indexes)"
+        ],
+        "decision": "allow-schema-strip-dml",
+        "dmlStripped": 0
+      }
+    },
+    {
+      "rel": "server/sql/pending-approval/20261204_hazard_inspection_link.sql",
+      "phase": "post",
+      "sha256": "499be520a03352cd90686d35eb6ae9d016c44cee4d1fabbe021b284352a35171",
+      "bytes": 2625,
+      "stripped": 2,
+      "pendingReview": {
+        "classification": "technical-schema-compatible-runtime",
+        "runtimeEvidence": [
+          "server/services/hazardService.js / hazard_record linkage (hazard_record_id, inspection_record_id, uq_hazards_hazard_record_alive)"
+        ],
+        "decision": "allow-schema-strip-dml",
+        "dmlStripped": 1
+      }
+    },
+    {
+      "rel": "server/sql/pending-approval/20261229_accident_aux_tables.sql",
+      "phase": "post",
+      "sha256": "1c1d7e5dae433c0b095664f3c213495943cbf316c587b801b7e87d381fed60b1",
+      "bytes": 6096,
+      "stripped": 2,
+      "pendingReview": {
+        "classification": "technical-schema-compatible-runtime",
+        "runtimeEvidence": [
+          "server/services/accidentService.js (accident_attachments, accident_versions, accident_rectifications, accident_investigations)"
+        ],
+        "decision": "allow-schema-strip-dml",
+        "dmlStripped": 0
+      }
+    },
+    {
+      "rel": "server/sql/pending-approval/20261229_sprint12_schema_drift.sql",
+      "phase": "post",
+      "sha256": "ab848ca6beee454197fd2412ccdae790b59db8603bb7c0479f789251aa9aeb90",
+      "bytes": 8504,
+      "stripped": 2,
+      "pendingReview": {
+        "classification": "technical-schema-compatible-runtime",
+        "runtimeEvidence": [
+          "server/routes/menus.js (menus.is_deleted)",
+          "server/services/siteMgmtService.js (employee.employment_relation/leave_date)",
+          "ruleEngine/categoryCap.js (target_role)",
+          "assessmentScoringEngine (metric_id nullable)",
+          "hse_assessment_event_log idempotency table"
+        ],
+        "decision": "allow-schema-strip-dml",
+        "dmlStripped": 1
+      }
+    },
+    {
+      "rel": "server/sql/pending-approval/20261229_sprint12_schema_drift_02_assessment_tables.sql",
+      "phase": "post",
+      "sha256": "d929e7c5c9da051a262de6c9ad5ebf6045430ccd12171ee6beba3439ddffc05f",
+      "bytes": 6937,
+      "stripped": 2,
+      "pendingReview": {
+        "classification": "technical-schema-compatible-runtime",
+        "runtimeEvidence": [
+          "ruleEngine metric rule table",
+          "assessment monthly score ledger",
+          "category_limit runtime columns"
+        ],
+        "decision": "allow-schema-strip-dml",
+        "dmlStripped": 0
+      }
+    },
+    {
+      "rel": "server/sql/pending-approval/20261229_sprint13_assessment_deduction_dedup.sql",
+      "phase": "post",
+      "sha256": "6a9e5608ab3ac147bc7d5f970e74ef424363261443342f74a559d14ba9bc3c2b",
+      "bytes": 6404,
+      "stripped": 2,
+      "pendingReview": {
+        "classification": "technical-schema-compatible-runtime",
+        "runtimeEvidence": [
+          "ruleEngine/deductionWriter.js business idempotency keys; event log retry observability columns"
+        ],
+        "decision": "allow-schema-strip-dml",
+        "dmlStripped": 0
+      }
+    },
+    {
+      "rel": "server/sql/pending-approval/20261230_fix01_assessment_event_compensation.sql",
+      "phase": "post",
+      "sha256": "e902c8458ede10eb7552b7cedb93afe1e6c903737c7e0a2c86d3666a6fd8f45f",
+      "bytes": 2667,
+      "stripped": 2,
+      "pendingReview": {
+        "classification": "technical-schema-compatible-runtime",
+        "runtimeEvidence": [
+          "Sprint13-FIX01 assessment event claim/compensation (claimed_at)"
+        ],
+        "decision": "allow-schema-strip-dml",
+        "dmlStripped": 0
+      }
+    },
+    {
+      "rel": "server/sql/sprint61_risk_profile_migration.sql",
+      "phase": "post",
+      "sha256": "ebdac5d51011a398aba39817ef5695a7b0ac00776d1a409e39a7c496c53b4808",
+      "bytes": 6654,
+      "stripped": 0,
+      "pendingReview": null
+    }
+  ]
+}

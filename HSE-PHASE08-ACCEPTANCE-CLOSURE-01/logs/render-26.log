@@ -1,0 +1,24 @@
+connected
+SHOT 01-check route=pages/check/check size=21449
+SHOT 02-me route=pages/me/me size=38254
+SHOT 03-login route=pages/login/login size=33110
+SHOT 04-password route=pages/password/password size=29998
+SHOT 05-stat route=pages/stat/stat size=30324
+SHOT 06-vio route=pages/vio/vio size=19408
+SHOT 07-person route=pages/person/person size=23862
+SHOT 08-confirm route=pages/confirm/confirm size=40817
+SHOT 09-rectify route=pages/rectify/rectify size=29296
+SHOT 10-done route=pages/done/done size=21494
+SHOT 11-noperm route=pages/noperm/noperm size=20991
+SHOT 12-hazard-list route=pages/hazard/list/list size=52130
+SHOTS_FAILED Error: timeout waiting for automator response
+    at Connection.onMessage (G:\hse-dashboard\.worktrees\mp-uiux-tools\node_modules\miniprogram-automator\out\Connection.js:1:1077)
+    at Transport.emit (node:events:519:28)
+    at WebSocket.<anonymous> (G:\hse-dashboard\.worktrees\mp-uiux-tools\node_modules\miniprogram-automator\out\Transport.js:1:354)
+    at WebSocket.onMessage (G:\hse-dashboard\.worktrees\mp-uiux-tools\node_modules\ws\lib\event-target.js:120:16)
+    at WebSocket.emit (node:events:519:28)
+    at Receiver.receiverOnMessage (G:\hse-dashboard\.worktrees\mp-uiux-tools\node_modules\ws\lib\websocket.js:817:20)
+    at Receiver.emit (node:events:519:28)
+    at Receiver.dataMessage (G:\hse-dashboard\.worktrees\mp-uiux-tools\node_modules\ws\lib\receiver.js:517:14)
+    at Receiver.getData (G:\hse-dashboard\.worktrees\mp-uiux-tools\node_modules\ws\lib\receiver.js:444:17)
+    at Receiver.startLoop (G:\hse-dashboard\.worktrees\mp-uiux-tools\node_modules\ws\lib\receiver.js:211:22)

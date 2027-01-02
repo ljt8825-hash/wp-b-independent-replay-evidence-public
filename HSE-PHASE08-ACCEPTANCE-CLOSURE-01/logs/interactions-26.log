@@ -1,0 +1,86 @@
+PASS 01-check | 输入问题描述 — PHASE06交互输入
+PASS 01-check | 展开巡查表单
+PASS 01-check | 进入分类步骤 — step=2
+PASS 01-check | 返回拍照步骤
+PASS 01-check | 查询角标数据
+PASS 01-check | 跳转三违页
+PASS 02-me | 刷新个人信息请求
+PASS 02-me | 跳转修改密码
+PASS 02-me | 跳转整改列表
+PASS 02-me | 打开关于弹层
+PASS 03-login | 输入手机号 — 13800000000
+PASS 03-login | 输入密码
+PASS 03-login | 切换密码明文
+PASS 03-login | 提交登录走校验/请求 — 账号或密码错误（模拟器未提交）
+PASS 04-password | 三项密码输入更新 — force,oldPassword,newPassword,confirmPassword,loading,err
+PASS 04-password | 提交修改密码请求
+PASS 05-stat | 下拉刷新统计请求
+PASS 05-stat | 点击统计项跳转 — navigateTo:/pages/detail/detail?id=R20261228-0012
+PASS 06-vio | 失败重试重新加载
+PASS 06-vio | 人员数据加载不抛错
+PASS 06-vio | 选择人员事件可响应
+PASS 07-person | 关键词输入
+PASS 07-person | 搜索触发请求
+PASS 07-person | 选择人员返回
+PASS 08-confirm | 点击拨打电话 — tel:13800000011
+PASS 08-confirm | 暂存后提交三违记录 — calls=1
+PASS 09-rectify | 输入整改说明
+PASS 09-rectify | 接收整改照片
+PASS 09-rectify | 加载转派人员
+PASS 09-rectify | 提交整改照片
+PASS 10-done | 返回首页 — switchTab:/pages/home/home
+PASS 10-done | 查看记录 — switchTab:/pages/home/home,switchTab:/pages/records/records
+PASS 11-noperm | 重试返回上一页
+PASS 11-noperm | 退出登录清理会话
+PASS 12-hazard-list | 切换隐患范围 — scope=all
+PASS 12-hazard-list | 重新加载隐患列表
+PASS 12-hazard-list | 跳转隐患登记 — navigateTo:/pages/hazard/form/form
+PASS 12-hazard-list | 打开隐患详情 — navigateTo:/pages/hazard/form/form,navigateTo:/pages/hazard/detail/detail?id=HZ20270101-003
+PASS 13-hazard-form | 进入照片预览 — preview
+PASS 13-hazard-form | 返回拍照
+PASS 13-hazard-form | 跳过AI进入表单
+PASS 13-hazard-form | 输入隐患描述
+PASS 13-hazard-form | 选择类别级别地点
+PASS 13-hazard-form | 提交隐患登记请求
+PASS 14-hazard-detail | 展开退回原因输入 — id,item,chain,step,loading,err,scenePaths,rectPaths,photoLoading,canAssign,canRectify,canReview,showReject,rejectComment,reviewing
+PASS 14-hazard-detail | 跳转隐患指派 — navigateTo:/pages/hazard/assign/assign?id=HZ20270101-003
+PASS 14-hazard-detail | 跳转隐患整改 — navigateTo:/pages/hazard/assign/assign?id=HZ20270101-003,navigateTo:/pages/hazard/rectify/rectify?id=HZ20270101-003
+PASS 15-hazard-assign | 搜索整改候选人请求
+PASS 15-hazard-assign | 输入指派说明
+PASS 15-hazard-assign | 选择候选人
+PASS 16-hazard-todos | 切换待办页签并加载
+PASS 16-hazard-todos | 打开待办详情 — navigateTo:/pages/hazard/detail/detail?id=HZ20270101-003
+PASS 17-hazard-rectify | 整改照片与说明更新
+PASS 17-hazard-rectify | 提交隐患整改请求
+PASS 18-hazard-review | 切换验收页签并加载
+PASS 18-hazard-review | 打开验收详情 — navigateTo:/pages/hazard/detail/detail?id=HZ20270101-003
+PASS 19-training-home | 上一月切换 — 2027-01->2026-12
+PASS 19-training-home | 下一月还原 — 2026-12->2027-01
+PASS 19-training-home | 刷新培训首页
+PASS 19-training-home | 跳转培训统计 — navigateTo:/pages/training/list/list?month=2027-01&status=pending&title=%E6%88%91%E7%9A%84%E8%AE%B0%E5%BD%95
+PASS 20-training-onboard | 加载新员工候选 — count=2
+PASS 20-training-onboard | 选择员工进入表单 — view=form
+PASS 20-training-onboard | 检测照片上传中状态
+PASS 20-training-onboard | 上传未完成时阻止提交 — 照片还在上传，请稍候再提交
+PASS 20-training-onboard | 返回候选列表
+PASS 21-training-towns | 加载乡镇培训列表
+PASS 21-training-towns | 查看全部单位 — navigateTo:/pages/training/list/list?month=2027-01&status=%E5%BE%85%E5%AE%A1%E6%A0%B8&title=%E5%85%A8%E9%83%A8%E5%BE%85%E5%AE%A1%E6%A0%B8
+PASS 21-training-towns | 切换月份并加载
+PASS 22-training-admins | 加载管理员培训列表
+PASS 22-training-admins | 切换月份
+PASS 22-training-admins | 打开培训记录 — navigateTo:/pages/training/detail/detail?id=T20270105-001&kind=daily
+PASS 23-training-list | 输入单位搜索词
+PASS 23-training-list | 清空/应用单位筛选
+PASS 23-training-list | 切换状态与类别筛选
+PASS 23-training-list | 打开列表详情 — navigateTo:/pages/training/detail/detail?id=T20270105-001&kind=daily
+PASS 24-training-detail | 切换退回输入区 — loading,loaded,error,kind,recordId,record,title,status,statusCls,monthText,submitTime,reviewTime,sections,history,canReview,canReapprove,canResubmit,showReject,
+PASS 24-training-detail | 填写退回原因
+PASS 24-training-detail | 重新加载详情
+PASS 24-training-detail | 加载详情照片
+PASS 25-training-todos | 加载培训待审核
+PASS 25-training-todos | 打开待审核详情 — navigateTo:/pages/training/detail/detail?id=T20270105-001&kind=daily
+PASS 25-training-todos | 退回记录重新提交入口 — navigateTo:/pages/training/detail/detail?id=T20270105-001&kind=daily,navigateTo:/pages/training/onboard/onboard?id=T20270105-002&month=
+PASS 26-training-inspect | 选择检查结果状态 — 本月无三检表
+PASS 26-training-inspect | 输入无三检表原因 — PHASE06测试原因
+PASS 26-training-inspect | 批量提交经确认后提交 — calls=1, row.status=pending
+INTERACTION_DONE pages=26 pageAllPass=26 checks=85/85

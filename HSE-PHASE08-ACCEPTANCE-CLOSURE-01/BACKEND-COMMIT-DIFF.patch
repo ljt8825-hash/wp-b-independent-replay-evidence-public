@@ -1,0 +1,467 @@
+diff --git a/server/services/mobileV1OpsService.js b/server/services/mobileV1OpsService.js
+index b6cb7c17934a998ce15cf776f55d77488358a568..a84892fda9dae64786c65facea76453f087a764f 100644
+--- a/server/services/mobileV1OpsService.js
++++ b/server/services/mobileV1OpsService.js
+@@ -10,6 +10,78 @@ const { enqueueOutbox, enqueueOutboxNextRevision } = require('./syncOutboxServic
+ const { AGGREGATE_TYPES, OUTBOX_EVENT_TYPE } = require('../constants/r03Contracts');
+ const { toCanonicalStatus, statusValuesOf, HAZARD_STATUS } = require('./hazardStatusVocab');
+ const { insertHazardVersion } = require('./hazardVersionStore');
++const { bindAttachments } = require('./attachmentService');
++
++const TRAINING_ONBOARD_SLOT_KEYS = Object.freeze(['duty', 'companyExam', 'deptExam', 'teamExam', 'threeViol', 'induction']);
++
++function numericAttachmentIds(tokens) {
++  const seen = new Set();
++  const ids = [];
++  for (const raw of Array.isArray(tokens) ? tokens : []) {
++    const s = raw == null ? '' : String(raw).trim();
++    if (!/^[1-9]\d*$/.test(s)) continue; // 历史 file_token 保持 JSON 兼容，不进入统一附件绑定
++    if (seen.has(s)) continue;
++    seen.add(s);
++    ids.push(s);
++  }
++  return ids;
++}
++
++async function bindNumericAttachments(client, { tokens, bizType, bizId, userId, slot, slotAssignments } = {}) {
++  const attachmentIds = numericAttachmentIds(tokens);
++  if (!attachmentIds.length) return { boundCount: 0, attachmentIds: [] };
++  const assignments = slotAssignments ? { ...slotAssignments } : {};
++  if (slot) {
++    for (const id of attachmentIds) if (assignments[id] == null) assignments[id] = slot;
++  }
++  return bindAttachments(client, {
++    attachmentIds,
++    bizType,
++    bizId,
++    slotAssignments: Object.keys(assignments).length ? assignments : undefined,
++    userId,
++  });
++}
++
++function trainingSlotTokenSpecs(item) {
++  const it = item || {};
++  return [
++    { slot: 'sign', tokens: Array.isArray(it.signTokens) ? it.signTokens : [] },
++    { slot: 'scene', tokens: Array.isArray(it.sceneTokens) ? it.sceneTokens : [] },
++  ];
++}
++
++async function enrichTrainingRows(db, rows) {
++  const items = (Array.isArray(rows) ? rows : []).map(mapTrainingRow);
++  const ids = Array.from(new Set(items.map((x) => toId(x.recordId)).filter(Boolean)));
++  if (!ids.length) return items;
++  const r = await db.query(
++    `SELECT id, biz_id, slot FROM public.biz_attachments
++      WHERE biz_type='training_activity' AND status='bound' AND biz_id = ANY($1::bigint[])
++      ORDER BY biz_id ASC, sort_no ASC NULLS LAST, id ASC`,
++    [ids]
++  );
++  const byBiz = new Map();
++  for (const row of r.rows || []) {
++    const key = String(row.biz_id);
++    if (!byBiz.has(key)) byBiz.set(key, []);
++    byBiz.get(key).push(row);
++  }
++  for (const item of items) {
++    const bound = byBiz.get(item.recordId) || [];
++    const sign = bound.filter((x) => x.slot === 'sign').map((x) => String(x.id));
++    const scene = bound.filter((x) => x.slot === 'scene').map((x) => String(x.id));
++    item.signTokens = sign;
++    item.sceneTokens = scene;
++    item.signPhotoTokens = sign;
++    item.scenePhotoTokens = scene;
++    item.photoTokens = bound.map((x) => String(x.id));
++    for (const key of TRAINING_ONBOARD_SLOT_KEYS) {
++      item[key + 'Tokens'] = bound.filter((x) => x.slot === key).map((x) => String(x.id));
++    }
++  }
++  return items;
++}
+ 
+ const PRIVILEGED_ROLES = new Set(['admin', 'system_admin', 'hse_manager']);
+ 
+@@ -62,6 +134,18 @@ async function withPgTransaction(db, fn) {
+   }
+ }
+ 
++async function runServiceTransaction(db, fn) {
++  try {
++    return await withPgTransaction(db, fn);
++  } catch (err) {
++    // 附件绑定等业务契约错误：事务已回滚，转换为受控业务失败响应，禁止返回 500 或留下半成品
++    if (err && err.httpStatus && err.httpStatus >= 400 && err.httpStatus < 500) {
++      return { ok: false, status: err.httpStatus, code: err.errorCode || err.code || 'CONTRACT_ERROR', message: err.message || '请求失败' };
++    }
++    throw err;
++  }
++}
++
+ async function enqueueTrainingOutbox(client, row, activityKind) {
+   await enqueueOutbox(client, {
+     aggregateType: AGGREGATE_TYPES.ACTIVITY,
+@@ -255,26 +339,31 @@ async function submitPatrol(db, actor, payload = {}) {
+     photo_taken: payload.photo_taken === true || photos.length > 0,
+     assignee_name: String(payload.assignee_name || ''),
+   };
+-  const existing = await db.query('SELECT * FROM public.grid_inspection_records WHERE client_request_id = $1', [clientRequestId]);
+-  if (existing.rows[0]) {
+-    const dto = patrolRowToDto(existing.rows[0]);
+-    return { ok: true, data: { idempotent: true, recordIds: [dto.record_id], record_id: dto.record_id, record: dto, success: true } };
+-  }
+-  const ins = await db.query(
+-    `INSERT INTO public.grid_inspection_records
+-       (client_request_id, submitter_user_id, submitter_employee_id, submitter_name, personnel_name, area_team,
+-        inspection_date, town, department, status, violation_behavior, violator_name, image_content, photos, payload, created_at, updated_at)
+-     VALUES ($1,$2,$3,$4,$4,$5,COALESCE($6::date, CURRENT_DATE),$7,$8,'submitted',$9,$10,$11,$12::jsonb,$13::jsonb,NOW(),NOW())
+-     RETURNING *`,
+-    [
+-      clientRequestId, actor.userId, actor.employeeId, emp.name || actor.employeeName || '', grid,
+-      normDate(payload.inspection_time || payload.inspection_date), String(payload.town || dept || '').slice(0, 64), String(dept || '').slice(0, 100),
+-      desc, String(payload.violation_people || payload.person_name || '').slice(0, 100), photos[0] || null,
+-      JSON.stringify(photos), JSON.stringify(storedPayload),
+-    ]
+-  );
+-  const dto = patrolRowToDto(ins.rows[0]);
+-  return { ok: true, data: { idempotent: false, recordIds: [dto.record_id], record_id: dto.record_id, record: dto, success: true } };
++  return runServiceTransaction(db, async (client) => {
++    const existing = await client.query('SELECT * FROM public.grid_inspection_records WHERE client_request_id = $1', [clientRequestId]);
++    if (existing.rows[0]) {
++      const dto = patrolRowToDto(existing.rows[0]);
++      return { ok: true, data: { idempotent: true, recordIds: [dto.record_id], record_id: dto.record_id, record: dto, success: true } };
++    }
++    const ins = await client.query(
++      `INSERT INTO public.grid_inspection_records
++         (client_request_id, submitter_user_id, submitter_employee_id, submitter_name, personnel_name, area_team,
++          inspection_date, town, department, status, violation_behavior, violator_name, image_content, photos, payload, created_at, updated_at)
++       VALUES ($1,$2,$3,$4,$4,$5,COALESCE($6::date, CURRENT_DATE),$7,$8,'submitted',$9,$10,$11,$12::jsonb,$13::jsonb,NOW(),NOW())
++       RETURNING *`,
++      [
++        clientRequestId, actor.userId, actor.employeeId, emp.name || actor.employeeName || '', grid,
++        normDate(payload.inspection_time || payload.inspection_date), String(payload.town || dept || '').slice(0, 64), String(dept || '').slice(0, 100),
++        desc, String(payload.violation_people || payload.person_name || '').slice(0, 100), photos[0] || null,
++        JSON.stringify(photos), JSON.stringify(storedPayload),
++      ]
++    );
++    const newId = Number(ins.rows[0].id);
++    // 附件与业务记录同一事务绑定；任一附件无效/属他人均回滚整条业务记录
++    await bindNumericAttachments(client, { tokens: photos, bizType: 'patrol', bizId: newId, userId: actor.userId, slot: 'scene' });
++    const dto = patrolRowToDto(ins.rows[0]);
++    return { ok: true, data: { idempotent: false, recordIds: [dto.record_id], record_id: dto.record_id, record: dto, success: true } };
++  });
+ }
+ 
+ async function attachPatrol(db, actor, payload = {}) {
+@@ -282,22 +371,29 @@ async function attachPatrol(db, actor, payload = {}) {
+   if (!id) return { ok: false, status: 400, code: 'INVALID_RECORD_ID', message: '缺少巡查记录 ID' };
+   const tokens = Array.isArray(payload.photo_tokens) ? payload.photo_tokens.map(String) : [];
+   if (!tokens.length) return { ok: false, status: 400, code: 'PHOTO_REQUIRED', message: '请先上传照片' };
+-  const found = await db.query('SELECT * FROM public.grid_inspection_records WHERE id = $1 AND deleted_at IS NULL', [id]);
+-  const row = found.rows[0];
+-  if (!row) return { ok: false, status: 404, code: 'RECORD_NOT_FOUND', message: '记录不存在' };
+   const privileged = isPrivileged(actor);
+   const dept = await getActorDepartment(db, actor);
+-  const own = Number(row.submitter_employee_id) === Number(actor.employeeId);
+-  const sameDept = row.town && String(row.town) === String(dept);
+-  if (!privileged && !own && !sameDept) return { ok: false, status: 403, code: 'RECORD_FORBIDDEN', message: '无权操作该记录' };
+-  const prev = Array.isArray(row.photos) ? row.photos.map(String) : [];
+-  const next = Array.from(new Set(prev.concat(tokens)));
+-  const status = payload.kind === 'rectify' ? 'rectified' : row.status;
+-  const upd = await db.query(
+-    'UPDATE public.grid_inspection_records SET photos = $2::jsonb, status = $3, updated_at = NOW() WHERE id = $1 RETURNING *',
+-    [id, JSON.stringify(next), status]
+-  );
+-  return { ok: true, data: { record_id: String(id), record: patrolRowToDto(upd.rows[0]), success: true } };
++  return runServiceTransaction(db, async (client) => {
++    const found = await client.query('SELECT * FROM public.grid_inspection_records WHERE id = $1 AND deleted_at IS NULL FOR UPDATE', [id]);
++    const row = found.rows[0];
++    if (!row) return { ok: false, status: 404, code: 'RECORD_NOT_FOUND', message: '记录不存在' };
++    const own = Number(row.submitter_employee_id) === Number(actor.employeeId);
++    const sameDept = row.town && String(row.town) === String(dept);
++    if (!privileged && !own && !sameDept) return { ok: false, status: 403, code: 'RECORD_FORBIDDEN', message: '无权操作该记录' };
++    const prev = Array.isArray(row.photos) ? row.photos.map(String) : [];
++    const prevSet = new Set(prev);
++    const newTokens = tokens.filter((t) => !prevSet.has(t));
++    const next = Array.from(new Set(prev.concat(tokens)));
++    const status = payload.kind === 'rectify' ? 'rectified' : row.status;
++    const slot = payload.kind === 'rectify' ? 'rectify' : 'scene';
++    // 只绑定本次新增附件；重复提交同一批 token 幂等返回，不重复绑定
++    await bindNumericAttachments(client, { tokens: newTokens, bizType: 'patrol', bizId: id, userId: actor.userId, slot });
++    const upd = await client.query(
++      'UPDATE public.grid_inspection_records SET photos = $2::jsonb, status = $3, updated_at = NOW() WHERE id = $1 RETURNING *',
++      [id, JSON.stringify(next), status]
++    );
++    return { ok: true, data: { record_id: String(id), record: patrolRowToDto(upd.rows[0]), success: true } };
++  });
+ }
+ 
+ async function authorizePatrolRow(db, actor, row) {
+@@ -402,25 +498,34 @@ async function createTask(db, actor, payload = {}) {
+ async function completeTask(db, actor, payload = {}) {
+   const recordId = toId(payload.record_id || payload.id);
+   if (!recordId) return { ok: false, status: 400, code: 'INVALID_RECORD_ID', message: '缺少 record_id' };
+-  const tasks = await db.query(
+-    "SELECT * FROM public.mobile_dispatch_tasks WHERE record_type='patrol' AND record_id=$1 ORDER BY id DESC LIMIT 1",
+-    [recordId]
+-  );
+-  const task = tasks.rows[0];
+-  if (!task) return { ok: false, status: 404, code: 'TASK_NOT_FOUND', message: '整改任务不存在' };
+-  if (Number(task.assignee_employee_id) !== Number(actor.employeeId) && !isPrivileged(actor)) {
+-    return { ok: false, status: 403, code: 'TASK_FORBIDDEN', message: '仅任务接收人可完成整改' };
+-  }
+-  if (task.status === 'done') return { ok: true, data: { idempotent: true, task_id: String(task.id), success: true } };
+   const tokens = Array.isArray(payload.photo_tokens) ? payload.photo_tokens.map(String) : [];
+-  const prev = (await db.query('SELECT photos FROM public.grid_inspection_records WHERE id=$1', [recordId])).rows[0];
+-  const merged = Array.from(new Set((Array.isArray(prev && prev.photos) ? prev.photos : []).map(String).concat(tokens)));
+-  await db.query(
+-    "UPDATE public.mobile_dispatch_tasks SET status='done', complete_note=$2, completed_at=NOW(), updated_at=NOW() WHERE id=$1",
+-    [task.id, String(payload.note || '已现场整改完成').slice(0, 500)]
+-  );
+-  await db.query("UPDATE public.grid_inspection_records SET photos=$2::jsonb, status='done', updated_at=NOW() WHERE id=$1", [recordId, JSON.stringify(merged)]);
+-  return { ok: true, data: { task_id: String(task.id), record_id: String(recordId), success: true } };
++  return runServiceTransaction(db, async (client) => {
++    const tasks = await client.query(
++      "SELECT * FROM public.mobile_dispatch_tasks WHERE record_type='patrol' AND record_id=$1 ORDER BY id DESC LIMIT 1 FOR UPDATE",
++      [recordId]
++    );
++    const task = tasks.rows[0];
++    if (!task) return { ok: false, status: 404, code: 'TASK_NOT_FOUND', message: '整改任务不存在' };
++    if (Number(task.assignee_employee_id) !== Number(actor.employeeId) && !isPrivileged(actor)) {
++      return { ok: false, status: 403, code: 'TASK_FORBIDDEN', message: '仅任务接收人可完成整改' };
++    }
++    if (task.status === 'done') {
++      return { ok: true, data: { idempotent: true, task_id: String(task.id), record_id: String(recordId), success: true } };
++    }
++    const prevRow = (await client.query('SELECT photos FROM public.grid_inspection_records WHERE id=$1 FOR UPDATE', [recordId])).rows[0];
++    const prev = Array.isArray(prevRow && prevRow.photos) ? prevRow.photos.map(String) : [];
++    const prevSet = new Set(prev);
++    const newTokens = tokens.filter((t) => !prevSet.has(t));
++    const merged = Array.from(new Set(prev.concat(tokens)));
++    // 整改照片与任务完成同一事务绑定；绑定失败全部回滚
++    await bindNumericAttachments(client, { tokens: newTokens, bizType: 'patrol', bizId: recordId, userId: actor.userId, slot: 'rectify' });
++    await client.query(
++      "UPDATE public.mobile_dispatch_tasks SET status='done', complete_note=$2, completed_at=NOW(), updated_at=NOW() WHERE id=$1",
++      [task.id, String(payload.note || '已现场整改完成').slice(0, 500)]
++    );
++    await client.query("UPDATE public.grid_inspection_records SET photos=$2::jsonb, status='done', updated_at=NOW() WHERE id=$1", [recordId, JSON.stringify(merged)]);
++    return { ok: true, data: { task_id: String(task.id), record_id: String(recordId), success: true } };
++  });
+ }
+ 
+ async function listInbox(db, actor) {
+@@ -625,7 +730,7 @@ async function submitHazard(db, actor, payload = {}) {
+      RETURNING id`;
+   let result;
+   try {
+-    result = await withPgTransaction(db, async (client) => {
++    result = await runServiceTransaction(db, async (client) => {
+       const ctx = await getHazardActorCtx(client, actor);
+       const existing = await client.query(`${HAZARD_SELECT} WHERE h.client_request_id = $1 LIMIT 1`, [clientRequestId]);
+       if (existing.rows[0]) {
+@@ -639,6 +744,7 @@ async function submitHazard(db, actor, payload = {}) {
+         HAZARD_STATUS.DISCOVERED, String(payload.source || '小程序上报').slice(0, 24), actor.userId, actor.employeeId, String(emp.name || actor.employeeName || '').slice(0, 100), String(dept).slice(0, 100), JSON.stringify(ai)];
+       const ins = await client.query(insertSql, insertParams);
+       const newId = ins.rows[0].id;
++      await bindNumericAttachments(client, { tokens, bizType: 'hazard', bizId: Number(newId), userId: actor.userId, slot: 'scene' });
+       await recordHazardAudit(client, actor, newId, 'mobile_hazard_submit', '移动端提交隐患', { clientRequestId, source: payload.source || '小程序上报' });
+       await enqueueOutboxNextRevision(client, {
+         aggregateType: AGGREGATE_TYPES.HAZARD,
+@@ -660,6 +766,7 @@ async function submitHazard(db, actor, payload = {}) {
+     }
+     throw err;
+   }
++  if (result && result.ok === false) return result;
+   return { ok: true, data: { idempotent: Boolean(result.idempotent), record_id: String(result.id), hazardId: String(result.id), item: result.item, success: true } };
+ }
+ 
+@@ -713,7 +820,7 @@ async function assignHazard(db, actor, payload = {}) {
+   const rid = toId(payload.record_id || payload.id);
+   if (!rid) return { ok: false, status: 400, code: 'INVALID_RECORD_ID', message: '缺少隐患 ID' };
+   requireHazardAuditActor(actor);
+-  return withPgTransaction(db, async (client) => {
++  return runServiceTransaction(db, async (client) => {
+     const ctx = await getHazardActorCtx(client, actor);
+     if (!ctx.hse && !ctx.privileged) return { ok: false, status: 403, code: 'HAZARD_ASSIGN_FORBIDDEN', message: '仅\u5b89\u73af管理部可指派隐患整改' };
+     const assignee = await resolveAssignee(client, payload.assignee_id || payload.assignee_code || payload.employee_code, payload.assignee_name);
+@@ -742,13 +849,15 @@ async function rectifyHazard(db, actor, payload = {}) {
+   const rid = toId(payload.record_id || payload.id);
+   if (!rid) return { ok: false, status: 400, code: 'INVALID_RECORD_ID', message: '缺少隐患 ID' };
+   requireHazardAuditActor(actor);
+-  return withPgTransaction(db, async (client) => {
++  return runServiceTransaction(db, async (client) => {
+     const h = await lockHazardForUpdate(client, rid);
+     if (!h) return { ok: false, status: 404, code: 'HAZARD_NOT_FOUND', message: '隐患不存在' };
+     if (Number(h.assigned_to_employee_id) !== Number(actor.employeeId)) return { ok: false, status: 403, code: 'HAZARD_RECTIFY_FORBIDDEN', message: '仅被指派的整改人可提交整改' };
+     if (!RECTIFIABLE_CANONICAL.has(toCanonicalStatus(h.status))) return { ok: false, status: 409, code: 'INVALID_STATE', message: '当前状态不可提交整改' };
+     const tokens = Array.isArray(payload.photo_tokens) ? payload.photo_tokens.map(String) : [];
+     if (!tokens.length) return { ok: false, status: 400, code: 'PHOTO_REQUIRED', message: '请先上传整改照片' };
++    // 整改照片必须先完成统一附件绑定；失败时整个整改事务回滚，不留下 staging 或错误绑定
++    await bindNumericAttachments(client, { tokens, bizType: 'hazard', bizId: rid, userId: actor.userId, slot: 'rectify' });
+     const rectifySql = `UPDATE public.hazards SET rectify_note=$2, rectify_photos=$3::jsonb, rectified_at=NOW(), fix_date=CURRENT_DATE, status=$4, updated_at=NOW() WHERE id=$1 AND is_deleted=false`;
+     const rectifyParams = [rid, String(payload.note || '').slice(0, 2000), JSON.stringify(tokens), HAZARD_STATUS.PENDING_REVIEW];
+     const upd = await client.query(rectifySql, rectifyParams);
+@@ -777,7 +886,7 @@ async function reviewHazard(db, actor, payload = {}) {
+   const note = String(payload.comment || payload.note || '').slice(0, 500);
+   if (rejected && !note) return { ok: false, status: 400, code: 'REJECT_REASON_REQUIRED', message: '退回时必须填写原因' };
+   requireHazardAuditActor(actor);
+-  return withPgTransaction(db, async (client) => {
++  return runServiceTransaction(db, async (client) => {
+     const ctx = await getHazardActorCtx(client, actor);
+     if (!ctx.hse && !ctx.privileged) return { ok: false, status: 403, code: 'HAZARD_REVIEW_FORBIDDEN', message: '仅\u5b89\u73af管理部可复核隐患' };
+     const h = await lockHazardForUpdate(client, rid);
+@@ -887,8 +996,8 @@ async function submitTraining(db, actor, payload = {}) {
+   const dept = ctx.dept || emp.department || '';
+   const baseClientId = String(payload.client_request_id || payload.clientRequestId || '').trim();
+   if (!baseClientId) return { ok: false, status: 400, code: 'CLIENT_REQUEST_ID_REQUIRED', message: '缺少 client_request_id' };
+-  const created = [];
+-  return withPgTransaction(db, async (client) => {
++  return runServiceTransaction(db, async (client) => {
++    const createdRows = [];
+     for (let i = 0; i < items.length; i += 1) {
+       const it = items[i] || {};
+       const category = String(it.category || '日常培训').slice(0, 32);
+@@ -899,7 +1008,7 @@ async function submitTraining(db, actor, payload = {}) {
+       else if (/驾驶员|三检/.test(category)) activityKind = 'driver_three_check';
+       const clientRequestId = `${baseClientId}-${i}`.slice(0, 64);
+       const existing = await client.query('SELECT * FROM public.training_activity_records WHERE client_request_id=$1', [clientRequestId]);
+-      if (existing.rows[0]) { created.push(mapTrainingRow(existing.rows[0])); continue; }
++      if (existing.rows[0]) { createdRows.push(existing.rows[0]); continue; }
+       const stateCode = it.state === '本月无此类培训' || it.state === '本周未开例会' ? 'not_held' : 'uploaded';
+       const reason = String(it.reason || '').slice(0, 100) || (stateCode === 'not_held' ? '未开展' : null);
+       const dateStr = normDate(it.trainDate);
+@@ -914,9 +1023,29 @@ async function submitTraining(db, actor, payload = {}) {
+           actor.userId, actor.employeeId, emp.name || actor.employeeName || '', dept, actor.role || '', dept || '未分派', month,
+           dateStr, toId(it.originRecordId), clientRequestId, String(payload.note || '').slice(0, 200)]
+       );
+-      await enqueueTrainingOutbox(client, ins.rows[0], activityKind);
+-      created.push(mapTrainingRow(ins.rows[0]));
++      const row = ins.rows[0];
++      const attachmentIds = [];
++      const slotAssignments = {};
++      for (const spec of trainingSlotTokenSpecs(it)) {
++        for (const id of numericAttachmentIds(spec.tokens)) {
++          if (attachmentIds.includes(id)) continue;
++          attachmentIds.push(id);
++          slotAssignments[id] = spec.slot;
++        }
++      }
++      if (attachmentIds.length) {
++        await bindAttachments(client, {
++          attachmentIds,
++          bizType: 'training_activity',
++          bizId: Number(row.id),
++          slotAssignments,
++          userId: actor.userId,
++        });
++      }
++      await enqueueTrainingOutbox(client, row, activityKind);
++      createdRows.push(row);
+     }
++    const created = await enrichTrainingRows(client, createdRows);
+     return { ok: true, data: { created, records: created, recordIds: created.map((x) => x.recordId), total: created.length, success: true } };
+   });
+ }
+@@ -928,10 +1057,9 @@ async function submitOnboard(db, actor, payload = {}) {
+   if (!employees.length) return { ok: false, status: 400, code: 'ONBOARD_EMPLOYEES_REQUIRED', message: '请选择入职培训员工' };
+   const baseClientId = String(payload.client_request_id || payload.clientRequestId || '').trim();
+   if (!baseClientId) return { ok: false, status: 400, code: 'CLIENT_REQUEST_ID_REQUIRED', message: '缺少 client_request_id' };
+-  const created = [];
+-  let aborted = null;
+   try {
+-    return await withPgTransaction(db, async (client) => {
++    return await runServiceTransaction(db, async (client) => {
++    const createdRows = [];
+     for (let i = 0; i < employees.length; i += 1) {
+       const e = employees[i] || {};
+       const code = String(e.code || e.employee_code || '').trim();
+@@ -940,7 +1068,7 @@ async function submitOnboard(db, actor, payload = {}) {
+       if (!emp) throw Object.assign(new Error('TX_ABORT'), { txResult: { ok: false, status: 400, code: 'EMPLOYEE_MAP_NOT_FOUND', message: `未找到员工工号 ${code}，禁止按姓名猜测` } });
+       const clientRequestId = `${baseClientId}-${i}`.slice(0, 64);
+       const ex = await client.query('SELECT * FROM public.training_activity_records WHERE client_request_id=$1', [clientRequestId]);
+-      if (ex.rows[0]) { created.push(mapTrainingRow(ex.rows[0])); continue; }
++      if (ex.rows[0]) { createdRows.push(ex.rows[0]); continue; }
+       const ins = await client.query(
+         `INSERT INTO public.training_activity_records
+           (record_no, batch_no, activity_kind, training_category, state_code, submitter_user_id, submitter_employee_id,
+@@ -951,13 +1079,32 @@ async function submitOnboard(db, actor, payload = {}) {
+         [makeRecordNo('OB', actor), `${month}-OB-${baseClientId}`.slice(0, 32), actor.userId, actor.employeeId, actor.employeeName || '', ctx.dept || '',
+           actor.role || '', emp.department || ctx.dept || '未分派', month, emp.id, emp.employee_code, emp.name, toId(e.originRecordId), clientRequestId]
+       );
+-      await enqueueTrainingOutbox(client, ins.rows[0], 'onboarding');
+-      created.push(mapTrainingRow(ins.rows[0]));
++      const row = ins.rows[0];
++      const attachmentIds = [];
++      const slotAssignments = {};
++      for (const key of TRAINING_ONBOARD_SLOT_KEYS) {
++        const id = numericAttachmentIds([e[key]])[0];
++        if (!id || attachmentIds.includes(id)) continue;
++        attachmentIds.push(id);
++        slotAssignments[id] = key;
++      }
++      if (attachmentIds.length) {
++        await bindAttachments(client, {
++          attachmentIds,
++          bizType: 'training_activity',
++          bizId: Number(row.id),
++          slotAssignments,
++          userId: actor.userId,
++        });
++      }
++      await enqueueTrainingOutbox(client, row, 'onboarding');
++      createdRows.push(row);
+     }
++    const created = await enrichTrainingRows(client, createdRows);
+     return { ok: true, data: { created, records: created, total: created.length, success: true } };
+     });
+   } catch (err) {
+-    if (err && err.txResult) { aborted = err.txResult; return aborted; }
++    if (err && err.txResult) return err.txResult;
+     throw err;
+   }
+ }
+@@ -998,7 +1145,7 @@ async function listTraining(db, actor, payload = {}) {
+   if (kindKinds && kindKinds.length) { params.push(kindKinds); where.push(`activity_kind = ANY($${params.length}::text[])`); }
+   if (statusFilter) { params.push(statusFilter); where.push(`review_status = $${params.length}`); }
+   const r = await db.query(`SELECT * FROM public.training_activity_records WHERE ${where.join(' AND ')} ORDER BY created_at DESC, id DESC LIMIT 300`, params);
+-  const items = r.rows.map(mapTrainingRow);
++  const items = await enrichTrainingRows(db, r.rows);
+   const groupsMap = new Map();
+   for (const it of items) {
+     const key = `${it.submitterDept}|${it.month}`;
+@@ -1018,7 +1165,7 @@ async function trainingDetail(db, actor, payload = {}) {
+   const r = await db.query('SELECT * FROM public.training_activity_records WHERE id=$1', [id]);
+   const row = r.rows[0];
+   if (!row) return { ok: false, status: 404, code: 'TRAINING_NOT_FOUND', message: '培训记录不存在' };
+-  const item = mapTrainingRow(row);
++  const [item] = await enrichTrainingRows(db, [row]);
+   if (requestedKind && !requestedKind.includes(row.activity_kind)) return { ok: false, status: 400, code: 'TRAINING_KIND_MISMATCH', message: '培训记录类型不匹配' };
+   const ctx = await trainingActorCtx(db, actor);
+   if (!ctx.canReview && Number(row.submitter_employee_id) !== Number(actor.employeeId) && Number(row.subject_employee_id || 0) !== Number(actor.employeeId)) {
+@@ -1046,7 +1193,7 @@ async function reviewTraining(db, actor, payload = {}) {
+   if (row.review_status !== 'pending') return { ok: false, status: 409, code: 'INVALID_STATE', message: '仅待审核记录可审核' };
+   const reason = String(payload.reason || payload.rejectReason || payload.note || '').slice(0, 200);
+   if (rejected && !reason) return { ok: false, status: 400, code: 'REJECT_REASON_REQUIRED', message: '退回必须填写原因' };
+-  const reviewedRow = await withPgTransaction(db, async (client) => {
++  const reviewedRow = await runServiceTransaction(db, async (client) => {
+     const upd = await client.query(
+       `UPDATE public.training_activity_records SET review_status=$2, reviewer_employee_id=$3, reviewer_name=$4, reviewed_at=NOW(),
+          reject_reason=$5, review_note=$6, updated_at=NOW(), sync_revision=sync_revision+1 WHERE id=$1 RETURNING *`,
+@@ -1055,7 +1202,8 @@ async function reviewTraining(db, actor, payload = {}) {
+     await enqueueTrainingOutbox(client, upd.rows[0], upd.rows[0].activity_kind);
+     return upd.rows[0];
+   });
+-  return { ok: true, data: { record: mapTrainingRow(reviewedRow), success: true } };
++  const [reviewedItem] = await enrichTrainingRows(db, [reviewedRow]);
++  return { ok: true, data: { record: reviewedItem, success: true } };
+ }
+ 
+ async function trainingSummary(db, actor, payload = {}) {
+@@ -1088,7 +1236,7 @@ async function trainingTodos(db, actor) {
+   if (ctx.canReview) where = "record_status='active' AND review_status IN ('pending','rejected')";
+   else { params.push(actor.employeeId); where += ` AND submitter_employee_id=$${params.length}`; }
+   const r = await db.query(`SELECT * FROM public.training_activity_records WHERE ${where} ORDER BY updated_at DESC LIMIT 200`, params);
+-  const all = r.rows.map(mapTrainingRow);
++  const all = await enrichTrainingRows(db, r.rows);
+   const daily = all.filter((x) => x.kind !== 'onboard');
+   const onboard = all.filter((x) => x.kind === 'onboard');
+   return { ok: true, data: { daily, onboard, total: all.length, success: true } };

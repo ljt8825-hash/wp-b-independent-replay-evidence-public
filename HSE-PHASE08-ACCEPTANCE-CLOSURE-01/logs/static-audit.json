@@ -1,0 +1,143 @@
+{
+  "task": "HSE-MINIPROGRAM-PHASE08-WP05-AUDIT",
+  "evidenceClass": "STATIC_ONLY",
+  "head": "17ff3f4dcb5d62cf2991ad3441395efea506edc8",
+  "tree": "ea361f7b8e5a82a49f0345c8576918e18add16c6",
+  "parent": "dfefdfe5e362851fd57c2437ae16b5b3146bed8b",
+  "branch": "integration/hse-phase08-acceptance-closure-01",
+  "changed": [
+    "M\tminiprogram/utils/contracts.ts",
+    "M\tminiprogram/utils/request.ts"
+  ],
+  "numstat": [
+    "17\t0\tminiprogram/utils/contracts.ts",
+    "41\t13\tminiprogram/utils/request.ts"
+  ],
+  "insertions": 58,
+  "deletions": 13,
+  "total": 20,
+  "passed": 20,
+  "failed": 0,
+  "results": [
+    {
+      "id": "ST-01",
+      "name": "独立验收分支正确",
+      "testStatus": "PASS",
+      "detail": "integration/hse-phase08-acceptance-closure-01"
+    },
+    {
+      "id": "ST-02",
+      "name": "PHASE08 提交父链最终回到 PHASE07 固定 HEAD",
+      "testStatus": "PASS",
+      "detail": "dfefdfe5e362851fd57c2437ae16b5b3146bed8b ; HEAD~2=f3c93821bd4fd6ef4ac77481a40d0aa75738895d"
+    },
+    {
+      "id": "ST-03",
+      "name": "PHASE08 工作区干净",
+      "testStatus": "PASS",
+      "detail": "(clean)"
+    },
+    {
+      "id": "ST-04",
+      "name": "PHASE07 只读基线未被改动（HEAD 与 worktree 干净）",
+      "testStatus": "PASS",
+      "detail": "f3c93821bd4fd6ef4ac77481a40d0aa75738895d"
+    },
+    {
+      "id": "ST-05",
+      "name": "PHASE06 只读基线未被改动（HEAD 与 worktree 干净）",
+      "testStatus": "PASS",
+      "detail": "93c17cf3b4ba1840acc652300923ebd4462d6ae0"
+    },
+    {
+      "id": "ST-06",
+      "name": "相对 PHASE07 仅修改 2 个前端契约相关文件",
+      "testStatus": "PASS",
+      "detail": "miniprogram/utils/contracts.ts, miniprogram/utils/request.ts"
+    },
+    {
+      "id": "ST-07",
+      "name": "修改行数统计（新增/删除）",
+      "testStatus": "PASS",
+      "detail": "+58 / -13"
+    },
+    {
+      "id": "ST-08",
+      "name": "AppID 未改变",
+      "testStatus": "PASS",
+      "detail": "wx95fb0d2562b4e5a3"
+    },
+    {
+      "id": "ST-09",
+      "name": "app.json 路由/tabBar 未改变",
+      "testStatus": "PASS",
+      "detail": "app.json byte-identical"
+    },
+    {
+      "id": "ST-10",
+      "name": "未引入第三方运行时依赖（package.json dependencies 为空）",
+      "testStatus": "PASS",
+      "detail": "{\"name\":\"miniprogram-ts-less-quickstart\",\"version\":\"1.0.0\",\"description\":\"\",\"scripts\":{},\"keywords\":[],\"author\":\"\",\"license\":\"\",\"dependencies\":{},\"devDependencies\":{\"miniprogram-api-typings\":\"^2.8.3-1\"}}"
+    },
+    {
+      "id": "ST-11",
+      "name": "项目内未生成 node_modules",
+      "testStatus": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "ST-12",
+      "name": "认证/登录/权限/API_BASE 配置文件未改动",
+      "testStatus": "PASS",
+      "detail": "none"
+    },
+    {
+      "id": "ST-13",
+      "name": "只读借用后端原工作区未被修改",
+      "testStatus": "PASS",
+      "detail": "96f939f4e598bf52a2ceb89a0d7a7889a1358d1c status=(clean)"
+    },
+    {
+      "id": "ST-13b",
+      "name": "后端伴生候选仅修改 mobileV1OpsService.js 且工作区干净（含 Junction node_modules 未跟踪说明）",
+      "testStatus": "PASS",
+      "detail": "server/services/mobileV1OpsService.js | status=(clean)"
+    },
+    {
+      "id": "ST-14",
+      "name": "改动文件中未发现硬编码密钥/长口令/私钥",
+      "testStatus": "PASS",
+      "detail": "none"
+    },
+    {
+      "id": "ST-15",
+      "name": "改动文件未硬编码生产域名",
+      "testStatus": "PASS",
+      "detail": "none"
+    },
+    {
+      "id": "ST-16",
+      "name": "API 调用路径差异仅限 miniprogram/utils/request.ts",
+      "testStatus": "PASS",
+      "detail": "[{\"file\":\"utils/request.ts\",\"phase07\":[\"/api/mobile/photo\",\"/api/mobile/v1/attachments\",\"/api/mobile/v1/attachments/\"],\"phase08\":[\"/api/mobile/photo\",\"/api/mobile/v1/attachments\",\"/api/mobile/v1/attachments/\",\"/api/mobile/v1/attachments/legacy/\"]}]"
+    },
+    {
+      "id": "ST-17",
+      "name": "request.ts 仅新增 /api/mobile/v1/attachments/legacy/，无删除或改动既有路径",
+      "testStatus": "PASS",
+      "detail": "added=[\"/api/mobile/v1/attachments/legacy/\"] removed=[]"
+    },
+    {
+      "id": "ST-18",
+      "name": "API 调用仍分布于原有页面集合（未误改其它页面）",
+      "testStatus": "PASS",
+      "detail": "pages with /api/mobile literals: 28"
+    },
+    {
+      "id": "ST-19",
+      "name": "所有 pages/* 的 API 路径字面量完全一致",
+      "testStatus": "PASS",
+      "detail": "pages diff=0"
+    }
+  ]
+}

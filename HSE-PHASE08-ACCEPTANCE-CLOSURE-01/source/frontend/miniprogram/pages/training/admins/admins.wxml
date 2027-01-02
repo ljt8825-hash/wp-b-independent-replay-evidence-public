@@ -1,0 +1,54 @@
+<view class="ui-page ui-page-safe">
+  <view class="ui-loading" wx:if="{{loading}}">正在加载待审核记录…</view>
+
+  <view class="ui-state" wx:elif="{{forbidden}}">
+    <view class="ui-state-title">该页面仅供安环管理部审核使用</view>
+    <view class="ui-state-desc">当前账号无培训审核权限</view>
+  </view>
+
+  <block wx:else>
+    <view class="month-bar card">
+      <picker class="month-picker" mode="selector" range="{{monthRange}}" value="{{monthIndex}}" bindchange="onMonthChange">
+        <view class="pick month-pick">
+          <text class="month-text">{{monthText}}</text>
+        </view>
+      </picker>
+    </view>
+
+    <view class="ui-card error-box" wx:if="{{error}}">
+      <view class="error-text">{{error}}</view>
+      <button class="ui-btn ui-btn-ghost" bindtap="retry">重试</button>
+    </view>
+
+    <block wx:else>
+      <view class="head-line">
+        <text class="head-title">按提交人汇总</text>
+        <text class="head-count">共 {{total}} 条待审核</text>
+      </view>
+      <view class="foot-tip head-tip">安环审核按「提交人」查看本月待审核记录，点击记录进入详情逐条审核</view>
+
+      <view class="ui-state" wx:if="{{!groups.length}}">
+        <view class="ui-state-title">本月暂无待审核记录</view>
+        <view class="ui-state-desc">切换月份或等待乡镇管理员提交后再来审核</view>
+      </view>
+
+      <view class="ui-card group" wx:for="{{groups}}" wx:key="key" wx:for-item="g">
+        <view class="group-head">
+          <view class="group-name">{{g.name}}</view>
+          <text class="ui-tag ui-tag-warn">{{g.pending}} 条待审</text>
+        </view>
+        <view class="group-sub">{{g.dept || '—'}}<text wx:if="{{g.lastSubmit}}"> · 最近提交 {{g.lastSubmit}}</text></view>
+
+        <view class="rec" wx:for="{{g.items}}" wx:key="recordId" wx:for-item="it" data-id="{{it.recordId}}" data-kind="{{it.kind}}" bindtap="openItem">
+          <view class="rec-main">
+            <view class="rec-title">{{it.title}}</view>
+            <view class="rec-sub" wx:if="{{it.note}}">{{it.note}}</view>
+            <view class="rec-sub">{{it.submitTime || '—'}}</view>
+          </view>
+          <text class="ui-tag {{it.cls}}">{{it.status}}</text>
+          <text class="rec-arrow">›</text>
+        </view>
+      </view>
+    </block>
+  </block>
+</view>

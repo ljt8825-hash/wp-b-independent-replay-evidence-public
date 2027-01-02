@@ -1,0 +1,131 @@
+diff --git a/miniprogram/utils/contracts.ts b/miniprogram/utils/contracts.ts
+index def3199dbd2a13174a453ee2e96dfac049b420e6..fe48cb690d72d8bdc92273e963b6a665a83144a9 100644
+--- a/miniprogram/utils/contracts.ts
++++ b/miniprogram/utils/contracts.ts
+@@ -2,6 +2,7 @@
+  * 移动端接口契约归一化：集中处理历史字段与 v1 字段差异，不改变后端接口。
+  * - 隐患提交：兼容 recordIds[0] / record_id / hazardId（顶层及 data、item 嵌套）。
+  * - 附件上传：兼容 v1 data.attachmentId 与旧顶层 file_token。
++ * - 预签名下载地址：仅接受无凭据、无控制字符/空白的 https 绝对地址。
+  */
+ function normalizeId(value: any): string {
+   if (value === null || value === undefined) return ''
+@@ -10,6 +11,22 @@ function normalizeId(value: any): string {
+   return text
+ }
+ 
++/** 校验预签名下载地址：仅允许合法 https 绝对地址，拒绝 http/协议相对地址/凭据/控制字符。无效返回空字符串。 */
++export function normalizePresignedDownloadUrl(value: any): string {
++  if (typeof value !== 'string') return ''
++  const text = value.trim()
++  if (!text || text.length > 4096) return ''
++  if (!/^https:\/\//i.test(text)) return ''
++  if (/[\u0000-\u0020\u007f\\]/.test(text)) return ''
++  const rest = text.slice('https://'.length)
++  const authority = rest.split(/[/?#]/, 1)[0]
++  if (!authority || authority.length > 255) return ''
++  if (authority.includes('@')) return ''
++  if (!/^[A-Za-z0-9.-]+(?::\d{1,5})?$/.test(authority)) return ''
++  if (authority.startsWith('.') || authority.endsWith('.') || authority.includes('..')) return ''
++  return text
++}
++
+ /** 从隐患提交响应中提取唯一记录编号；空响应/异常值返回空字符串，不伪造编号。 */
+ export function normalizeHazardRecordId(body: any): string {
+   const res = body || {}
+diff --git a/miniprogram/utils/request.ts b/miniprogram/utils/request.ts
+index 23c16905710c502d0c48b4a49827756a2fcbb949..945347ea60f3142e3f964296b8c439bb97ac6e47 100644
+--- a/miniprogram/utils/request.ts
++++ b/miniprogram/utils/request.ts
+@@ -1,7 +1,7 @@
+ /** 统一请求封装：自动带 Session Token、401 统一回登录页、照片上传/下载。 */
+ import { API_BASE } from './config'
+ import { getSession, clearSession } from './session'
+-import { extractUploadToken } from './contracts'
++import { extractUploadToken, normalizePresignedDownloadUrl } from './contracts'
+ 
+ export interface ApiResponse<T = any> {
+   status: number
+@@ -110,42 +110,70 @@ export function uploadPhoto(filePath: string): Promise<string> {
+ 
+ function cacheDownloadedFile(url: string, headers?: Record<string, string>): Promise<string> {
+   return new Promise<string>((resolve, reject) => {
+-    wx.downloadFile({
++    const options: any = {
+       url,
+-      header: headers,
+       timeout: 30000,
+-      success: (res) => {
++      success: (res: any) => {
+         if (res.statusCode === 200 && res.tempFilePath) resolve(res.tempFilePath)
+         else reject(new Error('图片加载失败'))
+       },
+       fail: () => reject(new Error('图片加载失败')),
+-    })
++    }
++    if (headers !== undefined) options.header = headers
++    wx.downloadFile(options)
+   })
+ }
+ 
++function legacyPhotoDownload(token: string, session: any): Promise<string> {
++  // 历史接口与 HSE API 同源；维持原有 Bearer 认证行为，不把 Token 发往预签名对象存储域名
++  return cacheDownloadedFile(
++    API_BASE + '/api/mobile/photo?ft=' + encodeURIComponent(token),
++    session ? { Authorization: 'Bearer ' + session.token } : {}
++  )
++}
++
+ /**
+  * 读取照片到本地临时文件。
+  * - 新 v1 附件编号（纯数字）：先请求 /api/mobile/v1/attachments/:id/url 取授权地址，再下载。
+- * - 历史 file_token：保持旧 /api/mobile/photo?ft= 路径（由网关兼容映射）。
++ *   预签名地址属于对象存储域名，下载时绝不携带 HSE Authorization。
++ * - 历史 file_token：优先查询 /api/mobile/v1/attachments/legacy/:token/url（已迁移历史附件走统一鉴权与预签名直链，不带认证头）；
++ *   仅当 404（尚未迁移/旧路由不存在）时回退旧 /api/mobile/photo?ft= 路径（HSE 同源接口，维持原 Bearer 认证行为）。
++ *   401/403/异常响应不降级回退，避免绕过权限或把异常地址当作可信地址。
+  */
+ export function downloadPhoto(fileToken: string): Promise<string> {
+   const session = getSession()
+   const token = String(fileToken || '').trim()
+-  if (/^\d+$/.test(token)) {
+-    const headers: Record<string, string> = session ? { Authorization: 'Bearer ' + session.token } : {}
++  if (/^[1-9]\d*$/.test(token)) {
+     return request<any>('/api/mobile/v1/attachments/' + encodeURIComponent(token) + '/url', {
+       method: 'GET',
+       timeout: 30000,
+     }).then((res) => {
+-      const body: any = res.data || {}
++      const body: any = res.data && typeof res.data === 'object' ? res.data : {}
+       const data = body.data && typeof body.data === 'object' ? body.data : {}
+-      const url = String((body.success === true && (data.url || body.url)) || '').trim()
++      const rawUrl = body.success === true ? (data.url || body.url) : ''
++      const url = normalizePresignedDownloadUrl(rawUrl)
+       if (!url) {
++        if (rawUrl) throw new Error('图片地址不合法')
+         throw new Error(body.message || '图片地址获取失败')
+       }
+-      // 预签名地址无需 Authorization；mock/本地地址也走同一 wx.downloadFile 契约
+-      return cacheDownloadedFile(url, headers)
++      // 预签名地址是对象存储直链，禁止携带任何 HSE 认证头
++      return cacheDownloadedFile(url)
+     })
+   }
+-  return cacheDownloadedFile(API_BASE + '/api/mobile/photo?ft=' + encodeURIComponent(token), session ? { Authorization: 'Bearer ' + session.token } : {})
++  if (!token) return Promise.reject(new Error('缺少图片编号'))
++  return request<any>('/api/mobile/v1/attachments/legacy/' + encodeURIComponent(token) + '/url', {
++    method: 'GET',
++    timeout: 30000,
++  }).then((res) => {
++    if (res.status === 404) return legacyPhotoDownload(token, session)
++    const body: any = res.data && typeof res.data === 'object' ? res.data : {}
++    const data = body.data && typeof body.data === 'object' ? body.data : {}
++    const rawUrl = body.success === true ? (data.url || body.url) : ''
++    const url = normalizePresignedDownloadUrl(rawUrl)
++    if (!url) {
++      if (rawUrl) throw new Error('图片地址不合法')
++      throw new Error(body.message || '图片地址获取失败')
++    }
++    return cacheDownloadedFile(url)
++  })
+ }

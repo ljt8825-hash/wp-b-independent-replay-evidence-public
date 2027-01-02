@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "新员工入职培训",
+  "usingComponents": {
+    "photo-grid": "../../../components/photo-grid/photo-grid"
+  }
+}

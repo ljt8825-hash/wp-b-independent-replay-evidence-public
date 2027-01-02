@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "巡查上报",
+  "usingComponents": {
+    "photo-grid": "../../components/photo-grid/photo-grid"
+  }
+}

@@ -1,0 +1,127 @@
+PASS __tests__/fix01-attachment-authz.unit.test.js (9.524 s)
+  FIX01 WP-A 附件授权闭环（A4-1 ~ A4-10）
+    √ A4-1 合法巡查审核权限+本乡镇归属读 patrol bound 附件允许（含同乡镇隐患审核正向对照） (40 ms)
+    √ A4-2 只有巡查审核权限读取隐患附件拒绝（非上传者与上传者本人、真实角色权限与 JWT 声明注入防护） (22 ms)
+    √ A4-3 只有隐患审核权限读取巡查附件拒绝（含 uploader 本人与 admin 受限权限仍类型隔离） (20 ms)
+    √ A4-4 绑定业务记录不存在拒绝（含 uploader/admin、42P01 undefined_table 与无 code 连接异常 fail-closed） (45 ms)
+    √ A4-5 有正确模块权限但不属于授权乡镇或记录范围拒绝（含归属字段缺失、软删与 department 查询异常） (53 ms)
+    √ A4-6 未识别业务类型一律拒绝（含 __proto__/constructor/大小写/空值，uploader 与 admin 均 403） (66 ms)
+    √ A4-7 staging 本人可预览且不构成跨业务旁路（他人 403、不可绑定、bound 后按业务权限判定） (43 ms)
+    √ A4-8 普通有效 JWT 用户直接访问隐患静态图片不得放行（孤儿/有归属未绑业务/viewer 有归属有引用仍 403） (36 ms)
+    √ A4-9 静态图片未绑定业务记录/查不到归属/业务记录不存在或 42P01 表不存在默认 403 (34 ms)
+    √ A4-10 合法归属与权限、同乡镇非上传审核者、st 能力令牌保留，/uploads/insurance 前置 401/403/410 不回归 (69 ms)
+    √ 补充：employee_induction 与 training_activity 参与者/全局角色边界、townOfDept 口径自检 (25 ms)
+
+PASS __tests__/r03-closure-activity.unit.test.js
+  WP-C 提交人身份防伪（FORGED_SUBMITTER_IDENTITY）
+    √ submitterUserId/submitterEmployeeId 及 snake_case 任一非空（含等于本人）一律 403，且事务前拒绝 (3 ms)
+    √ userId/user_id/employeeId/employee_id 与 actor 不一致 403，一致时放行且入库取 actor (7 ms)
+    √ submitterName/submitter_name 与 actor.employeeName 不一致 403，不误伤 subjectEmployeeId (3 ms)
+    √ 未提供 subjectEmployeeId 时，客户端 subjectCodeSnapshot/subjectNameSnapshot 一律不采信 (2 ms)
+  WP-C 部门与乡镇真实性（服务端部门推导与跨乡镇拒绝）
+    √ 伪造 submitterDept/submitter_dept 403；与 serverDept 一致或省略时通过且入库 serverDept (5 ms)
+    √ 普通用户伪造/跨乡镇 town 拒绝 403 TOWN_SCOPE_FORBIDDEN；省略 town 自动填 serverTown (3 ms)
+    √ town 空白/超长/非字符串仍优先按格式 400 INVALID_TOWN（普通角色与 admin 均如此） (3 ms)
+    √ 普通角色部门解析不出乡镇时抛 400 TOWN_UNRESOLVED（即使客户端传了合法格式 town） (1 ms)
+    √ 全局角色 admin/system_admin/hse_manager 允许指定合法 town，submitter_dept 仍取服务端部门 (5 ms)
+    √ 客户端 body 伪造 role=admin 不能提权跨乡镇；admin 无部门时 submitter_dept 满足 NOT NULL (3 ms)
+  WP-C 业务员工 subjectEmployeeId 校验与快照真实性
+    √ 员工不存在（admin 与普通角色）或已软删（普通角色）均拒绝，零写入 (2 ms)
+    √ 普通角色 onboarding 本乡镇员工成功、跨乡镇替人提交 403；admin 代管跨乡镇豁免但快照仍取 DB (2 ms)
+  WP-C 幂等归属安全、并发防双写与 Outbox 载荷
+    √ 同用户幂等重放只生成 1 条正式记录、1 条 Outbox、绑附件 1 次，Outbox payload 为非空摘要 (3 ms)
+    √ 同用户 5 路并发相同 clientRequestId：仅 1 次真实写入，其余幂等命中 (6 ms)
+    √ 跨用户幂等键冲突（事务内预查命中）返回 409 且不泄露他人记录 id/bizUuid/recordNo (56 ms)
+    √ 23505 兜底重查分支：跨用户抛 409 不泄露；同用户返回幂等；record_no 23505 不误判为幂等 (4 ms)
+    √ 跨用户并发争抢同一 clientRequestId：恰一人成功，另一人 409 (3 ms)
+  WP-C 同事务原子性：附件绑定或 Outbox 失败全部回滚
+    √ 附件跨用户绑定拒绝（前一条已绑、后一条越权抛错）：业务行、Outbox 回滚为 0，已绑附件也回滚 staging (3 ms)
+    √ bindAttachments mock 直接抛 ATTACHMENT_FORBIDDEN 时整事务回滚业务行与 Outbox 为 0 (1 ms)
+    √ Outbox 入队异常时，业务行与已执行附件绑定同事务回滚 (6 ms)
+  WP-C 五类活动合法提交与权限边界
+    √ 管理员可提交五类活动（含指定乡镇与代管入职），编号/Outbox 摘要正确 (5 ms)
+    √ 各非全局角色（township_manager/manager/production）本乡镇提交五类活动合法；权限不足 403 (7 ms)
+  WP-C mobileV1Activities 路由层：状态码透传、201 结构与权限
+    √ 普通用户伪造 town/dept/提交人均透传 HTTP 403 与业务 errorCode (35 ms)
+    √ 跨用户幂等冲突路由返回 HTTP 409，响应体不含他人记录标识；本人重放 201 且 idempotentReplay=true (13 ms)
+    √ 路由强制使用 req.user.role（服务端角色），viewer 无权限 403，req.actor.role 被污染也不提权 (9 ms)
+
+  console.warn
+    [mobileV1Attachments] 附件接口内部异常: Error
+
+    [0m [90m 29 |[39m   }
+     [90m 30 |[39m   [90m// 内部异常仅记录服务端诊断元信息（不输出 SQL/密钥原文，不向前端泄露内部细节）[39m
+    [31m[1m>[22m[39m[90m 31 |[39m   console[33m.[39mwarn([32m'[mobileV1Attachments] 附件接口内部异常:'[39m[33m,[39m err [33m&&[39m err[33m.[39mname [33m?[39m err[33m.[39mname [33m:[39m [32m'Error'[39m[33m,[39m err [33m&&[39m err[33m.[39mcode [33m?[39m err[33m.[39mcode [33m:[39m [32m''[39m)[33m;[39m
+     [90m    |[39m           [31m[1m^[22m[39m
+     [90m 32 |[39m   [36mreturn[39m res[33m.[39mstatus([35m500[39m)[33m.[39mjson({
+     [90m 33 |[39m     [33m...[39merror([35m500[39m[33m,[39m [32m'服务器内部错误'[39m)[33m,[39m
+     [90m 34 |[39m     errorCode[33m:[39m [32m'INTERNAL_SERVER_ERROR'[39m[33m,[39m[0m
+
+      at warn (routes/mobileV1Attachments.js:31:11)
+      at sendRouteError (routes/mobileV1Attachments.js:80:14)
+
+PASS __tests__/r03-attachments.unit.test.js
+  attachmentStorage — MockAttachmentStorage
+    √ put/get/delete 语义正确，delete 幂等 (1 ms)
+    √ getSignedUrl 生成带 Expires/Signature 的 URL，不含 secret，TTL 封顶 600 秒且记录到 calls (1 ms)
+    √ failNext 仅让下一次指定方法抛错一次 (27 ms)
+  attachmentStorage — COS XML 签名 / 配置 / 工厂
+    √ signCosAuthorization 固定 nowSec 可复现、40 位 hex、不同 method/key 不同签名、不含 secretKey (2 ms)
+    √ 缺 COS 凭证时构造不崩、首次调用 fail-closed 抛错（不回退 mock、不泄露密钥） (6 ms)
+    √ 对象键拒绝路径穿越（/ 开头、..、反斜杠） (4 ms)
+    √ CosXmlStorage.getSignedUrl 生成正确域名路径与签名参数，不含 SecretKey 且有效期 ≤600s (1 ms)
+    √ CosXmlStorage 通过 https.request 完成 put/get/delete（mock https，零网络） (3 ms)
+    √ CosXmlStorage 非 2xx 响应脱敏拒绝（不泄露 secretKey） (1 ms)
+    √ createStorageFromEnv 驱动选择：生产禁 mock，默认 cos 且惰性校验 (2 ms)
+  validateImageBuffer / buildObjectKey
+    √ 合法 JPG（.jpg/.jpeg）与 PNG 通过并返回规范元数据 (1 ms)
+    √ 空文件 / 非 Buffer 拒绝 400 ATTACHMENT_INVALID_TYPE (1 ms)
+    √ 超 5MB 抛 413 ATTACHMENT_TOO_LARGE (2 ms)
+    √ 伪造扩展名（MZ/脚本伪装 .jpg）与三重不一致全部拒绝 (2 ms)
+    √ buildObjectKey 格式规范且不包含用户输入，env 非法拒绝 (9 ms)
+  uploadAttachment — 上传、staging 元数据与补偿删除
+    √ 上传 JPG/PNG 成功进入 staging，object_key 不含原文件名，返回字符串 ID 与 600s 预览签名 URL (4 ms)
+    √ 非法文件（伪造扩展名、魔数不符、超 5MB、空文件、非法槽位）在 storage.put 之前即拒绝 (3 ms)
+    √ DB INSERT 失败 → 补偿 storage.delete 删除对象，原错误上抛并挂 orphanObjectKey (1 ms)
+    √ DB INSERT 失败且补偿删除也失败 → 记录 console.error 但仍抛原 DB 错误并保留 orphanObjectKey (2 ms)
+  bindAttachments / getAttachmentDownloadUrl — 绑定与越权防护
+    √ staging 仅上传者本人可见/可绑定，他人读取与绑定均 403 (1 ms)
+    √ 绑定参数校验：重复 ID / 非法 ID / 非法业务类型 / 不存在附件 / 非法槽位 (2 ms)
+    √ 绑定到 training_activity 成功（仅在传入 client 上 query、不 COMMIT），绑定后按业务关系与权限放行 (13 ms)
+    √ 无效/不存在 ID 与 deleted/orphan 状态返回 400/404 且响应中无 url 字段 (9 ms)
+    √ employee_induction / patrol / hazard 默认可见性收敛与 visibilityChecker 优先级 (2 ms)
+  路由 mobileV1Attachments — POST / 与默认导出安全性
+    √ 模块加载/默认导出 router 不因缺 COS 环境变量崩溃，也不触库 (1 ms)
+    √ POST / 上传 JPG/PNG 成功返回 201，multipart 表单 slot 生效 (20 ms)
+    √ POST / 超 5MB 经 multer 或 buffer 校验返回 413 且绝不 put；伪造图片返回 400 且不 put (30 ms)
+    √ POST / 非 ContractError 内部错误返回 500 通用文案，不回传 SQL/堆栈/密钥 (26 ms)
+  cleanupOrphanAttachments — 孤立附件清理
+    √ 仅清理超期 staging（删 COS + 标记 orphan），不动新 staging 与 bound，单行失败继续 (2 ms)
+
+PASS __tests__/fix05-mobile-outbox-fail-closed.unit.test.js
+  FIX05 WP-B 移动端隐患写入 fail-closed
+    √ submitHazard：db 无 connect() → DB_TRANSACTION_REQUIRED，且不执行 INSERT/LIST (2 ms)
+    √ assignHazard：db 无 connect() → DB_TRANSACTION_REQUIRED，不执行 UPDATE (1 ms)
+    √ rectifyHazard：db 无 connect() → DB_TRANSACTION_REQUIRED，不执行 UPDATE (1 ms)
+    √ reviewHazard：db 无 connect() → DB_TRANSACTION_REQUIRED，不执行 UPDATE (1 ms)
+    √ Outbox 写入失败：assignHazard 在真实 connect 事务路径内 ROLLBACK、不 COMMIT、释放连接 (42 ms)
+    √ 并发重复提交：INSERT 唯一冲突 23505 后回滚，并返回已存在记录的幂等结果 (1 ms)
+
+PASS __tests__/fix03-mobile-hazard-status-mapping.unit.test.js
+  FIX03 mobile hazard canonical status mapping
+    √ DB status discovered -> mobile 待整改 (canonical discovered) (1 ms)
+    √ DB status processing -> mobile 待整改 (canonical processing)
+    √ DB status pending_review -> mobile 待验收 (canonical pending_review)
+    √ DB status closed -> mobile 已闭环 (canonical closed) (1 ms)
+    √ DB status 待验收 -> mobile 待验收 (canonical pending_review)
+    √ DB status 已闭环 -> mobile 已闭环 (canonical closed)
+    √ DB status 待处理 -> mobile 待整改 (canonical discovered)
+    √ PC-closed hazard returns 已闭环 and closedAt for mini-program detail
+    √ overdue only applies to open canonical states with a past deadline (1 ms)
+
+Test Suites: 5 passed, 5 total
+Tests:       80 passed, 80 total
+Snapshots:   0 total
+Time:        12.62 s
+Ran all test suites matching __tests__/fix01-attachment-authz.unit.test.js|__tests__/r03-closure-activity.unit.test.js|__tests__/r03-attachments.unit.test.js|__tests__/fix05-mobile-outbox-fail-closed.unit.test.js|__tests__/fix03-mobile-hazard-status-mapping.unit.test.js.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

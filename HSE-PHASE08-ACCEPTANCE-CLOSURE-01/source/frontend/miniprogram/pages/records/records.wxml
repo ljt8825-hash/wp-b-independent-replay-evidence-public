@@ -1,0 +1,76 @@
+<view class="records ui-page">
+  <scroll-view class="tabs" scroll-x enable-flex>
+    <view
+      class="tab {{tab === item.key ? 'on' : ''}}"
+      wx:for="{{tabs}}"
+      wx:key="key"
+      data-key="{{item.key}}"
+      bindtap="onSwitchTab"
+      hover-class="ui-hover"
+    >{{item.label}}</view>
+  </scroll-view>
+
+  <view class="filter-bar" wx:if="{{tab === 'my' || tab === 'sub'}}">
+    <view
+      class="filter-chip {{monthMode === 'current' ? 'active' : ''}}"
+      bindtap="onFilterCurrent"
+      hover-class="ui-hover"
+    >本月</view>
+    <view
+      class="filter-chip {{monthMode === 'all' ? 'active' : ''}}"
+      bindtap="onFilterAll"
+      hover-class="ui-hover"
+    >全部</view>
+  </view>
+
+  <!-- 首次加载 -->
+  <view class="ui-loading" wx:if="{{loading && !items.length}}">加载中…</view>
+
+  <!-- 加载失败：原因 + 重试 -->
+  <view class="ui-state" wx:elif="{{error && !items.length}}">
+    <view class="ui-state-icon ui-state-icon-err">
+      <icon type="warn" size="22" color="#D97706"></icon>
+    </view>
+    <view class="ui-state-title">{{error}}</view>
+    <view class="ui-state-desc">可点击下方按钮重新加载</view>
+    <button class="ui-btn ui-btn-ghost ui-state-btn" hover-class="ui-hover" bindtap="onRetry">重新加载</button>
+  </view>
+
+  <!-- 空数据 -->
+  <view class="ui-state" wx:elif="{{!items.length}}">
+    <view class="ui-state-icon">
+      <icon type="info" size="22" color="#1D4ED8"></icon>
+    </view>
+    <view class="ui-state-title">{{emptyText || '暂无记录'}}</view>
+    <view class="ui-state-desc">下拉可刷新当前列表</view>
+  </view>
+
+  <!-- 列表 -->
+  <block wx:else>
+    <view class="list">
+      <view
+        class="item"
+        wx:for="{{items}}"
+        wx:key="index"
+        data-id="{{item.id}}"
+        data-kind="{{item.kind}}"
+        data-title="{{item.title}}"
+        bindtap="openItem"
+        hover-class="ui-hover"
+      >
+        <view class="item-top">
+          <view class="ui-tag ui-tag-{{item.tagType}}">{{item.tag}}</view>
+          <view class="time">{{item.time}}</view>
+        </view>
+        <view class="title">{{item.title}}</view>
+        <view class="sub" wx:if="{{item.sub}}">{{item.sub}}</view>
+      </view>
+    </view>
+
+    <!-- 触底加载状态 -->
+    <view class="foot-state" wx:if="{{loading}}">正在加载…</view>
+    <view class="foot-state" wx:elif="{{error}}" bindtap="onRetry" hover-class="ui-hover">加载失败，点击重试</view>
+    <view class="foot-state" wx:elif="{{hasMore}}">上拉加载更多</view>
+    <view class="foot-state" wx:else>没有更多了</view>
+  </block>
+</view>

@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "记录详情",
+  "usingComponents": {
+    "photo-grid": "../../components/photo-grid/photo-grid"
+  }
+}

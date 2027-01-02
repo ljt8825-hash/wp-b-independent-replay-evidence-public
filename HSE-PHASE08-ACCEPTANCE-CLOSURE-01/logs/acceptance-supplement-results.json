@@ -1,0 +1,49 @@
+{
+  "total": 6,
+  "passed": 6,
+  "failed": 0,
+  "results": [
+    {
+      "id": "SUP-00",
+      "name": "三角色隔离环境登录",
+      "pass": true,
+      "httpStatus": 200,
+      "detail": "admin/hse_manager/viewer"
+    },
+    {
+      "id": "SUP-01",
+      "name": "隐患绑定失败403：业务行、Outbox均回滚且附件仍 staging/无错误关联",
+      "pass": true,
+      "httpStatus": 403,
+      "detail": "hazards 22->22, outbox 50->50, att={\"status\":\"staging\",\"biz_type\":null,\"biz_id\":null,\"slot\":null,\"uploader_user_id\":2}"
+    },
+    {
+      "id": "SUP-02",
+      "name": "培训多附件部分失败：整批回滚，培训行与Outbox均不落库，有效附件不误绑定",
+      "pass": true,
+      "httpStatus": 404,
+      "detail": "training 18->18, outbox 50->50, att={\"status\":\"staging\",\"biz_type\":null,\"biz_id\":null,\"slot\":null}"
+    },
+    {
+      "id": "SUP-03",
+      "name": "新附件预签名接口匿名访问返回 401（不放宽鉴权）",
+      "pass": true,
+      "httpStatus": 401,
+      "detail": "{\"success\":false,\"code\":401,\"message\":\"未提供认证令牌\"}"
+    },
+    {
+      "id": "SUP-04",
+      "name": "审核角色可读取已绑定隐患附件预签名 URL",
+      "pass": true,
+      "httpStatus": 200,
+      "detail": "attachmentId=71"
+    },
+    {
+      "id": "SUP-05",
+      "name": "无权 viewer 读取已绑定隐患附件仍 403",
+      "pass": true,
+      "httpStatus": 403,
+      "detail": "{\"code\":403,\"success\":false,\"message\":\"无权访问该附件\",\"data\":null,\"errorCode\":\"ATTACHMENT_FORBIDDEN\"}"
+    }
+  ]
+}

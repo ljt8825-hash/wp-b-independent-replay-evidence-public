@@ -1,0 +1,9 @@
+<view class="ui-page ui-page-safe done">
+  <view class="badge">✓</view>
+  <view class="title">{{title}}</view>
+  <view class="sub" wx:if="{{id}}">记录号 {{id}}</view>
+  <view class="tip" wx:if="{{later}}">记录已保存为未完成，可在「台账 · 我的整改」继续拍照整改。</view>
+
+  <button class="ui-btn ui-btn-primary" bindtap="goHome">返回首页</button>
+  <button class="ui-btn ui-btn-ghost" bindtap="goRecords">查看台账</button>
+</view>

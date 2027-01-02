@@ -1,0 +1,137 @@
+.quick {
+  display: flex;
+  gap: 16rpx;
+  margin-bottom: 20rpx;
+}
+.quick-item {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10rpx;
+  height: 80rpx;
+  border-radius: @radius-ctl;
+  background: @card-bg;
+  font-size: 26rpx;
+  color: @text-sub;
+  box-shadow: @shadow-card;
+}
+.quick-badge {
+  min-width: 34rpx;
+  height: 34rpx;
+  line-height: 34rpx;
+  padding: 0 8rpx;
+  border-radius: 100rpx;
+  background: @danger-soft;
+  color: @danger;
+  font-size: 20rpx;
+  text-align: center;
+}
+.stepper {
+  display: flex;
+  align-items: center;
+  padding: 4rpx 8rpx 22rpx;
+}
+.step {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  font-size: 24rpx;
+  color: @muted;
+}
+.step.on {
+  color: @primary;
+  font-weight: 600;
+}
+.step-no {
+  width: 36rpx;
+  height: 36rpx;
+  line-height: 36rpx;
+  border-radius: 50%;
+  background: @disabled-bg;
+  color: @muted;
+  font-size: 22rpx;
+  text-align: center;
+}
+.step.on .step-no {
+  background: @primary;
+  color: #FFFFFF;
+}
+.line {
+  flex: 1;
+  height: 2rpx;
+  margin: 0 16rpx;
+  background: @disabled-bg;
+}
+.line.on {
+  background: #93C5FD;
+}
+.label {
+  margin-bottom: 18rpx;
+  font-size: @fs-card-title;
+  font-weight: 600;
+  color: @text;
+}
+.grid-line {
+  margin-top: 16rpx;
+  font-size: @fs-aux;
+  color: @text-sub;
+}
+.warn {
+  margin-top: 16rpx;
+  padding: 16rpx 20rpx;
+  border-radius: @radius-ctl;
+  background: @warn-soft;
+  color: @warn;
+  font-size: @fs-aux;
+  line-height: 1.6;
+}
+.choice {
+  display: flex;
+  align-items: center;
+  padding: 24rpx;
+  margin-bottom: 16rpx;
+  border: 2rpx solid @border;
+  border-radius: @radius-ctl;
+}
+.choice-danger {
+  border-color: #FECACA;
+  background: #FFF7F7;
+}
+.choice-title {
+  font-size: @fs-card-title;
+  font-weight: 600;
+  color: @text;
+}
+.choice-sub {
+  margin-left: auto;
+  margin-right: 10rpx;
+  font-size: @fs-cap;
+  color: @muted;
+}
+.choice-arrow {
+  font-size: 34rpx;
+  color: #C3CAD6;
+}
+.picker {
+  height: @ctl-h;
+  line-height: @ctl-h;
+  padding: 0 24rpx;
+  border-radius: @radius-ctl;
+  background: #F7F9FC;
+  border: 2rpx solid @border;
+  font-size: @fs-body;
+  color: @text;
+}
+.ui-textarea {
+  margin-top: 16rpx;
+}
+.ui-btn {
+  margin-top: 24rpx;
+}
+.back-link {
+  margin-top: 10rpx;
+  text-align: center;
+  font-size: @fs-aux;
+  color: @text-sub;
+}

@@ -1,0 +1,35 @@
+HSE-PHASE08-ACCEPTANCE-CLOSURE-01 COMMIT RECORD
+
+[FRONTEND MINIPROGRAM]
+repository: local miniprogram-1 git worktree (common dir G:/hse-dashboard/.worktrees/miniprogram-1-native-uiux/.git); remote: none
+fixed candidate branch: integration/hse-miniprogram-phase08-release-closure
+fixed HEAD: 17ff3f4dcb5d62cf2991ad3441395efea506edc8
+Parent: dfefdfe5e362851fd57c2437ae16b5b3146bed8b
+Tree: ea361f7b8e5a82a49f0345c8576918e18add16c6
+Head commit subject: feat(miniprogram): prefer v1 legacy attachment lookup with authenticated fallback for PHASE08 WP03
+WP01 commit: dfefdfe5e362851fd57c2437ae16b5b3146bed8b (parent f3c93821bd4fd6ef4ac77481a40d0aa75738895d)
+assertion worktree branch: integration/hse-phase08-acceptance-closure-01
+assertion worktree: G:/hse-dashboard/.worktrees/miniprogram-1-phase08-acceptance-closure-01
+product source modified this acceptance round: NO (HEAD unchanged)
+complete diff patch: FRONTEND-COMMIT-DIFF.patch (f3c93821..17ff3f4d, 2 files +58/-13)
+source snapshot: source/frontend/ (158 tracked files)
+manifest: FRONTEND-SOURCE-MANIFEST.json
+
+[BACKEND]
+repository: https://github.com/ljt8825-hash/HSE.git (local worktree common dir F:/hse-sprint07/repo.git)
+fixed candidate branch: integration/hse-phase08-mobile-attachment-binding
+fixed HEAD: 770627940627fdfe307288320fc43b74111883a0
+Parent: 96f939f4e598bf52a2ceb89a0d7a7889a1358d1c
+Tree: 873c7cc75adad032989f08c8cae0fba5bc1f06f9
+Head commit subject: fix(server): bind mobile business attachments transactionally for PHASE08 WP02
+assertion worktree branch: integration/hse-phase08-acceptance-binding-closure-01
+assertion worktree: G:/hse-dashboard/.worktrees/server-phase08-acceptance-closure-01
+product source modified this acceptance round: NO (HEAD unchanged)
+complete diff patch: BACKEND-COMMIT-DIFF.patch (96f939f4..77062794, 1 file +221/-73)
+source snapshot: source/backend/server/ (1631 tracked files)
+manifest: BACKEND-SOURCE-MANIFEST.json
+
+[REMOTE EXISTENCE CHECK]
+Frontend remote: none configured; local-only candidate.
+GitHub ljt8825-hash/HSE candidate branch integration/hse-phase08-mobile-attachment-binding: HTTP 404 (local exists, remote not pushed).
+No business source pushed/merged/deployed in this acceptance round.

@@ -1,0 +1,7 @@
+[PASS] SUP-00 三角色隔离环境登录 -> HTTP 200 | admin/hse_manager/viewer
+[PASS] SUP-01 隐患绑定失败403：业务行、Outbox均回滚且附件仍 staging/无错误关联 -> HTTP 403 | hazards 22->22, outbox 50->50, att={"status":"staging","biz_type":null,"biz_id":null,"slot":null,"uploader_user_id":2}
+[PASS] SUP-02 培训多附件部分失败：整批回滚，培训行与Outbox均不落库，有效附件不误绑定 -> HTTP 404 | training 18->18, outbox 50->50, att={"status":"staging","biz_type":null,"biz_id":null,"slot":null}
+[PASS] SUP-03 新附件预签名接口匿名访问返回 401（不放宽鉴权） -> HTTP 401 | {"success":false,"code":401,"message":"未提供认证令牌"}
+[PASS] SUP-04 审核角色可读取已绑定隐患附件预签名 URL -> HTTP 200 | attachmentId=71
+[PASS] SUP-05 无权 viewer 读取已绑定隐患附件仍 403 -> HTTP 403 | {"code":403,"success":false,"message":"无权访问该附件","data":null,"errorCode":"ATTACHMENT_FORBIDDEN"}
+SUMMARY total=6 passed=6 failed=0

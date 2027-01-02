@@ -1,0 +1,566 @@
+{
+  "version": "R03-WP1-1.0.0",
+  "baseCommit": "33c820a2ccca0a1d738546cfc0ade9da475c7cf3",
+  "engine": "PostgreSQL (PG 17.10 test verified; PG>=13 built-in gen_random_uuid())",
+  "migrationLedgerTable": "schema_migrations",
+  "migrationFileSha256": "f983bad5ba1cba249d4efa0bdeeae576eaca5d6fd51753b14ee94fbfc3639c01",
+  "conventions": {
+    "employeeIdentity": "req.user.id -> users.employee_id -> employee.id (resolveAuthenticatedEmployee, no name fallback)",
+    "employeeCode": "varchar text preserved exactly incl. leading zeros, never cast to Number",
+    "attachmentId": "biz_attachments.id (bigint, API attachmentId string)",
+    "businessTx": "business row + bind biz_attachments + pg_sync_outbox insert commit or rollback together",
+    "syncStatusEnum": [
+      "pending",
+      "processing",
+      "retry_wait",
+      "done",
+      "dead"
+    ],
+    "mapSyncStatusEnum": [
+      "pending",
+      "synced",
+      "error",
+      "manual_review"
+    ]
+  },
+  "tables": {
+    "training_activity_records": {
+      "columns": [
+        {
+          "name": "id",
+          "definition": "bigserial PRIMARY KEY"
+        },
+        {
+          "name": "biz_uuid",
+          "definition": "uuid NOT NULL DEFAULT gen_random_uuid() UNIQUE"
+        },
+        {
+          "name": "record_no",
+          "definition": "varchar(24) NOT NULL UNIQUE"
+        },
+        {
+          "name": "batch_no",
+          "definition": "varchar(32) NOT NULL"
+        },
+        {
+          "name": "activity_kind",
+          "definition": "varchar(32) NOT NULL"
+        },
+        {
+          "name": "training_category",
+          "definition": "varchar(32)"
+        },
+        {
+          "name": "state_code",
+          "definition": "varchar(24) NOT NULL"
+        },
+        {
+          "name": "no_reason",
+          "definition": "varchar(100)"
+        },
+        {
+          "name": "submitter_user_id",
+          "definition": "integer REFERENCES public.users(id)"
+        },
+        {
+          "name": "submitter_employee_id",
+          "definition": "bigint NOT NULL REFERENCES public.employee(id)"
+        },
+        {
+          "name": "submitter_name",
+          "definition": "varchar(100)"
+        },
+        {
+          "name": "submitter_dept",
+          "definition": "varchar(100) NOT NULL"
+        },
+        {
+          "name": "submitter_role_label",
+          "definition": "varchar(32)"
+        },
+        {
+          "name": "town",
+          "definition": "varchar(64) NOT NULL"
+        },
+        {
+          "name": "month",
+          "definition": "char(7) NOT NULL CHECK (month ~ '^\\d{4}-(0[1-9]|1[0-2])$')"
+        },
+        {
+          "name": "train_date",
+          "definition": "date"
+        },
+        {
+          "name": "week_start",
+          "definition": "date"
+        },
+        {
+          "name": "week_end",
+          "definition": "date"
+        },
+        {
+          "name": "subject_employee_id",
+          "definition": "bigint REFERENCES public.employee(id)"
+        },
+        {
+          "name": "subject_code_snapshot",
+          "definition": "varchar(50)"
+        },
+        {
+          "name": "subject_name_snapshot",
+          "definition": "varchar(100)"
+        },
+        {
+          "name": "hire_date_snapshot",
+          "definition": "date"
+        },
+        {
+          "name": "review_status",
+          "definition": "varchar(20) NOT NULL DEFAULT 'pending'"
+        },
+        {
+          "name": "record_status",
+          "definition": "varchar(16) NOT NULL DEFAULT 'active'"
+        },
+        {
+          "name": "version",
+          "definition": "integer NOT NULL DEFAULT 1 CHECK (version >= 1)"
+        },
+        {
+          "name": "origin_activity_id",
+          "definition": "bigint REFERENCES public.training_activity_records(id)"
+        },
+        {
+          "name": "reviewer_employee_id",
+          "definition": "bigint REFERENCES public.employee(id)"
+        },
+        {
+          "name": "reviewer_name",
+          "definition": "varchar(100)"
+        },
+        {
+          "name": "reviewed_at",
+          "definition": "timestamptz"
+        },
+        {
+          "name": "reject_reason",
+          "definition": "varchar(200)"
+        },
+        {
+          "name": "review_note",
+          "definition": "varchar(200)"
+        },
+        {
+          "name": "client_request_id",
+          "definition": "varchar(64) NOT NULL UNIQUE"
+        },
+        {
+          "name": "remark",
+          "definition": "varchar(200)"
+        },
+        {
+          "name": "sync_revision",
+          "definition": "bigint NOT NULL DEFAULT 1 CHECK (sync_revision >= 1)"
+        },
+        {
+          "name": "migration_batch_id",
+          "definition": "varchar(40)"
+        },
+        {
+          "name": "created_at",
+          "definition": "timestamptz NOT NULL DEFAULT now()"
+        },
+        {
+          "name": "updated_at",
+          "definition": "timestamptz NOT NULL DEFAULT now()"
+        }
+      ],
+      "columnCount": 37
+    },
+    "employee_induction_records": {
+      "columns": [
+        {
+          "name": "employee_id",
+          "definition": "bigint PRIMARY KEY REFERENCES public.employee(id)"
+        },
+        {
+          "name": "employee_code_snapshot",
+          "definition": "varchar(50)"
+        },
+        {
+          "name": "employee_name_snapshot",
+          "definition": "varchar(100)"
+        },
+        {
+          "name": "dept_snapshot",
+          "definition": "varchar(100)"
+        },
+        {
+          "name": "town",
+          "definition": "varchar(100)"
+        },
+        {
+          "name": "team_snapshot",
+          "definition": "varchar(100)"
+        },
+        {
+          "name": "job_snapshot",
+          "definition": "varchar(100)"
+        },
+        {
+          "name": "completion_state",
+          "definition": "varchar(20) NOT NULL DEFAULT 'completed'"
+        },
+        {
+          "name": "completion_method",
+          "definition": "varchar(32) NOT NULL"
+        },
+        {
+          "name": "completion_method_label",
+          "definition": "varchar(50)"
+        },
+        {
+          "name": "completed_date",
+          "definition": "date NOT NULL"
+        },
+        {
+          "name": "source_activity_id",
+          "definition": "bigint REFERENCES public.training_activity_records(id)"
+        },
+        {
+          "name": "manual_operator_user_id",
+          "definition": "integer REFERENCES public.users(id)"
+        },
+        {
+          "name": "manual_operator_name",
+          "definition": "varchar(100)"
+        },
+        {
+          "name": "manual_at",
+          "definition": "timestamptz"
+        },
+        {
+          "name": "remark",
+          "definition": "varchar(200)"
+        },
+        {
+          "name": "record_status",
+          "definition": "varchar(16) NOT NULL DEFAULT 'active'"
+        },
+        {
+          "name": "sync_revision",
+          "definition": "bigint NOT NULL DEFAULT 1 CHECK (sync_revision >= 1)"
+        },
+        {
+          "name": "migration_batch_id",
+          "definition": "varchar(40)"
+        },
+        {
+          "name": "created_at",
+          "definition": "timestamptz NOT NULL DEFAULT now()"
+        },
+        {
+          "name": "updated_at",
+          "definition": "timestamptz NOT NULL DEFAULT now()"
+        }
+      ],
+      "columnCount": 21
+    },
+    "wechat_user_bindings": {
+      "columns": [
+        {
+          "name": "id",
+          "definition": "bigserial PRIMARY KEY"
+        },
+        {
+          "name": "appid",
+          "definition": "varchar(32) NOT NULL"
+        },
+        {
+          "name": "openid",
+          "definition": "varchar(64) NOT NULL"
+        },
+        {
+          "name": "unionid",
+          "definition": "varchar(64)"
+        },
+        {
+          "name": "user_id",
+          "definition": "integer NOT NULL REFERENCES public.users(id)"
+        },
+        {
+          "name": "employee_id",
+          "definition": "bigint NOT NULL REFERENCES public.employee(id)"
+        },
+        {
+          "name": "bind_status",
+          "definition": "varchar(20) NOT NULL DEFAULT 'active'"
+        },
+        {
+          "name": "bind_method",
+          "definition": "varchar(24) NOT NULL DEFAULT 'password'"
+        },
+        {
+          "name": "bound_at",
+          "definition": "timestamptz NOT NULL DEFAULT now()"
+        },
+        {
+          "name": "unbound_at",
+          "definition": "timestamptz"
+        },
+        {
+          "name": "unbound_by",
+          "definition": "integer REFERENCES public.users(id)"
+        },
+        {
+          "name": "unbind_reason",
+          "definition": "text"
+        },
+        {
+          "name": "session_invalid_before",
+          "definition": "timestamptz"
+        },
+        {
+          "name": "last_login_at",
+          "definition": "timestamptz"
+        },
+        {
+          "name": "created_at",
+          "definition": "timestamptz NOT NULL DEFAULT now()"
+        },
+        {
+          "name": "updated_at",
+          "definition": "timestamptz NOT NULL DEFAULT now()"
+        }
+      ],
+      "columnCount": 16
+    },
+    "biz_attachments": {
+      "columns": [
+        {
+          "name": "id",
+          "definition": "bigserial PRIMARY KEY"
+        },
+        {
+          "name": "biz_type",
+          "definition": "varchar(32)"
+        },
+        {
+          "name": "biz_id",
+          "definition": "bigint"
+        },
+        {
+          "name": "slot",
+          "definition": "varchar(32)"
+        },
+        {
+          "name": "sort_no",
+          "definition": "int NOT NULL DEFAULT 0"
+        },
+        {
+          "name": "storage_provider",
+          "definition": "varchar(16) NOT NULL DEFAULT 'cos'"
+        },
+        {
+          "name": "bucket",
+          "definition": "varchar(64) NOT NULL"
+        },
+        {
+          "name": "object_key",
+          "definition": "varchar(255) NOT NULL UNIQUE"
+        },
+        {
+          "name": "original_name",
+          "definition": "varchar(255)"
+        },
+        {
+          "name": "mime_type",
+          "definition": "varchar(64) NOT NULL CHECK (mime_type IN ('image/jpeg', 'image/png'))"
+        },
+        {
+          "name": "size_bytes",
+          "definition": "bigint NOT NULL CHECK (size_bytes > 0)"
+        },
+        {
+          "name": "sha256",
+          "definition": "char(64) NOT NULL"
+        },
+        {
+          "name": "width",
+          "definition": "integer"
+        },
+        {
+          "name": "height",
+          "definition": "integer"
+        },
+        {
+          "name": "status",
+          "definition": "varchar(16) NOT NULL DEFAULT 'staging'"
+        },
+        {
+          "name": "uploader_user_id",
+          "definition": "integer NOT NULL REFERENCES public.users(id)"
+        },
+        {
+          "name": "uploader_employee_id",
+          "definition": "bigint"
+        },
+        {
+          "name": "legacy_feishu_file_token",
+          "definition": "varchar(64)"
+        },
+        {
+          "name": "legacy_source_base",
+          "definition": "varchar(32)"
+        },
+        {
+          "name": "migration_batch_id",
+          "definition": "varchar(40)"
+        },
+        {
+          "name": "bound_at",
+          "definition": "timestamptz"
+        },
+        {
+          "name": "created_at",
+          "definition": "timestamptz NOT NULL DEFAULT now()"
+        },
+        {
+          "name": "updated_at",
+          "definition": "timestamptz NOT NULL DEFAULT now()"
+        }
+      ],
+      "columnCount": 23
+    },
+    "pg_sync_outbox": {
+      "columns": [
+        {
+          "name": "id",
+          "definition": "bigserial PRIMARY KEY"
+        },
+        {
+          "name": "aggregate_type",
+          "definition": "varchar(32) NOT NULL CHECK (aggregate_type IN ('patrol', 'activity', 'hazard', 'induction_ledger'))"
+        },
+        {
+          "name": "aggregate_id",
+          "definition": "bigint NOT NULL"
+        },
+        {
+          "name": "sync_revision",
+          "definition": "bigint NOT NULL CHECK (sync_revision >= 1)"
+        },
+        {
+          "name": "event_type",
+          "definition": "varchar(16) NOT NULL DEFAULT 'upsert' CHECK (event_type IN ('upsert', 'void'))"
+        },
+        {
+          "name": "status",
+          "definition": "varchar(20) NOT NULL DEFAULT 'pending'"
+        },
+        {
+          "name": "attempts",
+          "definition": "integer NOT NULL DEFAULT 0"
+        },
+        {
+          "name": "reclaim_count",
+          "definition": "integer NOT NULL DEFAULT 0"
+        },
+        {
+          "name": "next_retry_at",
+          "definition": "timestamptz NOT NULL DEFAULT now()"
+        },
+        {
+          "name": "locked_at",
+          "definition": "timestamptz"
+        },
+        {
+          "name": "locked_by",
+          "definition": "varchar(64)"
+        },
+        {
+          "name": "payload",
+          "definition": "jsonb NOT NULL DEFAULT '{}'::jsonb"
+        },
+        {
+          "name": "last_error",
+          "definition": "text"
+        },
+        {
+          "name": "created_at",
+          "definition": "timestamptz NOT NULL DEFAULT now()"
+        },
+        {
+          "name": "processed_at",
+          "definition": "timestamptz"
+        }
+      ],
+      "columnCount": 15
+    },
+    "external_record_map": {
+      "columns": [
+        {
+          "name": "id",
+          "definition": "bigserial PRIMARY KEY"
+        },
+        {
+          "name": "biz_type",
+          "definition": "varchar(32) NOT NULL CHECK (biz_type IN ('patrol', 'activity', 'hazard', 'induction_ledger'))"
+        },
+        {
+          "name": "pg_table",
+          "definition": "varchar(64) NOT NULL CHECK (pg_table IN ('grid_inspection_records', 'training_activity_records', 'hazards', 'employee_induction_records'))"
+        },
+        {
+          "name": "pg_id",
+          "definition": "bigint NOT NULL"
+        },
+        {
+          "name": "feishu_app_token",
+          "definition": "varchar(32) NOT NULL"
+        },
+        {
+          "name": "feishu_table_id",
+          "definition": "varchar(32) NOT NULL"
+        },
+        {
+          "name": "feishu_record_id",
+          "definition": "varchar(32)"
+        },
+        {
+          "name": "last_synced_sync_revision",
+          "definition": "bigint NOT NULL DEFAULT 0"
+        },
+        {
+          "name": "sync_hash",
+          "definition": "varchar(64)"
+        },
+        {
+          "name": "sync_status",
+          "definition": "varchar(20) NOT NULL DEFAULT 'pending'"
+        },
+        {
+          "name": "attachment_sync_state",
+          "definition": "jsonb NOT NULL DEFAULT '{}'::jsonb"
+        },
+        {
+          "name": "migration_batch_id",
+          "definition": "varchar(40)"
+        },
+        {
+          "name": "last_error",
+          "definition": "text"
+        },
+        {
+          "name": "created_at",
+          "definition": "timestamptz NOT NULL DEFAULT now()"
+        },
+        {
+          "name": "updated_at",
+          "definition": "timestamptz NOT NULL DEFAULT now()"
+        }
+      ],
+      "columnCount": 15
+    }
+  }
+}

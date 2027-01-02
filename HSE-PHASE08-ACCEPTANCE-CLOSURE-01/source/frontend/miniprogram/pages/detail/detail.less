@@ -1,0 +1,87 @@
+.detail-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  box-sizing: border-box;
+  background: @bg;
+}
+
+/* 吸底主操作（仅本详情页）：
+   长页 —— 操作栏 sticky 贴在可视区底部，流内占位，滚到底不遮挡内容；
+   短页 —— 操作栏由 margin-top:auto 推到页面底部；
+   页面底部 padding 归零，安全区只由操作栏内 calc(16rpx + env(safe-area-inset-bottom)) 承担一次。 */
+.ui-page.detail-page.ui-page-has-bar {
+  padding-bottom: 0;
+}
+
+.detail-page .ui-action-bar {
+  margin-top: auto;
+}
+
+/* ---- 状态摘要 ---- */
+.detail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4rpx 4rpx 24rpx;
+}
+
+.detail-time {
+  margin-left: 16rpx;
+  font-size: @fs-aux;
+  color: @muted;
+  text-align: right;
+}
+
+/* ---- 描述 ---- */
+.desc {
+  margin-top: 4rpx;
+  font-size: @fs-body;
+  line-height: 1.7;
+  color: @text;
+  word-break: break-all;
+  white-space: pre-wrap;
+}
+
+/* ---- 照片区 ---- */
+.photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20rpx;
+  margin-top: 8rpx;
+}
+
+.photo {
+  width: 204rpx;
+  height: 204rpx;
+  border-radius: @radius-ctl;
+  overflow: hidden;
+  background: #EEF2F8;
+}
+
+.photo image {
+  width: 100%;
+  height: 100%;
+}
+
+.photo-state {
+  margin-top: 8rpx;
+  padding: 36rpx 0;
+  text-align: center;
+  font-size: @fs-aux;
+  color: @muted;
+}
+
+.photo-retry {
+  color: @primary;
+}
+
+/* ---- 补拍上传 ---- */
+.attach-btn {
+  margin-top: 24rpx;
+}
+
+/* ---- 状态块 ---- */
+.ui-state-icon-err {
+  background: @warn-soft;
+}

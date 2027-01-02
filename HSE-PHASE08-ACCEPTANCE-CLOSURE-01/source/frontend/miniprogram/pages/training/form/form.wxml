@@ -1,0 +1,170 @@
+<view class="ui-page ui-page-safe tf-page">
+  <view class="ui-loading" wx:if="{{loading}}">正在加载培训表单…</view>
+
+  <view class="ui-state" wx:elif="{{forbidden}}">
+    <view class="ui-state-icon">
+      <icon type="info" size="22" color="#1D4ED8"></icon>
+    </view>
+    <view class="ui-state-title">当前账号无培训上报权限</view>
+    <view class="ui-state-desc">仅乡镇作业中心经理 / 管理员可上报，安环管理部账号只能审核</view>
+  </view>
+
+  <block wx:else>
+    <!-- 月份 -->
+    <view class="ui-card month-bar">
+      <picker class="month-picker" mode="selector" range="{{monthRange}}" value="{{monthIndex}}" disabled="{{monthLocked}}" bindchange="onMonthChange">
+        <view class="ui-pick month-pick">
+          <text class="ui-pick-value month-text">{{monthText}}</text>
+          <text class="month-tag" wx:if="{{monthLocked}}">重传锁定</text>
+          <text class="ui-pick-arrow" wx:else>›</text>
+        </view>
+      </picker>
+    </view>
+
+    <!-- 加载失败 / 需要前往三检表 -->
+    <view class="ui-card error-box" wx:if="{{error}}">
+      <view class="ui-state error-inner">
+        <view class="ui-state-icon ui-state-icon-err">
+          <icon type="warn" size="22" color="#D97706"></icon>
+        </view>
+        <view class="ui-state-title">{{error}}</view>
+        <button class="ui-btn ui-btn-ghost ui-state-btn" wx:if="{{inspectOnly}}" hover-class="ui-hover" bindtap="goInspect">去三检表页面</button>
+        <button class="ui-btn ui-btn-ghost ui-state-btn" wx:elif="{{resubmit}}" hover-class="ui-hover" bindtap="retry">重新加载</button>
+      </view>
+    </view>
+
+    <block wx:else>
+      <!-- 日常培训 / 周例会 -->
+      <view class="tabs" wx:if="{{manager && !resubmit}}">
+        <view class="tab {{tab === 'daily' ? 'tab-on' : ''}}" data-tab="daily" bindtap="onTab" hover-class="ui-hover">日常培训</view>
+        <view class="tab {{tab === 'weekly' ? 'tab-on' : ''}}" data-tab="weekly" bindtap="onTab" hover-class="ui-hover">周例会</view>
+      </view>
+
+      <!-- 周例会 -->
+      <block wx:if="{{tab === 'weekly'}}">
+        <view class="ui-card">
+          <view class="ui-card-head">
+            <text>周例会上报</text>
+            <text class="ui-card-extra">一周一条，现场会议照片必填</text>
+          </view>
+
+          <view class="ui-field">
+            <view class="ui-label">周次</view>
+            <picker mode="selector" range="{{weeks}}" range-key="label" value="{{weekIndex}}" disabled="{{monthLocked}}" bindchange="onWeekChange">
+              <view class="ui-pick">
+                <text class="ui-pick-value">{{weeks[weekIndex].label}}</text>
+                <text class="ui-pick-arrow">›</text>
+              </view>
+            </picker>
+          </view>
+
+          <view class="ui-field">
+            <view class="ui-label">本周状态</view>
+            <view class="seg">
+              <view class="seg-item {{week.state === '已上传' ? 'seg-on' : ''}}" data-state="已上传" bindtap="onWeekState" hover-class="ui-hover">已上传</view>
+              <view class="seg-item {{week.state === '本周未开例会' ? 'seg-none' : ''}}" data-state="本周未开例会" bindtap="onWeekState" hover-class="ui-hover">本周未开例会</view>
+            </view>
+          </view>
+
+          <view class="ui-field" wx:if="{{week.state === '本周未开例会'}}">
+            <view class="ui-label">未开例会原因<text class="ui-req">*</text></view>
+            <textarea class="ui-textarea" value="{{week.reason}}" maxlength="100" placeholder="请说明本周未开例会的原因（≤100 字）" cursor-spacing="20" bindinput="onWeekReason" />
+            <view class="ui-counter">{{week.reason.length}}/100</view>
+          </view>
+
+          <block wx:if="{{week.state === '已上传'}}">
+            <view class="ui-field">
+              <view class="ui-label">签到表照片<text class="ui-opt">选填</text></view>
+              <photo-grid photos="{{week.signPhotos}}" max="{{3}}" tips="选填，最多 3 张" bind:change="onWeekPhotos" data-slot="sign" />
+            </view>
+            <view class="ui-field">
+              <view class="ui-label">现场会议照片<text class="ui-req">*</text></view>
+              <photo-grid photos="{{week.scenePhotos}}" max="{{5}}" tips="必填，1~5 张" bind:change="onWeekPhotos" data-slot="scene" />
+            </view>
+          </block>
+        </view>
+      </block>
+
+      <!-- 日常培训 -->
+      <block wx:else>
+        <view class="ui-card" wx:for="{{items}}" wx:key="key">
+          <view class="ui-card-head">
+            <text>{{item.label}}</text>
+            <text class="ui-card-extra">{{item.optional ? '选填' : '必填'}}</text>
+          </view>
+
+          <view class="ui-field">
+            <view class="ui-label">本月状态</view>
+            <view class="seg">
+              <view class="seg-item {{item.state === '已上传' ? 'seg-on' : ''}}" data-index="{{index}}" data-state="已上传" bindtap="onItemState" hover-class="ui-hover">已上传</view>
+              <view class="seg-item {{item.state === '本月无此类培训' ? 'seg-none' : ''}}" data-index="{{index}}" data-state="本月无此类培训" bindtap="onItemState" hover-class="ui-hover">本月无此类培训</view>
+            </view>
+          </view>
+
+          <view class="ui-field" wx:if="{{item.state === '本月无此类培训'}}">
+            <view class="ui-label">未开展原因<text class="ui-req">*</text></view>
+            <textarea class="ui-textarea" value="{{item.reason}}" maxlength="100" placeholder="请说明本月未开展原因（≤100 字）" data-index="{{index}}" cursor-spacing="20" bindinput="onItemReason" />
+            <view class="ui-counter">{{item.reason.length}}/100</view>
+          </view>
+
+          <block wx:if="{{item.state === '已上传'}}">
+            <view class="ui-field">
+              <view class="ui-label">培训日期<text class="ui-opt">选填</text></view>
+              <picker mode="date" value="{{item.trainDate}}" data-index="{{index}}" bindchange="onItemDate">
+                <view class="ui-pick">
+                  <text class="ui-pick-value {{item.trainDate ? '' : 'pick-placeholder'}}">{{item.trainDate || '请选择日期'}}</text>
+                  <text class="ui-pick-arrow">›</text>
+                </view>
+              </picker>
+            </view>
+
+            <view class="ui-field">
+              <view class="ui-label">{{item.signLabel}}<text class="{{item.optional ? 'ui-opt' : 'ui-req'}}">{{item.optional ? '选填' : '必填'}}</text></view>
+              <photo-grid photos="{{item.signPhotos}}" max="{{item.signMax}}" tips="{{item.signTips}}" bind:change="onItemPhotos" data-index="{{index}}" data-slot="sign" />
+            </view>
+
+            <view class="ui-field">
+              <view class="ui-label">{{item.sceneLabel}}<text class="{{item.optional ? 'ui-opt' : 'ui-req'}}">{{item.optional ? '选填' : '必填'}}</text></view>
+              <photo-grid photos="{{item.scenePhotos}}" max="{{item.sceneMax}}" tips="{{item.sceneTips}}" bind:change="onItemPhotos" data-index="{{index}}" data-slot="scene" />
+            </view>
+          </block>
+        </view>
+
+        <view class="ui-card" wx:if="{{!resubmit}}">
+          <view class="ui-card-head">
+            <text>补充信息</text>
+            <text class="ui-card-extra">选填，保存到备注</text>
+          </view>
+          <view class="ui-field">
+            <view class="ui-label">参训对象</view>
+            <input class="ui-input" value="{{extra.people}}" maxlength="40" placeholder="如：全体驾驶员" cursor-spacing="20" data-key="people" bindinput="onExtra" />
+          </view>
+          <view class="ui-field">
+            <view class="ui-label">参训人数</view>
+            <input class="ui-input" type="number" value="{{extra.count}}" maxlength="6" placeholder="如：18" cursor-spacing="20" data-key="count" bindinput="onExtra" />
+          </view>
+          <view class="ui-field">
+            <view class="ui-label">培训地点</view>
+            <input class="ui-input" value="{{extra.place}}" maxlength="40" placeholder="如：作业中心会议室" cursor-spacing="20" data-key="place" bindinput="onExtra" />
+          </view>
+          <view class="ui-field">
+            <view class="ui-label">培训内容</view>
+            <textarea class="ui-textarea" value="{{extra.content}}" maxlength="120" placeholder="简要填写培训内容" cursor-spacing="20" data-key="content" bindinput="onExtra" />
+            <view class="ui-counter">{{extra.content.length}}/120</view>
+          </view>
+        </view>
+      </block>
+
+      <view class="foot-tip">照片拍摄后将自动压缩并水印日期；提交后进入待审核，审核不通过可修改后重传。</view>
+      <view class="submit-wrap">
+        <button
+          class="ui-btn ui-btn-primary"
+          hover-class="ui-hover"
+          disabled="{{submitting}}"
+          loading="{{submitting}}"
+          bindtap="submit"
+        >{{submitting ? '正在提交…' : '提交培训记录'}}</button>
+      </view>
+    </block>
+  </block>
+</view>

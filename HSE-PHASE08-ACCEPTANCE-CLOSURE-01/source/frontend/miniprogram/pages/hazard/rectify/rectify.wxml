@@ -1,0 +1,38 @@
+<view class="ui-page ui-page-safe">
+  <view class="ui-state" wx:if="{{err}}">
+    <view class="ui-state-title">{{err}}</view>
+  </view>
+
+  <block wx:else>
+    <view class="ui-card">
+      <view class="ui-card-head">隐患内容</view>
+      <view class="brief" wx:if="{{brief}}">
+        <view class="brief-title">{{brief.category}} · {{brief.level}}</view>
+        <view class="brief-desc">{{brief.description}}</view>
+        <view class="brief-meta" wx:if="{{brief.location}}">位置：{{brief.location}}</view>
+        <view class="brief-meta" wx:if="{{brief.deadline}}">期限：{{brief.deadline}}{{brief.overdue ? '（已逾期）' : ''}}</view>
+      </view>
+      <view class="brief" wx:else>正在读取隐患信息…</view>
+    </view>
+
+    <view class="ui-card">
+      <view class="ui-card-head">整改后照片<text class="ui-card-extra">必填，最多 3 张</text></view>
+      <view class="step-hint">拍摄整改完成后的现场照片，供安环管理部验收比对。</view>
+      <photo-grid photos="{{photos}}" max="{{3}}" tips="整改完成后的现场" bind:change="onPhotos" />
+    </view>
+
+    <view class="ui-card">
+      <view class="ui-card-head">整改说明<text class="ui-card-extra">选填</text></view>
+      <textarea
+        class="ui-textarea"
+        value="{{note}}"
+        maxlength="500"
+        placeholder="采取了什么措施、是否还需进一步处理…"
+        bindinput="onNote"
+      />
+    </view>
+
+    <button class="ui-btn ui-btn-primary" bindtap="submit" loading="{{submitting}}" disabled="{{submitting}}">提交整改</button>
+    <view class="foot-tip">提交后由安环管理部验收，通过才闭环；被打回需重新整改再提交。</view>
+  </block>
+</view>

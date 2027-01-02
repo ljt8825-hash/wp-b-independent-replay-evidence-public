@@ -1,0 +1,7 @@
+<view class="ui-page ui-page-safe noperm">
+  <view class="icon">!</view>
+  <view class="title">{{title}}</view>
+  <view class="message">{{message}}</view>
+  <button class="ui-btn ui-btn-primary" bindtap="retry">返回首页</button>
+  <button class="ui-btn ui-btn-ghost" bindtap="logout">退出登录</button>
+</view>

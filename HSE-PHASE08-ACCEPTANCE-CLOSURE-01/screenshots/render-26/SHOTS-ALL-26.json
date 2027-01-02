@@ -1,0 +1,214 @@
+{
+  "total": 26,
+  "missing": 0,
+  "entries": [
+    {
+      "name": "01-check",
+      "route": "pages/check/check",
+      "screenshot": "01-check.png",
+      "loggedSize": 21449,
+      "actualSize": 21449,
+      "exists": true
+    },
+    {
+      "name": "02-me",
+      "route": "pages/me/me",
+      "screenshot": "02-me.png",
+      "loggedSize": 38254,
+      "actualSize": 38254,
+      "exists": true
+    },
+    {
+      "name": "03-login",
+      "route": "pages/login/login",
+      "screenshot": "03-login.png",
+      "loggedSize": 33110,
+      "actualSize": 33110,
+      "exists": true
+    },
+    {
+      "name": "04-password",
+      "route": "pages/password/password",
+      "screenshot": "04-password.png",
+      "loggedSize": 29998,
+      "actualSize": 29998,
+      "exists": true
+    },
+    {
+      "name": "05-stat",
+      "route": "pages/stat/stat",
+      "screenshot": "05-stat.png",
+      "loggedSize": 30324,
+      "actualSize": 30324,
+      "exists": true
+    },
+    {
+      "name": "06-vio",
+      "route": "pages/vio/vio",
+      "screenshot": "06-vio.png",
+      "loggedSize": 19408,
+      "actualSize": 19408,
+      "exists": true
+    },
+    {
+      "name": "07-person",
+      "route": "pages/person/person",
+      "screenshot": "07-person.png",
+      "loggedSize": 23862,
+      "actualSize": 23862,
+      "exists": true
+    },
+    {
+      "name": "08-confirm",
+      "route": "pages/confirm/confirm",
+      "screenshot": "08-confirm.png",
+      "loggedSize": 40817,
+      "actualSize": 40817,
+      "exists": true
+    },
+    {
+      "name": "09-rectify",
+      "route": "pages/rectify/rectify",
+      "screenshot": "09-rectify.png",
+      "loggedSize": 29296,
+      "actualSize": 29296,
+      "exists": true
+    },
+    {
+      "name": "10-done",
+      "route": "pages/done/done",
+      "screenshot": "10-done.png",
+      "loggedSize": 21494,
+      "actualSize": 21494,
+      "exists": true
+    },
+    {
+      "name": "11-noperm",
+      "route": "pages/noperm/noperm",
+      "screenshot": "11-noperm.png",
+      "loggedSize": 20991,
+      "actualSize": 20991,
+      "exists": true
+    },
+    {
+      "name": "12-hazard-list",
+      "route": "pages/hazard/list/list",
+      "screenshot": "12-hazard-list.png",
+      "loggedSize": 52130,
+      "actualSize": 52130,
+      "exists": true
+    },
+    {
+      "name": "13-hazard-form",
+      "route": "pages/hazard/form/form",
+      "screenshot": "13-hazard-form.png",
+      "loggedSize": 23105,
+      "actualSize": 23105,
+      "exists": true
+    },
+    {
+      "name": "14-hazard-detail",
+      "route": "pages/hazard/detail/detail",
+      "screenshot": "14-hazard-detail.png",
+      "loggedSize": 45156,
+      "actualSize": 45156,
+      "exists": true
+    },
+    {
+      "name": "15-hazard-assign",
+      "route": "pages/hazard/assign/assign",
+      "screenshot": "15-hazard-assign.png",
+      "loggedSize": 42357,
+      "actualSize": 42357,
+      "exists": true
+    },
+    {
+      "name": "16-hazard-todos",
+      "route": "pages/hazard/todos/todos",
+      "screenshot": "16-hazard-todos.png",
+      "loggedSize": 25826,
+      "actualSize": 25826,
+      "exists": true
+    },
+    {
+      "name": "17-hazard-rectify",
+      "route": "pages/hazard/rectify/rectify",
+      "screenshot": "17-hazard-rectify.png",
+      "loggedSize": 40460,
+      "actualSize": 40460,
+      "exists": true
+    },
+    {
+      "name": "18-hazard-review",
+      "route": "pages/hazard/review/review",
+      "screenshot": "18-hazard-review.png",
+      "loggedSize": 25419,
+      "actualSize": 25419,
+      "exists": true
+    },
+    {
+      "name": "19-training-home",
+      "route": "pages/training/home/home",
+      "screenshot": "19-training-home.png",
+      "loggedSize": 50372,
+      "actualSize": 50372,
+      "exists": true
+    },
+    {
+      "name": "20-training-onboard",
+      "route": "pages/training/onboard/onboard",
+      "screenshot": "20-training-onboard.png",
+      "loggedSize": 26547,
+      "actualSize": 26547,
+      "exists": true
+    },
+    {
+      "name": "21-training-towns",
+      "route": "pages/training/towns/towns",
+      "screenshot": "21-training-towns.png",
+      "loggedSize": 14919,
+      "actualSize": 14919,
+      "exists": true
+    },
+    {
+      "name": "22-training-admins",
+      "route": "pages/training/admins/admins",
+      "screenshot": "22-training-admins.png",
+      "loggedSize": 15025,
+      "actualSize": 15025,
+      "exists": true
+    },
+    {
+      "name": "23-training-list",
+      "route": "pages/training/list/list",
+      "screenshot": "23-training-list.png",
+      "loggedSize": 42317,
+      "actualSize": 42317,
+      "exists": true
+    },
+    {
+      "name": "24-training-detail",
+      "route": "pages/training/detail/detail",
+      "screenshot": "24-training-detail.png",
+      "loggedSize": 38571,
+      "actualSize": 38571,
+      "exists": true
+    },
+    {
+      "name": "25-training-todos",
+      "route": "pages/training/todos/todos",
+      "screenshot": "25-training-todos.png",
+      "loggedSize": 29295,
+      "actualSize": 29295,
+      "exists": true
+    },
+    {
+      "name": "26-training-inspect",
+      "route": "pages/training/inspect/inspect",
+      "screenshot": "26-training-inspect.png",
+      "loggedSize": 35020,
+      "actualSize": 35020,
+      "exists": true
+    }
+  ]
+}

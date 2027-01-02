@@ -1,0 +1,16 @@
+connected
+SHOT 13-hazard-form route=pages/hazard/form/form size=23105
+SHOT 14-hazard-detail route=pages/hazard/detail/detail size=45156
+SHOT 15-hazard-assign route=pages/hazard/assign/assign size=42357
+SHOT 16-hazard-todos route=pages/hazard/todos/todos size=25826
+SHOT 17-hazard-rectify route=pages/hazard/rectify/rectify size=40460
+SHOT 18-hazard-review route=pages/hazard/review/review size=25419
+SHOT 19-training-home route=pages/training/home/home size=50372
+SHOT 20-training-onboard route=pages/training/onboard/onboard size=26547
+SHOT 21-training-towns route=pages/training/towns/towns size=14919
+SHOT 22-training-admins route=pages/training/admins/admins size=15025
+SHOT 23-training-list route=pages/training/list/list size=42317
+SHOT 24-training-detail route=pages/training/detail/detail size=38571
+SHOT 25-training-todos route=pages/training/todos/todos size=29295
+SHOT 26-training-inspect route=pages/training/inspect/inspect size=35020
+DONE total=14 missing=0

@@ -1,0 +1,159 @@
+<view class="ui-page ui-page-safe">
+  <!-- ① 拍照 -->
+  <block wx:if="{{step === 'photo'}}">
+    <view class="ui-card">
+      <view class="ui-card-head">1. 拍摄隐患现场照片<text class="ui-card-extra">最多 3 张</text></view>
+      <view class="step-hint">先拍清楚隐患现场，「AI 智能识别」会据此自动判定隐患。</view>
+      <photo-grid photos="{{photos}}" max="{{3}}" tips="照片会自动上传，提交时随隐患一并留存" bind:change="onPhotos" />
+      <button class="ui-btn ui-btn-primary next-btn" bindtap="toPreview" disabled="{{!photos.length}}">下一步</button>
+      <button class="ui-btn ui-btn-ghost next-btn" bindtap="skipAi">暂时无法拍照，直接填写</button>
+    </view>
+  </block>
+
+  <!-- ② 照片预览 + AI 识别 -->
+  <block wx:elif="{{step === 'preview'}}">
+    <view class="ui-card">
+      <view class="ui-card-head">2. 核对照片并识别</view>
+      <view class="step-hint">需要就重新拍摄，然后点「AI 智能识别」自动回填表单；也可以直接手动填写。</view>
+      <view class="ui-photos preview-list">
+        <view class="ui-photo preview-item" wx:for="{{photos}}" wx:key="path" data-index="{{index}}" bindtap="previewPhoto">
+          <image src="{{item.path}}" mode="aspectFill" />
+        </view>
+      </view>
+      <button class="ui-btn ui-btn-ghost next-btn" bindtap="backToPhoto">重新拍摄</button>
+      <button class="ui-btn ui-btn-primary next-btn" bindtap="runAi" loading="{{aiLoading}}" disabled="{{aiLoading}}">AI 智能识别</button>
+      <button class="ui-btn ui-btn-ghost next-btn" bindtap="skipAi">跳过识别，手动填写</button>
+    </view>
+  </block>
+
+  <!-- ③ 表单 -->
+  <block wx:else>
+    <view class="ui-card">
+      <view class="ui-card-head">隐患类别<text class="ui-card-extra">必填</text></view>
+      <view class="ui-opt-grid">
+        <view
+          class="ui-opt cols-3 {{category === item ? 'on' : ''}}"
+          wx:for="{{categories}}"
+          wx:key="*this"
+          data-field="category"
+          data-value="{{item}}"
+          bindtap="onPick"
+        >{{item}}</view>
+      </view>
+
+      <view class="ui-label">隐患级别<text class="ui-req">*</text></view>
+      <view class="ui-opt-grid">
+        <view
+          class="ui-opt cols-2 {{level === item ? 'on' : ''}}"
+          wx:for="{{levels}}"
+          wx:key="*this"
+          data-field="level"
+          data-value="{{item}}"
+          bindtap="onPick"
+        >{{item}}</view>
+      </view>
+
+      <view class="ui-label">隐患描述<text class="ui-req">*</text></view>
+      <textarea
+        class="ui-textarea"
+        value="{{description}}"
+        maxlength="500"
+        placeholder="具体情况、可能造成的风险（必填）"
+        data-field="description"
+        bindinput="onInput"
+      />
+      <view class="ui-counter">{{description.length}} / 500</view>
+
+      <view class="ui-label">整改依据</view>
+      <textarea
+        class="ui-textarea"
+        value="{{basis}}"
+        maxlength="1000"
+        placeholder="AI 识别自动填入，可修改"
+        data-field="basis"
+        bindinput="onInput"
+      />
+
+      <view class="ui-label">整改建议</view>
+      <textarea
+        class="ui-textarea"
+        value="{{suggestion}}"
+        maxlength="1000"
+        placeholder="AI 识别自动填入，可修改"
+        data-field="suggestion"
+        bindinput="onInput"
+      />
+
+      <view class="ui-label">三违判定</view>
+      <view class="ui-opt-grid">
+        <view
+          class="ui-opt cols-2 {{threeViolation === item ? 'on' : ''}}"
+          wx:for="{{yesNo}}"
+          wx:key="*this"
+          data-field="threeViolation"
+          data-value="{{item}}"
+          bindtap="onPick"
+        >{{item}}</view>
+      </view>
+
+      <view class="ui-label">重大事故隐患判定</view>
+      <view class="ui-opt-grid">
+        <view
+          class="ui-opt cols-2 {{majorHazard === item ? 'on' : ''}}"
+          wx:for="{{yesNo}}"
+          wx:key="*this"
+          data-field="majorHazard"
+          data-value="{{item}}"
+          bindtap="onPick"
+        >{{item}}</view>
+      </view>
+
+      <view class="ui-label">风险等级</view>
+      <view class="ui-opt-grid">
+        <view
+          class="ui-opt cols-2 {{riskLevel === item ? 'on' : ''}}"
+          wx:for="{{riskLevels}}"
+          wx:key="*this"
+          data-field="riskLevel"
+          data-value="{{item}}"
+          bindtap="onPick"
+        >{{item}}</view>
+      </view>
+    </view>
+
+    <view class="ui-card">
+      <view class="ui-card-head">隐患位置<text class="ui-card-extra">选填</text></view>
+      <view class="step-hint">点选常见位置（再点一次取消），也可手输或点「定位」带入当前位置。</view>
+      <view class="ui-opt-grid">
+        <view
+          class="ui-opt cols-4 {{location === item ? 'on' : ''}}"
+          wx:for="{{locations}}"
+          wx:key="*this"
+          data-value="{{item}}"
+          bindtap="onPickLocation"
+        >{{item}}</view>
+      </view>
+      <view class="loc-row">
+        <input
+          class="ui-input loc-input"
+          value="{{location}}"
+          maxlength="100"
+          placeholder="可补充具体点位"
+          data-field="location"
+          bindinput="onInput"
+        />
+        <button class="ui-btn ui-btn-ghost geo-btn" bindtap="onGeo" loading="{{geoLoading}}">定位</button>
+      </view>
+      <view class="step-hint" wx:if="{{lat && lng}}">已记录坐标 {{lat}}, {{lng}}</view>
+    </view>
+
+    <view class="ui-card">
+      <view class="ui-card-head">现场照片<text class="ui-card-extra">{{photos.length}} 张</text></view>
+      <view class="step-hint" wx:if="{{photos.length}}">照片已上传，提交后可在详情回看。</view>
+      <view class="step-hint" wx:else>未上传现场照片（选填）。</view>
+      <button class="ui-btn ui-btn-ghost next-btn" bindtap="backToPhoto">重拍 / 修改照片</button>
+    </view>
+
+    <button class="ui-btn ui-btn-primary" bindtap="submit" loading="{{submitting}}" disabled="{{submitting}}">完成登记</button>
+  </block>
+</view>

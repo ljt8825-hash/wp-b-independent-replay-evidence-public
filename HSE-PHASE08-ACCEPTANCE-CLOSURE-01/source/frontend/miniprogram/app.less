@@ -1,0 +1,867 @@
+/**
+ * 全局设计令牌 + 公共样式
+ * 主色与 H5 移动端保持一致（#1D4ED8），各页面 less 可直接使用下列变量
+ * （project.config.json 的 lessSetting.commonUseFilePath 已指向本文件）。
+ */
+@primary: #1D4ED8;
+@primary-deep: #1E40AF;
+@primary-soft: #E8EEFF;
+@bg: #F5F7FA;
+@card-bg: #FFFFFF;
+@text: #1F2D3D;
+@text-sub: #5B667A;
+@muted: #8A94A6;
+@border: #E6EAF2;
+@danger: #E5484D;
+@danger-soft: #FEECEC;
+@success: #16A34A;
+@success-soft: #E9F7EF;
+@warn: #D97706;
+@warn-soft: #FFF6E5;
+@radius: 24rpx;
+@shadow: 0 6rpx 24rpx rgba(29, 78, 216, 0.07);
+
+page {
+  background: @bg;
+  color: @text;
+  font-size: 28rpx;
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+view,
+text,
+input,
+textarea,
+button,
+image,
+picker {
+  box-sizing: border-box;
+}
+
+.page-body {
+  min-height: 100vh;
+  padding: 24rpx 28rpx 60rpx;
+}
+
+/* ---- 卡片 ---- */
+.card {
+  background: @card-bg;
+  border-radius: @radius;
+  box-shadow: @shadow;
+  padding: 28rpx;
+  margin-bottom: 24rpx;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  font-size: 30rpx;
+  font-weight: 600;
+  color: @text;
+  margin-bottom: 8rpx;
+}
+
+.card-hint {
+  margin-left: 12rpx;
+  font-size: 22rpx;
+  font-weight: 400;
+  color: @muted;
+}
+
+/* ---- 表单 ---- */
+.sub-label {
+  margin: 28rpx 0 14rpx;
+  font-size: 26rpx;
+  color: @text-sub;
+}
+
+.input {
+  width: 100%;
+  height: 88rpx;
+  line-height: 88rpx;
+  background: #F7F9FC;
+  border: 2rpx solid @border;
+  border-radius: 16rpx;
+  padding: 0 24rpx;
+  font-size: 30rpx;
+  color: @text;
+}
+
+.pick {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: @text;
+}
+
+.pick::after {
+  content: '›';
+  color: @muted;
+  font-size: 32rpx;
+  margin-left: 12rpx;
+}
+
+.textarea {
+  width: 100%;
+  min-height: 160rpx;
+  background: #F7F9FC;
+  border: 2rpx solid @border;
+  border-radius: 16rpx;
+  padding: 20rpx 24rpx;
+  font-size: 30rpx;
+  line-height: 1.6;
+  color: @text;
+}
+
+/* ---- 按钮 ---- */
+.btn {
+  width: 100%;
+  height: 92rpx;
+  line-height: 92rpx;
+  border-radius: 18rpx;
+  font-size: 32rpx;
+  font-weight: 600;
+  text-align: center;
+  border: none;
+  padding: 0;
+}
+
+.btn::after {
+  border: none;
+}
+
+.btn-primary {
+  background: @primary;
+  color: #FFFFFF;
+}
+
+.btn-primary[disabled] {
+  background: #A9BCF0;
+  color: #FFFFFF;
+}
+
+.btn-ghost {
+  background: #FFFFFF;
+  color: @primary;
+  border: 2rpx solid @primary;
+}
+
+/* ---- 标签 ---- */
+.tag {
+  display: inline-block;
+  padding: 4rpx 16rpx;
+  border-radius: 100rpx;
+  font-size: 22rpx;
+  line-height: 32rpx;
+}
+
+.tag-danger {
+  background: @danger-soft;
+  color: @danger;
+}
+
+.tag-ok {
+  background: @success-soft;
+  color: @success;
+}
+
+.tag-warn {
+  background: @warn-soft;
+  color: @warn;
+}
+
+/* ---- 键值行 ---- */
+.kv {
+  display: flex;
+  align-items: flex-start;
+  padding: 16rpx 0;
+  border-bottom: 2rpx solid #F2F4F8;
+}
+
+.kv:last-child {
+  border-bottom: none;
+}
+
+.kv .k {
+  width: 180rpx;
+  flex-shrink: 0;
+  color: @muted;
+  font-size: 26rpx;
+}
+
+.kv .v {
+  flex: 1;
+  color: @text;
+  font-size: 28rpx;
+  word-break: break-all;
+}
+
+.kv .v.strong {
+  font-weight: 600;
+}
+
+/* ---- 状态提示 ---- */
+.empty {
+  padding: 120rpx 40rpx;
+  text-align: center;
+}
+
+.empty-title {
+  font-size: 30rpx;
+  color: @text-sub;
+}
+
+.empty-sub {
+  margin-top: 12rpx;
+  font-size: 24rpx;
+  color: @muted;
+}
+
+.loading-tip {
+  padding: 80rpx 0;
+  text-align: center;
+  font-size: 26rpx;
+  color: @muted;
+}
+
+.foot-tip {
+  margin-top: 32rpx;
+  text-align: center;
+  font-size: 22rpx;
+  color: #B6BDCA;
+}
+
+.danger-text {
+  color: @danger;
+}
+
+/* ==========================================================================
+ * v2 原生 UI 规范层（UI/UX 专项，2027-01）
+ * 只新增令牌与公共 WXSS 类，不改动上方既有令牌/公共类的取值，保证未改造页面零回归。
+ * 样板页（home / records / detail / training.form）先使用，批量阶段再逐页迁移。
+ * 规范：状态色 正常=绿 / 待处理=橙 / 处理中=蓝 / 异常逾期=红 / 禁用=灰
+ * ========================================================================== */
+@info: #1D4ED8;
+@disabled: #94A3B8;
+@disabled-bg: #E2E8F0;
+@neutral-bg: #F1F5F9;
+
+/* 字号（rpx）：页面主标题 36 / 卡片标题 30 / 正文 28 / 辅助 24 / 角标 22 */
+@fs-page-title: 36rpx;
+@fs-card-title: 30rpx;
+@fs-body: 28rpx;
+@fs-aux: 24rpx;
+@fs-cap: 22rpx;
+
+/* 间距与尺寸 */
+@page-x: 28rpx;
+@gap-card: 24rpx;
+@radius-card: 20rpx;
+@radius-ctl: 16rpx;
+@ctl-h: 88rpx;
+@btn-h: 92rpx;
+@shadow-card: 0 4rpx 16rpx rgba(15, 23, 42, 0.05);
+
+/* ---- 页面容器（tab 页使用；底部安全区由原生 tabBar 适配） ---- */
+.ui-page {
+  min-height: 100vh;
+  padding: 24rpx @page-x 48rpx;
+  box-sizing: border-box;
+  background: @bg;
+}
+
+/* 非 tab 页追加底部安全区（iPhone 底部黑条） */
+.ui-page-safe {
+  padding-bottom: calc(48rpx + env(safe-area-inset-bottom));
+}
+
+/* ---- 点击反馈（配 hover-class 使用，纯透明度变化，无动画） ---- */
+.ui-hover {
+  opacity: 0.72;
+}
+
+.ui-hover-bg {
+  background-color: #EEF2F8;
+}
+
+/* ---- 卡片 ---- */
+.ui-card {
+  background: @card-bg;
+  border-radius: @radius-card;
+  box-shadow: @shadow-card;
+  padding: 28rpx;
+  margin-bottom: @gap-card;
+}
+
+.ui-card-head {
+  display: flex;
+  align-items: center;
+  margin-bottom: 16rpx;
+  font-size: @fs-card-title;
+  font-weight: 600;
+  color: @text;
+  line-height: 1.4;
+}
+
+.ui-card-extra {
+  margin-left: auto;
+  font-size: @fs-aux;
+  font-weight: 400;
+  color: @muted;
+}
+
+/* ---- 按钮（基于原生 button，覆盖其默认样式） ---- */
+.ui-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: @btn-h;
+  line-height: 1;
+  margin: 0;
+  padding: 0 32rpx;
+  box-sizing: border-box;
+  border: none;
+  border-radius: @radius-ctl;
+  font-size: 32rpx;
+  font-weight: 600;
+  text-align: center;
+}
+
+button.ui-btn::after {
+  border: none;
+}
+
+.ui-btn + .ui-btn {
+  margin-top: 16rpx;
+}
+
+.ui-btn-primary {
+  background: @primary;
+  color: #FFFFFF;
+}
+
+.ui-btn-ghost {
+  background: @card-bg;
+  color: @primary;
+  border: 2rpx solid @primary;
+}
+
+.ui-btn-danger {
+  background: @danger;
+  color: #FFFFFF;
+}
+
+.ui-btn[disabled],
+.ui-btn.is-disabled {
+  background: @disabled-bg;
+  color: @disabled;
+  border-color: @disabled-bg;
+}
+
+/* ---- 状态标签（胶囊） ---- */
+.ui-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 40rpx;
+  padding: 0 16rpx;
+  border-radius: 100rpx;
+  font-size: @fs-cap;
+  line-height: 1;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.ui-tag-ok {
+  background: @success-soft;
+  color: @success;
+}
+
+.ui-tag-warn {
+  background: @warn-soft;
+  color: @warn;
+}
+
+.ui-tag-info {
+  background: @primary-soft;
+  color: @primary;
+}
+
+.ui-tag-danger {
+  background: @danger-soft;
+  color: @danger;
+}
+
+.ui-tag-muted {
+  background: @neutral-bg;
+  color: @muted;
+}
+
+/* 既有数据取值别名（records 的 tagType: normal / done），避免改 TS 语义 */
+.ui-tag-normal {
+  background: @primary-soft;
+  color: @primary;
+}
+
+.ui-tag-done {
+  background: @success-soft;
+  color: @success;
+}
+
+.ui-text-ok {
+  color: @success;
+}
+
+.ui-text-warn {
+  color: @warn;
+}
+
+.ui-text-danger {
+  color: @danger;
+}
+
+.ui-text-info {
+  color: @primary;
+}
+
+.ui-text-muted {
+  color: @muted;
+}
+
+/* ---- 统一三态：加载中 / 空数据 / 加载失败 ---- */
+.ui-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 96rpx 32rpx;
+  font-size: @fs-aux;
+  color: @muted;
+}
+
+.ui-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 96rpx 40rpx;
+  text-align: center;
+}
+
+.ui-state-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 96rpx;
+  height: 96rpx;
+  margin-bottom: 24rpx;
+  border-radius: 50%;
+  background: @primary-soft;
+}
+
+.ui-state-title {
+  font-size: @fs-card-title;
+  font-weight: 600;
+  color: @text;
+  line-height: 1.5;
+}
+
+.ui-state-desc {
+  margin-top: 10rpx;
+  font-size: @fs-aux;
+  color: @muted;
+  line-height: 1.6;
+}
+
+.ui-state-btn {
+  width: 280rpx;
+  height: 80rpx;
+  margin-top: 32rpx;
+  font-size: @fs-body;
+}
+
+/* 骨架占位（纯静态色块，无动画） */
+.ui-skeleton {
+  background: #E9EEF5;
+  border-radius: @radius-card;
+}
+
+/* ---- 表单字段 ---- */
+.ui-field {
+  margin-bottom: 28rpx;
+}
+
+.ui-field:last-child {
+  margin-bottom: 0;
+}
+
+.ui-label {
+  display: flex;
+  align-items: center;
+  margin-bottom: 14rpx;
+  font-size: 26rpx;
+  color: @text-sub;
+  line-height: 1.4;
+}
+
+.ui-req {
+  margin-left: 6rpx;
+  color: @danger;
+}
+
+.ui-opt {
+  margin-left: 8rpx;
+  font-size: @fs-aux;
+  font-weight: 400;
+  color: @muted;
+}
+
+.ui-input {
+  width: 100%;
+  height: @ctl-h;
+  padding: 0 24rpx;
+  box-sizing: border-box;
+  background: #F7F9FC;
+  border: 2rpx solid @border;
+  border-radius: @radius-ctl;
+  font-size: 30rpx;
+  color: @text;
+}
+
+.ui-textarea {
+  width: 100%;
+  min-height: 168rpx;
+  padding: 20rpx 24rpx;
+  box-sizing: border-box;
+  background: #F7F9FC;
+  border: 2rpx solid @border;
+  border-radius: @radius-ctl;
+  font-size: @fs-body;
+  line-height: 1.6;
+  color: @text;
+}
+
+.ui-err-border {
+  border-color: @danger;
+  background: @danger-soft;
+}
+
+.ui-err-text {
+  margin-top: 10rpx;
+  font-size: @fs-aux;
+  color: @danger;
+  line-height: 1.5;
+}
+
+.ui-counter {
+  margin-top: 8rpx;
+  text-align: right;
+  font-size: @fs-cap;
+  color: @muted;
+}
+
+.ui-pick {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: @ctl-h;
+  padding: 0 24rpx;
+  box-sizing: border-box;
+  background: #F7F9FC;
+  border: 2rpx solid @border;
+  border-radius: @radius-ctl;
+  font-size: @fs-body;
+  color: @text;
+}
+
+.ui-pick-value {
+  flex: 1;
+  min-width: 0;
+}
+
+.ui-pick-arrow {
+  margin-left: 12rpx;
+  font-size: 32rpx;
+  color: @muted;
+}
+
+/* ---- 底部吸底操作区（sticky，不改按钮归属与事件） ---- */
+.ui-action-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  margin: 0 -8rpx;
+  padding: 16rpx 8rpx calc(16rpx + env(safe-area-inset-bottom));
+  background: @bg;
+  border-top: 2rpx solid @border;
+}
+
+/* ---- 提示条 ---- */
+.ui-notice {
+  padding: 20rpx 24rpx;
+  border-radius: @radius-ctl;
+  font-size: @fs-aux;
+  line-height: 1.6;
+}
+
+.ui-notice-warn {
+  background: @warn-soft;
+  color: #92400E;
+}
+
+.ui-notice-info {
+  background: @primary-soft;
+  color: @primary;
+}
+
+/* ==========================================================================
+ * v3 批量页公共样式（PHASE05，2027-01）
+ * 仅补充页面容器、页头、列表行、统计块、选项网格、照片网格、双列操作区；
+ * 不修改既有令牌与 v2 规范，供剩余 26 页统一复用。
+ * ========================================================================== */
+.ui-page-head {
+  padding: 8rpx 4rpx 20rpx;
+}
+
+.ui-page-title {
+  font-size: @fs-page-title;
+  font-weight: 600;
+  color: @text;
+  line-height: 1.4;
+}
+
+.ui-page-sub {
+  margin-top: 8rpx;
+  font-size: @fs-aux;
+  color: @muted;
+  line-height: 1.6;
+}
+
+.ui-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.ui-row {
+  display: flex;
+  align-items: center;
+  padding: 24rpx;
+  margin-bottom: 16rpx;
+  background: @card-bg;
+  border-radius: @radius-card;
+  box-shadow: @shadow-card;
+  box-sizing: border-box;
+}
+
+.ui-row:last-child {
+  margin-bottom: 0;
+}
+
+.ui-row-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.ui-row-title {
+  font-size: @fs-card-title;
+  font-weight: 600;
+  color: @text;
+  line-height: 1.45;
+}
+
+.ui-row-meta {
+  margin-top: 8rpx;
+  font-size: @fs-aux;
+  color: @muted;
+  line-height: 1.5;
+  word-break: break-all;
+}
+
+.ui-row-arrow {
+  margin-left: 16rpx;
+  font-size: 32rpx;
+  color: #C3CAD6;
+  flex-shrink: 0;
+}
+
+.ui-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 76rpx;
+  height: 76rpx;
+  margin-right: 18rpx;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: @primary-soft;
+  color: @primary;
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.ui-seg {
+  display: flex;
+  padding: 6rpx;
+  margin-bottom: 20rpx;
+  background: #E8EDF5;
+  border-radius: @radius-ctl;
+}
+
+.ui-seg-item {
+  flex: 1;
+  height: 68rpx;
+  line-height: 68rpx;
+  border-radius: 12rpx;
+  text-align: center;
+  font-size: 26rpx;
+  color: @text-sub;
+}
+
+.ui-seg-item.on {
+  background: @card-bg;
+  color: @primary;
+  font-weight: 600;
+  box-shadow: 0 2rpx 8rpx rgba(15, 23, 42, 0.06);
+}
+
+.ui-stats {
+  display: flex;
+  gap: 16rpx;
+  margin-bottom: 20rpx;
+}
+
+.ui-stat {
+  flex: 1;
+  min-width: 0;
+  padding: 24rpx 8rpx;
+  background: @card-bg;
+  border-radius: @radius-card;
+  box-shadow: @shadow-card;
+  text-align: center;
+}
+
+.ui-stat-num {
+  display: block;
+  font-size: 40rpx;
+  font-weight: 700;
+  color: @text;
+  line-height: 1.25;
+}
+
+.ui-stat-num.warn {
+  color: @warn;
+}
+
+.ui-stat-num.ok {
+  color: @success;
+}
+
+.ui-stat-num.danger {
+  color: @danger;
+}
+
+.ui-stat-lab {
+  display: block;
+  margin-top: 8rpx;
+  font-size: @fs-cap;
+  color: @muted;
+}
+
+.ui-opt-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14rpx;
+}
+
+.ui-opt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 72rpx;
+  padding: 12rpx 16rpx;
+  box-sizing: border-box;
+  border: 2rpx solid @border;
+  border-radius: 14rpx;
+  background: #F7F9FC;
+  font-size: 26rpx;
+  color: @text-sub;
+  text-align: center;
+  line-height: 1.4;
+}
+
+.ui-opt.on {
+  border-color: @primary;
+  background: @primary-soft;
+  color: @primary;
+  font-weight: 600;
+}
+
+.ui-opt.cols-2 {
+  width: calc(50% - 7rpx);
+}
+
+.ui-opt.cols-3 {
+  width: calc(33.33% - 10rpx);
+}
+
+.ui-opt.cols-4 {
+  width: calc(25% - 11rpx);
+  font-size: 24rpx;
+}
+
+.ui-photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.ui-photo {
+  width: 160rpx;
+  height: 160rpx;
+  border-radius: 14rpx;
+  overflow: hidden;
+  background: #F1F5F9;
+}
+
+.ui-photo image {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ui-action-row {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 20rpx;
+}
+
+.ui-action-row .ui-btn {
+  flex: 1;
+  min-width: 0;
+}
+
+.ui-back {
+  padding: 12rpx 4rpx;
+  font-size: @fs-aux;
+  color: @primary;
+}
+
+.ui-muted-tip {
+  margin-top: 16rpx;
+  font-size: @fs-aux;
+  color: @muted;
+  line-height: 1.6;
+}
+
+.ui-section-title {
+  margin: 8rpx 4rpx 14rpx;
+  font-size: @fs-aux;
+  color: @muted;
+}
+
+/* 原生 button 组件默认宽度优先级高于普通类选择器，显式覆盖以保证统一满宽按钮 */
+button.ui-btn {
+  width: 100% !important;
+  margin-left: 0;
+  margin-right: 0;
+}

@@ -1,0 +1,32 @@
+{
+  "fixtureKind": "HISTORICAL_PRESERVATION_EVIDENCE",
+  "isHistoricalPreservationEvidence": true,
+  "isCurrentGitTrackedSource": false,
+  "notice": "历史保全证据夹具：本文件内容截取自外部未纳入 git 版本控制的旧 CF Worker 保全文件 training.js，仅作为不可变历史证据快照用于纯逻辑契约测试。它不代表当前仓库受版本控制的源码，也不代表当前线上 Worker 的有效实现。测试运行期绝不读取任何外部盘路径文件。",
+  "provenance": {
+    "originalRelativePath": "grid-mobile-cloudflare/worker/training.js",
+    "originalFileGitTracked": false,
+    "externalAbsolutePathOmittedToAvoidRuntimeCoupling": true,
+    "capturedAt": "2026-12-25",
+    "capturedInTask": "HSE-R04-T1-T5-TECHNICAL-CLOSURE-01 工作线 B 只读现状审计（2026-12-25 复算哈希）",
+    "originalFileSha256": "8e3318fcc090e5f316d43cf05ec9226055053829d0b17fd3dc743c16f38912a2",
+    "originalFileByteSize": 76993,
+    "originalLineEnding": "LF",
+    "lineNumberBasis": "1-based line numbers of LF text of original file at capture time",
+    "isAuditorLineRange1Based": [
+      159,
+      162
+    ],
+    "isAuditorBlockSha256": "9ed70b2eb18f94622e3eac5f77d159f005f32c8fa94da86f9b8aae971ab1e585",
+    "auditEntranceOriginalLine1Based": 1297,
+    "auditEntranceLineSha256": "a655b3661c356f7f5541d9484d6dc5c72e7fbe029bdd29610130d6fa824ca1a6",
+    "offlineVerificationMethod": "可用原始保全文件原始字节 SHA256 与上述片段 SHA256 离线核对来源真实性；测试运行期无需也不允许访问该外部文件"
+  },
+  "lines1Based": {
+    "159": "function isAuditor(session) {",
+    "160": "  return String((session && session.department) || '').trim() === '安环管理部'",
+    "161": "    && ['管理员', '公司管理'].includes(String((session && session.role) || ''));",
+    "162": "}",
+    "1297": "  if (!isAuditor(session)) return errRes('FORBIDDEN_NOT_AUDITOR', '培训审核仅对安环管理部开放', 403, corsHeaders(origin));"
+  }
+}

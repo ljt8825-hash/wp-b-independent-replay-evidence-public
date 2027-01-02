@@ -1,0 +1,85 @@
+<view class="ui-page ui-page-safe">
+  <view class="ui-loading" wx:if="{{loading}}">正在加载驾驶员名单…</view>
+
+  <view class="ui-state" wx:elif="{{forbidden}}">
+    <view class="ui-state-title">三检表仅乡镇作业中心经理可上报</view>
+    <view class="ui-state-desc">当前账号无三检表上报权限</view>
+  </view>
+
+  <view class="ui-card error-box" wx:elif="{{error}}">
+    <view class="error-text">{{error}}</view>
+    <button class="ui-btn ui-btn-ghost" bindtap="retry">重新加载</button>
+  </view>
+
+  <block wx:else>
+    <view class="month-bar card">
+      <picker class="month-picker" mode="selector" range="{{monthRange}}" value="{{monthIndex}}" bindchange="onMonthChange">
+        <view class="pick month-pick">
+          <text class="month-text">{{monthText}}</text>
+        </view>
+      </picker>
+    </view>
+
+    <view class="ui-card overview">
+      <view class="ui-stat">
+        <text class="ui-stat-num">{{total}}</text>
+        <text class="ui-stat-lab">驾驶员</text>
+      </view>
+      <view class="ui-stat">
+        <text class="ui-stat-num ok">{{done}}</text>
+        <text class="ui-stat-lab">已完成</text>
+      </view>
+      <view class="ui-stat">
+        <text class="ui-stat-num warn">{{untrained}}</text>
+        <text class="ui-stat-lab">未完成</text>
+      </view>
+    </view>
+    <view class="foot-tip ov-tip" wx:if="{{town}}">名单来源：花名册「驾驶员 / 司机」岗位 · {{town}}</view>
+
+    <view class="ui-state" wx:if="{{!rows.length}}">
+      <view class="ui-state-title">本乡镇花名册中没有驾驶员岗位人员</view>
+      <view class="ui-state-desc">请先在花名册维护职位，再回到本页上报三检表</view>
+    </view>
+
+    <view class="ui-card row" wx:for="{{rows}}" wx:key="code">
+      <view class="row-head">
+        <view class="row-left">
+          <view class="row-name">{{item.name || '—'}}</view>
+          <view class="row-sub">{{item.code}} · {{item.dept || '—'}}</view>
+        </view>
+        <text class="ui-tag {{item.statusCls}}">{{item.statusText}}</text>
+      </view>
+
+      <view class="row-reject" wx:if="{{item.status === 'rejected' && item.rejectReason}}">退回原因：{{item.rejectReason}}</view>
+
+      <view class="row-locked" wx:if="{{item.status === 'pending' || item.status === 'approved'}}">
+        {{item.status === 'approved' ? '本月已通过，无需重复上报' : '本月已上传，等待审核'}}
+      </view>
+
+      <block wx:else>
+        <view class="ui-label">检查结果</view>
+        <view class="ui-seg">
+          <view class="ui-seg-item {{item.state === '已上传' ? 'seg-on' : ''}}" data-index="{{index}}" data-state="已上传" bindtap="onState">已上传</view>
+          <view class="ui-seg-item {{item.state === '本月无三检表' ? 'seg-none' : ''}}" data-index="{{index}}" data-state="本月无三检表" bindtap="onState">本月无三检表</view>
+        </view>
+
+        <block wx:if="{{item.state === '已上传'}}">
+          <view class="ui-label">三检表照片<text class="ui-req">*</text></view>
+          <photo-grid photos="{{item.signPhotos}}" max="{{1}}" tips="必填，1 张" bind:change="onPhotos" data-index="{{index}}" data-slot="sign" />
+          <view class="ui-label">现场检查照片<text class="ui-req">*</text></view>
+          <photo-grid photos="{{item.scenePhotos}}" max="{{5}}" tips="必填，1~5 张" bind:change="onPhotos" data-index="{{index}}" data-slot="scene" />
+        </block>
+
+        <block wx:if="{{item.state === '本月无三检表'}}">
+          <view class="ui-label">未开展原因<text class="ui-req">*</text></view>
+          <textarea class="ui-textarea" value="{{item.reason}}" maxlength="100" placeholder="请说明本月无三检表的原因（≤100 字）" data-index="{{index}}" bindinput="onReason" />
+        </block>
+      </block>
+    </view>
+
+    <button class="ui-btn ui-btn-primary submit-btn" wx:if="{{rows.length}}" disabled="{{submitting}}" bindtap="submitAll">
+      {{submitting ? (progressText || '正在提交…') : '批量提交三检表'}}
+    </button>
+    <view class="foot-tip">接口限制：三检表一人一条，批量提交会在客户端逐人提交；已待审核 / 已通过的人员不会重复写入。</view>
+  </block>
+</view>
