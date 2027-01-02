@@ -1,0 +1,1027 @@
+{
+  "task": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05",
+  "repo": "ljt8825-hash/wp-b-independent-replay-evidence-public",
+  "directory": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05",
+  "base_main": "23d42e9a5a85fb34b39e5e5d7130b64b64b22e77",
+  "base_tree": "e6ac5496eb272f33304331f41ec11f39b2037bf4",
+  "content_commit": "254dc0ddba0675c2fcfb65d811779fb496f38408",
+  "content_tree": "cea1bd4ed87206e6c4cd3b8989a6a3acce4ec32e",
+  "parent_commit": "23d42e9a5a85fb34b39e5e5d7130b64b64b22e77",
+  "verify_method": "anonymous GET https://raw.githubusercontent.com/<repo>/<content_commit>/<dir>/<path> via curl.exe; compare byte length + sha256",
+  "verification_notes": "126 content files were uploaded in one commit: 124 evidence/source files excluding REMOTE_VERIFY.json plus SHA256SUMS.txt and FILE_SIZES.txt. Every one of the 126 files was read back anonymously one by one and compared by byte length and sha256. REMOTE_VERIFY.json itself was appended as a follow-up commit and read back via GitHub contents API (self size/sha match recorded in upload summary). SHA256SUMS.txt/FILE_SIZES.txt exclude REMOTE_VERIFY.json by design.",
+  "verified_at": "2027-01-02T06:38:56.561Z",
+  "total_files": 126,
+  "passed": 126,
+  "failed": 0,
+  "all_match": true,
+  "files": [
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/01-inventory/26-PAGES-INVENTORY.md",
+      "local_size": 6738,
+      "remote_size": 6738,
+      "local_sha256": "e5e38fd4eea47066c476353775d347d413d0a8032eddd31e12eabecbc190cfa7",
+      "remote_sha256": "e5e38fd4eea47066c476353775d347d413d0a8032eddd31e12eabecbc190cfa7",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/01-inventory/ORIGINAL-AFTER-SHA256.txt",
+      "local_size": 16314,
+      "remote_size": 16314,
+      "local_sha256": "7dfd7d6e12a71dd9e687d261015a6a5bd60fd5082aa4bb54c4d5c8319bd702ca",
+      "remote_sha256": "7dfd7d6e12a71dd9e687d261015a6a5bd60fd5082aa4bb54c4d5c8319bd702ca",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/01-inventory/ORIGINAL-BASELINE-SHA256-BEFORE.txt",
+      "local_size": 16471,
+      "remote_size": 16471,
+      "local_sha256": "947c47ad8c80304589dec9fcd50844f0038673ba35616dfa4288b16e8352ce8e",
+      "remote_sha256": "947c47ad8c80304589dec9fcd50844f0038673ba35616dfa4288b16e8352ce8e",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/01-inventory/ORIGINAL-PROTECTION-PHASE05.log",
+      "local_size": 310,
+      "remote_size": 310,
+      "local_sha256": "be7fe883759348192e08304dcf49dca5c6c4e42bafdbfd0903b4931b4eebd93c",
+      "remote_sha256": "be7fe883759348192e08304dcf49dca5c6c4e42bafdbfd0903b4931b4eebd93c",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/02-batches/BATCHES.md",
+      "local_size": 3811,
+      "remote_size": 3811,
+      "local_sha256": "4bcb1a8e04898e92a7d818625df41e489ec67ce4432a10ae2c1298c1d7018a3f",
+      "remote_sha256": "4bcb1a8e04898e92a7d818625df41e489ec67ce4432a10ae2c1298c1d7018a3f",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/02-batches/WP02/WP02-REPORT.md",
+      "local_size": 1180,
+      "remote_size": 1180,
+      "local_sha256": "d431d9b88e23de75f139b9d6a5bd1041ca3986d4d7ed41edbabd22fd0c080ad1",
+      "remote_sha256": "d431d9b88e23de75f139b9d6a5bd1041ca3986d4d7ed41edbabd22fd0c080ad1",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/02-batches/WP03/WP03-REPORT.md",
+      "local_size": 1222,
+      "remote_size": 1222,
+      "local_sha256": "e0773aa66f591745a5be928c5186d66a5a2206f51aaff7f60baae470478de8c4",
+      "remote_sha256": "e0773aa66f591745a5be928c5186d66a5a2206f51aaff7f60baae470478de8c4",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/02-batches/WP04/WP04-REPORT.md",
+      "local_size": 1262,
+      "remote_size": 1262,
+      "local_sha256": "590b3b7cbe5cb6eec0c2aa7b1cdedee6654f85e782b15b4c84ec4c7cfcfe8772",
+      "remote_sha256": "590b3b7cbe5cb6eec0c2aa7b1cdedee6654f85e782b15b4c84ec4c7cfcfe8772",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/02-batches/WP05/WP05-REPORT.md",
+      "local_size": 1364,
+      "remote_size": 1364,
+      "local_sha256": "370de75b593e11a752f31bd4197c1ab506e60595c427e878548cfd9d4e6687b6",
+      "remote_sha256": "370de75b593e11a752f31bd4197c1ab506e60595c427e878548cfd9d4e6687b6",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/03-audit/API-INVARIANTS-AUDIT.md",
+      "local_size": 6295,
+      "remote_size": 6295,
+      "local_sha256": "d6e4da23e11c885b783e39280e1785208aa95f5c583da40802385308b02c1c99",
+      "remote_sha256": "d6e4da23e11c885b783e39280e1785208aa95f5c583da40802385308b02c1c99",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/03-audit/STATIC-AUDIT-FINAL.log",
+      "local_size": 6534,
+      "remote_size": 6534,
+      "local_sha256": "316250b921db5dbbe524c0eaacffa72054690bd3fa2078a41a9fb572e74c79d5",
+      "remote_sha256": "316250b921db5dbbe524c0eaacffa72054690bd3fa2078a41a9fb572e74c79d5",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/03-audit/STATIC-AUDIT-WP02.log",
+      "local_size": 6534,
+      "remote_size": 6534,
+      "local_sha256": "474e6495eeae0b1bb80675fb4e7dcbc4d25050e66d228685ffd2ab74af15e84b",
+      "remote_sha256": "474e6495eeae0b1bb80675fb4e7dcbc4d25050e66d228685ffd2ab74af15e84b",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/FIX01-REGRESSION/fix01-C-detail-bottom.png",
+      "local_size": 47695,
+      "remote_size": 47695,
+      "local_sha256": "eac7abd7819c1893376f8831395a4ec9de4d19a4361de35edcf9e0a43fe8bb13",
+      "remote_sha256": "eac7abd7819c1893376f8831395a4ec9de4d19a4361de35edcf9e0a43fe8bb13",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/FIX01-REGRESSION/fix01-C-detail-mid.png",
+      "local_size": 47695,
+      "remote_size": 47695,
+      "local_sha256": "eac7abd7819c1893376f8831395a4ec9de4d19a4361de35edcf9e0a43fe8bb13",
+      "remote_sha256": "eac7abd7819c1893376f8831395a4ec9de4d19a4361de35edcf9e0a43fe8bb13",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/FIX01-REGRESSION/fix01-C-detail-short.png",
+      "local_size": 35778,
+      "remote_size": 35778,
+      "local_sha256": "c03e319ce8337b8caad164f6a6a3a5d9713bee84e1736d78232f96a47ef5a9f6",
+      "remote_sha256": "c03e319ce8337b8caad164f6a6a3a5d9713bee84e1736d78232f96a47ef5a9f6",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/FIX01-REGRESSION/fix01-C-detail-top.png",
+      "local_size": 39970,
+      "remote_size": 39970,
+      "local_sha256": "4be0d7b69609ec042cb0437da62be67b368e75b846b8eceb282ccf0b86c54b7e",
+      "remote_sha256": "4be0d7b69609ec042cb0437da62be67b368e75b846b8eceb282ccf0b86c54b7e",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/FIX01-REGRESSION/fix01-pg-after-delete.png",
+      "local_size": 66085,
+      "remote_size": 66085,
+      "local_sha256": "9bb0358d074d5bfc699f26c5cd0a1626a1964453db3e0f9bca056175da0b1b40",
+      "remote_sha256": "9bb0358d074d5bfc699f26c5cd0a1626a1964453db3e0f9bca056175da0b1b40",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/FIX01-REGRESSION/fix01-pg-partial-failed.png",
+      "local_size": 69436,
+      "remote_size": 69436,
+      "local_sha256": "23ba27e9bd8c77f3fe695b73452c780b57619cbf63a7b09e7bd85c063c5d6feb",
+      "remote_sha256": "23ba27e9bd8c77f3fe695b73452c780b57619cbf63a7b09e7bd85c063c5d6feb",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/FIX01-REGRESSION/fix01-pg-retry-before.png",
+      "local_size": 70037,
+      "remote_size": 70037,
+      "local_sha256": "32bd230f812fd04b3ef0b2bb70c3bdb7acb077f28cdca96dac54cb1466473ecb",
+      "remote_sha256": "32bd230f812fd04b3ef0b2bb70c3bdb7acb077f28cdca96dac54cb1466473ecb",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/FIX01-REGRESSION/fix01-pg-retry-success.png",
+      "local_size": 71616,
+      "remote_size": 71616,
+      "local_sha256": "ce1b7b95da6c2357448aaf9524af002b3623577bdc01d5afe4f51ecfb9b5be7e",
+      "remote_sha256": "ce1b7b95da6c2357448aaf9524af002b3623577bdc01d5afe4f51ecfb9b5be7e",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/FIX01-REGRESSION/fix01-pg-retrying.png",
+      "local_size": 58759,
+      "remote_size": 58759,
+      "local_sha256": "35f5b899d9c48a1c31d46e86fa51a69472ffe38f13b971872c1addf57cca4b64",
+      "remote_sha256": "35f5b899d9c48a1c31d46e86fa51a69472ffe38f13b971872c1addf57cca4b64",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/FIX01-REGRESSION/fix01-pg-uploading.png",
+      "local_size": 63787,
+      "remote_size": 63787,
+      "local_sha256": "8bfcb8e148a3ae8112da17ce28e1b5991bffb8ae3a2375aa356eed62b7e1df04",
+      "remote_sha256": "8bfcb8e148a3ae8112da17ce28e1b5991bffb8ae3a2375aa356eed62b7e1df04",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/SAMPLES-REGRESSION/feature-A-home-error.png",
+      "local_size": 41677,
+      "remote_size": 41677,
+      "local_sha256": "baaa4ca51756de4378d157db83dd584e1c2d9f26b72b4b3e7829df8ed5964cf0",
+      "remote_sha256": "baaa4ca51756de4378d157db83dd584e1c2d9f26b72b4b3e7829df8ed5964cf0",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/SAMPLES-REGRESSION/feature-A-home.png",
+      "local_size": 49639,
+      "remote_size": 49639,
+      "local_sha256": "99f1bbd0ae9e0b8f90e327783f9f0ab3285f773e3d1ee7d62544aa8ae16ff862",
+      "remote_sha256": "99f1bbd0ae9e0b8f90e327783f9f0ab3285f773e3d1ee7d62544aa8ae16ff862",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/SAMPLES-REGRESSION/feature-B-records-error.png",
+      "local_size": 23260,
+      "remote_size": 23260,
+      "local_sha256": "5326588452bd4ed7d4c084fa4b9839d882c2c63f9a5a8f986c69a89172372f6c",
+      "remote_sha256": "5326588452bd4ed7d4c084fa4b9839d882c2c63f9a5a8f986c69a89172372f6c",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/SAMPLES-REGRESSION/feature-B-records.png",
+      "local_size": 47771,
+      "remote_size": 47771,
+      "local_sha256": "9a72adcf3dfe5d992a1ba68b85a8528f14458f756acf9a6f859c2e3e1f7e334e",
+      "remote_sha256": "9a72adcf3dfe5d992a1ba68b85a8528f14458f756acf9a6f859c2e3e1f7e334e",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/SAMPLES-REGRESSION/feature-C-detail-bottom.png",
+      "local_size": 68897,
+      "remote_size": 68897,
+      "local_sha256": "38f76420158f005f481cdb586e4250781e81a96023d696cc32134fe433aa423e",
+      "remote_sha256": "38f76420158f005f481cdb586e4250781e81a96023d696cc32134fe433aa423e",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/SAMPLES-REGRESSION/feature-C-detail-error.png",
+      "local_size": 18099,
+      "remote_size": 18099,
+      "local_sha256": "de8334533b757371706a19c4e0216f435c271e2554c20e5186c59a7bedd01731",
+      "remote_sha256": "de8334533b757371706a19c4e0216f435c271e2554c20e5186c59a7bedd01731",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/SAMPLES-REGRESSION/feature-C-detail-photos.png",
+      "local_size": 68897,
+      "remote_size": 68897,
+      "local_sha256": "38f76420158f005f481cdb586e4250781e81a96023d696cc32134fe433aa423e",
+      "remote_sha256": "38f76420158f005f481cdb586e4250781e81a96023d696cc32134fe433aa423e",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/SAMPLES-REGRESSION/feature-C-detail.png",
+      "local_size": 39902,
+      "remote_size": 39902,
+      "local_sha256": "dbec414a6dd917444a13c6d28d683b3e9a62b0fc2054d92b93593812394650fa",
+      "remote_sha256": "dbec414a6dd917444a13c6d28d683b3e9a62b0fc2054d92b93593812394650fa",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/SAMPLES-REGRESSION/feature-D-training-form-filled.png",
+      "local_size": 35889,
+      "remote_size": 35889,
+      "local_sha256": "250b04376f237201fd43127e8f720b5c73e8047f3927fb30a6d12e7409cf9893",
+      "remote_sha256": "250b04376f237201fd43127e8f720b5c73e8047f3927fb30a6d12e7409cf9893",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/SAMPLES-REGRESSION/feature-D-training-form.png",
+      "local_size": 39407,
+      "remote_size": 39407,
+      "local_sha256": "a06564e20a150c0bcec12e900c742b88b37107c1eeb62f5bbc02fd100d93458a",
+      "remote_sha256": "a06564e20a150c0bcec12e900c742b88b37107c1eeb62f5bbc02fd100d93458a",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/SAMPLES-REGRESSION/feature-D-training-weekly.png",
+      "local_size": 29303,
+      "remote_size": 29303,
+      "local_sha256": "3b7e15917fb7e8328afcf76ce94ce53d6151deeac1978af168a706926ed3b215",
+      "remote_sha256": "3b7e15917fb7e8328afcf76ce94ce53d6151deeac1978af168a706926ed3b215",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/WP00-before/01-check.png",
+      "local_size": 20716,
+      "remote_size": 20716,
+      "local_sha256": "4d23c836f8d688f05eedf895ba7f326d6b16bdaf36631f258d07cda4a3738bca",
+      "remote_sha256": "4d23c836f8d688f05eedf895ba7f326d6b16bdaf36631f258d07cda4a3738bca",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/WP00-before/02-me.png",
+      "local_size": 40241,
+      "remote_size": 40241,
+      "local_sha256": "61a4c3ef880c356b444567079e67d3155a1217285571c8b90770799ba988ed83",
+      "remote_sha256": "61a4c3ef880c356b444567079e67d3155a1217285571c8b90770799ba988ed83",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/WP00-before/03-login.png",
+      "local_size": 33578,
+      "remote_size": 33578,
+      "local_sha256": "d7634a5295b6abfeffa7e737315b7194e870090d026253a2b68aec63b2eeddd0",
+      "remote_sha256": "d7634a5295b6abfeffa7e737315b7194e870090d026253a2b68aec63b2eeddd0",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/WP00-before/04-password.png",
+      "local_size": 30113,
+      "remote_size": 30113,
+      "local_sha256": "a7e7f36163f1d1abb9211ce0067e4a094423832b5b019abcd575a4375446d6e5",
+      "remote_sha256": "a7e7f36163f1d1abb9211ce0067e4a094423832b5b019abcd575a4375446d6e5",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/WP00-before/05-stat.png",
+      "local_size": 29595,
+      "remote_size": 29595,
+      "local_sha256": "66cb39aebdad13e6bca00a81a49c34ae3f0f541920908ceec2cde0f154a4b2a5",
+      "remote_sha256": "66cb39aebdad13e6bca00a81a49c34ae3f0f541920908ceec2cde0f154a4b2a5",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/WP00-before/06-vio.png",
+      "local_size": 19297,
+      "remote_size": 19297,
+      "local_sha256": "db20abfe345298db99fa2da128ab4c993a38c283dfc8e1903ae5f5c2d54aaaee",
+      "remote_sha256": "db20abfe345298db99fa2da128ab4c993a38c283dfc8e1903ae5f5c2d54aaaee",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/WP00-before/07-person.png",
+      "local_size": 22565,
+      "remote_size": 22565,
+      "local_sha256": "b96451d83e45c0f16e02ca413caa7d47d3a204d6e85f0afbfcffbbc59f1b8f7f",
+      "remote_sha256": "b96451d83e45c0f16e02ca413caa7d47d3a204d6e85f0afbfcffbbc59f1b8f7f",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/WP00-before/08-confirm.png",
+      "local_size": 34276,
+      "remote_size": 34276,
+      "local_sha256": "d32a311f38b42d1d2c9cfdf15a1e82a9ec5586b15d76d0c65f791dac0baeaa8f",
+      "remote_sha256": "d32a311f38b42d1d2c9cfdf15a1e82a9ec5586b15d76d0c65f791dac0baeaa8f",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/WP00-before/09-rectify.png",
+      "local_size": 27933,
+      "remote_size": 27933,
+      "local_sha256": "a3d6091dccc056b12f6ffe07eddccf0935a9bfce733a93696b00aff531e28715",
+      "remote_sha256": "a3d6091dccc056b12f6ffe07eddccf0935a9bfce733a93696b00aff531e28715",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/WP00-before/10-done.png",
+      "local_size": 21174,
+      "remote_size": 21174,
+      "local_sha256": "c3ddb28d36537b11862b05fb7d8f13aae34f55d3dea8cd01343e24b84d074a6b",
+      "remote_sha256": "c3ddb28d36537b11862b05fb7d8f13aae34f55d3dea8cd01343e24b84d074a6b",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/WP00-before/11-noperm.png",
+      "local_size": 20553,
+      "remote_size": 20553,
+      "local_sha256": "732da5d39c1095a76b4232b9b96c36c38e41c8bc8528fcf1317d35fefe18f466",
+      "remote_sha256": "732da5d39c1095a76b4232b9b96c36c38e41c8bc8528fcf1317d35fefe18f466",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/WP00-before/12-hazard-list.png",
+      "local_size": 55728,
+      "remote_size": 55728,
+      "local_sha256": "a5ee1e97f28d9496f0fbf497239e4466c815ac83a45e696395c4199045b71bae",
+      "remote_sha256": "a5ee1e97f28d9496f0fbf497239e4466c815ac83a45e696395c4199045b71bae",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/WP00-before/13-hazard-form.png",
+      "local_size": 23491,
+      "remote_size": 23491,
+      "local_sha256": "d09db879b3ad5071a120e428c632bd01b170ec227435dc88becd38dc861c6798",
+      "remote_sha256": "d09db879b3ad5071a120e428c632bd01b170ec227435dc88becd38dc861c6798",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/WP00-before/14-hazard-detail.png",
+      "local_size": 52031,
+      "remote_size": 52031,
+      "local_sha256": "055aca94fddf02316d55304f7aaddcd459ef2448054451097df5e36fe6cae83e",
+      "remote_sha256": "055aca94fddf02316d55304f7aaddcd459ef2448054451097df5e36fe6cae83e",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/WP00-before/15-hazard-assign.png",
+      "local_size": 43346,
+      "remote_size": 43346,
+      "local_sha256": "a69e8a7f33c94da50921bbecde437c9dfbf0038b253958e9b91d728b3e8f5369",
+      "remote_sha256": "a69e8a7f33c94da50921bbecde437c9dfbf0038b253958e9b91d728b3e8f5369",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/WP00-before/16-hazard-todos.png",
+      "local_size": 27187,
+      "remote_size": 27187,
+      "local_sha256": "371baf2d57a3748994fcc8ba984c61b4cde9e2e33fa7ba987939e7f16b592515",
+      "remote_sha256": "371baf2d57a3748994fcc8ba984c61b4cde9e2e33fa7ba987939e7f16b592515",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/WP00-before/17-hazard-rectify.png",
+      "local_size": 40765,
+      "remote_size": 40765,
+      "local_sha256": "462dbc8bbdf42e4b89a91a2ad387bb4ed09d63a0628d50a1d99fa23f1ef9504e",
+      "remote_sha256": "462dbc8bbdf42e4b89a91a2ad387bb4ed09d63a0628d50a1d99fa23f1ef9504e",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/WP00-before/18-hazard-review.png",
+      "local_size": 27239,
+      "remote_size": 27239,
+      "local_sha256": "de5c5535367520ff96da9f07290bb9e1b45e67aef15c71a77a50c84ee5d89bf2",
+      "remote_sha256": "de5c5535367520ff96da9f07290bb9e1b45e67aef15c71a77a50c84ee5d89bf2",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/WP00-before/19-training-home.png",
+      "local_size": 54179,
+      "remote_size": 54179,
+      "local_sha256": "b83c218c52de3102189e91568ec1553345ae68044ad63840521d767d00d4201b",
+      "remote_sha256": "b83c218c52de3102189e91568ec1553345ae68044ad63840521d767d00d4201b",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/WP00-before/20-training-onboard.png",
+      "local_size": 27010,
+      "remote_size": 27010,
+      "local_sha256": "2c39621b3a3c55a2bdbacf6ed61686ef96f1dd1bf765636bb3a37b17110837c0",
+      "remote_sha256": "2c39621b3a3c55a2bdbacf6ed61686ef96f1dd1bf765636bb3a37b17110837c0",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/WP00-before/21-training-towns.png",
+      "local_size": 14523,
+      "remote_size": 14523,
+      "local_sha256": "0e1d5a784d6b6ed177058e5d7783d1026bfcbbfc5ed20c755d5e36b7da484507",
+      "remote_sha256": "0e1d5a784d6b6ed177058e5d7783d1026bfcbbfc5ed20c755d5e36b7da484507",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/WP00-before/22-training-admins.png",
+      "local_size": 14598,
+      "remote_size": 14598,
+      "local_sha256": "e60ca113bcf9bfe1553c92f7f71174bc3b0fe162c0de2469b4bbe8ed25d056c4",
+      "remote_sha256": "e60ca113bcf9bfe1553c92f7f71174bc3b0fe162c0de2469b4bbe8ed25d056c4",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/WP00-before/23-training-list.png",
+      "local_size": 41335,
+      "remote_size": 41335,
+      "local_sha256": "4d81d571aec2dddaf689020d5d7341bd1b630931e8823a119ef78144d3b58b6c",
+      "remote_sha256": "4d81d571aec2dddaf689020d5d7341bd1b630931e8823a119ef78144d3b58b6c",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/WP00-before/24-training-detail.png",
+      "local_size": 14950,
+      "remote_size": 14950,
+      "local_sha256": "f834173bb2f6167fe3d494cf174e7e04a9b68266927fad96376abfbcb0506e22",
+      "remote_sha256": "f834173bb2f6167fe3d494cf174e7e04a9b68266927fad96376abfbcb0506e22",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/WP00-before/25-training-todos.png",
+      "local_size": 30688,
+      "remote_size": 30688,
+      "local_sha256": "3f71d230d094680c75ad71dc67a1ab2c0f9a5ea23169575df4aef4772f5171fd",
+      "remote_sha256": "3f71d230d094680c75ad71dc67a1ab2c0f9a5ea23169575df4aef4772f5171fd",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/WP00-before/26-training-inspect.png",
+      "local_size": 35656,
+      "remote_size": 35656,
+      "local_sha256": "3a9ae6423142a9507c6b3f1de3e59a485f4e469a97a387a75058b101f290165a",
+      "remote_sha256": "3a9ae6423142a9507c6b3f1de3e59a485f4e469a97a387a75058b101f290165a",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/WP00-before/SHOTS.json",
+      "local_size": 6461,
+      "remote_size": 6461,
+      "local_sha256": "3ed899555730ac68105aba30c1e518153241f7c56e71b90f2b9163570bd708e3",
+      "remote_sha256": "3ed899555730ac68105aba30c1e518153241f7c56e71b90f2b9163570bd708e3",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/WP01-after/01-check.png",
+      "local_size": 28674,
+      "remote_size": 28674,
+      "local_sha256": "437e3674041ba8fa518c515d7f51e543e12db7181cd3048b65747f0bf640e7eb",
+      "remote_sha256": "437e3674041ba8fa518c515d7f51e543e12db7181cd3048b65747f0bf640e7eb",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/WP01-after/02-me.png",
+      "local_size": 39115,
+      "remote_size": 39115,
+      "local_sha256": "141853a3d402f1d04e6d3774224d0b83d47c6c36a0abb1c8adcfd97a005ba59e",
+      "remote_sha256": "141853a3d402f1d04e6d3774224d0b83d47c6c36a0abb1c8adcfd97a005ba59e",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/WP01-after/03-login.png",
+      "local_size": 34230,
+      "remote_size": 34230,
+      "local_sha256": "d2b16e59aca880b4f0bf875c849786ca9874b1ad8c5d4da6bbe937738a59c673",
+      "remote_sha256": "d2b16e59aca880b4f0bf875c849786ca9874b1ad8c5d4da6bbe937738a59c673",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/WP01-after/04-password.png",
+      "local_size": 29655,
+      "remote_size": 29655,
+      "local_sha256": "c4501233a0770f4e4d25254168237cd4f8b73b6f72f7c9af72e7b8e52df05af0",
+      "remote_sha256": "c4501233a0770f4e4d25254168237cd4f8b73b6f72f7c9af72e7b8e52df05af0",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/WP01-after/05-stat.png",
+      "local_size": 30364,
+      "remote_size": 30364,
+      "local_sha256": "fd4de4c1597f5d7b4a6b3e1d52de7e48d6419cfff6e4ffaa9b3999f6c1ea7030",
+      "remote_sha256": "fd4de4c1597f5d7b4a6b3e1d52de7e48d6419cfff6e4ffaa9b3999f6c1ea7030",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/WP01-after/06-vio.png",
+      "local_size": 19263,
+      "remote_size": 19263,
+      "local_sha256": "0255e0e27696422cd7b37ab7fbecfb3a06da8a89905cc7b31a3e6ce442bd22c1",
+      "remote_sha256": "0255e0e27696422cd7b37ab7fbecfb3a06da8a89905cc7b31a3e6ce442bd22c1",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/WP01-after/07-person.png",
+      "local_size": 23655,
+      "remote_size": 23655,
+      "local_sha256": "08afc5082e3a1d8820f2b0ee0e784e6cdf470cd5c427fc076f6862ecc7bcbc9b",
+      "remote_sha256": "08afc5082e3a1d8820f2b0ee0e784e6cdf470cd5c427fc076f6862ecc7bcbc9b",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/WP01-after/08-confirm.png",
+      "local_size": 39603,
+      "remote_size": 39603,
+      "local_sha256": "6b51fe2decb694a612bfe87a0a0e84e9fe57e535501178ed78f404c5532abd2e",
+      "remote_sha256": "6b51fe2decb694a612bfe87a0a0e84e9fe57e535501178ed78f404c5532abd2e",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/WP01-after/09-rectify.png",
+      "local_size": 29556,
+      "remote_size": 29556,
+      "local_sha256": "1a775857992cbebafac1d65d1242af45944221ede63f687d0ca801fddaede06e",
+      "remote_sha256": "1a775857992cbebafac1d65d1242af45944221ede63f687d0ca801fddaede06e",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/WP01-after/10-done.png",
+      "local_size": 21642,
+      "remote_size": 21642,
+      "local_sha256": "d10aaf1d3cbe55443215cbda7737ecc341111f1badc8862b947090681a39cd1a",
+      "remote_sha256": "d10aaf1d3cbe55443215cbda7737ecc341111f1badc8862b947090681a39cd1a",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/WP01-after/11-noperm.png",
+      "local_size": 21043,
+      "remote_size": 21043,
+      "local_sha256": "a7e5bd8c1a7ed0a51408239f951b6ad051ec8f020aa6c1a5178abe95d15480f7",
+      "remote_sha256": "a7e5bd8c1a7ed0a51408239f951b6ad051ec8f020aa6c1a5178abe95d15480f7",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/WP01-after/12-hazard-list.png",
+      "local_size": 52339,
+      "remote_size": 52339,
+      "local_sha256": "cf74c4f5c19db928573407d21e4211b84f38a8c18f02b1029dcf128c86ed61c7",
+      "remote_sha256": "cf74c4f5c19db928573407d21e4211b84f38a8c18f02b1029dcf128c86ed61c7",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/WP01-after/13-hazard-form.png",
+      "local_size": 23446,
+      "remote_size": 23446,
+      "local_sha256": "d3f5009d7823e43150c0c4644686c02247dc87a2aa435fb62c17aff8be2e326c",
+      "remote_sha256": "d3f5009d7823e43150c0c4644686c02247dc87a2aa435fb62c17aff8be2e326c",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/WP01-after/14-hazard-detail.png",
+      "local_size": 47976,
+      "remote_size": 47976,
+      "local_sha256": "be911d91b3a1afa2a7a6a738edc02efb8cd4e4ad23a5260c160278809179bd28",
+      "remote_sha256": "be911d91b3a1afa2a7a6a738edc02efb8cd4e4ad23a5260c160278809179bd28",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/WP01-after/15-hazard-assign.png",
+      "local_size": 42090,
+      "remote_size": 42090,
+      "local_sha256": "6ca5835785dc8e8b988e50b252e05e0705a34a6d84f093797f23cd838ed43e0f",
+      "remote_sha256": "6ca5835785dc8e8b988e50b252e05e0705a34a6d84f093797f23cd838ed43e0f",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/WP01-after/16-hazard-todos.png",
+      "local_size": 25837,
+      "remote_size": 25837,
+      "local_sha256": "d8b7234530a0244ca8402295e4f8599973b11d57af1d68d476ba073f45e6be57",
+      "remote_sha256": "d8b7234530a0244ca8402295e4f8599973b11d57af1d68d476ba073f45e6be57",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/WP01-after/17-hazard-rectify.png",
+      "local_size": 40465,
+      "remote_size": 40465,
+      "local_sha256": "39866b17a3df1587008eccc6edd95c988ccc0d8fda0134d0562ebaf572516164",
+      "remote_sha256": "39866b17a3df1587008eccc6edd95c988ccc0d8fda0134d0562ebaf572516164",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/WP01-after/18-hazard-review.png",
+      "local_size": 25303,
+      "remote_size": 25303,
+      "local_sha256": "747e82da7f4ba23ed1c8691a4a0bb68b9fede26c89be38d8aadc5dac2ab802b9",
+      "remote_sha256": "747e82da7f4ba23ed1c8691a4a0bb68b9fede26c89be38d8aadc5dac2ab802b9",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/WP01-after/19-training-home.png",
+      "local_size": 50576,
+      "remote_size": 50576,
+      "local_sha256": "793b5dc64ae29e073abd72d10a82cfb47288a05876d270c76a8f20fa424419e1",
+      "remote_sha256": "793b5dc64ae29e073abd72d10a82cfb47288a05876d270c76a8f20fa424419e1",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/WP01-after/20-training-onboard.png",
+      "local_size": 26162,
+      "remote_size": 26162,
+      "local_sha256": "f7591d35b95f417ef4bb9565d208a200d3b775bca9745065527d25effbb0c799",
+      "remote_sha256": "f7591d35b95f417ef4bb9565d208a200d3b775bca9745065527d25effbb0c799",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/WP01-after/21-training-towns.png",
+      "local_size": 14787,
+      "remote_size": 14787,
+      "local_sha256": "47955926cc299641e67fccd94bb0d58d7a14205ff1f82e08421955fab71cf203",
+      "remote_sha256": "47955926cc299641e67fccd94bb0d58d7a14205ff1f82e08421955fab71cf203",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/WP01-after/22-training-admins.png",
+      "local_size": 14844,
+      "remote_size": 14844,
+      "local_sha256": "d3ec757f70f8e99c020bfc59f173264c2faf81a27e1c18080a6d97457cec3b20",
+      "remote_sha256": "d3ec757f70f8e99c020bfc59f173264c2faf81a27e1c18080a6d97457cec3b20",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/WP01-after/23-training-list.png",
+      "local_size": 42318,
+      "remote_size": 42318,
+      "local_sha256": "30aa830448c385a9162f597fe5cecd179757b05e925fe5036d7eb66fbd7bed19",
+      "remote_sha256": "30aa830448c385a9162f597fe5cecd179757b05e925fe5036d7eb66fbd7bed19",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/WP01-after/24-training-detail.png",
+      "local_size": 54559,
+      "remote_size": 54559,
+      "local_sha256": "fd9a7fc571fc572e89f7f3ccc1f9249d106de82c2e7bb8afa8ca5f627b5193e7",
+      "remote_sha256": "fd9a7fc571fc572e89f7f3ccc1f9249d106de82c2e7bb8afa8ca5f627b5193e7",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/WP01-after/25-training-todos.png",
+      "local_size": 28830,
+      "remote_size": 28830,
+      "local_sha256": "226ef433b0db8c3dbeb59121c5b53314aabeacf4e1b5c46275ec3aedb3cd5b7c",
+      "remote_sha256": "226ef433b0db8c3dbeb59121c5b53314aabeacf4e1b5c46275ec3aedb3cd5b7c",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/WP01-after/26-training-inspect.png",
+      "local_size": 35342,
+      "remote_size": 35342,
+      "local_sha256": "72746cea28217938f6445fda8a0fdab3cf16e5aeff440ea59136cc96db250014",
+      "remote_sha256": "72746cea28217938f6445fda8a0fdab3cf16e5aeff440ea59136cc96db250014",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/04-screenshots/WP01-after/SHOTS.json",
+      "local_size": 7504,
+      "remote_size": 7504,
+      "local_sha256": "6255740daf06701fc436ebe784b20afacf22a43737946583560b67c2abee01ad",
+      "remote_sha256": "6255740daf06701fc436ebe784b20afacf22a43737946583560b67c2abee01ad",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/05-tests/INVARIANTS-PHASE05.log",
+      "local_size": 17,
+      "remote_size": 17,
+      "local_sha256": "5d5d104fb73a0abfaa6840773e6307e51b3b0d0ece21dda1c82832c082edfcce",
+      "remote_sha256": "5d5d104fb73a0abfaa6840773e6307e51b3b0d0ece21dda1c82832c082edfcce",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/05-tests/INVARIANTS-PHASE05.md",
+      "local_size": 14222,
+      "remote_size": 14222,
+      "local_sha256": "7cc626801eec50a14320b3a507cf93b6c7d51db7aa6b181b615b31dc483a6fb2",
+      "remote_sha256": "7cc626801eec50a14320b3a507cf93b6c7d51db7aa6b181b615b31dc483a6fb2",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/05-tests/S15-PHOTO-GRID-TEST.log",
+      "local_size": 1770,
+      "remote_size": 1770,
+      "local_sha256": "b9766523079e5d0177636a40db3e5023a53f6d1c5027a0cf9e10211939173dd4",
+      "remote_sha256": "b9766523079e5d0177636a40db3e5023a53f6d1c5027a0cf9e10211939173dd4",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/05-tests/S15-test-result.json",
+      "local_size": 8867,
+      "remote_size": 8867,
+      "local_sha256": "9b5aed5d42b0a9150c554831c43846a37611267e853c17c434df800911ac378d",
+      "remote_sha256": "9b5aed5d42b0a9150c554831c43846a37611267e853c17c434df800911ac378d",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/05-tests/SIMULATOR-FIX01-VERIFY.json",
+      "local_size": 28765,
+      "remote_size": 28765,
+      "local_sha256": "7a7d094076cdc09c743c4e041bb8051523d16295db480e05ec9a8522ba0face7",
+      "remote_sha256": "7a7d094076cdc09c743c4e041bb8051523d16295db480e05ec9a8522ba0face7",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/05-tests/SIMULATOR-FIX01-VERIFY.log",
+      "local_size": 4611,
+      "remote_size": 4611,
+      "local_sha256": "81a7d7bd8dfebcc21fc7b454524264ffa4ac3e67bd710fccb9844cd124ba9fe2",
+      "remote_sha256": "81a7d7bd8dfebcc21fc7b454524264ffa4ac3e67bd710fccb9844cd124ba9fe2",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/05-tests/SIMULATOR-SAMPLES-SHOTS.log",
+      "local_size": 1468,
+      "remote_size": 1468,
+      "local_sha256": "7316cb31e34c8381c31195d189ec0488fc228780a0ffd1fd48c48c281d50616b",
+      "remote_sha256": "7316cb31e34c8381c31195d189ec0488fc228780a0ffd1fd48c48c281d50616b",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/05-tests/TEST-REPORT.md",
+      "local_size": 6602,
+      "remote_size": 6602,
+      "local_sha256": "5516bf7fcbb22bd334c904a6051b2267b4ed23180af2a8acbb75fa1b26674069",
+      "remote_sha256": "5516bf7fcbb22bd334c904a6051b2267b4ed23180af2a8acbb75fa1b26674069",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/05-tests/TYPECHECK-FINAL-FULL.log",
+      "local_size": 112,
+      "remote_size": 112,
+      "local_sha256": "7e3b8c0b05f5d1021eb3bfdf53a753d5510d060a1020afe5067fb58d5cb2ac42",
+      "remote_sha256": "7e3b8c0b05f5d1021eb3bfdf53a753d5510d060a1020afe5067fb58d5cb2ac42",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/05-tests/TYPECHECK-FINAL-SKIPLIBCHECK.log",
+      "local_size": 0,
+      "remote_size": 0,
+      "local_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "remote_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/05-tests/TYPECHECK-WP02.log",
+      "local_size": 0,
+      "remote_size": 0,
+      "local_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "remote_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/05-tests/TYPECHECK-WP03.log",
+      "local_size": 0,
+      "remote_size": 0,
+      "local_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "remote_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/05-tests/TYPECHECK-WP04.log",
+      "local_size": 0,
+      "remote_size": 0,
+      "local_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "remote_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/05-tests/TYPECHECK-WP05.log",
+      "local_size": 0,
+      "remote_size": 0,
+      "local_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "remote_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/05-tests/TYPESCRIPT-REPORT.md",
+      "local_size": 1782,
+      "remote_size": 1782,
+      "local_sha256": "cdee705a27cadfc30af106183425a16af33da4e92a1d68068c182b4293266f6e",
+      "remote_sha256": "cdee705a27cadfc30af106183425a16af33da4e92a1d68068c182b4293266f6e",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/06-delivery/CHANGED-FILES.txt",
+      "local_size": 2225,
+      "remote_size": 2225,
+      "local_sha256": "7f3466507bb2b7e87c3f8ae0d14a39ef889bd917b6b432ac9d383fda892c918c",
+      "remote_sha256": "7f3466507bb2b7e87c3f8ae0d14a39ef889bd917b6b432ac9d383fda892c918c",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/06-delivery/COMMITS.txt",
+      "local_size": 1083,
+      "remote_size": 1083,
+      "local_sha256": "1570114ab97634e7f0ecb9ae9117e5e47bb62379d9ab7726ffe499478c1f7e07",
+      "remote_sha256": "1570114ab97634e7f0ecb9ae9117e5e47bb62379d9ab7726ffe499478c1f7e07",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/06-delivery/FINAL-REPORT.md",
+      "local_size": 7982,
+      "remote_size": 7982,
+      "local_sha256": "4b73a7f76487304d11fdded45f702d07747ceeb6eb64fcc5ca5fc2046430312a",
+      "remote_sha256": "4b73a7f76487304d11fdded45f702d07747ceeb6eb64fcc5ca5fc2046430312a",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/06-delivery/PHASE05-COMPLETE-DELIVERY.zip",
+      "local_size": 3013062,
+      "remote_size": 3013062,
+      "local_sha256": "9a9c8f0636e8c049f90c5032bb3ab910d8a0dfd85cbde79af756897b534fe67d",
+      "remote_sha256": "9a9c8f0636e8c049f90c5032bb3ab910d8a0dfd85cbde79af756897b534fe67d",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/06-delivery/PHASE05-SOURCE-CODE.zip",
+      "local_size": 325863,
+      "remote_size": 325863,
+      "local_sha256": "4c4d7140374ce030599fb54822c9e3ed339e8f6580a7f70b4e5c890a806847fb",
+      "remote_sha256": "4c4d7140374ce030599fb54822c9e3ed339e8f6580a7f70b4e5c890a806847fb",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/06-delivery/REPRODUCE.md",
+      "local_size": 4192,
+      "remote_size": 4192,
+      "local_sha256": "e9ae88bb1bf0ef51ad355b25e04deac863cf4dc2ade81a1cc6a6af009a8aea24",
+      "remote_sha256": "e9ae88bb1bf0ef51ad355b25e04deac863cf4dc2ade81a1cc6a6af009a8aea24",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/06-delivery/UNRESOLVED-RISKS.md",
+      "local_size": 3389,
+      "remote_size": 3389,
+      "local_sha256": "af873eb8330594e417d56138d2f9e1d7da311d6b456ae4d6acad2b279e299080",
+      "remote_sha256": "af873eb8330594e417d56138d2f9e1d7da311d6b456ae4d6acad2b279e299080",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/06-delivery/git-diff.patch",
+      "local_size": 155263,
+      "remote_size": 155263,
+      "local_sha256": "b0c5454a181a43b218236fd193e9b50aa753c857d6b0e80843bde6b86f3f5d6f",
+      "remote_sha256": "b0c5454a181a43b218236fd193e9b50aa753c857d6b0e80843bde6b86f3f5d6f",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/FILE_SIZES.txt",
+      "local_size": 6058,
+      "remote_size": 6058,
+      "local_sha256": "bb4ac30d6d84b4bbd19d5882ce085178eb002a8bb1ecf99eaa1cfb51b61537a2",
+      "remote_sha256": "bb4ac30d6d84b4bbd19d5882ce085178eb002a8bb1ecf99eaa1cfb51b61537a2",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/SHA256SUMS.txt",
+      "local_size": 13431,
+      "remote_size": 13431,
+      "local_sha256": "ac9bafb4476432eeb86bdb6ce0f4b6d84db1a0001dc76fad91c36ffa7a594b25",
+      "remote_sha256": "ac9bafb4476432eeb86bdb6ce0f4b6d84db1a0001dc76fad91c36ffa7a594b25",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/tools/README.md",
+      "local_size": 1305,
+      "remote_size": 1305,
+      "local_sha256": "2bf6984e5b6bbd74404de48542b32eb21deb53d413d2e698b2b986e5d4518c9f",
+      "remote_sha256": "2bf6984e5b6bbd74404de48542b32eb21deb53d413d2e698b2b986e5d4518c9f",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/tools/delta-recheck.cjs",
+      "local_size": 8022,
+      "remote_size": 8022,
+      "local_sha256": "dd973895f9222e908f03f646a65a828496561327832e306ff6887deca8833e3b",
+      "remote_sha256": "dd973895f9222e908f03f646a65a828496561327832e306ff6887deca8833e3b",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/tools/phase05-audit.cjs",
+      "local_size": 3074,
+      "remote_size": 3074,
+      "local_sha256": "3c9285e7aba5ba564e4928e8affd7245bd3bc2aa82a11593a0bb42e39f492a0f",
+      "remote_sha256": "3c9285e7aba5ba564e4928e8affd7245bd3bc2aa82a11593a0bb42e39f492a0f",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/tools/phase05-less-wp02.cjs",
+      "local_size": 7275,
+      "remote_size": 7275,
+      "local_sha256": "08057e2e439ba6d57fd839f4c5733a04dea7ba874b2d82276c91a6e43e664412",
+      "remote_sha256": "08057e2e439ba6d57fd839f4c5733a04dea7ba874b2d82276c91a6e43e664412",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/tools/phase05-less-wp03.cjs",
+      "local_size": 3098,
+      "remote_size": 3098,
+      "local_sha256": "1e7f7507153d8628581be4c18b662498aed317bd1c0feedc55c1683305d39049",
+      "remote_sha256": "1e7f7507153d8628581be4c18b662498aed317bd1c0feedc55c1683305d39049",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/tools/phase05-less-wp04.cjs",
+      "local_size": 5169,
+      "remote_size": 5169,
+      "local_sha256": "61f9c56f09faa12877199766327d6410e5f2f8dc9713844ba87a1d66297c146c",
+      "remote_sha256": "61f9c56f09faa12877199766327d6410e5f2f8dc9713844ba87a1d66297c146c",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/tools/phase05-less-wp05.cjs",
+      "local_size": 10845,
+      "remote_size": 10845,
+      "local_sha256": "cb48fadfdf6f653533ea2e4cfc50516cd1d4188e67ff898b784de9f8e2e0fdaf",
+      "remote_sha256": "cb48fadfdf6f653533ea2e4cfc50516cd1d4188e67ff898b784de9f8e2e0fdaf",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/tools/phase05-migrate-wxml.cjs",
+      "local_size": 3458,
+      "remote_size": 3458,
+      "local_sha256": "068b68b18bf6bd5193e3321ebac71fb43b3eae0b821329e211c6488d2fc239fa",
+      "remote_sha256": "068b68b18bf6bd5193e3321ebac71fb43b3eae0b821329e211c6488d2fc239fa",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/tools/phase05-shots.cjs",
+      "local_size": 18886,
+      "remote_size": 18886,
+      "local_sha256": "87bb116e9973a21e5fbd53444f2d1340783eab791bf86be2ee410230c0e8ca79",
+      "remote_sha256": "87bb116e9973a21e5fbd53444f2d1340783eab791bf86be2ee410230c0e8ca79",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/tools/phase05-wxml-wp03.cjs",
+      "local_size": 8451,
+      "remote_size": 8451,
+      "local_sha256": "403fc735ecc6d6df7c3dc9ac04999536d06045e136844b769e8d2c54b70ddf71",
+      "remote_sha256": "403fc735ecc6d6df7c3dc9ac04999536d06045e136844b769e8d2c54b70ddf71",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/tools/phase05-wxml-wp04.cjs",
+      "local_size": 2166,
+      "remote_size": 2166,
+      "local_sha256": "1a8dec871468966915a63f542e38447252d001e729b08bacc5fdee598cd29dfe",
+      "remote_sha256": "1a8dec871468966915a63f542e38447252d001e729b08bacc5fdee598cd29dfe",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/tools/phase05-wxml-wp05.cjs",
+      "local_size": 2608,
+      "remote_size": 2608,
+      "local_sha256": "514b8070d130c4e25aadd06259e873bdc310b0d8986eb390081eaf4bdee16704",
+      "remote_sha256": "514b8070d130c4e25aadd06259e873bdc310b0d8986eb390081eaf4bdee16704",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/tools/upload-recheck.cjs",
+      "local_size": 7793,
+      "remote_size": 7793,
+      "local_sha256": "ca8f6e5d1315485137b612ad0007dcb1f3564b6c39f45d53c6462f91b128ffa7",
+      "remote_sha256": "ca8f6e5d1315485137b612ad0007dcb1f3564b6c39f45d53c6462f91b128ffa7",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-PHASE05/tools/verify-invariants.cjs",
+      "local_size": 8624,
+      "remote_size": 8624,
+      "local_sha256": "512140f97b3bcee67c90f7d95f4c3bf4223a4545c8c3d0dc8c1be0260f76a931",
+      "remote_sha256": "512140f97b3bcee67c90f7d95f4c3bf4223a4545c8c3d0dc8c1be0260f76a931",
+      "match": true
+    }
+  ]
+}
