@@ -1,0 +1,751 @@
+{
+  "generatedAt": "2027-01-02T08:31:54.816Z",
+  "mode": "WECHAT_DEVTOOLS_SIMULATOR_WITH_RUNTIME_MOCK",
+  "note": "运行时 mock 会话/请求/图片，仅验证页面逻辑与交互，不等同真机或真实 API",
+  "pages": [
+    {
+      "page": "01-check",
+      "route": "pages/check/check",
+      "requestedUrl": "/pages/check/check",
+      "expectedRoute": "pages/check/check",
+      "routeMatched": true,
+      "checks": [
+        {
+          "label": "输入问题描述",
+          "pass": true,
+          "detail": "PHASE06交互输入"
+        },
+        {
+          "label": "展开巡查表单",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "label": "进入分类步骤",
+          "pass": true,
+          "detail": "step=2"
+        },
+        {
+          "label": "返回拍照步骤",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "label": "查询角标数据",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "label": "跳转三违页",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "passed": 6,
+      "total": 6,
+      "coverage": "100%"
+    },
+    {
+      "page": "02-me",
+      "route": "pages/me/me",
+      "requestedUrl": "/pages/me/me",
+      "expectedRoute": "pages/me/me",
+      "routeMatched": true,
+      "checks": [
+        {
+          "label": "刷新个人信息请求",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "label": "跳转修改密码",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "label": "跳转整改列表",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "label": "打开关于弹层",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "passed": 4,
+      "total": 4,
+      "coverage": "100%"
+    },
+    {
+      "page": "03-login",
+      "route": "pages/login/login",
+      "requestedUrl": "/pages/login/login",
+      "expectedRoute": "pages/login/login",
+      "routeMatched": true,
+      "checks": [
+        {
+          "label": "输入手机号",
+          "pass": true,
+          "detail": "13800000000"
+        },
+        {
+          "label": "输入密码",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "label": "切换密码明文",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "label": "提交登录走校验/请求",
+          "pass": true,
+          "detail": "账号或密码错误（模拟器未提交）"
+        }
+      ],
+      "passed": 4,
+      "total": 4,
+      "coverage": "100%"
+    },
+    {
+      "page": "04-password",
+      "route": "pages/password/password",
+      "requestedUrl": "/pages/password/password?force=1",
+      "expectedRoute": "pages/password/password",
+      "routeMatched": true,
+      "checks": [
+        {
+          "label": "三项密码输入更新",
+          "pass": true,
+          "detail": "force,oldPassword,newPassword,confirmPassword,loading,err"
+        },
+        {
+          "label": "提交修改密码请求",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "passed": 2,
+      "total": 2,
+      "coverage": "100%"
+    },
+    {
+      "page": "05-stat",
+      "route": "pages/stat/stat",
+      "requestedUrl": "/pages/stat/stat?drill=month_post",
+      "expectedRoute": "pages/stat/stat",
+      "routeMatched": true,
+      "checks": [
+        {
+          "label": "下拉刷新统计请求",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "label": "点击统计项跳转",
+          "pass": true,
+          "detail": "navigateTo:/pages/detail/detail?id=R20261228-0012"
+        }
+      ],
+      "passed": 2,
+      "total": 2,
+      "coverage": "100%"
+    },
+    {
+      "page": "06-vio",
+      "route": "pages/vio/vio",
+      "requestedUrl": "/pages/vio/vio",
+      "expectedRoute": "pages/vio/vio",
+      "routeMatched": true,
+      "checks": [
+        {
+          "label": "失败重试重新加载",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "label": "人员数据加载不抛错",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "label": "选择人员事件可响应",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "passed": 3,
+      "total": 3,
+      "coverage": "100%"
+    },
+    {
+      "page": "07-person",
+      "route": "pages/person/person",
+      "requestedUrl": "/pages/person/person?mode=co&title=选择责任单位",
+      "expectedRoute": "pages/person/person",
+      "routeMatched": true,
+      "checks": [
+        {
+          "label": "关键词输入",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "label": "搜索触发请求",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "label": "选择人员返回",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "passed": 3,
+      "total": 3,
+      "coverage": "100%"
+    },
+    {
+      "page": "08-confirm",
+      "route": "pages/confirm/confirm",
+      "requestedUrl": "/pages/confirm/confirm",
+      "expectedRoute": "pages/confirm/confirm",
+      "routeMatched": true,
+      "checks": [
+        {
+          "label": "点击拨打电话",
+          "pass": true,
+          "detail": "tel:13800000011"
+        },
+        {
+          "label": "暂存后提交三违记录",
+          "pass": true,
+          "detail": "calls=1"
+        }
+      ],
+      "passed": 2,
+      "total": 2,
+      "coverage": "100%"
+    },
+    {
+      "page": "09-rectify",
+      "route": "pages/rectify/rectify",
+      "requestedUrl": "/pages/rectify/rectify?rid=R20261228-0012&from=%E6%9C%AA%E4%BD%A9%E6%88%B4%E5%AE%89%E5%85%A8%E5%B8%BD",
+      "expectedRoute": "pages/rectify/rectify",
+      "routeMatched": true,
+      "checks": [
+        {
+          "label": "输入整改说明",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "label": "接收整改照片",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "label": "加载转派人员",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "label": "提交整改照片",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "passed": 4,
+      "total": 4,
+      "coverage": "100%"
+    },
+    {
+      "page": "10-done",
+      "route": "pages/done/done",
+      "requestedUrl": "/pages/done/done?title=%E6%8F%90%E4%BA%A4%E5%AE%8C%E6%88%90&id=R20261228-0012&later=1",
+      "expectedRoute": "pages/done/done",
+      "routeMatched": true,
+      "checks": [
+        {
+          "label": "返回首页",
+          "pass": true,
+          "detail": "switchTab:/pages/home/home"
+        },
+        {
+          "label": "查看记录",
+          "pass": true,
+          "detail": "switchTab:/pages/home/home,switchTab:/pages/records/records"
+        }
+      ],
+      "passed": 2,
+      "total": 2,
+      "coverage": "100%"
+    },
+    {
+      "page": "11-noperm",
+      "route": "pages/noperm/noperm",
+      "requestedUrl": "/pages/noperm/noperm?title=%E6%9A%82%E6%97%A0%E8%AE%BF%E9%97%AE%E6%9D%83%E9%99%90&message=%E5%BD%93%E5%89%8D%E8%B4%A6%E5%8F%B7%E6%9C%AA%E5%BC%80%E9%80%9A%E8%AF%A5%E5%8A%9F%E8%83%BD%E6%9D%83%E9%99%90%EF%BC%8C%E8%AF%B7%E8%81%94%E7%B3%BB%E5%AE%89%E7%8E%AF%E7%AE%A1%E7%90%86%E9%83%A8%E6%88%96%E6%82%A8%E6%89%80%E5%9C%A8%E4%BD%9C%E4%B8%9A%E4%B8%AD%E5%BF%83%E8%B4%9F%E8%B4%A3%E4%BA%BA%E3%80%82",
+      "expectedRoute": "pages/noperm/noperm",
+      "routeMatched": true,
+      "checks": [
+        {
+          "label": "重试返回上一页",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "label": "退出登录清理会话",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "passed": 2,
+      "total": 2,
+      "coverage": "100%"
+    },
+    {
+      "page": "12-hazard-list",
+      "route": "pages/hazard/list/list",
+      "requestedUrl": "/pages/hazard/list/list",
+      "expectedRoute": "pages/hazard/list/list",
+      "routeMatched": true,
+      "checks": [
+        {
+          "label": "切换隐患范围",
+          "pass": true,
+          "detail": "scope=all"
+        },
+        {
+          "label": "重新加载隐患列表",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "label": "跳转隐患登记",
+          "pass": true,
+          "detail": "navigateTo:/pages/hazard/form/form"
+        },
+        {
+          "label": "打开隐患详情",
+          "pass": true,
+          "detail": "navigateTo:/pages/hazard/form/form,navigateTo:/pages/hazard/detail/detail?id=HZ20270101-003"
+        }
+      ],
+      "passed": 4,
+      "total": 4,
+      "coverage": "100%"
+    },
+    {
+      "page": "13-hazard-form",
+      "route": "pages/hazard/form/form",
+      "requestedUrl": "/pages/hazard/form/form",
+      "expectedRoute": "pages/hazard/form/form",
+      "routeMatched": true,
+      "checks": [
+        {
+          "label": "进入照片预览",
+          "pass": true,
+          "detail": "preview"
+        },
+        {
+          "label": "返回拍照",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "label": "跳过AI进入表单",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "label": "输入隐患描述",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "label": "选择类别级别地点",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "label": "提交隐患登记请求",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "passed": 6,
+      "total": 6,
+      "coverage": "100%"
+    },
+    {
+      "page": "14-hazard-detail",
+      "route": "pages/hazard/detail/detail",
+      "requestedUrl": "/pages/hazard/detail/detail?id=HZ20270101-003",
+      "expectedRoute": "pages/hazard/detail/detail",
+      "routeMatched": true,
+      "checks": [
+        {
+          "label": "展开退回原因输入",
+          "pass": true,
+          "detail": "id,item,chain,step,loading,err,scenePaths,rectPaths,photoLoading,canAssign,canRectify,canReview,showReject,rejectComment,reviewing"
+        },
+        {
+          "label": "跳转隐患指派",
+          "pass": true,
+          "detail": "navigateTo:/pages/hazard/assign/assign?id=HZ20270101-003"
+        },
+        {
+          "label": "跳转隐患整改",
+          "pass": true,
+          "detail": "navigateTo:/pages/hazard/assign/assign?id=HZ20270101-003,navigateTo:/pages/hazard/rectify/rectify?id=HZ20270101-003"
+        }
+      ],
+      "passed": 3,
+      "total": 3,
+      "coverage": "100%"
+    },
+    {
+      "page": "15-hazard-assign",
+      "route": "pages/hazard/assign/assign",
+      "requestedUrl": "/pages/hazard/assign/assign?id=HZ20270101-003",
+      "expectedRoute": "pages/hazard/assign/assign",
+      "routeMatched": true,
+      "checks": [
+        {
+          "label": "搜索整改候选人请求",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "label": "输入指派说明",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "label": "选择候选人",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "passed": 3,
+      "total": 3,
+      "coverage": "100%"
+    },
+    {
+      "page": "16-hazard-todos",
+      "route": "pages/hazard/todos/todos",
+      "requestedUrl": "/pages/hazard/todos/todos",
+      "expectedRoute": "pages/hazard/todos/todos",
+      "routeMatched": true,
+      "checks": [
+        {
+          "label": "切换待办页签并加载",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "label": "打开待办详情",
+          "pass": true,
+          "detail": "navigateTo:/pages/hazard/detail/detail?id=HZ20270101-003"
+        }
+      ],
+      "passed": 2,
+      "total": 2,
+      "coverage": "100%"
+    },
+    {
+      "page": "17-hazard-rectify",
+      "route": "pages/hazard/rectify/rectify",
+      "requestedUrl": "/pages/hazard/rectify/rectify?id=HZ20270101-003",
+      "expectedRoute": "pages/hazard/rectify/rectify",
+      "routeMatched": true,
+      "checks": [
+        {
+          "label": "整改照片与说明更新",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "label": "提交隐患整改请求",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "passed": 2,
+      "total": 2,
+      "coverage": "100%"
+    },
+    {
+      "page": "18-hazard-review",
+      "route": "pages/hazard/review/review",
+      "requestedUrl": "/pages/hazard/review/review",
+      "expectedRoute": "pages/hazard/review/review",
+      "routeMatched": true,
+      "checks": [
+        {
+          "label": "切换验收页签并加载",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "label": "打开验收详情",
+          "pass": true,
+          "detail": "navigateTo:/pages/hazard/detail/detail?id=HZ20270101-003"
+        }
+      ],
+      "passed": 2,
+      "total": 2,
+      "coverage": "100%"
+    },
+    {
+      "page": "19-training-home",
+      "route": "pages/training/home/home",
+      "requestedUrl": "/pages/training/home/home",
+      "expectedRoute": "pages/training/home/home",
+      "routeMatched": true,
+      "checks": [
+        {
+          "label": "上一月切换",
+          "pass": true,
+          "detail": "2027-01->2026-12"
+        },
+        {
+          "label": "下一月还原",
+          "pass": true,
+          "detail": "2026-12->2027-01"
+        },
+        {
+          "label": "刷新培训首页",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "label": "跳转培训统计",
+          "pass": true,
+          "detail": "navigateTo:/pages/training/list/list?month=2027-01&status=pending&title=%E6%88%91%E7%9A%84%E8%AE%B0%E5%BD%95"
+        }
+      ],
+      "passed": 4,
+      "total": 4,
+      "coverage": "100%"
+    },
+    {
+      "page": "20-training-onboard",
+      "route": "pages/training/onboard/onboard",
+      "requestedUrl": "/pages/training/onboard/onboard",
+      "expectedRoute": "pages/training/onboard/onboard",
+      "routeMatched": true,
+      "checks": [
+        {
+          "label": "加载新员工候选",
+          "pass": true,
+          "detail": "count=2"
+        },
+        {
+          "label": "选择员工进入表单",
+          "pass": true,
+          "detail": "view=form"
+        },
+        {
+          "label": "检测照片上传中状态",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "label": "上传未完成时阻止提交",
+          "pass": true,
+          "detail": "照片还在上传，请稍候再提交"
+        },
+        {
+          "label": "返回候选列表",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "passed": 5,
+      "total": 5,
+      "coverage": "100%"
+    },
+    {
+      "page": "21-training-towns",
+      "route": "pages/training/towns/towns",
+      "requestedUrl": "/pages/training/towns/towns",
+      "expectedRoute": "pages/training/towns/towns",
+      "routeMatched": true,
+      "checks": [
+        {
+          "label": "加载乡镇培训列表",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "label": "查看全部单位",
+          "pass": true,
+          "detail": "navigateTo:/pages/training/list/list?month=2027-01&status=%E5%BE%85%E5%AE%A1%E6%A0%B8&title=%E5%85%A8%E9%83%A8%E5%BE%85%E5%AE%A1%E6%A0%B8"
+        },
+        {
+          "label": "切换月份并加载",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "passed": 3,
+      "total": 3,
+      "coverage": "100%"
+    },
+    {
+      "page": "22-training-admins",
+      "route": "pages/training/admins/admins",
+      "requestedUrl": "/pages/training/admins/admins",
+      "expectedRoute": "pages/training/admins/admins",
+      "routeMatched": true,
+      "checks": [
+        {
+          "label": "加载管理员培训列表",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "label": "切换月份",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "label": "打开培训记录",
+          "pass": true,
+          "detail": "navigateTo:/pages/training/detail/detail?id=T20270105-001&kind=daily"
+        }
+      ],
+      "passed": 3,
+      "total": 3,
+      "coverage": "100%"
+    },
+    {
+      "page": "23-training-list",
+      "route": "pages/training/list/list",
+      "requestedUrl": "/pages/training/list/list",
+      "expectedRoute": "pages/training/list/list",
+      "routeMatched": true,
+      "checks": [
+        {
+          "label": "输入单位搜索词",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "label": "清空/应用单位筛选",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "label": "切换状态与类别筛选",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "label": "打开列表详情",
+          "pass": true,
+          "detail": "navigateTo:/pages/training/detail/detail?id=T20270105-001&kind=daily"
+        }
+      ],
+      "passed": 4,
+      "total": 4,
+      "coverage": "100%"
+    },
+    {
+      "page": "24-training-detail",
+      "route": "pages/training/detail/detail",
+      "requestedUrl": "/pages/training/detail/detail?kind=daily&id=T20270105-001",
+      "expectedRoute": "pages/training/detail/detail",
+      "routeMatched": true,
+      "checks": [
+        {
+          "label": "切换退回输入区",
+          "pass": true,
+          "detail": "loading,loaded,error,kind,recordId,record,title,status,statusCls,monthText,submitTime,reviewTime,sections,history,canReview,canReapprove,canResubmit,showReject,rejectReason,submitting"
+        },
+        {
+          "label": "填写退回原因",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "label": "重新加载详情",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "label": "加载详情照片",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "passed": 4,
+      "total": 4,
+      "coverage": "100%"
+    },
+    {
+      "page": "25-training-todos",
+      "route": "pages/training/todos/todos",
+      "requestedUrl": "/pages/training/todos/todos",
+      "expectedRoute": "pages/training/todos/todos",
+      "routeMatched": true,
+      "checks": [
+        {
+          "label": "加载培训待审核",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "label": "打开待审核详情",
+          "pass": true,
+          "detail": "navigateTo:/pages/training/detail/detail?id=T20270105-001&kind=daily"
+        },
+        {
+          "label": "退回记录重新提交入口",
+          "pass": true,
+          "detail": "navigateTo:/pages/training/detail/detail?id=T20270105-001&kind=daily,navigateTo:/pages/training/onboard/onboard?id=T20270105-002&month="
+        }
+      ],
+      "passed": 3,
+      "total": 3,
+      "coverage": "100%"
+    },
+    {
+      "page": "26-training-inspect",
+      "route": "pages/training/inspect/inspect",
+      "requestedUrl": "/pages/training/inspect/inspect",
+      "expectedRoute": "pages/training/inspect/inspect",
+      "routeMatched": true,
+      "checks": [
+        {
+          "label": "选择检查结果状态",
+          "pass": true,
+          "detail": "本月无三检表"
+        },
+        {
+          "label": "输入无三检表原因",
+          "pass": true,
+          "detail": "PHASE06测试原因"
+        },
+        {
+          "label": "批量提交经确认后提交",
+          "pass": true,
+          "detail": "calls=1, row.status=pending"
+        }
+      ],
+      "passed": 3,
+      "total": 3,
+      "coverage": "100%"
+    }
+  ],
+  "totals": {
+    "pages": 26,
+    "pagesAllChecksPass": 26,
+    "checks": 85,
+    "passedChecks": 85,
+    "failedChecks": 0
+  }
+}

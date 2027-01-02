@@ -1,0 +1,6 @@
+connected {
+  db: 'test_hse_phase06_mp_20270102',
+  addr: '127.0.0.1/32',
+  port: 55439
+}
+{"userId":2,"empId":"2","orgId":"22","posId":"24","appid":"wx95fb0d2562b4e5a3","loginPhone":"13800060006"}

@@ -1,0 +1,12 @@
+[launcher] start 2027-01-02T08:04:55.238Z server=F:/hse-preproduction-fix06/worktrees/code-fix06/server
+================================================
+[FATAL] 系统启动失败: 强制密钥配置不合法
+================================================
+  - [MISSING] DB_PASSWORD 未设置
+
+处理要求:
+  1. 所有强制密钥必须为强随机值，不得留空或保留 __REQUIRED_ 示例占位符；
+  2. POSTGRES_PASSWORD 与 DB_PASSWORD 必须一致（生产 compose 统一由 POSTGRES_PASSWORD 注入）；
+  3. 生成示例: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+================================================
+[launcher] exit code=1 sig=null 2027-01-02T08:05:24.434Z

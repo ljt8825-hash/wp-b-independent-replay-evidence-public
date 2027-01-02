@@ -1,0 +1,8 @@
+branch=integration/hse-miniprogram-phase06-verification
+head=93c17cf3b4ba1840acc652300923ebd4462d6ae0
+parent=5db505ec796e44a2f49af3671bdf1082c3622834
+tree=ef0e46948edd7c2c5027f4d3a833297c0ddfe53d
+phase05_baseline=d9fa33683c79cb12107918f2866720ee27499a28
+main=c1f0b36cb635515dd904c7c980cb72efa3f8a60b
+new_commits_in_phase06=0
+worktree_clean=yes

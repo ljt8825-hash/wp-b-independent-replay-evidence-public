@@ -1,0 +1,221 @@
+# 不变量核验（基线 vs 特性分支）
+
+- baseline: G:\hse-dashboard\.worktrees\miniprogram-1-baseline
+- feature : G:\hse-dashboard\.worktrees\miniprogram-1-phase06
+
+## 1. 文件集合
+- [PASS] 无新增文件
+- [PASS] 无删除文件
+- 修改文件数: 66
+  - `miniprogram/app.less`
+  - `miniprogram/components/photo-grid/photo-grid.less`
+  - `miniprogram/components/photo-grid/photo-grid.ts`
+  - `miniprogram/components/photo-grid/photo-grid.wxml`
+  - `miniprogram/pages/check/check.less`
+  - `miniprogram/pages/check/check.wxml`
+  - `miniprogram/pages/confirm/confirm.less`
+  - `miniprogram/pages/confirm/confirm.wxml`
+  - `miniprogram/pages/detail/detail.less`
+  - `miniprogram/pages/detail/detail.ts`
+  - `miniprogram/pages/detail/detail.wxml`
+  - `miniprogram/pages/done/done.less`
+  - `miniprogram/pages/done/done.wxml`
+  - `miniprogram/pages/hazard/assign/assign.less`
+  - `miniprogram/pages/hazard/assign/assign.wxml`
+  - `miniprogram/pages/hazard/detail/detail.less`
+  - `miniprogram/pages/hazard/detail/detail.wxml`
+  - `miniprogram/pages/hazard/form/form.less`
+  - `miniprogram/pages/hazard/form/form.wxml`
+  - `miniprogram/pages/hazard/list/list.less`
+  - `miniprogram/pages/hazard/list/list.wxml`
+  - `miniprogram/pages/hazard/rectify/rectify.less`
+  - `miniprogram/pages/hazard/rectify/rectify.wxml`
+  - `miniprogram/pages/hazard/review/review.less`
+  - `miniprogram/pages/hazard/review/review.wxml`
+  - `miniprogram/pages/hazard/todos/todos.less`
+  - `miniprogram/pages/hazard/todos/todos.wxml`
+  - `miniprogram/pages/home/home.less`
+  - `miniprogram/pages/home/home.wxml`
+  - `miniprogram/pages/login/login.less`
+  - `miniprogram/pages/login/login.wxml`
+  - `miniprogram/pages/me/me.less`
+  - `miniprogram/pages/me/me.wxml`
+  - `miniprogram/pages/noperm/noperm.less`
+  - `miniprogram/pages/noperm/noperm.wxml`
+  - `miniprogram/pages/password/password.less`
+  - `miniprogram/pages/password/password.wxml`
+  - `miniprogram/pages/person/person.less`
+  - `miniprogram/pages/person/person.wxml`
+  - `miniprogram/pages/records/records.less`
+  - `miniprogram/pages/records/records.ts`
+  - `miniprogram/pages/records/records.wxml`
+  - `miniprogram/pages/rectify/rectify.less`
+  - `miniprogram/pages/rectify/rectify.wxml`
+  - `miniprogram/pages/stat/stat.less`
+  - `miniprogram/pages/stat/stat.wxml`
+  - `miniprogram/pages/training/admins/admins.less`
+  - `miniprogram/pages/training/admins/admins.wxml`
+  - `miniprogram/pages/training/detail/detail.less`
+  - `miniprogram/pages/training/detail/detail.wxml`
+  - `miniprogram/pages/training/form/form.less`
+  - `miniprogram/pages/training/form/form.wxml`
+  - `miniprogram/pages/training/home/home.less`
+  - `miniprogram/pages/training/home/home.wxml`
+  - `miniprogram/pages/training/inspect/inspect.less`
+  - `miniprogram/pages/training/inspect/inspect.wxml`
+  - `miniprogram/pages/training/list/list.less`
+  - `miniprogram/pages/training/list/list.wxml`
+  - `miniprogram/pages/training/onboard/onboard.less`
+  - `miniprogram/pages/training/onboard/onboard.wxml`
+  - `miniprogram/pages/training/todos/todos.less`
+  - `miniprogram/pages/training/todos/todos.wxml`
+  - `miniprogram/pages/training/towns/towns.less`
+  - `miniprogram/pages/training/towns/towns.wxml`
+  - `miniprogram/pages/vio/vio.less`
+  - `miniprogram/pages/vio/vio.wxml`
+
+## 2. 配置与路由
+- [PASS] 未改动 miniprogram/app.json
+- [PASS] 未改动 miniprogram/app.ts
+- [PASS] 未改动 project.config.json
+- [PASS] 未改动 project.private.config.json
+- [PASS] 未改动 miniprogram/sitemap.json
+- [PASS] 未改动 tsconfig.json
+- [PASS] 未改动 package.json
+- [PASS] app.json pages 路由数量一致 (30)
+- [PASS] tabBar 配置一致
+- [PASS] window 配置一致
+- [PASS] AppID 未替换 (wx95fb0d2562b4e5a3)
+
+## 3. 业务与工具模块
+- [PASS] 未改动 miniprogram/pages/training/training-util.ts
+- [PASS] 未改动 miniprogram/utils/api.ts
+- [PASS] 未改动 miniprogram/utils/checkDraft.ts
+- [PASS] 未改动 miniprogram/utils/config.ts
+- [PASS] 未改动 miniprogram/utils/format.ts
+- [PASS] 未改动 miniprogram/utils/pendingRectify.ts
+- [PASS] 未改动 miniprogram/utils/request.ts
+- [PASS] 未改动 miniprogram/utils/session.ts
+- [PASS] 未改动 miniprogram/utils/util.ts
+- [PASS] 其余 26 个页面文件全部未改动（59 个文件逐字节一致）
+- [PASS] navigation-bar 组件未改动
+
+## 4. 接口调用（/api/mobile/*）
+- [PASS] 全项目接口路径集合完全一致
+- [PASS] 接口路径未变: miniprogram/components/photo-grid/photo-grid.ts — base=[] feat=[]
+- [PASS] request 调用未变: miniprogram/components/photo-grid/photo-grid.ts
+- [PASS] 接口路径未变: miniprogram/pages/detail/detail.ts — base=["/api/mobile/patrol/attach","/api/mobile/patrol/records"] feat=["/api/mobile/patrol/attach","/api/mobile/patrol/records"]
+- [PASS] request 调用未变: miniprogram/pages/detail/detail.ts
+- [PASS] 接口路径未变: miniprogram/pages/records/records.ts — base=["/api/mobile/dispatched","/api/mobile/inbox","/api/mobile/patrol/records"] feat=["/api/mobile/dispatched","/api/mobile/inbox","/api/mobile/patrol/records"]
+- [PASS] request 调用未变: miniprogram/pages/records/records.ts
+
+## 5. 事件绑定（WXML）
+- [PASS] 事件处理函数全部保留: miniprogram/components/photo-grid/photo-grid.wxml — 新增=onRemovePending,retryItem
+- [PASS] 事件处理函数全部保留: miniprogram/pages/check/check.wxml — 新增=无
+- [PASS] 事件处理函数全部保留: miniprogram/pages/confirm/confirm.wxml — 新增=无
+- [PASS] 事件处理函数全部保留: miniprogram/pages/detail/detail.wxml — 新增=onRetry,retryAfter,retryScene
+- [PASS] 事件处理函数全部保留: miniprogram/pages/done/done.wxml — 新增=无
+- [PASS] 事件处理函数全部保留: miniprogram/pages/hazard/assign/assign.wxml — 新增=无
+- [PASS] 事件处理函数全部保留: miniprogram/pages/hazard/detail/detail.wxml — 新增=无
+- [PASS] 事件处理函数全部保留: miniprogram/pages/hazard/form/form.wxml — 新增=无
+- [PASS] 事件处理函数全部保留: miniprogram/pages/hazard/list/list.wxml — 新增=无
+- [PASS] 事件处理函数全部保留: miniprogram/pages/hazard/rectify/rectify.wxml — 新增=无
+- [PASS] 事件处理函数全部保留: miniprogram/pages/hazard/review/review.wxml — 新增=无
+- [PASS] 事件处理函数全部保留: miniprogram/pages/hazard/todos/todos.wxml — 新增=无
+- [PASS] 事件处理函数全部保留: miniprogram/pages/home/home.wxml — 新增=无
+- [PASS] 事件处理函数全部保留: miniprogram/pages/login/login.wxml — 新增=无
+- [PASS] 事件处理函数全部保留: miniprogram/pages/me/me.wxml — 新增=无
+- [PASS] 事件处理函数全部保留: miniprogram/pages/noperm/noperm.wxml — 新增=无
+- [PASS] 事件处理函数全部保留: miniprogram/pages/password/password.wxml — 新增=无
+- [PASS] 事件处理函数全部保留: miniprogram/pages/person/person.wxml — 新增=无
+- [PASS] 事件处理函数全部保留: miniprogram/pages/records/records.wxml — 新增=onRetry
+- [PASS] 事件处理函数全部保留: miniprogram/pages/rectify/rectify.wxml — 新增=无
+- [PASS] 事件处理函数全部保留: miniprogram/pages/stat/stat.wxml — 新增=无
+- [PASS] 事件处理函数全部保留: miniprogram/pages/training/admins/admins.wxml — 新增=无
+- [PASS] 事件处理函数全部保留: miniprogram/pages/training/detail/detail.wxml — 新增=无
+- [PASS] 事件处理函数全部保留: miniprogram/pages/training/form/form.wxml — 新增=无
+- [PASS] 事件处理函数全部保留: miniprogram/pages/training/home/home.wxml — 新增=无
+- [PASS] 事件处理函数全部保留: miniprogram/pages/training/inspect/inspect.wxml — 新增=无
+- [PASS] 事件处理函数全部保留: miniprogram/pages/training/list/list.wxml — 新增=无
+- [PASS] 事件处理函数全部保留: miniprogram/pages/training/onboard/onboard.wxml — 新增=无
+- [PASS] 事件处理函数全部保留: miniprogram/pages/training/todos/todos.wxml — 新增=无
+- [PASS] 事件处理函数全部保留: miniprogram/pages/training/towns/towns.wxml — 新增=无
+- [PASS] 事件处理函数全部保留: miniprogram/pages/vio/vio.wxml — 新增=无
+- [PASS] 事件处理函数在 TS 均有定义: miniprogram/components/photo-grid/photo-grid.wxml
+- [PASS] 事件处理函数在 TS 均有定义: miniprogram/pages/check/check.wxml
+- [PASS] 事件处理函数在 TS 均有定义: miniprogram/pages/confirm/confirm.wxml
+- [PASS] 事件处理函数在 TS 均有定义: miniprogram/pages/detail/detail.wxml
+- [PASS] 事件处理函数在 TS 均有定义: miniprogram/pages/done/done.wxml
+- [PASS] 事件处理函数在 TS 均有定义: miniprogram/pages/hazard/assign/assign.wxml
+- [PASS] 事件处理函数在 TS 均有定义: miniprogram/pages/hazard/detail/detail.wxml
+- [PASS] 事件处理函数在 TS 均有定义: miniprogram/pages/hazard/form/form.wxml
+- [PASS] 事件处理函数在 TS 均有定义: miniprogram/pages/hazard/list/list.wxml
+- [PASS] 事件处理函数在 TS 均有定义: miniprogram/pages/hazard/rectify/rectify.wxml
+- [PASS] 事件处理函数在 TS 均有定义: miniprogram/pages/hazard/review/review.wxml
+- [PASS] 事件处理函数在 TS 均有定义: miniprogram/pages/hazard/todos/todos.wxml
+- [PASS] 事件处理函数在 TS 均有定义: miniprogram/pages/home/home.wxml
+- [PASS] 事件处理函数在 TS 均有定义: miniprogram/pages/login/login.wxml
+- [PASS] 事件处理函数在 TS 均有定义: miniprogram/pages/me/me.wxml
+- [PASS] 事件处理函数在 TS 均有定义: miniprogram/pages/noperm/noperm.wxml
+- [PASS] 事件处理函数在 TS 均有定义: miniprogram/pages/password/password.wxml
+- [PASS] 事件处理函数在 TS 均有定义: miniprogram/pages/person/person.wxml
+- [PASS] 事件处理函数在 TS 均有定义: miniprogram/pages/records/records.wxml
+- [PASS] 事件处理函数在 TS 均有定义: miniprogram/pages/rectify/rectify.wxml
+- [PASS] 事件处理函数在 TS 均有定义: miniprogram/pages/stat/stat.wxml
+- [PASS] 事件处理函数在 TS 均有定义: miniprogram/pages/training/admins/admins.wxml
+- [PASS] 事件处理函数在 TS 均有定义: miniprogram/pages/training/detail/detail.wxml
+- [PASS] 事件处理函数在 TS 均有定义: miniprogram/pages/training/form/form.wxml
+- [PASS] 事件处理函数在 TS 均有定义: miniprogram/pages/training/home/home.wxml
+- [PASS] 事件处理函数在 TS 均有定义: miniprogram/pages/training/inspect/inspect.wxml
+- [PASS] 事件处理函数在 TS 均有定义: miniprogram/pages/training/list/list.wxml
+- [PASS] 事件处理函数在 TS 均有定义: miniprogram/pages/training/onboard/onboard.wxml
+- [PASS] 事件处理函数在 TS 均有定义: miniprogram/pages/training/todos/todos.wxml
+- [PASS] 事件处理函数在 TS 均有定义: miniprogram/pages/training/towns/towns.wxml
+- [PASS] 事件处理函数在 TS 均有定义: miniprogram/pages/vio/vio.wxml
+
+## 6. 数据字段（WXML 引用 vs TS data）
+- [PASS] WXML 字段均可在 TS 中找到: miniprogram/components/photo-grid/photo-grid.wxml
+- [PASS] WXML 字段均可在 TS 中找到: miniprogram/pages/check/check.wxml
+- [PASS] WXML 字段均可在 TS 中找到: miniprogram/pages/confirm/confirm.wxml
+- [PASS] WXML 字段均可在 TS 中找到: miniprogram/pages/detail/detail.wxml
+- [PASS] WXML 字段均可在 TS 中找到: miniprogram/pages/done/done.wxml
+- [PASS] WXML 字段均可在 TS 中找到: miniprogram/pages/hazard/assign/assign.wxml
+- [PASS] WXML 字段均可在 TS 中找到: miniprogram/pages/hazard/detail/detail.wxml
+- [PASS] WXML 字段均可在 TS 中找到: miniprogram/pages/hazard/form/form.wxml
+- [PASS] WXML 字段均可在 TS 中找到: miniprogram/pages/hazard/list/list.wxml
+- [PASS] WXML 字段均可在 TS 中找到: miniprogram/pages/hazard/rectify/rectify.wxml
+- [PASS] WXML 字段均可在 TS 中找到: miniprogram/pages/hazard/review/review.wxml
+- [PASS] WXML 字段均可在 TS 中找到: miniprogram/pages/hazard/todos/todos.wxml
+- [PASS] WXML 字段均可在 TS 中找到: miniprogram/pages/home/home.wxml
+- [PASS] WXML 字段均可在 TS 中找到: miniprogram/pages/login/login.wxml
+- [PASS] WXML 字段均可在 TS 中找到: miniprogram/pages/me/me.wxml
+- [PASS] WXML 字段均可在 TS 中找到: miniprogram/pages/noperm/noperm.wxml
+- [PASS] WXML 字段均可在 TS 中找到: miniprogram/pages/password/password.wxml
+- [PASS] WXML 字段均可在 TS 中找到: miniprogram/pages/person/person.wxml
+- [PASS] WXML 字段均可在 TS 中找到: miniprogram/pages/records/records.wxml
+- [PASS] WXML 字段均可在 TS 中找到: miniprogram/pages/rectify/rectify.wxml
+- [PASS] WXML 字段均可在 TS 中找到: miniprogram/pages/stat/stat.wxml
+- [PASS] WXML 字段均可在 TS 中找到: miniprogram/pages/training/admins/admins.wxml
+- [PASS] WXML 字段均可在 TS 中找到: miniprogram/pages/training/detail/detail.wxml
+- [PASS] WXML 字段均可在 TS 中找到: miniprogram/pages/training/form/form.wxml
+- [PASS] WXML 字段均可在 TS 中找到: miniprogram/pages/training/home/home.wxml
+- [PASS] WXML 字段均可在 TS 中找到: miniprogram/pages/training/inspect/inspect.wxml
+- [PASS] WXML 字段均可在 TS 中找到: miniprogram/pages/training/list/list.wxml
+- [PASS] WXML 字段均可在 TS 中找到: miniprogram/pages/training/onboard/onboard.wxml
+- [PASS] WXML 字段均可在 TS 中找到: miniprogram/pages/training/todos/todos.wxml
+- [PASS] WXML 字段均可在 TS 中找到: miniprogram/pages/training/towns/towns.wxml
+- [PASS] WXML 字段均可在 TS 中找到: miniprogram/pages/vio/vio.wxml
+
+## 7. 第三方 UI 依赖 / npm
+- [PASS] package.json dependencies 仍为空
+- [PASS] 未出现 node_modules（项目内）
+- [PASS] usingComponents 仍仅 photo-grid
+
+## 8. TS 改动文件
+- `miniprogram/components/photo-grid/photo-grid.ts`（仅新增 UI 状态字段/重试入口，见 SAMPLE-REDESIGN 说明）
+- `miniprogram/pages/detail/detail.ts`（仅新增 UI 状态字段/重试入口，见 SAMPLE-REDESIGN 说明）
+- `miniprogram/pages/records/records.ts`（仅新增 UI 状态字段/重试入口，见 SAMPLE-REDESIGN 说明）
+
+## 结果
+- PASS: 127
+- FAIL: 0

@@ -1,0 +1,184 @@
+[
+  {
+    "name": "01-check",
+    "url": "/pages/check/check",
+    "route": "pages/check/check",
+    "screenshot": "01-check.png",
+    "size": 28737
+  },
+  {
+    "name": "02-me",
+    "url": "/pages/me/me",
+    "route": "pages/me/me",
+    "screenshot": "02-me.png",
+    "size": 38333
+  },
+  {
+    "name": "03-login",
+    "url": "/pages/login/login",
+    "route": "pages/login/login",
+    "screenshot": "03-login.png",
+    "size": 33288
+  },
+  {
+    "name": "04-password",
+    "url": "/pages/password/password?force=1",
+    "route": "pages/password/password",
+    "screenshot": "04-password.png",
+    "size": 30047
+  },
+  {
+    "name": "05-stat",
+    "url": "/pages/stat/stat?drill=month_post",
+    "route": "pages/stat/stat",
+    "screenshot": "05-stat.png",
+    "size": 30371
+  },
+  {
+    "name": "06-vio",
+    "url": "/pages/vio/vio",
+    "route": "pages/vio/vio",
+    "screenshot": "06-vio.png",
+    "size": 19466
+  },
+  {
+    "name": "07-person",
+    "url": "/pages/person/person?mode=co&title=选择责任单位",
+    "route": "pages/person/person",
+    "screenshot": "07-person.png",
+    "size": 23923
+  },
+  {
+    "name": "08-confirm",
+    "url": "/pages/confirm/confirm",
+    "route": "pages/confirm/confirm",
+    "screenshot": "08-confirm.png",
+    "size": 40864
+  },
+  {
+    "name": "09-rectify",
+    "url": "/pages/rectify/rectify?rid=R20261228-0012&from=%E6%9C%AA%E4%BD%A9%E6%88%B4%E5%AE%89%E5%85%A8%E5%B8%BD",
+    "route": "pages/rectify/rectify",
+    "screenshot": "09-rectify.png",
+    "size": 29343
+  },
+  {
+    "name": "10-done",
+    "url": "/pages/done/done?title=%E6%8F%90%E4%BA%A4%E5%AE%8C%E6%88%90&id=R20261228-0012&later=1",
+    "route": "pages/done/done",
+    "screenshot": "10-done.png",
+    "size": 21568
+  },
+  {
+    "name": "11-noperm",
+    "url": "/pages/noperm/noperm?title=%E6%9A%82%E6%97%A0%E8%AE%BF%E9%97%AE%E6%9D%83%E9%99%90&message=%E5%BD%93%E5%89%8D%E8%B4%A6%E5%8F%B7%E6%9C%AA%E5%BC%80%E9%80%9A%E8%AF%A5%E5%8A%9F%E8%83%BD%E6%9D%83%E9%99%90%EF%BC%8C%E8%AF%B7%E8%81%94%E7%B3%BB%E5%AE%89%E7%8E%AF%E7%AE%A1%E7%90%86%E9%83%A8%E6%88%96%E6%82%A8%E6%89%80%E5%9C%A8%E4%BD%9C%E4%B8%9A%E4%B8%AD%E5%BF%83%E8%B4%9F%E8%B4%A3%E4%BA%BA%E3%80%82",
+    "route": "pages/noperm/noperm",
+    "screenshot": "11-noperm.png",
+    "size": 21011
+  },
+  {
+    "name": "12-hazard-list",
+    "url": "/pages/hazard/list/list",
+    "route": "pages/hazard/list/list",
+    "screenshot": "12-hazard-list.png",
+    "size": 52195
+  },
+  {
+    "name": "13-hazard-form",
+    "url": "/pages/hazard/form/form",
+    "route": "pages/hazard/form/form",
+    "screenshot": "13-hazard-form.png",
+    "size": 23176
+  },
+  {
+    "name": "14-hazard-detail",
+    "url": "/pages/hazard/detail/detail?id=HZ20270101-003",
+    "route": "pages/hazard/detail/detail",
+    "screenshot": "14-hazard-detail.png",
+    "size": 44905
+  },
+  {
+    "name": "15-hazard-assign",
+    "url": "/pages/hazard/assign/assign?id=HZ20270101-003",
+    "route": "pages/hazard/assign/assign",
+    "screenshot": "15-hazard-assign.png",
+    "size": 42423
+  },
+  {
+    "name": "16-hazard-todos",
+    "url": "/pages/hazard/todos/todos",
+    "route": "pages/hazard/todos/todos",
+    "screenshot": "16-hazard-todos.png",
+    "size": 25938
+  },
+  {
+    "name": "17-hazard-rectify",
+    "url": "/pages/hazard/rectify/rectify?id=HZ20270101-003",
+    "route": "pages/hazard/rectify/rectify",
+    "screenshot": "17-hazard-rectify.png",
+    "size": 40493
+  },
+  {
+    "name": "18-hazard-review",
+    "url": "/pages/hazard/review/review",
+    "route": "pages/hazard/review/review",
+    "screenshot": "18-hazard-review.png",
+    "size": 25571
+  },
+  {
+    "name": "19-training-home",
+    "url": "/pages/training/home/home",
+    "route": "pages/training/home/home",
+    "screenshot": "19-training-home.png",
+    "size": 50404
+  },
+  {
+    "name": "20-training-onboard",
+    "url": "/pages/training/onboard/onboard",
+    "route": "pages/training/onboard/onboard",
+    "screenshot": "20-training-onboard.png",
+    "size": 26567
+  },
+  {
+    "name": "21-training-towns",
+    "url": "/pages/training/towns/towns",
+    "route": "pages/training/towns/towns",
+    "screenshot": "21-training-towns.png",
+    "size": 15072
+  },
+  {
+    "name": "22-training-admins",
+    "url": "/pages/training/admins/admins",
+    "route": "pages/training/admins/admins",
+    "screenshot": "22-training-admins.png",
+    "size": 15180
+  },
+  {
+    "name": "23-training-list",
+    "url": "/pages/training/list/list",
+    "route": "pages/training/list/list",
+    "screenshot": "23-training-list.png",
+    "size": 42536
+  },
+  {
+    "name": "24-training-detail",
+    "url": "/pages/training/detail/detail?kind=daily&id=T20270105-001",
+    "route": "pages/training/detail/detail",
+    "screenshot": "24-training-detail.png",
+    "size": 52870
+  },
+  {
+    "name": "25-training-todos",
+    "url": "/pages/training/todos/todos",
+    "route": "pages/training/todos/todos",
+    "screenshot": "25-training-todos.png",
+    "size": 29663
+  },
+  {
+    "name": "26-training-inspect",
+    "url": "/pages/training/inspect/inspect",
+    "route": "pages/training/inspect/inspect",
+    "screenshot": "26-training-inspect.png",
+    "size": 35369
+  }
+]
