@@ -1,0 +1,5 @@
+5929c62116d2197f80a198b15759cece8381d33c | parent=d9fa33683c79cb12107918f2866720ee27499a28 | tree=c07ba397a26ee212771592a7b85413740a69f894 | feat(uiux-phase05/WP02): unify 6 entry/result pages to native ui-* style
+f01b8fbf61e1f2835715b2da24633e1b142c2e83 | parent=5929c62116d2197f80a198b15759cece8381d33c | tree=7c8a9a61867dadfe13d57b33c145bbcec2f56158 | feat(uiux-phase05/WP03): unify stat/vio/person/confirm/rectify to native ui-* style
+f4e5bf1de974b7db5f4f8cefe82d9212af4cfa29 | parent=f01b8fbf61e1f2835715b2da24633e1b142c2e83 | tree=ab07af7ace756fc3982e3b0e14f4daede45bd805 | feat(uiux-phase05/WP04): unify 7 hazard governance pages to native ui-* style
+5db505ec796e44a2f49af3671bdf1082c3622834 | parent=f4e5bf1de974b7db5f4f8cefe82d9212af4cfa29 | tree=d2d5b10debb602c371126e0c5e7d32f4de26b78d | feat(uiux-phase05/WP05): unify 8 training pages to native ui-* style
+93c17cf3b4ba1840acc652300923ebd4462d6ae0 | parent=5db505ec796e44a2f49af3671bdf1082c3622834 | tree=ef0e46948edd7c2c5027f4d3a833297c0ddfe53d | style(uiux-phase05): enforce full-width native buttons and 2-col vio grid

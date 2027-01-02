@@ -1,0 +1,108 @@
+PASS pages/check/check: 事件处理器全部存在于 TS（10 个）
+PASS pages/check/check: 根容器使用 ui-page
+PASS pages/check/check: 使用统一 ui-* 组件类
+PASS pages/check/check: 无遗留旧全局类名
+PASS pages/me/me: 事件处理器全部存在于 TS（7 个）
+PASS pages/me/me: 根容器使用 ui-page
+PASS pages/me/me: 使用统一 ui-* 组件类
+PASS pages/me/me: 无遗留旧全局类名
+PASS pages/login/login: 事件处理器全部存在于 TS（4 个）
+PASS pages/login/login: 根容器使用 ui-page
+PASS pages/login/login: 使用统一 ui-* 组件类
+PASS pages/login/login: 无遗留旧全局类名
+PASS pages/password/password: 事件处理器全部存在于 TS（4 个）
+PASS pages/password/password: 根容器使用 ui-page
+PASS pages/password/password: 使用统一 ui-* 组件类
+PASS pages/password/password: 无遗留旧全局类名
+PASS pages/stat/stat: 事件处理器全部存在于 TS（1 个）
+PASS pages/stat/stat: 根容器使用 ui-page
+PASS pages/stat/stat: 使用统一 ui-* 组件类
+PASS pages/stat/stat: 无遗留旧全局类名
+PASS pages/vio/vio: 事件处理器全部存在于 TS（2 个）
+PASS pages/vio/vio: 根容器使用 ui-page
+PASS pages/vio/vio: 使用统一 ui-* 组件类
+PASS pages/vio/vio: 无遗留旧全局类名
+PASS pages/person/person: 事件处理器全部存在于 TS（7 个）
+PASS pages/person/person: 根容器使用 ui-page
+PASS pages/person/person: 使用统一 ui-* 组件类
+PASS pages/person/person: 无遗留旧全局类名
+PASS pages/confirm/confirm: 事件处理器全部存在于 TS（3 个）
+PASS pages/confirm/confirm: 根容器使用 ui-page
+PASS pages/confirm/confirm: 使用统一 ui-* 组件类
+PASS pages/confirm/confirm: 无遗留旧全局类名
+PASS pages/rectify/rectify: 事件处理器全部存在于 TS（5 个）
+PASS pages/rectify/rectify: 根容器使用 ui-page
+PASS pages/rectify/rectify: 使用统一 ui-* 组件类
+PASS pages/rectify/rectify: 无遗留旧全局类名
+PASS pages/done/done: 事件处理器全部存在于 TS（2 个）
+PASS pages/done/done: 根容器使用 ui-page
+PASS pages/done/done: 使用统一 ui-* 组件类
+PASS pages/done/done: 无遗留旧全局类名
+PASS pages/noperm/noperm: 事件处理器全部存在于 TS（2 个）
+PASS pages/noperm/noperm: 根容器使用 ui-page
+PASS pages/noperm/noperm: 使用统一 ui-* 组件类
+PASS pages/noperm/noperm: 无遗留旧全局类名
+PASS pages/hazard/list/list: 事件处理器全部存在于 TS（5 个）
+PASS pages/hazard/list/list: 根容器使用 ui-page
+PASS pages/hazard/list/list: 使用统一 ui-* 组件类
+PASS pages/hazard/list/list: 无遗留旧全局类名
+PASS pages/hazard/form/form: 事件处理器全部存在于 TS（11 个）
+PASS pages/hazard/form/form: 根容器使用 ui-page
+PASS pages/hazard/form/form: 使用统一 ui-* 组件类
+PASS pages/hazard/form/form: 无遗留旧全局类名
+PASS pages/hazard/detail/detail: 事件处理器全部存在于 TS（7 个）
+PASS pages/hazard/detail/detail: 根容器使用 ui-page
+PASS pages/hazard/detail/detail: 使用统一 ui-* 组件类
+PASS pages/hazard/detail/detail: 无遗留旧全局类名
+PASS pages/hazard/assign/assign: 事件处理器全部存在于 TS（5 个）
+PASS pages/hazard/assign/assign: 根容器使用 ui-page
+PASS pages/hazard/assign/assign: 使用统一 ui-* 组件类
+PASS pages/hazard/assign/assign: 无遗留旧全局类名
+PASS pages/hazard/todos/todos: 事件处理器全部存在于 TS（2 个）
+PASS pages/hazard/todos/todos: 根容器使用 ui-page
+PASS pages/hazard/todos/todos: 使用统一 ui-* 组件类
+PASS pages/hazard/todos/todos: 无遗留旧全局类名
+PASS pages/hazard/rectify/rectify: 事件处理器全部存在于 TS（3 个）
+PASS pages/hazard/rectify/rectify: 根容器使用 ui-page
+PASS pages/hazard/rectify/rectify: 使用统一 ui-* 组件类
+PASS pages/hazard/rectify/rectify: 无遗留旧全局类名
+PASS pages/hazard/review/review: 事件处理器全部存在于 TS（2 个）
+PASS pages/hazard/review/review: 根容器使用 ui-page
+PASS pages/hazard/review/review: 使用统一 ui-* 组件类
+PASS pages/hazard/review/review: 无遗留旧全局类名
+PASS pages/training/home/home: 事件处理器全部存在于 TS（6 个）
+PASS pages/training/home/home: 根容器使用 ui-page
+PASS pages/training/home/home: 使用统一 ui-* 组件类
+PASS pages/training/home/home: 无遗留旧全局类名
+PASS pages/training/onboard/onboard: 事件处理器全部存在于 TS（6 个）
+PASS pages/training/onboard/onboard: 根容器使用 ui-page
+PASS pages/training/onboard/onboard: 使用统一 ui-* 组件类
+PASS pages/training/onboard/onboard: 无遗留旧全局类名
+PASS pages/training/towns/towns: 事件处理器全部存在于 TS（4 个）
+PASS pages/training/towns/towns: 根容器使用 ui-page
+PASS pages/training/towns/towns: 使用统一 ui-* 组件类
+PASS pages/training/towns/towns: 无遗留旧全局类名
+PASS pages/training/admins/admins: 事件处理器全部存在于 TS（3 个）
+PASS pages/training/admins/admins: 根容器使用 ui-page
+PASS pages/training/admins/admins: 使用统一 ui-* 组件类
+PASS pages/training/admins/admins: 无遗留旧全局类名
+PASS pages/training/list/list: 事件处理器全部存在于 TS（8 个）
+PASS pages/training/list/list: 根容器使用 ui-page
+PASS pages/training/list/list: 使用统一 ui-* 组件类
+PASS pages/training/list/list: 无遗留旧全局类名
+PASS pages/training/detail/detail: 事件处理器全部存在于 TS（7 个）
+PASS pages/training/detail/detail: 根容器使用 ui-page
+PASS pages/training/detail/detail: 使用统一 ui-* 组件类
+PASS pages/training/detail/detail: 无遗留旧全局类名
+PASS pages/training/todos/todos: 事件处理器全部存在于 TS（3 个）
+PASS pages/training/todos/todos: 根容器使用 ui-page
+PASS pages/training/todos/todos: 使用统一 ui-* 组件类
+PASS pages/training/todos/todos: 无遗留旧全局类名
+PASS pages/training/inspect/inspect: 事件处理器全部存在于 TS（6 个）
+PASS pages/training/inspect/inspect: 根容器使用 ui-page
+PASS pages/training/inspect/inspect: 使用统一 ui-* 组件类
+PASS pages/training/inspect/inspect: 无遗留旧全局类名
+PASS 业务 TS/JSON/配置零改动（仅 WXML/LESS/新增全局样式）
+PASS 改动范围仅限 26 页 WXML/LESS 与 app.less 公共层（未触碰样板页/photo-grid/组件/工具）
+PASS 样板页 home/records/detail/training.form 与 photo-grid 文件未改动
+SUMMARY pass=107 fail=0 changed_files=53

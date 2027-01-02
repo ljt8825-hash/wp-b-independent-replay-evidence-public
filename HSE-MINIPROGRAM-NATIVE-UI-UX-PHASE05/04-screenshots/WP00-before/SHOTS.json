@@ -1,0 +1,220 @@
+{
+  "dir": "WP00-before",
+  "count": 26,
+  "all_portrait_351x760": true,
+  "nonstandard": [],
+  "note": "WeChat DevTools simulator screenshots; runtime mock data and synthetic placeholder images, NOT real-device evidence",
+  "shots": [
+    {
+      "name": "01-check.png",
+      "file": "01-check.png",
+      "width": 351,
+      "height": 760,
+      "size": 20716,
+      "sha256": "4d23c836f8d688f05eedf895ba7f326d6b16bdaf36631f258d07cda4a3738bca"
+    },
+    {
+      "name": "02-me.png",
+      "file": "02-me.png",
+      "width": 351,
+      "height": 760,
+      "size": 40241,
+      "sha256": "61a4c3ef880c356b444567079e67d3155a1217285571c8b90770799ba988ed83"
+    },
+    {
+      "name": "03-login.png",
+      "file": "03-login.png",
+      "width": 351,
+      "height": 760,
+      "size": 33578,
+      "sha256": "d7634a5295b6abfeffa7e737315b7194e870090d026253a2b68aec63b2eeddd0"
+    },
+    {
+      "name": "04-password.png",
+      "file": "04-password.png",
+      "width": 351,
+      "height": 760,
+      "size": 30113,
+      "sha256": "a7e7f36163f1d1abb9211ce0067e4a094423832b5b019abcd575a4375446d6e5"
+    },
+    {
+      "name": "05-stat.png",
+      "file": "05-stat.png",
+      "width": 351,
+      "height": 760,
+      "size": 29595,
+      "sha256": "66cb39aebdad13e6bca00a81a49c34ae3f0f541920908ceec2cde0f154a4b2a5"
+    },
+    {
+      "name": "06-vio.png",
+      "file": "06-vio.png",
+      "width": 351,
+      "height": 760,
+      "size": 19297,
+      "sha256": "db20abfe345298db99fa2da128ab4c993a38c283dfc8e1903ae5f5c2d54aaaee"
+    },
+    {
+      "name": "07-person.png",
+      "file": "07-person.png",
+      "width": 351,
+      "height": 760,
+      "size": 22565,
+      "sha256": "b96451d83e45c0f16e02ca413caa7d47d3a204d6e85f0afbfcffbbc59f1b8f7f"
+    },
+    {
+      "name": "08-confirm.png",
+      "file": "08-confirm.png",
+      "width": 351,
+      "height": 760,
+      "size": 34276,
+      "sha256": "d32a311f38b42d1d2c9cfdf15a1e82a9ec5586b15d76d0c65f791dac0baeaa8f"
+    },
+    {
+      "name": "09-rectify.png",
+      "file": "09-rectify.png",
+      "width": 351,
+      "height": 760,
+      "size": 27933,
+      "sha256": "a3d6091dccc056b12f6ffe07eddccf0935a9bfce733a93696b00aff531e28715"
+    },
+    {
+      "name": "10-done.png",
+      "file": "10-done.png",
+      "width": 351,
+      "height": 760,
+      "size": 21174,
+      "sha256": "c3ddb28d36537b11862b05fb7d8f13aae34f55d3dea8cd01343e24b84d074a6b"
+    },
+    {
+      "name": "11-noperm.png",
+      "file": "11-noperm.png",
+      "width": 351,
+      "height": 760,
+      "size": 20553,
+      "sha256": "732da5d39c1095a76b4232b9b96c36c38e41c8bc8528fcf1317d35fefe18f466"
+    },
+    {
+      "name": "12-hazard-list.png",
+      "file": "12-hazard-list.png",
+      "width": 351,
+      "height": 760,
+      "size": 55728,
+      "sha256": "a5ee1e97f28d9496f0fbf497239e4466c815ac83a45e696395c4199045b71bae"
+    },
+    {
+      "name": "13-hazard-form.png",
+      "file": "13-hazard-form.png",
+      "width": 351,
+      "height": 760,
+      "size": 23491,
+      "sha256": "d09db879b3ad5071a120e428c632bd01b170ec227435dc88becd38dc861c6798"
+    },
+    {
+      "name": "14-hazard-detail.png",
+      "file": "14-hazard-detail.png",
+      "width": 351,
+      "height": 760,
+      "size": 52031,
+      "sha256": "055aca94fddf02316d55304f7aaddcd459ef2448054451097df5e36fe6cae83e"
+    },
+    {
+      "name": "15-hazard-assign.png",
+      "file": "15-hazard-assign.png",
+      "width": 351,
+      "height": 760,
+      "size": 43346,
+      "sha256": "a69e8a7f33c94da50921bbecde437c9dfbf0038b253958e9b91d728b3e8f5369"
+    },
+    {
+      "name": "16-hazard-todos.png",
+      "file": "16-hazard-todos.png",
+      "width": 351,
+      "height": 760,
+      "size": 27187,
+      "sha256": "371baf2d57a3748994fcc8ba984c61b4cde9e2e33fa7ba987939e7f16b592515"
+    },
+    {
+      "name": "17-hazard-rectify.png",
+      "file": "17-hazard-rectify.png",
+      "width": 351,
+      "height": 760,
+      "size": 40765,
+      "sha256": "462dbc8bbdf42e4b89a91a2ad387bb4ed09d63a0628d50a1d99fa23f1ef9504e"
+    },
+    {
+      "name": "18-hazard-review.png",
+      "file": "18-hazard-review.png",
+      "width": 351,
+      "height": 760,
+      "size": 27239,
+      "sha256": "de5c5535367520ff96da9f07290bb9e1b45e67aef15c71a77a50c84ee5d89bf2"
+    },
+    {
+      "name": "19-training-home.png",
+      "file": "19-training-home.png",
+      "width": 351,
+      "height": 760,
+      "size": 54179,
+      "sha256": "b83c218c52de3102189e91568ec1553345ae68044ad63840521d767d00d4201b"
+    },
+    {
+      "name": "20-training-onboard.png",
+      "file": "20-training-onboard.png",
+      "width": 351,
+      "height": 760,
+      "size": 27010,
+      "sha256": "2c39621b3a3c55a2bdbacf6ed61686ef96f1dd1bf765636bb3a37b17110837c0"
+    },
+    {
+      "name": "21-training-towns.png",
+      "file": "21-training-towns.png",
+      "width": 351,
+      "height": 760,
+      "size": 14523,
+      "sha256": "0e1d5a784d6b6ed177058e5d7783d1026bfcbbfc5ed20c755d5e36b7da484507"
+    },
+    {
+      "name": "22-training-admins.png",
+      "file": "22-training-admins.png",
+      "width": 351,
+      "height": 760,
+      "size": 14598,
+      "sha256": "e60ca113bcf9bfe1553c92f7f71174bc3b0fe162c0de2469b4bbe8ed25d056c4"
+    },
+    {
+      "name": "23-training-list.png",
+      "file": "23-training-list.png",
+      "width": 351,
+      "height": 760,
+      "size": 41335,
+      "sha256": "4d81d571aec2dddaf689020d5d7341bd1b630931e8823a119ef78144d3b58b6c"
+    },
+    {
+      "name": "24-training-detail.png",
+      "file": "24-training-detail.png",
+      "width": 351,
+      "height": 760,
+      "size": 14950,
+      "sha256": "f834173bb2f6167fe3d494cf174e7e04a9b68266927fad96376abfbcb0506e22"
+    },
+    {
+      "name": "25-training-todos.png",
+      "file": "25-training-todos.png",
+      "width": 351,
+      "height": 760,
+      "size": 30688,
+      "sha256": "3f71d230d094680c75ad71dc67a1ab2c0f9a5ea23169575df4aef4772f5171fd"
+    },
+    {
+      "name": "26-training-inspect.png",
+      "file": "26-training-inspect.png",
+      "width": 351,
+      "height": 760,
+      "size": 35656,
+      "sha256": "3a9ae6423142a9507c6b3f1de3e59a485f4e469a97a387a75058b101f290165a"
+    }
+  ],
+  "all_valid": true,
+  "dimensions": "351x760",
+  "min_bytes": 14523.0
+}

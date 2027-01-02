@@ -1,0 +1,5201 @@
+diff --git a/miniprogram/app.less b/miniprogram/app.less
+index 9f133ab..2e2b9ed 100644
+--- a/miniprogram/app.less
++++ b/miniprogram/app.less
+@@ -612,3 +612,256 @@ button.ui-btn::after {
+   background: @primary-soft;
+   color: @primary;
+ }
++
++/* ==========================================================================
++ * v3 批量页公共样式（PHASE05，2027-01）
++ * 仅补充页面容器、页头、列表行、统计块、选项网格、照片网格、双列操作区；
++ * 不修改既有令牌与 v2 规范，供剩余 26 页统一复用。
++ * ========================================================================== */
++.ui-page-head {
++  padding: 8rpx 4rpx 20rpx;
++}
++
++.ui-page-title {
++  font-size: @fs-page-title;
++  font-weight: 600;
++  color: @text;
++  line-height: 1.4;
++}
++
++.ui-page-sub {
++  margin-top: 8rpx;
++  font-size: @fs-aux;
++  color: @muted;
++  line-height: 1.6;
++}
++
++.ui-list {
++  display: flex;
++  flex-direction: column;
++  gap: 16rpx;
++}
++
++.ui-row {
++  display: flex;
++  align-items: center;
++  padding: 24rpx;
++  margin-bottom: 16rpx;
++  background: @card-bg;
++  border-radius: @radius-card;
++  box-shadow: @shadow-card;
++  box-sizing: border-box;
++}
++
++.ui-row:last-child {
++  margin-bottom: 0;
++}
++
++.ui-row-main {
++  flex: 1;
++  min-width: 0;
++}
++
++.ui-row-title {
++  font-size: @fs-card-title;
++  font-weight: 600;
++  color: @text;
++  line-height: 1.45;
++}
++
++.ui-row-meta {
++  margin-top: 8rpx;
++  font-size: @fs-aux;
++  color: @muted;
++  line-height: 1.5;
++  word-break: break-all;
++}
++
++.ui-row-arrow {
++  margin-left: 16rpx;
++  font-size: 32rpx;
++  color: #C3CAD6;
++  flex-shrink: 0;
++}
++
++.ui-avatar {
++  display: flex;
++  align-items: center;
++  justify-content: center;
++  width: 76rpx;
++  height: 76rpx;
++  margin-right: 18rpx;
++  flex-shrink: 0;
++  border-radius: 50%;
++  background: @primary-soft;
++  color: @primary;
++  font-size: 28rpx;
++  font-weight: 600;
++}
++
++.ui-seg {
++  display: flex;
++  padding: 6rpx;
++  margin-bottom: 20rpx;
++  background: #E8EDF5;
++  border-radius: @radius-ctl;
++}
++
++.ui-seg-item {
++  flex: 1;
++  height: 68rpx;
++  line-height: 68rpx;
++  border-radius: 12rpx;
++  text-align: center;
++  font-size: 26rpx;
++  color: @text-sub;
++}
++
++.ui-seg-item.on {
++  background: @card-bg;
++  color: @primary;
++  font-weight: 600;
++  box-shadow: 0 2rpx 8rpx rgba(15, 23, 42, 0.06);
++}
++
++.ui-stats {
++  display: flex;
++  gap: 16rpx;
++  margin-bottom: 20rpx;
++}
++
++.ui-stat {
++  flex: 1;
++  min-width: 0;
++  padding: 24rpx 8rpx;
++  background: @card-bg;
++  border-radius: @radius-card;
++  box-shadow: @shadow-card;
++  text-align: center;
++}
++
++.ui-stat-num {
++  display: block;
++  font-size: 40rpx;
++  font-weight: 700;
++  color: @text;
++  line-height: 1.25;
++}
++
++.ui-stat-num.warn {
++  color: @warn;
++}
++
++.ui-stat-num.ok {
++  color: @success;
++}
++
++.ui-stat-num.danger {
++  color: @danger;
++}
++
++.ui-stat-lab {
++  display: block;
++  margin-top: 8rpx;
++  font-size: @fs-cap;
++  color: @muted;
++}
++
++.ui-opt-grid {
++  display: flex;
++  flex-wrap: wrap;
++  gap: 14rpx;
++}
++
++.ui-opt {
++  display: flex;
++  align-items: center;
++  justify-content: center;
++  min-height: 72rpx;
++  padding: 12rpx 16rpx;
++  box-sizing: border-box;
++  border: 2rpx solid @border;
++  border-radius: 14rpx;
++  background: #F7F9FC;
++  font-size: 26rpx;
++  color: @text-sub;
++  text-align: center;
++  line-height: 1.4;
++}
++
++.ui-opt.on {
++  border-color: @primary;
++  background: @primary-soft;
++  color: @primary;
++  font-weight: 600;
++}
++
++.ui-opt.cols-2 {
++  width: calc(50% - 7rpx);
++}
++
++.ui-opt.cols-3 {
++  width: calc(33.33% - 10rpx);
++}
++
++.ui-opt.cols-4 {
++  width: calc(25% - 11rpx);
++  font-size: 24rpx;
++}
++
++.ui-photos {
++  display: flex;
++  flex-wrap: wrap;
++  gap: 12rpx;
++}
++
++.ui-photo {
++  width: 160rpx;
++  height: 160rpx;
++  border-radius: 14rpx;
++  overflow: hidden;
++  background: #F1F5F9;
++}
++
++.ui-photo image {
++  display: block;
++  width: 100%;
++  height: 100%;
++}
++
++.ui-action-row {
++  display: flex;
++  gap: 16rpx;
++  margin-top: 20rpx;
++}
++
++.ui-action-row .ui-btn {
++  flex: 1;
++  min-width: 0;
++}
++
++.ui-back {
++  padding: 12rpx 4rpx;
++  font-size: @fs-aux;
++  color: @primary;
++}
++
++.ui-muted-tip {
++  margin-top: 16rpx;
++  font-size: @fs-aux;
++  color: @muted;
++  line-height: 1.6;
++}
++
++.ui-section-title {
++  margin: 8rpx 4rpx 14rpx;
++  font-size: @fs-aux;
++  color: @muted;
++}
++
++/* 原生 button 组件默认宽度优先级高于普通类选择器，显式覆盖以保证统一满宽按钮 */
++button.ui-btn {
++  width: 100% !important;
++  margin-left: 0;
++  margin-right: 0;
++}
+diff --git a/miniprogram/pages/check/check.less b/miniprogram/pages/check/check.less
+index ac9f909..8e54f41 100644
+--- a/miniprogram/pages/check/check.less
++++ b/miniprogram/pages/check/check.less
+@@ -1,191 +1,137 @@
+-.check {
+-  min-height: 100vh;
+-  padding: 24rpx 24rpx 60rpx;
+-  box-sizing: border-box;
+-  background: #f5f7fa;
+-}
+-
+ .quick {
+   display: flex;
+   gap: 16rpx;
+   margin-bottom: 20rpx;
+ }
+-
+ .quick-item {
+   flex: 1;
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   gap: 10rpx;
+-  height: 76rpx;
+-  border-radius: 16rpx;
+-  background: #fff;
++  height: 80rpx;
++  border-radius: @radius-ctl;
++  background: @card-bg;
+   font-size: 26rpx;
+-  color: #334155;
+-  box-shadow: 0 2rpx 10rpx rgba(15, 23, 42, 0.04);
++  color: @text-sub;
++  box-shadow: @shadow-card;
+ }
+-
+ .quick-badge {
+   min-width: 34rpx;
+   height: 34rpx;
+   line-height: 34rpx;
+   padding: 0 8rpx;
+-  border-radius: 999rpx;
+-  background: #fee2e2;
+-  color: #b91c1c;
++  border-radius: 100rpx;
++  background: @danger-soft;
++  color: @danger;
+   font-size: 20rpx;
+   text-align: center;
+ }
+-
+ .stepper {
+   display: flex;
+   align-items: center;
+-  padding: 0 12rpx 20rpx;
++  padding: 4rpx 8rpx 22rpx;
+ }
+-
+ .step {
+   display: flex;
+   align-items: center;
+   gap: 10rpx;
+   font-size: 24rpx;
+-  color: #94a3b8;
++  color: @muted;
+ }
+-
+ .step.on {
+-  color: #1d4ed8;
++  color: @primary;
+   font-weight: 600;
+ }
+-
+ .step-no {
+   width: 36rpx;
+   height: 36rpx;
+   line-height: 36rpx;
+   border-radius: 50%;
+-  background: #e2e8f0;
+-  color: #64748b;
++  background: @disabled-bg;
++  color: @muted;
+   font-size: 22rpx;
+   text-align: center;
+ }
+-
+ .step.on .step-no {
+-  background: #1d4ed8;
+-  color: #fff;
++  background: @primary;
++  color: #FFFFFF;
+ }
+-
+ .line {
+   flex: 1;
+   height: 2rpx;
+   margin: 0 16rpx;
+-  background: #e2e8f0;
++  background: @disabled-bg;
+ }
+-
+ .line.on {
+-  background: #93c5fd;
+-}
+-
+-.card {
+-  padding: 26rpx;
+-  margin-bottom: 20rpx;
+-  border-radius: 20rpx;
+-  background: #fff;
+-  box-shadow: 0 2rpx 12rpx rgba(15, 23, 42, 0.04);
++  background: #93C5FD;
+ }
+-
+ .label {
+   margin-bottom: 18rpx;
+-  font-size: 28rpx;
++  font-size: @fs-card-title;
+   font-weight: 600;
+-  color: #0f172a;
++  color: @text;
+ }
+-
+ .grid-line {
+   margin-top: 16rpx;
+-  font-size: 24rpx;
+-  color: #64748b;
++  font-size: @fs-aux;
++  color: @text-sub;
+ }
+-
+ .warn {
+   margin-top: 16rpx;
+-  padding: 14rpx 18rpx;
+-  border-radius: 12rpx;
+-  background: #fff7ed;
+-  color: #c2410c;
+-  font-size: 24rpx;
++  padding: 16rpx 20rpx;
++  border-radius: @radius-ctl;
++  background: @warn-soft;
++  color: @warn;
++  font-size: @fs-aux;
++  line-height: 1.6;
+ }
+-
+ .choice {
+   display: flex;
+   align-items: center;
+   padding: 24rpx;
+-  border: 2rpx solid #e2e8f0;
+-  border-radius: 16rpx;
+   margin-bottom: 16rpx;
++  border: 2rpx solid @border;
++  border-radius: @radius-ctl;
+ }
+-
+ .choice-danger {
+-  border-color: #fecaca;
+-  background: #fff7f7;
++  border-color: #FECACA;
++  background: #FFF7F7;
+ }
+-
+ .choice-title {
+-  font-size: 30rpx;
++  font-size: @fs-card-title;
+   font-weight: 600;
+-  color: #0f172a;
++  color: @text;
+ }
+-
+ .choice-sub {
+   margin-left: auto;
+   margin-right: 10rpx;
+-  font-size: 22rpx;
+-  color: #94a3b8;
++  font-size: @fs-cap;
++  color: @muted;
+ }
+-
+ .choice-arrow {
+   font-size: 34rpx;
+-  color: #cbd5e1;
++  color: #C3CAD6;
+ }
+-
+ .picker {
+-  height: 88rpx;
+-  line-height: 88rpx;
++  height: @ctl-h;
++  line-height: @ctl-h;
+   padding: 0 24rpx;
+-  border-radius: 14rpx;
+-  background: #f8fafc;
+-  border: 2rpx solid #e2e8f0;
+-  font-size: 28rpx;
+-  color: #0f172a;
+-}
+-
+-.textarea {
+-  width: 100%;
+-  box-sizing: border-box;
+-  min-height: 160rpx;
+-  margin-top: 16rpx;
+-  padding: 20rpx;
+-  border-radius: 14rpx;
+-  background: #f8fafc;
+-  border: 2rpx solid #e2e8f0;
+-  font-size: 26rpx;
++  border-radius: @radius-ctl;
++  background: #F7F9FC;
++  border: 2rpx solid @border;
++  font-size: @fs-body;
++  color: @text;
+ }
+-
+-.btn-primary {
+-  margin-top: 28rpx;
+-  height: 92rpx;
+-  line-height: 92rpx;
+-  border-radius: 16rpx;
+-  background: #1d4ed8;
+-  color: #fff;
+-  font-size: 30rpx;
+-  font-weight: 600;
++.ui-textarea {
++  margin-top: 16rpx;
+ }
+-
+-.btn-primary::after {
+-  border: none;
++.ui-btn {
++  margin-top: 24rpx;
+ }
+-
+ .back-link {
+   margin-top: 10rpx;
+   text-align: center;
+-  font-size: 24rpx;
+-  color: #64748b;
++  font-size: @fs-aux;
++  color: @text-sub;
+ }
+diff --git a/miniprogram/pages/check/check.wxml b/miniprogram/pages/check/check.wxml
+index 6456b23..4175853 100644
+--- a/miniprogram/pages/check/check.wxml
++++ b/miniprogram/pages/check/check.wxml
+@@ -1,4 +1,4 @@
+-<view class="check">
++<view class="ui-page check">
+   <view class="quick">
+     <view class="quick-item" bindtap="goRectifyList">
+       <text class="quick-label">我的整改</text>
+@@ -22,16 +22,16 @@
+     </view>
+   </view>
+ 
+-  <view class="card" wx:if="{{step === 1}}">
++  <view class="ui-card" wx:if="{{step === 1}}">
+     <view class="label">现场照片（可跳过）</view>
+     <photo-grid photos="{{photos}}" max="{{3}}" tips="照片随记录一起上报到台账" bind:change="onPhotos" />
+     <view class="grid-line" wx:if="{{grid}}">巡查网格：{{grid}}</view>
+     <view class="warn" wx:if="{{!metaReady && metaMessage}}">{{metaMessage}}</view>
+-    <button class="btn-primary" bindtap="toClassify" loading="{{!metaReady}}">下一步</button>
++    <button class="ui-btn ui-btn-primary" bindtap="toClassify" loading="{{!metaReady}}">下一步</button>
+   </view>
+ 
+   <view wx:elif="{{step === 2}}">
+-    <view class="card">
++    <view class="ui-card">
+       <view class="label">本次巡查是否发现三违行为？</view>
+       <view class="choice choice-danger" bindtap="startVio">
+         <view class="choice-title">是三违</view>
+@@ -46,19 +46,19 @@
+       <view class="back-link" bindtap="backToPhoto">返回上一页</view>
+     </view>
+ 
+-    <view class="card" wx:if="{{showPatrolForm}}">
++    <view class="ui-card" wx:if="{{showPatrolForm}}">
+       <view class="label">巡查结果</view>
+       <picker range="{{problemTypes}}" value="{{problemIndex}}" bindchange="onProblem">
+         <view class="picker">{{problemTypes[problemIndex] || '请选择巡查结果'}}</view>
+       </picker>
+       <textarea
+-        class="textarea"
++        class="ui-textarea"
+         placeholder="补充说明（选填）"
+         value="{{description}}"
+         maxlength="200"
+         bindinput="onDesc"
+       />
+-      <button class="btn-primary" bindtap="submitPatrol" loading="{{submitting}}">提交巡查</button>
++      <button class="ui-btn ui-btn-primary" bindtap="submitPatrol" loading="{{submitting}}">提交巡查</button>
+     </view>
+   </view>
+ </view>
+diff --git a/miniprogram/pages/confirm/confirm.less b/miniprogram/pages/confirm/confirm.less
+index 9483001..e947d20 100644
+--- a/miniprogram/pages/confirm/confirm.less
++++ b/miniprogram/pages/confirm/confirm.less
+@@ -1,110 +1,57 @@
+-.confirm {
+-  min-height: 100vh;
+-  padding: 24rpx 24rpx 60rpx;
+-  box-sizing: border-box;
+-  background: #f5f7fa;
+-}
+-
+-.card {
+-  padding: 26rpx;
+-  margin-bottom: 20rpx;
+-  border-radius: 20rpx;
+-  background: #fff;
+-  box-shadow: 0 2rpx 12rpx rgba(15, 23, 42, 0.04);
+-}
+-
+-.label {
+-  margin-bottom: 16rpx;
+-  font-size: 26rpx;
+-  color: #64748b;
+-}
+-
+ .violation {
+   font-size: 32rpx;
+   font-weight: 600;
+-  color: #b91c1c;
++  color: @danger;
+   line-height: 1.5;
+ }
+-
+ .person-card {
+   display: flex;
+   align-items: center;
+ }
+-
+-.avatar {
++.p-avatar {
+   width: 88rpx;
+   height: 88rpx;
+-  border-radius: 50%;
+-  background: #dbeafe;
+-  color: #1d4ed8;
+   font-size: 32rpx;
+-  display: flex;
+-  align-items: center;
+-  justify-content: center;
+-  margin-right: 20rpx;
+ }
+-
+ .p-main {
+   flex: 1;
+   min-width: 0;
+ }
+-
+ .p-name {
+   font-size: 32rpx;
+   font-weight: 600;
+-  color: #0f172a;
++  color: @text;
+ }
+-
+ .p-meta {
+   margin-top: 6rpx;
+-  font-size: 24rpx;
+-  color: #64748b;
++  font-size: @fs-aux;
++  color: @text-sub;
+ }
+-
+ .call {
++  flex-shrink: 0;
+   padding: 12rpx 24rpx;
+-  border-radius: 999rpx;
+-  background: #eff6ff;
+-  color: #1d4ed8;
+-  font-size: 24rpx;
++  border-radius: 100rpx;
++  background: @primary-soft;
++  color: @primary;
++  font-size: @fs-aux;
+ }
+-
+ .shot {
++  display: block;
+   width: 100%;
+   height: 320rpx;
+-  border-radius: 14rpx;
+-  background: #f1f5f9;
++  border-radius: @radius-ctl;
++  background: @neutral-bg;
+ }
+-
+-.btn-primary {
+-  height: 92rpx;
+-  line-height: 92rpx;
+-  border-radius: 16rpx;
+-  background: #1d4ed8;
+-  color: #fff;
+-  font-size: 30rpx;
+-  font-weight: 600;
++.ui-card .ui-btn {
++  margin-top: 20rpx;
+ }
+-
+-.btn-ghost {
++.ui-card .ui-btn + .ui-btn {
+   margin-top: 16rpx;
+-  height: 92rpx;
+-  line-height: 92rpx;
+-  border-radius: 16rpx;
+-  background: #fff;
+-  border: 2rpx solid #cbd5e1;
+-  color: #334155;
+-  font-size: 30rpx;
+-}
+-
+-.btn-primary::after,
+-.btn-ghost::after {
+-  border: none;
+ }
+-
+ .hint {
+   margin-top: 18rpx;
+-  font-size: 22rpx;
+-  color: #94a3b8;
++  font-size: @fs-cap;
++  color: @muted;
+   text-align: center;
++  line-height: 1.6;
+ }
+diff --git a/miniprogram/pages/confirm/confirm.wxml b/miniprogram/pages/confirm/confirm.wxml
+index 434f7e2..7515961 100644
+--- a/miniprogram/pages/confirm/confirm.wxml
++++ b/miniprogram/pages/confirm/confirm.wxml
+@@ -1,11 +1,11 @@
+-<view class="confirm">
+-  <view class="card">
+-    <view class="label">三违行为</view>
++<view class="ui-page ui-page-safe">
++  <view class="ui-card">
++    <view class="ui-card-head">三违行为</view>
+     <view class="violation">{{violation}}</view>
+   </view>
+ 
+-  <view class="card person-card">
+-    <view class="avatar">{{person.name[0]}}</view>
++  <view class="ui-card person-card">
++    <view class="ui-avatar p-avatar">{{person.name[0]}}</view>
+     <view class="p-main">
+       <view class="p-name">{{person.name}}</view>
+       <view class="p-meta">{{person.job || '—'}}<text wx:if="{{person.team}}"> · {{person.team}}</text></view>
+@@ -14,15 +14,15 @@
+     <view class="call" bindtap="onCall" wx:if="{{person.tel}}">拨号</view>
+   </view>
+ 
+-  <view class="card" wx:if="{{photos.length}}">
+-    <view class="label">现场照片</view>
++  <view class="ui-card" wx:if="{{photos.length}}">
++    <view class="ui-card-head">现场照片</view>
+     <image class="shot" src="{{photos[0].path}}" mode="aspectFill" />
+   </view>
+ 
+-  <view class="card">
+-    <view class="label">现在整改吗？</view>
+-    <button class="btn-primary" bindtap="onNow" loading="{{submitting}}">现在整改</button>
+-    <button class="btn-ghost" bindtap="onLater" loading="{{submitting}}">稍后整改</button>
++  <view class="ui-card">
++    <view class="ui-card-head">现在整改吗？</view>
++    <button class="ui-btn ui-btn-primary" bindtap="onNow" loading="{{submitting}}">现在整改</button>
++    <button class="ui-btn ui-btn-ghost" bindtap="onLater" loading="{{submitting}}">稍后整改</button>
+     <view class="hint">选择「稍后整改」会先保存记录，可在「台账 · 我的整改」继续。</view>
+   </view>
+ </view>
+diff --git a/miniprogram/pages/done/done.less b/miniprogram/pages/done/done.less
+index 0100133..1fdb796 100644
+--- a/miniprogram/pages/done/done.less
++++ b/miniprogram/pages/done/done.less
+@@ -1,69 +1,41 @@
+ .done {
+-  min-height: 100vh;
+-  padding: 120rpx 40rpx 60rpx;
+-  box-sizing: border-box;
+-  background: #f5f7fa;
++  padding-top: 120rpx;
+   text-align: center;
+ }
+-
+ .badge {
+   width: 140rpx;
+   height: 140rpx;
+   line-height: 140rpx;
+   margin: 0 auto;
+   border-radius: 50%;
+-  background: #dcfce7;
+-  color: #15803d;
++  background: @success-soft;
++  color: @success;
+   font-size: 64rpx;
+ }
+-
+ .title {
+   margin-top: 32rpx;
+   font-size: 38rpx;
+   font-weight: 600;
+-  color: #0f172a;
++  color: @text;
+ }
+-
+ .sub {
+   margin-top: 12rpx;
+-  font-size: 24rpx;
+-  color: #94a3b8;
++  font-size: @fs-aux;
++  color: @muted;
+ }
+-
+ .tip {
+   margin: 28rpx 0;
+-  padding: 20rpx;
+-  border-radius: 16rpx;
+-  background: #fff7ed;
+-  color: #c2410c;
+-  font-size: 24rpx;
++  padding: 20rpx 24rpx;
++  border-radius: @radius-ctl;
++  background: @warn-soft;
++  color: #92400E;
++  font-size: @fs-aux;
+   text-align: left;
+   line-height: 1.6;
+ }
+-
+-.btn-primary {
+-  margin-top: 40rpx;
+-  height: 92rpx;
+-  line-height: 92rpx;
+-  border-radius: 16rpx;
+-  background: #1d4ed8;
+-  color: #fff;
+-  font-size: 30rpx;
+-  font-weight: 600;
++.ui-btn {
++  margin-top: 24rpx;
+ }
+-
+-.btn-ghost {
++.ui-btn + .ui-btn {
+   margin-top: 16rpx;
+-  height: 92rpx;
+-  line-height: 92rpx;
+-  border-radius: 16rpx;
+-  background: #fff;
+-  border: 2rpx solid #cbd5e1;
+-  color: #334155;
+-  font-size: 30rpx;
+-}
+-
+-.btn-primary::after,
+-.btn-ghost::after {
+-  border: none;
+ }
+diff --git a/miniprogram/pages/done/done.wxml b/miniprogram/pages/done/done.wxml
+index 3532f71..1f5c813 100644
+--- a/miniprogram/pages/done/done.wxml
++++ b/miniprogram/pages/done/done.wxml
+@@ -1,9 +1,9 @@
+-<view class="done">
++<view class="ui-page ui-page-safe done">
+   <view class="badge">✓</view>
+   <view class="title">{{title}}</view>
+   <view class="sub" wx:if="{{id}}">记录号 {{id}}</view>
+   <view class="tip" wx:if="{{later}}">记录已保存为未完成，可在「台账 · 我的整改」继续拍照整改。</view>
+ 
+-  <button class="btn-primary" bindtap="goHome">返回首页</button>
+-  <button class="btn-ghost" bindtap="goRecords">查看台账</button>
++  <button class="ui-btn ui-btn-primary" bindtap="goHome">返回首页</button>
++  <button class="ui-btn ui-btn-ghost" bindtap="goRecords">查看台账</button>
+ </view>
+diff --git a/miniprogram/pages/hazard/assign/assign.less b/miniprogram/pages/hazard/assign/assign.less
+index 19770c6..c7f37f7 100644
+--- a/miniprogram/pages/hazard/assign/assign.less
++++ b/miniprogram/pages/hazard/assign/assign.less
+@@ -1,16 +1,14 @@
+ .step-hint {
+   margin: 6rpx 0 16rpx;
+-  font-size: 24rpx;
++  font-size: @fs-aux;
+   line-height: 1.6;
+   color: @muted;
+ }
+-
+ .brief-title {
+-  font-size: 30rpx;
++  font-size: @fs-card-title;
+   font-weight: 600;
+   color: @text;
+ }
+-
+ .brief-desc {
+   margin-top: 10rpx;
+   font-size: 27rpx;
+@@ -18,51 +16,38 @@
+   color: @text-sub;
+   word-break: break-all;
+ }
+-
+ .brief-loc {
+   margin-top: 8rpx;
+-  font-size: 24rpx;
++  font-size: @fs-aux;
+   color: @muted;
+ }
+-
+ .cand-tip {
+   padding: 40rpx 0;
+   text-align: center;
+-  font-size: 24rpx;
++  font-size: @fs-aux;
+   color: @muted;
+ }
+-
+ .cand-list {
+   margin-top: 16rpx;
+-  display: flex;
+-  flex-direction: column;
+   gap: 14rpx;
+ }
+-
+ .cand {
++  display: block;
++  width: 100%;
+   padding: 20rpx 24rpx;
+-  background: #F7F9FC;
+-  border: 2rpx solid @border;
+-  border-radius: 16rpx;
++  border-radius: @radius-ctl;
++  text-align: left;
+ }
+-
+-.cand.on {
+-  background: @primary-soft;
+-  border-color: @primary;
+-}
+-
+ .cand-name {
+   font-size: 29rpx;
+   font-weight: 600;
+   color: @text;
+ }
+-
+ .cand.on .cand-name {
+   color: @primary;
+ }
+-
+ .cand-meta {
+   margin-top: 6rpx;
+-  font-size: 24rpx;
++  font-size: @fs-aux;
+   color: @muted;
+ }
+diff --git a/miniprogram/pages/hazard/assign/assign.wxml b/miniprogram/pages/hazard/assign/assign.wxml
+index 19a1c68..ea4ac3d 100644
+--- a/miniprogram/pages/hazard/assign/assign.wxml
++++ b/miniprogram/pages/hazard/assign/assign.wxml
+@@ -1,11 +1,11 @@
+-<view class="page-body">
+-  <view class="empty" wx:if="{{err}}">
+-    <view class="empty-title">{{err}}</view>
++<view class="ui-page ui-page-safe">
++  <view class="ui-state" wx:if="{{err}}">
++    <view class="ui-state-title">{{err}}</view>
+   </view>
+ 
+   <block wx:else>
+-    <view class="card">
+-      <view class="card-head">待指派隐患</view>
++    <view class="ui-card">
++      <view class="ui-card-head">待指派隐患</view>
+       <view class="brief" wx:if="{{brief}}">
+         <view class="brief-title">{{brief.category}} · {{brief.level}}</view>
+         <view class="brief-desc">{{brief.description}}</view>
+@@ -14,16 +14,16 @@
+       <view class="brief" wx:else>{{briefFailed ? '隐患信息读取失败，仍可从下方选择整改人提交' : '正在读取隐患信息…'}}</view>
+     </view>
+ 
+-    <view class="card">
+-      <view class="card-head">整改人<text class="card-hint">必选</text></view>
++    <view class="ui-card">
++      <view class="ui-card-head">整改人<text class="ui-card-extra">必选</text></view>
+       <view class="step-hint">仅可指派给安环管理部内部人员</view>
+-      <input class="input" value="{{q}}" maxlength="32" placeholder="搜索姓名 / 手机号 / 部门" bindinput="onSearchInput" />
++      <input class="ui-input" value="{{q}}" maxlength="32" placeholder="搜索姓名 / 手机号 / 部门" bindinput="onSearchInput" />
+ 
+-      <view class="loading-tip" wx:if="{{loadingCands}}">正在加载候选人…</view>
++      <view class="ui-loading" wx:if="{{loadingCands}}">正在加载候选人…</view>
+       <view class="cand-tip" wx:elif="{{candErr}}">{{candErr}}</view>
+-      <view class="cand-list" wx:else>
++      <view class="cand-list ui-list" wx:else>
+         <view
+-          class="cand {{selectedCode === item.code ? 'on' : ''}}"
++          class="cand ui-opt {{selectedCode === item.code ? 'on' : ''}}"
+           wx:for="{{cands}}"
+           wx:key="code"
+           data-code="{{item.code}}"
+@@ -36,16 +36,16 @@
+       </view>
+     </view>
+ 
+-    <view class="card">
+-      <view class="card-head">整改期限<text class="card-hint">必选</text></view>
++    <view class="ui-card">
++      <view class="ui-card-head">整改期限<text class="ui-card-extra">必选</text></view>
+       <view class="step-hint">到期未整改将标注逾期，默认一周内。</view>
+       <picker mode="date" value="{{deadline}}" bindchange="onDeadline">
+-        <view class="input pick">{{deadline}}</view>
++        <view class="ui-input pick">{{deadline}}</view>
+       </picker>
+-      <view class="sub-label">备注（选填）</view>
+-      <textarea class="textarea" value="{{note}}" maxlength="200" placeholder="指派说明，如整改要求" bindinput="onNote" />
++      <view class="ui-label">备注（选填）</view>
++      <textarea class="ui-textarea" value="{{note}}" maxlength="200" placeholder="指派说明，如整改要求" bindinput="onNote" />
+     </view>
+ 
+-    <button class="btn btn-primary" bindtap="submit" loading="{{submitting}}" disabled="{{submitting}}">确认指派</button>
++    <button class="ui-btn ui-btn-primary" bindtap="submit" loading="{{submitting}}" disabled="{{submitting}}">确认指派</button>
+   </block>
+ </view>
+diff --git a/miniprogram/pages/hazard/detail/detail.less b/miniprogram/pages/hazard/detail/detail.less
+index 802a345..ef4fb5f 100644
+--- a/miniprogram/pages/hazard/detail/detail.less
++++ b/miniprogram/pages/hazard/detail/detail.less
+@@ -3,12 +3,11 @@
+   align-items: center;
+   justify-content: space-between;
+   padding: 24rpx 30rpx;
+-  margin-bottom: 24rpx;
+-  background: #FFFFFF;
+-  border-radius: @radius;
+-  box-shadow: @shadow;
++  margin-bottom: @gap-card;
++  background: @card-bg;
++  border-radius: @radius-card;
++  box-shadow: @shadow-card;
+ }
+-
+ .chain-item {
+   flex: 1;
+   display: flex;
+@@ -17,101 +16,67 @@
+   position: relative;
+   color: @muted;
+ }
+-
+ .chain-dot {
+   width: 44rpx;
+   height: 44rpx;
+   line-height: 44rpx;
+   text-align: center;
+   border-radius: 50%;
+-  background: #EEF2F7;
++  background: @neutral-bg;
+   color: @muted;
+   font-size: 24rpx;
+ }
+-
+ .chain-item.on .chain-dot {
+   background: @primary;
+   color: #FFFFFF;
+ }
+-
+ .chain-item.on .chain-label {
+   color: @primary;
+   font-weight: 600;
+ }
+-
+ .chain-label {
+   margin-top: 10rpx;
+-  font-size: 24rpx;
++  font-size: @fs-aux;
+ }
+-
+ .hz-tags {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 12rpx;
+   margin-bottom: 10rpx;
+ }
+-
+-.tag-normal {
+-  background: @primary-soft;
+-  color: @primary;
+-}
+-
+ .desc {
+   font-size: 29rpx;
+   line-height: 1.7;
+   color: @text;
+   word-break: break-all;
+ }
+-
+-.photos {
+-  display: flex;
+-  flex-wrap: wrap;
++.ui-photos {
+   gap: 16rpx;
+   margin-top: 14rpx;
+ }
+-
+ .photo {
+   width: 200rpx;
+   height: 200rpx;
+-  border-radius: 16rpx;
+-  overflow: hidden;
+-  background: #F1F5F9;
+-}
+-
+-.photo image {
+-  width: 100%;
+-  height: 100%;
++  border-radius: @radius-ctl;
+ }
+-
+ .photo-tip {
+-  font-size: 24rpx;
++  font-size: @fs-aux;
+   color: @muted;
+   line-height: 60rpx;
+ }
+-
+-.muted-tip {
+-  margin-top: 12rpx;
+-  font-size: 24rpx;
+-  color: @muted;
+-}
+-
+ .review-bar {
+-  display: flex;
+   gap: 20rpx;
+-  margin-bottom: 24rpx;
++  margin-bottom: @gap-card;
+ }
+-
+ .review-half {
+   flex: 1;
++  width: auto;
+ }
+-
+ .reject-card {
+   margin-top: 8rpx;
+ }
+-
+ .reject-btn {
+   margin-top: 20rpx;
+   height: 84rpx;
+-  line-height: 84rpx;
+   font-size: 28rpx;
+ }
+diff --git a/miniprogram/pages/hazard/detail/detail.wxml b/miniprogram/pages/hazard/detail/detail.wxml
+index 52768de..dec3094 100644
+--- a/miniprogram/pages/hazard/detail/detail.wxml
++++ b/miniprogram/pages/hazard/detail/detail.wxml
+@@ -1,9 +1,9 @@
+-<view class="page-body">
+-  <view class="loading-tip" wx:if="{{loading}}">加载中…</view>
++<view class="ui-page ui-page-safe">
++  <view class="ui-loading" wx:if="{{loading}}">加载中…</view>
+ 
+-  <view class="empty" wx:elif="{{err}}">
+-    <view class="empty-title">{{err}}</view>
+-    <view class="empty-sub">请稍后重试</view>
++  <view class="ui-state" wx:elif="{{err}}">
++    <view class="ui-state-title">{{err}}</view>
++    <view class="ui-state-desc">请稍后重试</view>
+   </view>
+ 
+   <block wx:elif="{{item}}">
+@@ -14,11 +14,11 @@
+       </view>
+     </view>
+ 
+-    <view class="card">
++    <view class="ui-card">
+       <view class="hz-tags">
+-        <text class="tag tag-normal">{{item.category || '未分类'}}</text>
+-        <text class="tag {{item.level === '重大隐患' ? 'tag-danger' : 'tag-warn'}}">{{item.level || '一般隐患'}}</text>
+-        <text class="tag {{item.overdue ? 'tag-danger' : 'tag-ok'}}">{{item.overdue ? '已逾期' : (item.status || '待整改')}}</text>
++        <text class="ui-tag ui-tag-normal">{{item.category || '未分类'}}</text>
++        <text class="ui-tag {{item.level === '重大隐患' ? 'ui-tag-danger' : 'ui-tag-warn'}}">{{item.level || '一般隐患'}}</text>
++        <text class="ui-tag {{item.overdue ? 'ui-tag-danger' : 'ui-tag-ok'}}">{{item.overdue ? '已逾期' : (item.status || '待整改')}}</text>
+       </view>
+       <view class="kv"><text class="k">隐患编号</text><text class="v">{{item.hazardNo || '-'}}</text></view>
+       <view class="kv"><text class="k">排查人</text><text class="v">{{item.finderName || '-'}}（{{item.finderDept || '-'}}）</text></view>
+@@ -30,13 +30,13 @@
+       </view>
+     </view>
+ 
+-    <view class="card">
+-      <view class="card-head">隐患描述</view>
++    <view class="ui-card">
++      <view class="ui-card-head">隐患描述</view>
+       <view class="desc">{{item.description || '-'}}</view>
+     </view>
+ 
+-    <view class="card" wx:if="{{item.basis || item.suggestion || item.threeViolation || item.majorHazard || item.riskLevel}}">
+-      <view class="card-head">AI 识别结果</view>
++    <view class="ui-card" wx:if="{{item.basis || item.suggestion || item.threeViolation || item.majorHazard || item.riskLevel}}">
++      <view class="ui-card-head">AI 识别结果</view>
+       <view class="kv" wx:if="{{item.threeViolation}}"><text class="k">三违判定</text><text class="v">{{item.threeViolation}}</text></view>
+       <view class="kv" wx:if="{{item.majorHazard}}"><text class="k">重大隐患</text><text class="v">{{item.majorHazard}}</text></view>
+       <view class="kv" wx:if="{{item.riskLevel}}"><text class="k">风险等级</text><text class="v">{{item.riskLevel}}</text></view>
+@@ -44,18 +44,18 @@
+       <view class="kv" wx:if="{{item.suggestion}}"><text class="k">整改建议</text><text class="v">{{item.suggestion}}</text></view>
+     </view>
+ 
+-    <view class="card" wx:if="{{item.photoTokens.length}}">
+-      <view class="card-head">现场照片<text class="card-hint">{{item.photoTokens.length}} 张</text></view>
+-      <view class="photos">
+-        <view class="photo" wx:for="{{scenePaths}}" wx:key="*this" data-index="{{index}}" data-scope="scene" bindtap="preview">
++    <view class="ui-card" wx:if="{{item.photoTokens.length}}">
++      <view class="ui-card-head">现场照片<text class="ui-card-extra">{{item.photoTokens.length}} 张</text></view>
++      <view class="ui-photos">
++        <view class="ui-photo photo" wx:for="{{scenePaths}}" wx:key="*this" data-index="{{index}}" data-scope="scene" bindtap="preview">
+           <image src="{{item}}" mode="aspectFill" />
+         </view>
+         <view class="photo-tip" wx:if="{{!scenePaths.length}}">{{photoLoading ? '照片加载中…' : '照片暂不可用'}}</view>
+       </view>
+     </view>
+ 
+-    <view class="card">
+-      <view class="card-head">整改进展</view>
++    <view class="ui-card">
++      <view class="ui-card-head">整改进展</view>
+       <view class="kv" wx:if="{{item.rectifierName}}">
+         <text class="k">整改人</text>
+         <text class="v">{{item.rectifierName}}{{item.rectifierDept ? '（' + item.rectifierDept + '）' : ''}}</text>
+@@ -68,12 +68,12 @@
+       <view class="kv" wx:if="{{item.reviewResult}}"><text class="k">验收结论</text><text class="v">{{item.reviewResult}}</text></view>
+       <view class="kv" wx:if="{{item.closedAt}}"><text class="k">闭环时间</text><text class="v">{{item.closedAt}}</text></view>
+       <view class="kv" wx:if="{{item.rejectCount}}"><text class="k">打回次数</text><text class="v danger-text">{{item.rejectCount}} 次</text></view>
+-      <view class="muted-tip" wx:if="{{!item.rectifierName && !item.reviewer}}">尚未指派整改人</view>
++      <view class="ui-muted-tip" wx:if="{{!item.rectifierName && !item.reviewer}}">尚未指派整改人</view>
+ 
+       <block wx:if="{{item.rectifyPhotoTokens.length}}">
+-        <view class="sub-label">整改后照片（{{item.rectifyPhotoTokens.length}} 张）</view>
+-        <view class="photos">
+-          <view class="photo" wx:for="{{rectPaths}}" wx:key="*this" data-index="{{index}}" data-scope="rect" bindtap="preview">
++        <view class="ui-label">整改后照片（{{item.rectifyPhotoTokens.length}} 张）</view>
++        <view class="ui-photos">
++          <view class="ui-photo photo" wx:for="{{rectPaths}}" wx:key="*this" data-index="{{index}}" data-scope="rect" bindtap="preview">
+             <image src="{{item}}" mode="aspectFill" />
+           </view>
+           <view class="photo-tip" wx:if="{{!rectPaths.length}}">{{photoLoading ? '照片加载中…' : '照片暂不可用'}}</view>
+@@ -81,19 +81,19 @@
+       </block>
+     </view>
+ 
+-    <button class="btn btn-primary" wx:if="{{canAssign}}" bindtap="goAssign">指派整改</button>
+-    <button class="btn btn-primary" wx:if="{{canRectify}}" bindtap="goRectify">去提交整改</button>
++    <button class="ui-btn ui-btn-primary" wx:if="{{canAssign}}" bindtap="goAssign">指派整改</button>
++    <button class="ui-btn ui-btn-primary" wx:if="{{canRectify}}" bindtap="goRectify">去提交整改</button>
+ 
+     <block wx:if="{{canReview}}">
+-      <view class="review-bar">
+-        <button class="btn btn-primary review-half" bindtap="passReview" loading="{{reviewing}}" disabled="{{reviewing}}">验收通过</button>
+-        <button class="btn btn-ghost review-half" bindtap="onRejectTap" disabled="{{reviewing}}">打回</button>
++      <view class="ui-action-row review-bar">
++        <button class="ui-btn ui-btn-primary review-half" bindtap="passReview" loading="{{reviewing}}" disabled="{{reviewing}}">验收通过</button>
++        <button class="ui-btn ui-btn-ghost review-half" bindtap="onRejectTap" disabled="{{reviewing}}">打回</button>
+       </view>
+       <block wx:if="{{showReject}}">
+-        <view class="card reject-card">
+-          <view class="sub-label">打回原因（选填，整改人可见）</view>
+-          <textarea class="textarea" value="{{rejectComment}}" maxlength="200" placeholder="请说明需要重新整改的问题" bindinput="onRejectInput" />
+-          <button class="btn btn-primary reject-btn" bindtap="confirmReject" loading="{{reviewing}}" disabled="{{reviewing}}">确认打回</button>
++        <view class="ui-card reject-card">
++          <view class="ui-label">打回原因（选填，整改人可见）</view>
++          <textarea class="ui-textarea" value="{{rejectComment}}" maxlength="200" placeholder="请说明需要重新整改的问题" bindinput="onRejectInput" />
++          <button class="ui-btn ui-btn-primary reject-btn" bindtap="confirmReject" loading="{{reviewing}}" disabled="{{reviewing}}">确认打回</button>
+         </view>
+       </block>
+     </block>
+diff --git a/miniprogram/pages/hazard/form/form.less b/miniprogram/pages/hazard/form/form.less
+index 09eb7bf..a696a57 100644
+--- a/miniprogram/pages/hazard/form/form.less
++++ b/miniprogram/pages/hazard/form/form.less
+@@ -1,100 +1,42 @@
+ .step-hint {
+   margin: 10rpx 0 18rpx;
+-  font-size: 24rpx;
++  font-size: @fs-aux;
+   line-height: 1.6;
+   color: @muted;
+ }
+-
+-.next-btn {
++.ui-card .ui-btn.next-btn {
+   margin-top: 20rpx;
+   height: 84rpx;
+-  line-height: 84rpx;
+   font-size: 28rpx;
+ }
+-
+ .preview-list {
+-  display: flex;
+-  flex-wrap: wrap;
+   gap: 16rpx;
+ }
+-
+ .preview-item {
+   width: 208rpx;
+   height: 208rpx;
+-  border-radius: 16rpx;
++  border-radius: @radius-ctl;
+   overflow: hidden;
+   background: #F1F5F9;
+ }
+-
+ .preview-item image {
++  display: block;
+   width: 100%;
+   height: 100%;
+ }
+-
+-.opt-grid {
+-  display: flex;
+-  flex-wrap: wrap;
+-  gap: 14rpx;
+-}
+-
+-.opt {
+-  flex: 0 0 calc((100% - 14rpx) / 2);
+-  padding: 18rpx 8rpx;
+-  text-align: center;
+-  font-size: 27rpx;
+-  color: @text-sub;
+-  background: #F7F9FC;
+-  border: 2rpx solid @border;
+-  border-radius: 14rpx;
+-}
+-
+-.cols-3 .opt {
+-  flex: 0 0 calc((100% - 28rpx) / 3);
+-}
+-
+-.cols-4 .opt {
+-  flex: 0 0 calc((100% - 42rpx) / 4);
+-}
+-
+-.opt.small {
+-  font-size: 24rpx;
+-  padding: 14rpx 4rpx;
+-}
+-
+-.opt.on {
+-  background: @primary-soft;
+-  border-color: @primary;
+-  color: @primary;
+-  font-weight: 600;
+-}
+-
+-.req {
+-  color: @danger;
+-  margin-left: 6rpx;
+-}
+-
+-.counter {
+-  margin-top: 8rpx;
+-  text-align: right;
+-  font-size: 22rpx;
+-  color: @muted;
+-}
+-
+ .loc-row {
+   display: flex;
+   align-items: center;
+   gap: 16rpx;
+   margin-top: 16rpx;
+ }
+-
+ .loc-input {
+   flex: 1;
++  min-width: 0;
+ }
+-
+ .geo-btn {
+   flex: 0 0 auto;
+   width: 140rpx;
+   height: 88rpx;
+-  line-height: 88rpx;
+   font-size: 28rpx;
+ }
+diff --git a/miniprogram/pages/hazard/form/form.wxml b/miniprogram/pages/hazard/form/form.wxml
+index 6aa433d..364f6aa 100644
+--- a/miniprogram/pages/hazard/form/form.wxml
++++ b/miniprogram/pages/hazard/form/form.wxml
+@@ -1,38 +1,38 @@
+-<view class="page-body">
++<view class="ui-page ui-page-safe">
+   <!-- ① 拍照 -->
+   <block wx:if="{{step === 'photo'}}">
+-    <view class="card">
+-      <view class="card-head">1. 拍摄隐患现场照片<text class="card-hint">最多 3 张</text></view>
++    <view class="ui-card">
++      <view class="ui-card-head">1. 拍摄隐患现场照片<text class="ui-card-extra">最多 3 张</text></view>
+       <view class="step-hint">先拍清楚隐患现场，「AI 智能识别」会据此自动判定隐患。</view>
+       <photo-grid photos="{{photos}}" max="{{3}}" tips="照片会自动上传，提交时随隐患一并留存" bind:change="onPhotos" />
+-      <button class="btn btn-primary next-btn" bindtap="toPreview" disabled="{{!photos.length}}">下一步</button>
+-      <button class="btn btn-ghost next-btn" bindtap="skipAi">暂时无法拍照，直接填写</button>
++      <button class="ui-btn ui-btn-primary next-btn" bindtap="toPreview" disabled="{{!photos.length}}">下一步</button>
++      <button class="ui-btn ui-btn-ghost next-btn" bindtap="skipAi">暂时无法拍照，直接填写</button>
+     </view>
+   </block>
+ 
+   <!-- ② 照片预览 + AI 识别 -->
+   <block wx:elif="{{step === 'preview'}}">
+-    <view class="card">
+-      <view class="card-head">2. 核对照片并识别</view>
++    <view class="ui-card">
++      <view class="ui-card-head">2. 核对照片并识别</view>
+       <view class="step-hint">需要就重新拍摄，然后点「AI 智能识别」自动回填表单；也可以直接手动填写。</view>
+-      <view class="preview-list">
+-        <view class="preview-item" wx:for="{{photos}}" wx:key="path" data-index="{{index}}" bindtap="previewPhoto">
++      <view class="ui-photos preview-list">
++        <view class="ui-photo preview-item" wx:for="{{photos}}" wx:key="path" data-index="{{index}}" bindtap="previewPhoto">
+           <image src="{{item.path}}" mode="aspectFill" />
+         </view>
+       </view>
+-      <button class="btn btn-ghost next-btn" bindtap="backToPhoto">重新拍摄</button>
+-      <button class="btn btn-primary next-btn" bindtap="runAi" loading="{{aiLoading}}" disabled="{{aiLoading}}">AI 智能识别</button>
+-      <button class="btn btn-ghost next-btn" bindtap="skipAi">跳过识别，手动填写</button>
++      <button class="ui-btn ui-btn-ghost next-btn" bindtap="backToPhoto">重新拍摄</button>
++      <button class="ui-btn ui-btn-primary next-btn" bindtap="runAi" loading="{{aiLoading}}" disabled="{{aiLoading}}">AI 智能识别</button>
++      <button class="ui-btn ui-btn-ghost next-btn" bindtap="skipAi">跳过识别，手动填写</button>
+     </view>
+   </block>
+ 
+   <!-- ③ 表单 -->
+   <block wx:else>
+-    <view class="card">
+-      <view class="card-head">隐患类别<text class="card-hint">必填</text></view>
+-      <view class="opt-grid cols-3">
++    <view class="ui-card">
++      <view class="ui-card-head">隐患类别<text class="ui-card-extra">必填</text></view>
++      <view class="ui-opt-grid">
+         <view
+-          class="opt {{category === item ? 'on' : ''}}"
++          class="ui-opt cols-3 {{category === item ? 'on' : ''}}"
+           wx:for="{{categories}}"
+           wx:key="*this"
+           data-field="category"
+@@ -41,10 +41,10 @@
+         >{{item}}</view>
+       </view>
+ 
+-      <view class="sub-label">隐患级别<text class="req">*</text></view>
+-      <view class="opt-grid cols-2">
++      <view class="ui-label">隐患级别<text class="ui-req">*</text></view>
++      <view class="ui-opt-grid">
+         <view
+-          class="opt {{level === item ? 'on' : ''}}"
++          class="ui-opt cols-2 {{level === item ? 'on' : ''}}"
+           wx:for="{{levels}}"
+           wx:key="*this"
+           data-field="level"
+@@ -53,20 +53,20 @@
+         >{{item}}</view>
+       </view>
+ 
+-      <view class="sub-label">隐患描述<text class="req">*</text></view>
++      <view class="ui-label">隐患描述<text class="ui-req">*</text></view>
+       <textarea
+-        class="textarea"
++        class="ui-textarea"
+         value="{{description}}"
+         maxlength="500"
+         placeholder="具体情况、可能造成的风险（必填）"
+         data-field="description"
+         bindinput="onInput"
+       />
+-      <view class="counter">{{description.length}} / 500</view>
++      <view class="ui-counter">{{description.length}} / 500</view>
+ 
+-      <view class="sub-label">整改依据</view>
++      <view class="ui-label">整改依据</view>
+       <textarea
+-        class="textarea"
++        class="ui-textarea"
+         value="{{basis}}"
+         maxlength="1000"
+         placeholder="AI 识别自动填入，可修改"
+@@ -74,9 +74,9 @@
+         bindinput="onInput"
+       />
+ 
+-      <view class="sub-label">整改建议</view>
++      <view class="ui-label">整改建议</view>
+       <textarea
+-        class="textarea"
++        class="ui-textarea"
+         value="{{suggestion}}"
+         maxlength="1000"
+         placeholder="AI 识别自动填入，可修改"
+@@ -84,10 +84,10 @@
+         bindinput="onInput"
+       />
+ 
+-      <view class="sub-label">三违判定</view>
+-      <view class="opt-grid cols-2">
++      <view class="ui-label">三违判定</view>
++      <view class="ui-opt-grid">
+         <view
+-          class="opt {{threeViolation === item ? 'on' : ''}}"
++          class="ui-opt cols-2 {{threeViolation === item ? 'on' : ''}}"
+           wx:for="{{yesNo}}"
+           wx:key="*this"
+           data-field="threeViolation"
+@@ -96,10 +96,10 @@
+         >{{item}}</view>
+       </view>
+ 
+-      <view class="sub-label">重大事故隐患判定</view>
+-      <view class="opt-grid cols-2">
++      <view class="ui-label">重大事故隐患判定</view>
++      <view class="ui-opt-grid">
+         <view
+-          class="opt {{majorHazard === item ? 'on' : ''}}"
++          class="ui-opt cols-2 {{majorHazard === item ? 'on' : ''}}"
+           wx:for="{{yesNo}}"
+           wx:key="*this"
+           data-field="majorHazard"
+@@ -108,10 +108,10 @@
+         >{{item}}</view>
+       </view>
+ 
+-      <view class="sub-label">风险等级</view>
+-      <view class="opt-grid cols-2">
++      <view class="ui-label">风险等级</view>
++      <view class="ui-opt-grid">
+         <view
+-          class="opt {{riskLevel === item ? 'on' : ''}}"
++          class="ui-opt cols-2 {{riskLevel === item ? 'on' : ''}}"
+           wx:for="{{riskLevels}}"
+           wx:key="*this"
+           data-field="riskLevel"
+@@ -121,12 +121,12 @@
+       </view>
+     </view>
+ 
+-    <view class="card">
+-      <view class="card-head">隐患位置<text class="card-hint">选填</text></view>
++    <view class="ui-card">
++      <view class="ui-card-head">隐患位置<text class="ui-card-extra">选填</text></view>
+       <view class="step-hint">点选常见位置（再点一次取消），也可手输或点「定位」带入当前位置。</view>
+-      <view class="opt-grid cols-4">
++      <view class="ui-opt-grid">
+         <view
+-          class="opt small {{location === item ? 'on' : ''}}"
++          class="ui-opt cols-4 {{location === item ? 'on' : ''}}"
+           wx:for="{{locations}}"
+           wx:key="*this"
+           data-value="{{item}}"
+@@ -135,25 +135,25 @@
+       </view>
+       <view class="loc-row">
+         <input
+-          class="input loc-input"
++          class="ui-input loc-input"
+           value="{{location}}"
+           maxlength="100"
+           placeholder="可补充具体点位"
+           data-field="location"
+           bindinput="onInput"
+         />
+-        <button class="btn btn-ghost geo-btn" bindtap="onGeo" loading="{{geoLoading}}">定位</button>
++        <button class="ui-btn ui-btn-ghost geo-btn" bindtap="onGeo" loading="{{geoLoading}}">定位</button>
+       </view>
+       <view class="step-hint" wx:if="{{lat && lng}}">已记录坐标 {{lat}}, {{lng}}</view>
+     </view>
+ 
+-    <view class="card">
+-      <view class="card-head">现场照片<text class="card-hint">{{photos.length}} 张</text></view>
++    <view class="ui-card">
++      <view class="ui-card-head">现场照片<text class="ui-card-extra">{{photos.length}} 张</text></view>
+       <view class="step-hint" wx:if="{{photos.length}}">照片已上传，提交后可在详情回看。</view>
+       <view class="step-hint" wx:else>未上传现场照片（选填）。</view>
+-      <button class="btn btn-ghost next-btn" bindtap="backToPhoto">重拍 / 修改照片</button>
++      <button class="ui-btn ui-btn-ghost next-btn" bindtap="backToPhoto">重拍 / 修改照片</button>
+     </view>
+ 
+-    <button class="btn btn-primary" bindtap="submit" loading="{{submitting}}" disabled="{{submitting}}">完成登记</button>
++    <button class="ui-btn ui-btn-primary" bindtap="submit" loading="{{submitting}}" disabled="{{submitting}}">完成登记</button>
+   </block>
+ </view>
+diff --git a/miniprogram/pages/hazard/list/list.less b/miniprogram/pages/hazard/list/list.less
+index 49a0ee8..c763328 100644
+--- a/miniprogram/pages/hazard/list/list.less
++++ b/miniprogram/pages/hazard/list/list.less
+@@ -1,92 +1,45 @@
+ .entry-card {
+   padding: 24rpx;
+ }
+-
+ .entry-row {
+   display: flex;
+   gap: 20rpx;
+   margin-top: 20rpx;
+ }
+-
+ .entry-half {
+   flex: 1;
+   height: 80rpx;
+-  line-height: 80rpx;
+   font-size: 28rpx;
+ }
+-
+-.seg {
+-  display: flex;
+-  padding: 6rpx;
+-  margin-bottom: 24rpx;
+-  background: #FFFFFF;
+-  border-radius: 999rpx;
+-  box-shadow: @shadow;
+-}
+-
+-.seg-item {
+-  flex: 1;
+-  height: 64rpx;
+-  line-height: 64rpx;
+-  text-align: center;
+-  font-size: 26rpx;
+-  color: @muted;
+-  border-radius: 999rpx;
+-}
+-
+-.seg-item.on {
+-  background: @primary;
+-  color: #FFFFFF;
+-  font-weight: 600;
+-}
+-
+ .seg-single {
+   margin-bottom: 20rpx;
++  padding: 0 4rpx;
+   font-size: 26rpx;
+   color: @muted;
+ }
+-
+-.hz-list {
+-  display: flex;
+-  flex-direction: column;
+-  gap: 20rpx;
+-}
+-
+ .hz-item {
+-  padding: 26rpx;
+-  background: #FFFFFF;
+-  border-radius: @radius;
+-  box-shadow: @shadow;
++  margin-bottom: 0;
+ }
+-
+ .hz-tags {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 12rpx;
+   margin-bottom: 14rpx;
+ }
+-
+-.tag-normal {
+-  background: @primary-soft;
+-  color: @primary;
+-}
+-
+ .hz-desc {
+   font-size: 29rpx;
+   line-height: 1.6;
+   color: @text;
+   word-break: break-all;
+ }
+-
+ .hz-meta {
+   margin-top: 10rpx;
+-  font-size: 24rpx;
++  font-size: @fs-aux;
+   line-height: 1.6;
+   color: @text-sub;
+ }
+-
+ .hz-time {
+   margin-top: 6rpx;
+-  font-size: 22rpx;
++  font-size: @fs-cap;
+   color: @muted;
+ }
+diff --git a/miniprogram/pages/hazard/list/list.wxml b/miniprogram/pages/hazard/list/list.wxml
+index 238e249..97adeec 100644
+--- a/miniprogram/pages/hazard/list/list.wxml
++++ b/miniprogram/pages/hazard/list/list.wxml
+@@ -1,36 +1,36 @@
+-<view class="page-body">
+-  <view class="card entry-card">
+-    <button class="btn btn-primary" bindtap="goForm">登记隐患</button>
++<view class="ui-page ui-page-safe">
++  <view class="ui-card entry-card">
++    <button class="ui-btn ui-btn-primary" bindtap="goForm">登记隐患</button>
+     <view class="entry-row">
+-      <button class="btn btn-ghost entry-half" bindtap="goReview">待验收</button>
+-      <button class="btn btn-ghost entry-half" bindtap="goTodos">派给我的</button>
++      <button class="ui-btn ui-btn-ghost entry-half" bindtap="goReview">待验收</button>
++      <button class="ui-btn ui-btn-ghost entry-half" bindtap="goTodos">派给我的</button>
+     </view>
+   </view>
+ 
+-  <view class="seg" wx:if="{{canAll}}">
+-    <view class="seg-item {{scope === 'mine' ? 'on' : ''}}" data-scope="mine" bindtap="onSwitchScope">我登记的</view>
+-    <view class="seg-item {{scope === 'all' ? 'on' : ''}}" data-scope="all" bindtap="onSwitchScope">全部隐患</view>
++  <view class="ui-seg" wx:if="{{canAll}}">
++    <view class="ui-seg-item {{scope === 'mine' ? 'on' : ''}}" data-scope="mine" bindtap="onSwitchScope">我登记的</view>
++    <view class="ui-seg-item {{scope === 'all' ? 'on' : ''}}" data-scope="all" bindtap="onSwitchScope">全部隐患</view>
+   </view>
+   <view class="seg-single" wx:else>我登记的隐患</view>
+ 
+-  <view class="loading-tip" wx:if="{{loading}}">加载中…</view>
++  <view class="ui-loading" wx:if="{{loading}}">加载中…</view>
+ 
+-  <view class="empty" wx:elif="{{error}}">
+-    <view class="empty-title">{{error}}</view>
+-    <view class="empty-sub" wx:if="{{error}}">请稍后下拉刷新重试</view>
++  <view class="ui-state" wx:elif="{{error}}">
++    <view class="ui-state-title">{{error}}</view>
++    <view class="ui-state-desc" wx:if="{{error}}">请稍后下拉刷新重试</view>
+   </view>
+ 
+-  <view class="empty" wx:elif="{{emptyText}}">
+-    <view class="empty-title">{{emptyText}}</view>
+-    <view class="empty-sub">点上方「登记隐患」开始记录</view>
++  <view class="ui-state" wx:elif="{{emptyText}}">
++    <view class="ui-state-title">{{emptyText}}</view>
++    <view class="ui-state-desc">点上方「登记隐患」开始记录</view>
+   </view>
+ 
+-  <view class="hz-list" wx:else>
+-    <view class="hz-item" wx:for="{{rows}}" wx:key="recordId" data-id="{{item.recordId}}" bindtap="openDetail">
++  <view class="ui-list" wx:else>
++    <view class="ui-card hz-item" wx:for="{{rows}}" wx:key="recordId" data-id="{{item.recordId}}" bindtap="openDetail">
+       <view class="hz-tags">
+-        <text class="tag tag-normal">{{item.category}}</text>
+-        <text class="tag {{item.isMajor ? 'tag-danger' : 'tag-warn'}}">{{item.level}}</text>
+-        <text class="tag tag-{{item.statusType}}">{{item.statusText}}</text>
++        <text class="ui-tag ui-tag-normal">{{item.category}}</text>
++        <text class="ui-tag {{item.isMajor ? 'ui-tag-danger' : 'ui-tag-warn'}}">{{item.level}}</text>
++        <text class="ui-tag ui-tag-{{item.statusType}}">{{item.statusText}}</text>
+       </view>
+       <view class="hz-desc">{{item.desc || '（无描述）'}}</view>
+       <view class="hz-meta" wx:if="{{item.meta}}">{{item.meta}}</view>
+diff --git a/miniprogram/pages/hazard/rectify/rectify.less b/miniprogram/pages/hazard/rectify/rectify.less
+index b33608a..6992518 100644
+--- a/miniprogram/pages/hazard/rectify/rectify.less
++++ b/miniprogram/pages/hazard/rectify/rectify.less
+@@ -1,16 +1,14 @@
+ .step-hint {
+   margin: 6rpx 0 18rpx;
+-  font-size: 24rpx;
++  font-size: @fs-aux;
+   line-height: 1.6;
+   color: @muted;
+ }
+-
+ .brief-title {
+-  font-size: 30rpx;
++  font-size: @fs-card-title;
+   font-weight: 600;
+   color: @text;
+ }
+-
+ .brief-desc {
+   margin-top: 10rpx;
+   font-size: 27rpx;
+@@ -18,9 +16,8 @@
+   color: @text-sub;
+   word-break: break-all;
+ }
+-
+ .brief-meta {
+   margin-top: 8rpx;
+-  font-size: 24rpx;
++  font-size: @fs-aux;
+   color: @muted;
+ }
+diff --git a/miniprogram/pages/hazard/rectify/rectify.wxml b/miniprogram/pages/hazard/rectify/rectify.wxml
+index 1fc3fd9..a5ba340 100644
+--- a/miniprogram/pages/hazard/rectify/rectify.wxml
++++ b/miniprogram/pages/hazard/rectify/rectify.wxml
+@@ -1,11 +1,11 @@
+-<view class="page-body">
+-  <view class="empty" wx:if="{{err}}">
+-    <view class="empty-title">{{err}}</view>
++<view class="ui-page ui-page-safe">
++  <view class="ui-state" wx:if="{{err}}">
++    <view class="ui-state-title">{{err}}</view>
+   </view>
+ 
+   <block wx:else>
+-    <view class="card">
+-      <view class="card-head">隐患内容</view>
++    <view class="ui-card">
++      <view class="ui-card-head">隐患内容</view>
+       <view class="brief" wx:if="{{brief}}">
+         <view class="brief-title">{{brief.category}} · {{brief.level}}</view>
+         <view class="brief-desc">{{brief.description}}</view>
+@@ -15,16 +15,16 @@
+       <view class="brief" wx:else>正在读取隐患信息…</view>
+     </view>
+ 
+-    <view class="card">
+-      <view class="card-head">整改后照片<text class="card-hint">必填，最多 3 张</text></view>
++    <view class="ui-card">
++      <view class="ui-card-head">整改后照片<text class="ui-card-extra">必填，最多 3 张</text></view>
+       <view class="step-hint">拍摄整改完成后的现场照片，供安环管理部验收比对。</view>
+       <photo-grid photos="{{photos}}" max="{{3}}" tips="整改完成后的现场" bind:change="onPhotos" />
+     </view>
+ 
+-    <view class="card">
+-      <view class="card-head">整改说明<text class="card-hint">选填</text></view>
++    <view class="ui-card">
++      <view class="ui-card-head">整改说明<text class="ui-card-extra">选填</text></view>
+       <textarea
+-        class="textarea"
++        class="ui-textarea"
+         value="{{note}}"
+         maxlength="500"
+         placeholder="采取了什么措施、是否还需进一步处理…"
+@@ -32,7 +32,7 @@
+       />
+     </view>
+ 
+-    <button class="btn btn-primary" bindtap="submit" loading="{{submitting}}" disabled="{{submitting}}">提交整改</button>
++    <button class="ui-btn ui-btn-primary" bindtap="submit" loading="{{submitting}}" disabled="{{submitting}}">提交整改</button>
+     <view class="foot-tip">提交后由安环管理部验收，通过才闭环；被打回需重新整改再提交。</view>
+   </block>
+ </view>
+diff --git a/miniprogram/pages/hazard/review/review.less b/miniprogram/pages/hazard/review/review.less
+index 9d4fedb..71b14ae 100644
+--- a/miniprogram/pages/hazard/review/review.less
++++ b/miniprogram/pages/hazard/review/review.less
+@@ -1,75 +1,31 @@
+-.seg {
+-  display: flex;
+-  padding: 6rpx;
+-  margin-bottom: 24rpx;
+-  background: #FFFFFF;
+-  border-radius: 999rpx;
+-  box-shadow: @shadow;
+-}
+-
+-.seg-item {
+-  flex: 1;
+-  height: 64rpx;
+-  line-height: 64rpx;
+-  text-align: center;
+-  font-size: 26rpx;
+-  color: @muted;
+-  border-radius: 999rpx;
+-}
+-
+-.seg-item.on {
+-  background: @primary;
+-  color: #FFFFFF;
+-  font-weight: 600;
+-}
+-
+-.hz-list {
+-  display: flex;
+-  flex-direction: column;
+-  gap: 20rpx;
+-}
+-
+ .hz-item {
+-  padding: 26rpx;
+-  background: #FFFFFF;
+-  border-radius: @radius;
+-  box-shadow: @shadow;
++  margin-bottom: 0;
+ }
+-
+ .hz-tags {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 12rpx;
+   margin-bottom: 14rpx;
+ }
+-
+-.tag-normal {
+-  background: @primary-soft;
+-  color: @primary;
+-}
+-
+ .hz-desc {
+   font-size: 29rpx;
+   line-height: 1.6;
+   color: @text;
+   word-break: break-all;
+ }
+-
+ .hz-meta {
+   margin-top: 10rpx;
+-  font-size: 24rpx;
++  font-size: @fs-aux;
+   line-height: 1.6;
+   color: @text-sub;
+ }
+-
+ .hz-time {
+   margin-top: 6rpx;
+-  font-size: 22rpx;
++  font-size: @fs-cap;
+   color: @muted;
+ }
+-
+ .hz-action {
+-  margin-top: 12rpx;
++  margin-top: 14rpx;
+   font-size: 25rpx;
+   color: @primary;
+   text-align: right;
+diff --git a/miniprogram/pages/hazard/review/review.wxml b/miniprogram/pages/hazard/review/review.wxml
+index 10886e0..442ed22 100644
+--- a/miniprogram/pages/hazard/review/review.wxml
++++ b/miniprogram/pages/hazard/review/review.wxml
+@@ -1,26 +1,26 @@
+-<view class="page-body">
+-  <view class="seg">
+-    <view class="seg-item {{tab === 'review' ? 'on' : ''}}" data-tab="review" bindtap="onSwitchTab">待验收（{{reviewCount}}）</view>
+-    <view class="seg-item {{tab === 'closed' ? 'on' : ''}}" data-tab="closed" bindtap="onSwitchTab">已闭环（{{closedCount}}）</view>
++<view class="ui-page ui-page-safe">
++  <view class="ui-seg">
++    <view class="ui-seg-item {{tab === 'review' ? 'on' : ''}}" data-tab="review" bindtap="onSwitchTab">待验收（{{reviewCount}}）</view>
++    <view class="ui-seg-item {{tab === 'closed' ? 'on' : ''}}" data-tab="closed" bindtap="onSwitchTab">已闭环（{{closedCount}}）</view>
+   </view>
+ 
+-  <view class="loading-tip" wx:if="{{loading}}">加载中…</view>
++  <view class="ui-loading" wx:if="{{loading}}">加载中…</view>
+ 
+-  <view class="empty" wx:elif="{{error}}">
+-    <view class="empty-title">{{error}}</view>
+-    <view class="empty-sub">请稍后下拉刷新重试</view>
++  <view class="ui-state" wx:elif="{{error}}">
++    <view class="ui-state-title">{{error}}</view>
++    <view class="ui-state-desc">请稍后下拉刷新重试</view>
+   </view>
+ 
+-  <view class="empty" wx:elif="{{emptyText}}">
+-    <view class="empty-title">{{emptyText}}</view>
++  <view class="ui-state" wx:elif="{{emptyText}}">
++    <view class="ui-state-title">{{emptyText}}</view>
+   </view>
+ 
+-  <view class="hz-list" wx:else>
+-    <view class="hz-item" wx:for="{{rows}}" wx:key="recordId" data-id="{{item.recordId}}" bindtap="openDetail">
++  <view class="ui-list" wx:else>
++    <view class="ui-card hz-item" wx:for="{{rows}}" wx:key="recordId" data-id="{{item.recordId}}" bindtap="openDetail">
+       <view class="hz-tags">
+-        <text class="tag tag-normal">{{item.category}}</text>
+-        <text class="tag {{item.isMajor ? 'tag-danger' : 'tag-warn'}}">{{item.level}}</text>
+-        <text class="tag tag-{{item.statusType}}">{{item.statusText}}</text>
++        <text class="ui-tag ui-tag-normal">{{item.category}}</text>
++        <text class="ui-tag {{item.isMajor ? 'ui-tag-danger' : 'ui-tag-warn'}}">{{item.level}}</text>
++        <text class="ui-tag ui-tag-{{item.statusType}}">{{item.statusText}}</text>
+       </view>
+       <view class="hz-desc">{{item.desc || '（无描述）'}}</view>
+       <view class="hz-meta" wx:if="{{item.meta}}">{{item.meta}}</view>
+diff --git a/miniprogram/pages/hazard/todos/todos.less b/miniprogram/pages/hazard/todos/todos.less
+index b87d8e8..4de0038 100644
+--- a/miniprogram/pages/hazard/todos/todos.less
++++ b/miniprogram/pages/hazard/todos/todos.less
+@@ -1,69 +1,26 @@
+-.seg {
+-  display: flex;
+-  padding: 6rpx;
+-  margin-bottom: 24rpx;
+-  background: #FFFFFF;
+-  border-radius: 999rpx;
+-  box-shadow: @shadow;
+-}
+-
+-.seg-item {
+-  flex: 1;
+-  height: 64rpx;
+-  line-height: 64rpx;
+-  text-align: center;
+-  font-size: 24rpx;
+-  color: @muted;
+-  border-radius: 999rpx;
+-}
+-
+-.seg-item.on {
+-  background: @primary;
+-  color: #FFFFFF;
+-  font-weight: 600;
+-}
+-
+-.hz-list {
+-  display: flex;
+-  flex-direction: column;
+-  gap: 20rpx;
+-}
+-
+ .hz-item {
+-  padding: 26rpx;
+-  background: #FFFFFF;
+-  border-radius: @radius;
+-  box-shadow: @shadow;
++  margin-bottom: 0;
+ }
+-
+ .hz-tags {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 12rpx;
+   margin-bottom: 14rpx;
+ }
+-
+-.tag-normal {
+-  background: @primary-soft;
+-  color: @primary;
+-}
+-
+ .hz-desc {
+   font-size: 29rpx;
+   line-height: 1.6;
+   color: @text;
+   word-break: break-all;
+ }
+-
+ .hz-meta {
+   margin-top: 10rpx;
+-  font-size: 24rpx;
++  font-size: @fs-aux;
+   line-height: 1.6;
+   color: @text-sub;
+ }
+-
+ .hz-action {
+-  margin-top: 12rpx;
++  margin-top: 14rpx;
+   font-size: 25rpx;
+   color: @primary;
+   text-align: right;
+diff --git a/miniprogram/pages/hazard/todos/todos.wxml b/miniprogram/pages/hazard/todos/todos.wxml
+index a28a561..25df474 100644
+--- a/miniprogram/pages/hazard/todos/todos.wxml
++++ b/miniprogram/pages/hazard/todos/todos.wxml
+@@ -1,23 +1,23 @@
+-<view class="page-body">
+-  <view class="seg">
+-    <view class="seg-item {{tab === 'pending' ? 'on' : ''}}" data-tab="pending" bindtap="onSwitchTab">待整改（{{pendingCount}}）</view>
+-    <view class="seg-item {{tab === 'review' ? 'on' : ''}}" data-tab="review" bindtap="onSwitchTab">已提交待验收（{{reviewCount}}）</view>
++<view class="ui-page ui-page-safe">
++  <view class="ui-seg">
++    <view class="ui-seg-item {{tab === 'pending' ? 'on' : ''}}" data-tab="pending" bindtap="onSwitchTab">待整改（{{pendingCount}}）</view>
++    <view class="ui-seg-item {{tab === 'review' ? 'on' : ''}}" data-tab="review" bindtap="onSwitchTab">已提交待验收（{{reviewCount}}）</view>
+   </view>
+ 
+-  <view class="loading-tip" wx:if="{{loading}}">加载中…</view>
++  <view class="ui-loading" wx:if="{{loading}}">加载中…</view>
+ 
+-  <view class="empty" wx:elif="{{error}}">
+-    <view class="empty-title">{{error}}</view>
+-    <view class="empty-sub">请稍后下拉刷新重试</view>
++  <view class="ui-state" wx:elif="{{error}}">
++    <view class="ui-state-title">{{error}}</view>
++    <view class="ui-state-desc">请稍后下拉刷新重试</view>
+   </view>
+ 
+-  <view class="empty" wx:elif="{{emptyText}}">
+-    <view class="empty-title">{{emptyText}}</view>
++  <view class="ui-state" wx:elif="{{emptyText}}">
++    <view class="ui-state-title">{{emptyText}}</view>
+   </view>
+ 
+-  <view class="hz-list" wx:else>
++  <view class="ui-list" wx:else>
+     <view
+-      class="hz-item"
++      class="ui-card hz-item"
+       wx:for="{{rows}}"
+       wx:key="recordId"
+       data-id="{{item.recordId}}"
+@@ -25,9 +25,9 @@
+       bindtap="openItem"
+     >
+       <view class="hz-tags">
+-        <text class="tag tag-normal">{{item.category}}</text>
+-        <text class="tag {{item.isMajor ? 'tag-danger' : 'tag-warn'}}">{{item.level}}</text>
+-        <text class="tag tag-{{item.statusType}}">{{item.statusText}}</text>
++        <text class="ui-tag ui-tag-normal">{{item.category}}</text>
++        <text class="ui-tag {{item.isMajor ? 'ui-tag-danger' : 'ui-tag-warn'}}">{{item.level}}</text>
++        <text class="ui-tag ui-tag-{{item.statusType}}">{{item.statusText}}</text>
+       </view>
+       <view class="hz-desc">{{item.desc || '（无描述）'}}</view>
+       <view class="hz-meta" wx:if="{{item.meta}}">{{item.meta}}</view>
+diff --git a/miniprogram/pages/login/login.less b/miniprogram/pages/login/login.less
+index 4cacce6..15c8312 100644
+--- a/miniprogram/pages/login/login.less
++++ b/miniprogram/pages/login/login.less
+@@ -1,14 +1,12 @@
+ .login-page {
+   min-height: 100vh;
+   padding: 0 40rpx 60rpx;
+-  background: linear-gradient(180deg, #1D4ED8 0%, #3B82F6 38%, #F5F7FA 38%, #F5F7FA 100%);
++  background: linear-gradient(180deg, @primary 0%, #3B82F6 38%, @bg 38%, @bg 100%);
+ }
+-
+ .hero {
+   padding: 80rpx 8rpx 56rpx;
+-  color: #ffffff;
++  color: #FFFFFF;
+ }
+-
+ .hero-mark {
+   width: 96rpx;
+   height: 96rpx;
+@@ -21,78 +19,65 @@
+   font-size: 44rpx;
+   font-weight: 700;
+ }
+-
+ .hero-title {
+   font-size: 48rpx;
+   font-weight: 700;
+   letter-spacing: 2rpx;
+ }
+-
+ .hero-sub {
+   margin-top: 12rpx;
+-  font-size: 24rpx;
++  font-size: @fs-aux;
+   color: rgba(255, 255, 255, 0.82);
+ }
+-
+ .login-card {
+   padding: 40rpx 32rpx;
+-  border-radius: 28rpx;
+-  background: #ffffff;
++  border-radius: @radius-card;
++  background: @card-bg;
+   box-shadow: 0 12rpx 40rpx rgba(17, 42, 102, 0.12);
+ }
+-
+ .label {
+   margin: 24rpx 0 12rpx;
+   font-size: 26rpx;
+   color: @text-sub;
+ }
+-
+ .label:first-child {
+   margin-top: 0;
+ }
+-
+ .ph {
+   color: #B6BDCA;
+ }
+-
+ .pwd-wrap {
+   position: relative;
+ }
+-
+ .pwd-input {
+   padding-right: 130rpx;
+ }
+-
+ .pwd-eye {
+   position: absolute;
+   right: 24rpx;
+   top: 0;
+-  height: 88rpx;
+-  line-height: 88rpx;
++  height: @ctl-h;
++  line-height: @ctl-h;
+   font-size: 26rpx;
+   color: @primary;
+ }
+-
+ .err {
+   margin-top: 20rpx;
+   font-size: 26rpx;
+   color: @danger;
+ }
+-
+ .login-btn {
+   margin-top: 40rpx;
+ }
+-
+ .tip {
+   margin-top: 28rpx;
+-  font-size: 24rpx;
++  font-size: @fs-aux;
+   line-height: 1.6;
+   color: @muted;
+ }
+-
+ .foot {
+   margin-top: 48rpx;
+   text-align: center;
+-  font-size: 22rpx;
++  font-size: @fs-cap;
+   color: #B6BDCA;
+ }
+diff --git a/miniprogram/pages/login/login.wxml b/miniprogram/pages/login/login.wxml
+index e5f1963..190b4a3 100644
+--- a/miniprogram/pages/login/login.wxml
++++ b/miniprogram/pages/login/login.wxml
+@@ -1,4 +1,4 @@
+-<view class="login-page">
++<view class="login-page ui-page-safe">
+   <view class="hero">
+     <view class="hero-mark">巡</view>
+     <view class="hero-title">昼巡日课本</view>
+@@ -8,7 +8,7 @@
+   <view class="login-card">
+     <view class="label">手机号</view>
+     <input
+-      class="input"
++      class="ui-input"
+       type="number"
+       maxlength="11"
+       placeholder="请输入 11 位手机号"
+@@ -20,7 +20,7 @@
+     <view class="label">密码</view>
+     <view class="pwd-wrap">
+       <input
+-        class="input pwd-input"
++        class="ui-input pwd-input"
+         password="{{!showPwd}}"
+         maxlength="72"
+         placeholder="请输入密码"
+@@ -35,7 +35,7 @@
+ 
+     <view class="err" wx:if="{{err}}">{{err}}</view>
+ 
+-    <button class="btn btn-primary login-btn" loading="{{loading}}" disabled="{{loading}}" bindtap="onSubmit">登 录</button>
++    <button class="ui-btn ui-btn-primary login-btn" loading="{{loading}}" disabled="{{loading}}" bindtap="onSubmit">登 录</button>
+ 
+     <view class="tip">初始密码：姓名拼音首字母（小写）+ 手机号后 4 位</view>
+   </view>
+diff --git a/miniprogram/pages/me/me.less b/miniprogram/pages/me/me.less
+index ac8dd56..5fa07ce 100644
+--- a/miniprogram/pages/me/me.less
++++ b/miniprogram/pages/me/me.less
+@@ -2,12 +2,11 @@
+   display: flex;
+   align-items: center;
+   padding: 36rpx 28rpx;
+-  margin-bottom: 24rpx;
+-  border-radius: @radius;
+-  background: linear-gradient(135deg, #1D4ED8 0%, #3B82F6 100%);
++  margin-bottom: @gap-card;
++  border-radius: @radius-card;
++  background: linear-gradient(135deg, @primary 0%, #3B82F6 100%);
+   box-shadow: 0 10rpx 30rpx rgba(29, 78, 216, 0.22);
+ }
+-
+ .avatar {
+   width: 104rpx;
+   height: 104rpx;
+@@ -19,64 +18,54 @@
+   line-height: 100rpx;
+   font-size: 42rpx;
+   font-weight: 700;
+-  color: #ffffff;
++  color: #FFFFFF;
+ }
+-
+ .profile-main {
+   flex: 1;
+   min-width: 0;
+   margin-left: 24rpx;
+ }
+-
+ .profile-name {
+   font-size: 38rpx;
+   font-weight: 700;
+-  color: #ffffff;
++  color: #FFFFFF;
+ }
+-
+ .profile-phone {
+   margin-top: 8rpx;
+-  font-size: 24rpx;
++  font-size: @fs-aux;
+   color: rgba(255, 255, 255, 0.82);
+ }
+-
+ .role-tag {
+   flex-shrink: 0;
+   padding: 6rpx 18rpx;
+   border-radius: 100rpx;
+   background: rgba(255, 255, 255, 0.2);
+-  color: #ffffff;
+-  font-size: 22rpx;
++  color: #FFFFFF;
++  font-size: @fs-cap;
+ }
+-
+ .menu-card {
+   padding: 0 28rpx;
+ }
+-
+ .menu-item {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   height: 104rpx;
+   border-bottom: 2rpx solid #F2F4F8;
+-  font-size: 30rpx;
++  font-size: @fs-card-title;
+   color: @text;
+ }
+-
+ .menu-item:last-child {
+   border-bottom: none;
+ }
+-
+ .arrow {
+   font-size: 34rpx;
+   color: #C3CAD6;
+ }
+-
+ .menu-right {
+   display: flex;
+   align-items: center;
+ }
+-
+ .count {
+   min-width: 36rpx;
+   height: 36rpx;
+@@ -86,6 +75,6 @@
+   border-radius: 100rpx;
+   background: @danger-soft;
+   color: @danger;
+-  font-size: 22rpx;
++  font-size: @fs-cap;
+   text-align: center;
+ }
+diff --git a/miniprogram/pages/me/me.wxml b/miniprogram/pages/me/me.wxml
+index 0ac334c..1edfc89 100644
+--- a/miniprogram/pages/me/me.wxml
++++ b/miniprogram/pages/me/me.wxml
+@@ -1,4 +1,4 @@
+-<view class="page-body">
++<view class="ui-page me">
+   <view class="profile">
+     <view class="avatar">{{avatarText}}</view>
+     <view class="profile-main">
+@@ -8,14 +8,14 @@
+     <view class="role-tag" wx:if="{{employee.role}}">{{employee.role}}</view>
+   </view>
+ 
+-  <view class="card">
++  <view class="ui-card">
+     <view class="kv"><text class="k">所属部门</text><text class="v">{{employee.department || '-'}}</text></view>
+     <view class="kv"><text class="k">岗位</text><text class="v">{{employee.position || '-'}}</text></view>
+     <view class="kv"><text class="k">网格等级</text><text class="v">{{employee.grid_level || '-'}}</text></view>
+     <view class="kv"><text class="k">直接上级</text><text class="v">{{employee.superior || '-'}}</text></view>
+   </view>
+ 
+-  <view class="card menu-card">
++  <view class="ui-card menu-card">
+     <view class="menu-item" bindtap="goRectify">
+       <text>我的整改</text>
+       <view class="menu-right">
+@@ -40,7 +40,7 @@
+     </view>
+   </view>
+ 
+-  <view class="card menu-card">
++  <view class="ui-card menu-card">
+     <view class="menu-item" bindtap="goPassword">
+       <text>修改密码</text>
+       <text class="arrow">›</text>
+diff --git a/miniprogram/pages/noperm/noperm.less b/miniprogram/pages/noperm/noperm.less
+index 22bf789..9991b7b 100644
+--- a/miniprogram/pages/noperm/noperm.less
++++ b/miniprogram/pages/noperm/noperm.less
+@@ -1,59 +1,34 @@
+ .noperm {
+-  min-height: 100vh;
+-  padding: 140rpx 48rpx 60rpx;
+-  box-sizing: border-box;
+-  background: #f5f7fa;
++  padding-top: 140rpx;
+   text-align: center;
+ }
+-
+ .icon {
+   width: 128rpx;
+   height: 128rpx;
+   line-height: 128rpx;
+   margin: 0 auto;
+   border-radius: 50%;
+-  background: #fef3c7;
+-  color: #b45309;
++  background: @warn-soft;
++  color: @warn;
+   font-size: 64rpx;
+   font-weight: 600;
+ }
+-
+ .title {
+   margin-top: 32rpx;
+-  font-size: 36rpx;
++  font-size: @fs-page-title;
+   font-weight: 600;
+-  color: #0f172a;
++  color: @text;
+ }
+-
+ .message {
+   margin: 20rpx 0 48rpx;
+   font-size: 26rpx;
+-  color: #64748b;
++  color: @text-sub;
+   line-height: 1.7;
+   text-align: left;
+ }
+-
+-.btn-primary {
+-  height: 92rpx;
+-  line-height: 92rpx;
+-  border-radius: 16rpx;
+-  background: #1d4ed8;
+-  color: #fff;
+-  font-size: 30rpx;
++.ui-btn {
++  margin-top: 24rpx;
+ }
+-
+-.btn-ghost {
++.ui-btn + .ui-btn {
+   margin-top: 16rpx;
+-  height: 92rpx;
+-  line-height: 92rpx;
+-  border-radius: 16rpx;
+-  background: #fff;
+-  border: 2rpx solid #cbd5e1;
+-  color: #334155;
+-  font-size: 30rpx;
+-}
+-
+-.btn-primary::after,
+-.btn-ghost::after {
+-  border: none;
+ }
+diff --git a/miniprogram/pages/noperm/noperm.wxml b/miniprogram/pages/noperm/noperm.wxml
+index f686096..182612c 100644
+--- a/miniprogram/pages/noperm/noperm.wxml
++++ b/miniprogram/pages/noperm/noperm.wxml
+@@ -1,7 +1,7 @@
+-<view class="noperm">
++<view class="ui-page ui-page-safe noperm">
+   <view class="icon">!</view>
+   <view class="title">{{title}}</view>
+   <view class="message">{{message}}</view>
+-  <button class="btn-primary" bindtap="retry">返回首页</button>
+-  <button class="btn-ghost" bindtap="logout">退出登录</button>
++  <button class="ui-btn ui-btn-primary" bindtap="retry">返回首页</button>
++  <button class="ui-btn ui-btn-ghost" bindtap="logout">退出登录</button>
+ </view>
+diff --git a/miniprogram/pages/password/password.less b/miniprogram/pages/password/password.less
+index 3cfcc74..5127ac2 100644
+--- a/miniprogram/pages/password/password.less
++++ b/miniprogram/pages/password/password.less
+@@ -1,33 +1,28 @@
+ .notice {
+-  margin-bottom: 24rpx;
++  margin-bottom: @gap-card;
+   padding: 20rpx 24rpx;
+-  border-radius: 16rpx;
++  border-radius: @radius-ctl;
+   background: @warn-soft;
+-  color: @warn;
+-  font-size: 26rpx;
++  color: #92400E;
++  font-size: @fs-aux;
+   line-height: 1.6;
+ }
+-
+ .label {
+   margin: 24rpx 0 12rpx;
+   font-size: 26rpx;
+   color: @text-sub;
+ }
+-
+ .label:first-child {
+   margin-top: 0;
+ }
+-
+ .ph {
+   color: #B6BDCA;
+ }
+-
+ .err {
+   margin-top: 20rpx;
+   font-size: 26rpx;
+   color: @danger;
+ }
+-
+ .submit {
+   margin-top: 40rpx;
+ }
+diff --git a/miniprogram/pages/password/password.wxml b/miniprogram/pages/password/password.wxml
+index 2565b55..7cc9bc7 100644
+--- a/miniprogram/pages/password/password.wxml
++++ b/miniprogram/pages/password/password.wxml
+@@ -1,21 +1,21 @@
+-<view class="page-body">
++<view class="ui-page ui-page-safe">
+   <view class="notice" wx:if="{{force}}">
+     首次登录需要先修改初始密码，修改完成后即可开始巡查上报。
+   </view>
+ 
+-  <view class="card">
++  <view class="ui-card">
+     <view class="label">原密码</view>
+-    <input class="input" password maxlength="72" placeholder="请输入原密码" placeholder-class="ph" value="{{oldPassword}}" bindinput="onOldInput" />
++    <input class="ui-input" password maxlength="72" placeholder="请输入原密码" placeholder-class="ph" value="{{oldPassword}}" bindinput="onOldInput" />
+ 
+     <view class="label">新密码</view>
+-    <input class="input" password maxlength="72" placeholder="请输入新密码" placeholder-class="ph" value="{{newPassword}}" bindinput="onNewInput" />
++    <input class="ui-input" password maxlength="72" placeholder="请输入新密码" placeholder-class="ph" value="{{newPassword}}" bindinput="onNewInput" />
+ 
+     <view class="label">确认新密码</view>
+-    <input class="input" password maxlength="72" placeholder="请再次输入新密码" placeholder-class="ph" value="{{confirmPassword}}" bindinput="onConfirmInput" />
++    <input class="ui-input" password maxlength="72" placeholder="请再次输入新密码" placeholder-class="ph" value="{{confirmPassword}}" bindinput="onConfirmInput" />
+ 
+     <view class="err" wx:if="{{err}}">{{err}}</view>
+ 
+-    <button class="btn btn-primary submit" loading="{{loading}}" disabled="{{loading}}" bindtap="onSubmit">确认修改</button>
++    <button class="ui-btn ui-btn-primary submit" loading="{{loading}}" disabled="{{loading}}" bindtap="onSubmit">确认修改</button>
+   </view>
+ 
+   <view class="foot-tip">密码不能与初始密码相同，也不能是手机号后 4 位</view>
+diff --git a/miniprogram/pages/person/person.less b/miniprogram/pages/person/person.less
+index 12687be..4602f9b 100644
+--- a/miniprogram/pages/person/person.less
++++ b/miniprogram/pages/person/person.less
+@@ -1,124 +1,28 @@
+-.person {
+-  min-height: 100vh;
+-  padding: 24rpx 24rpx 60rpx;
+-  box-sizing: border-box;
+-  background: #f5f7fa;
++.search-card {
++  padding: 20rpx;
+ }
+-
+-.head {
+-  padding: 8rpx 8rpx 16rpx;
+-}
+-
+-.head-title {
+-  font-size: 36rpx;
+-  font-weight: 600;
+-  color: #0f172a;
+-}
+-
+-.head-sub {
+-  margin-top: 6rpx;
+-  font-size: 24rpx;
+-  color: #64748b;
+-}
+-
+ .search {
+   display: flex;
+   gap: 12rpx;
+-  margin-bottom: 20rpx;
+ }
+-
+ .search-input {
+   flex: 1;
++  min-width: 0;
+   height: 80rpx;
+-  padding: 0 24rpx;
+-  border-radius: 16rpx;
+-  background: #fff;
+   font-size: 26rpx;
+-  border: 2rpx solid #e2e8f0;
+ }
+-
+ .search-btn {
++  flex: 0 0 140rpx;
+   width: 140rpx;
+   height: 80rpx;
+-  line-height: 80rpx;
+-  text-align: center;
+-  border-radius: 16rpx;
+-  background: #1d4ed8;
+-  color: #fff;
+   font-size: 26rpx;
+ }
+-
+-.group-title {
+-  padding: 12rpx 8rpx;
+-  font-size: 24rpx;
+-  color: #94a3b8;
+-}
+-
+-.row {
+-  display: flex;
+-  align-items: center;
+-  padding: 22rpx 24rpx;
+-  margin-bottom: 12rpx;
+-  border-radius: 18rpx;
+-  background: #fff;
+-  box-shadow: 0 2rpx 10rpx rgba(15, 23, 42, 0.04);
+-}
+-
+-.avatar {
+-  width: 76rpx;
+-  height: 76rpx;
+-  border-radius: 50%;
+-  background: #dbeafe;
+-  color: #1d4ed8;
+-  font-size: 28rpx;
+-  display: flex;
+-  align-items: center;
+-  justify-content: center;
+-  margin-right: 18rpx;
+-}
+-
+ .avatar-town {
+-  background: #e0f2fe;
+-  color: #0369a1;
++  background: #E0F2FE;
++  color: #0284C7;
+ }
+-
+-.row-main {
+-  flex: 1;
+-  min-width: 0;
+-}
+-
+-.row-name {
+-  font-size: 30rpx;
+-  font-weight: 600;
+-  color: #0f172a;
+-}
+-
+-.row-meta {
+-  margin-top: 6rpx;
+-  font-size: 22rpx;
+-  color: #94a3b8;
+-}
+-
+ .drill {
+-  margin-right: 20rpx;
++  margin-left: 16rpx;
+   font-size: 22rpx;
+-  color: #1d4ed8;
+-}
+-
+-.row-arrow {
+-  font-size: 24rpx;
+-  color: #94a3b8;
+-}
+-
+-.back-link {
+-  padding: 12rpx 8rpx;
+-  font-size: 24rpx;
+-  color: #1d4ed8;
+-}
+-
+-.state {
+-  padding: 40rpx 0;
+-  text-align: center;
+-  font-size: 24rpx;
+-  color: #94a3b8;
++  color: @primary;
+ }
+diff --git a/miniprogram/pages/person/person.wxml b/miniprogram/pages/person/person.wxml
+index 5b0bc41..f7e6bc1 100644
+--- a/miniprogram/pages/person/person.wxml
++++ b/miniprogram/pages/person/person.wxml
+@@ -1,66 +1,72 @@
+-<view class="person">
+-  <view class="head">
+-    <view class="head-title">{{title}}</view>
+-    <view class="head-sub" wx:if="{{currentUnder}}">下级：{{currentUnder}}</view>
++<view class="ui-page ui-page-safe">
++  <view class="ui-page-head">
++    <view class="ui-page-title">{{title}}</view>
++    <view class="ui-page-sub" wx:if="{{currentUnder}}">下级：{{currentUnder}}</view>
+   </view>
+ 
+-  <view class="search">
+-    <input class="search-input" placeholder="按姓名 / 工号搜索" value="{{keyword}}" bindinput="onKeyword" bindconfirm="onSearch" />
+-    <view class="search-btn" bindtap="onSearch">{{searching ? '…' : '搜索'}}</view>
++  <view class="ui-card search-card">
++    <view class="search">
++      <input class="ui-input search-input" placeholder="按姓名 / 工号搜索" value="{{keyword}}" bindinput="onKeyword" bindconfirm="onSearch" />
++      <view class="ui-btn ui-btn-primary search-btn" bindtap="onSearch">{{searching ? '…' : '搜索'}}</view>
++    </view>
+   </view>
+ 
+   <block wx:if="{{results.length}}">
+-    <view class="group-title">搜索结果</view>
+-    <view class="row" wx:for="{{results}}" wx:key="index" data-index="{{index}}" data-scope="results" bindtap="onPick">
+-      <view class="avatar">{{item.name[0]}}</view>
+-      <view class="row-main">
+-        <view class="row-name">{{item.name}}</view>
+-        <view class="row-meta">{{item.meta}}</view>
++    <view class="ui-section-title">搜索结果</view>
++    <view class="ui-row" wx:for="{{results}}" wx:key="index" data-index="{{index}}" data-scope="results" bindtap="onPick" hover-class="ui-hover-bg">
++      <view class="ui-avatar">{{item.name[0]}}</view>
++      <view class="ui-row-main">
++        <view class="ui-row-title">{{item.name}}</view>
++        <view class="ui-row-meta">{{item.meta}}</view>
+       </view>
+-      <text class="row-arrow">选择</text>
++      <text class="ui-row-arrow">选择</text>
+     </view>
+   </block>
+ 
+   <block wx:if="{{!results.length && view === 'towns'}}">
+-    <view class="group-title">责任单位</view>
+-    <view class="row" wx:for="{{towns}}" wx:key="index" data-name="{{item.name}}" bindtap="openTown">
+-      <view class="avatar avatar-town">{{item.name[0]}}</view>
+-      <view class="row-main">
+-        <view class="row-name">{{item.name}}</view>
+-        <view class="row-meta">{{item.meta}}</view>
++    <view class="ui-section-title">责任单位</view>
++    <view class="ui-row" wx:for="{{towns}}" wx:key="index" data-name="{{item.name}}" bindtap="openTown" hover-class="ui-hover-bg">
++      <view class="ui-avatar avatar-town">{{item.name[0]}}</view>
++      <view class="ui-row-main">
++        <view class="ui-row-title">{{item.name}}</view>
++        <view class="ui-row-meta">{{item.meta}}</view>
+       </view>
+-      <text class="row-arrow">›</text>
++      <text class="ui-row-arrow">›</text>
+     </view>
+   </block>
+ 
+   <block wx:if="{{!results.length && view === 'townPeople'}}">
+-    <view class="back-link" bindtap="backToTowns">‹ 返回责任单位</view>
+-    <view class="group-title">{{townName}}</view>
+-    <view class="row" wx:for="{{townPeople}}" wx:key="index" data-index="{{index}}" data-scope="town" bindtap="onPick">
+-      <view class="avatar">{{item.name[0]}}</view>
+-      <view class="row-main">
+-        <view class="row-name">{{item.name}}</view>
+-        <view class="row-meta">{{item.meta}}</view>
++    <view class="ui-back" bindtap="backToTowns">‹ 返回责任单位</view>
++    <view class="ui-section-title">{{townName}}</view>
++    <view class="ui-row" wx:for="{{townPeople}}" wx:key="index" data-index="{{index}}" data-scope="town" bindtap="onPick" hover-class="ui-hover-bg">
++      <view class="ui-avatar">{{item.name[0]}}</view>
++      <view class="ui-row-main">
++        <view class="ui-row-title">{{item.name}}</view>
++        <view class="ui-row-meta">{{item.meta}}</view>
+       </view>
+-      <text class="row-arrow">选择</text>
++      <text class="ui-row-arrow">选择</text>
+     </view>
+   </block>
+ 
+   <block wx:if="{{!results.length && view === 'people'}}">
+-    <view class="back-link" wx:if="{{currentUnder}}" bindtap="backToRoot">‹ 返回上一级</view>
+-    <view class="group-title">直属人员</view>
+-    <view class="row" wx:for="{{people}}" wx:key="index">
+-      <view class="avatar">{{item.name[0]}}</view>
+-      <view class="row-main" data-index="{{index}}" data-scope="people" bindtap="onPick">
+-        <view class="row-name">{{item.name}}</view>
+-        <view class="row-meta">{{item.meta}}</view>
++    <view class="ui-back" wx:if="{{currentUnder}}" bindtap="backToRoot">‹ 返回上一级</view>
++    <view class="ui-section-title">直属人员</view>
++    <view class="ui-row" wx:for="{{people}}" wx:key="index">
++      <view class="ui-avatar">{{item.name[0]}}</view>
++      <view class="ui-row-main" data-index="{{index}}" data-scope="people" bindtap="onPick">
++        <view class="ui-row-title">{{item.name}}</view>
++        <view class="ui-row-meta">{{item.meta}}</view>
+       </view>
+       <text class="drill" wx:if="{{mode === 'admin'}}" data-name="{{item.name}}" catchtap="loadUnder">下级 ›</text>
+-      <text class="row-arrow" data-index="{{index}}" data-scope="people" bindtap="onPick">选择</text>
++      <text class="ui-row-arrow" data-index="{{index}}" data-scope="people" bindtap="onPick">选择</text>
+     </view>
+   </block>
+ 
+-  <view class="state" wx:if="{{loading}}">加载中…</view>
+-  <view class="state" wx:elif="{{error}}">{{error}}</view>
+-  <view class="state" wx:elif="{{!results.length && !towns.length && !people.length && !townPeople.length}}">暂无可选人员</view>
++  <view class="ui-loading" wx:if="{{loading}}">加载中…</view>
++  <view class="ui-state" wx:elif="{{error}}">
++    <view class="ui-state-title">{{error}}</view>
++  </view>
++  <view class="ui-state" wx:elif="{{!results.length && !towns.length && !people.length && !townPeople.length}}">
++    <view class="ui-state-title">暂无可选人员</view>
++  </view>
+ </view>
+diff --git a/miniprogram/pages/rectify/rectify.less b/miniprogram/pages/rectify/rectify.less
+index 834a2b5..d579b7c 100644
+--- a/miniprogram/pages/rectify/rectify.less
++++ b/miniprogram/pages/rectify/rectify.less
+@@ -1,105 +1,55 @@
+-.rectify {
+-  min-height: 100vh;
+-  padding: 24rpx 24rpx 60rpx;
+-  box-sizing: border-box;
+-  background: #f5f7fa;
+-}
+-
+-.card {
+-  padding: 26rpx;
+-  margin-bottom: 20rpx;
+-  border-radius: 20rpx;
+-  background: #fff;
+-  box-shadow: 0 2rpx 12rpx rgba(15, 23, 42, 0.04);
+-}
+-
+-.label {
+-  margin-bottom: 16rpx;
+-  font-size: 28rpx;
+-  font-weight: 600;
+-  color: #0f172a;
+-}
+-
+ .violation {
+-  font-size: 30rpx;
++  font-size: @fs-card-title;
+   font-weight: 600;
+-  color: #b91c1c;
++  color: @danger;
+   line-height: 1.5;
+ }
+-
+ .rid {
+   margin-top: 10rpx;
+-  font-size: 22rpx;
+-  color: #94a3b8;
+-}
+-
+-.textarea {
+-  width: 100%;
+-  box-sizing: border-box;
+-  min-height: 160rpx;
+-  padding: 20rpx;
+-  border-radius: 14rpx;
+-  background: #f8fafc;
+-  border: 2rpx solid #e2e8f0;
+-  font-size: 26rpx;
++  font-size: @fs-cap;
++  color: @muted;
+ }
+-
+ .transfer-head {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+ }
+-
++.transfer-title {
++  margin-bottom: 0;
++}
+ .toggle {
+-  font-size: 24rpx;
+-  color: #1d4ed8;
++  margin-left: 16rpx;
++  font-size: @fs-aux;
++  color: @primary;
++  flex-shrink: 0;
+ }
+-
+ .sub-row {
+   display: flex;
+   align-items: center;
+   padding: 18rpx 0;
+-  border-top: 2rpx solid #f1f5f9;
++  border-top: 2rpx solid #F2F4F8;
++}
++.sub-row:first-child {
++  margin-top: 8rpx;
+ }
+-
+ .sub-main {
+   flex: 1;
++  min-width: 0;
+ }
+-
+ .sub-name {
+-  font-size: 28rpx;
+-  color: #0f172a;
++  font-size: @fs-body;
++  color: @text;
+ }
+-
+ .sub-meta {
+   margin-top: 4rpx;
+-  font-size: 22rpx;
+-  color: #94a3b8;
++  font-size: @fs-cap;
++  color: @muted;
+ }
+-
+ .sub-arrow {
+-  font-size: 24rpx;
+-  color: #1d4ed8;
+-}
+-
+-.state {
+-  padding: 24rpx 0;
+-  text-align: center;
+-  font-size: 24rpx;
+-  color: #94a3b8;
+-}
+-
+-.btn-primary {
+-  margin-top: 12rpx;
+-  height: 92rpx;
+-  line-height: 92rpx;
+-  border-radius: 16rpx;
+-  background: #1d4ed8;
+-  color: #fff;
+-  font-size: 30rpx;
+-  font-weight: 600;
++  margin-left: 12rpx;
++  font-size: @fs-aux;
++  color: @primary;
+ }
+-
+-.btn-primary::after {
+-  border: none;
++.ui-page > .ui-btn {
++  margin-top: 8rpx;
+ }
+diff --git a/miniprogram/pages/rectify/rectify.wxml b/miniprogram/pages/rectify/rectify.wxml
+index 377ccb4..d37aa8b 100644
+--- a/miniprogram/pages/rectify/rectify.wxml
++++ b/miniprogram/pages/rectify/rectify.wxml
+@@ -1,23 +1,23 @@
+-<view class="rectify">
+-  <view class="card" wx:if="{{violation}}">
+-    <view class="label">整改事项</view>
++<view class="ui-page ui-page-safe">
++  <view class="ui-card" wx:if="{{violation}}">
++    <view class="ui-card-head">整改事项</view>
+     <view class="violation">{{violation}}</view>
+     <view class="rid">记录号 {{rid}}</view>
+   </view>
+ 
+-  <view class="card">
+-    <view class="label">整改后照片（必填）</view>
++  <view class="ui-card">
++    <view class="ui-card-head">整改后照片（必填）</view>
+     <photo-grid photos="{{photos}}" max="{{3}}" tips="拍下整改完成后的现场" bind:change="onPhotos" />
+   </view>
+ 
+-  <view class="card">
+-    <view class="label">整改说明（选填）</view>
+-    <textarea class="textarea" placeholder="补充整改情况" value="{{note}}" maxlength="200" bindinput="onNote" />
++  <view class="ui-card">
++    <view class="ui-card-head">整改说明（选填）</view>
++    <textarea class="ui-textarea" placeholder="补充整改情况" value="{{note}}" maxlength="200" bindinput="onNote" />
+   </view>
+ 
+-  <view class="card" wx:if="{{canTransfer}}">
++  <view class="ui-card" wx:if="{{canTransfer}}">
+     <view class="transfer-head" bindtap="openTransfer">
+-      <text class="label">转派给本作业中心人员</text>
++      <text class="ui-card-head transfer-title">转派给本作业中心人员</text>
+       <text class="toggle">{{showTransfer ? '收起' : '展开'}}</text>
+     </view>
+     <view wx:if="{{showTransfer}}">
+@@ -29,9 +29,9 @@
+         <text class="sub-arrow" wx:if="{{transferring}}">…</text>
+         <text class="sub-arrow" wx:else>转派 ›</text>
+       </view>
+-      <view class="state" wx:if="{{!subs.length}}">暂无可转派人员</view>
++      <view class="ui-loading" wx:if="{{!subs.length}}">暂无可转派人员</view>
+     </view>
+   </view>
+ 
+-  <button class="btn-primary" bindtap="onSubmit" loading="{{submitting}}">提交整改</button>
++  <button class="ui-btn ui-btn-primary" bindtap="onSubmit" loading="{{submitting}}">提交整改</button>
+ </view>
+diff --git a/miniprogram/pages/stat/stat.less b/miniprogram/pages/stat/stat.less
+index 95d2fb3..0711b87 100644
+--- a/miniprogram/pages/stat/stat.less
++++ b/miniprogram/pages/stat/stat.less
+@@ -1,92 +1,29 @@
+-.stat-page {
+-  min-height: 100vh;
+-  padding: 24rpx 24rpx 60rpx;
+-  box-sizing: border-box;
+-  background: #f5f7fa;
++.ui-list {
++  margin-bottom: 8rpx;
+ }
+-
+-.stat-head {
+-  padding: 8rpx 8rpx 20rpx;
++.stat-item {
++  margin-bottom: 0;
+ }
+-
+-.stat-title {
+-  font-size: 36rpx;
+-  font-weight: 600;
+-  color: #0f172a;
+-}
+-
+-.stat-sub {
+-  margin-top: 6rpx;
+-  font-size: 24rpx;
+-  color: #94a3b8;
+-}
+-
+-.list {
+-  display: flex;
+-  flex-direction: column;
+-  gap: 16rpx;
+-}
+-
+-.row {
+-  padding: 24rpx;
+-  border-radius: 20rpx;
+-  background: #fff;
+-  box-shadow: 0 2rpx 12rpx rgba(15, 23, 42, 0.04);
+-}
+-
+-.row-top {
++.stat-top {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
++  gap: 12rpx;
+ }
+-
+-.chip {
+-  padding: 4rpx 14rpx;
+-  border-radius: 999rpx;
++.stat-time {
+   font-size: 22rpx;
++  color: @muted;
+ }
+-
+-.chip-danger {
+-  background: #fee2e2;
+-  color: #b91c1c;
+-}
+-
+-.chip-normal {
+-  background: #e0f2fe;
+-  color: #0369a1;
+-}
+-
+-.chip-warn {
+-  background: #fef3c7;
+-  color: #b45309;
+-}
+-
+-.chip-done {
+-  background: #dcfce7;
+-  color: #15803d;
+-}
+-
+-.row-time {
+-  font-size: 22rpx;
+-  color: #94a3b8;
+-}
+-
+-.row-title {
+-  margin-top: 12rpx;
+-  font-size: 30rpx;
++.stat-title {
++  margin-top: 14rpx;
++  font-size: @fs-card-title;
+   font-weight: 600;
+-  color: #0f172a;
++  color: @text;
++  line-height: 1.45;
+ }
+-
+-.row-sub {
++.stat-sub {
+   margin-top: 8rpx;
+-  font-size: 24rpx;
+-  color: #64748b;
+-}
+-
+-.state {
+-  padding: 40rpx 0;
+-  text-align: center;
+-  font-size: 24rpx;
+-  color: #94a3b8;
++  font-size: @fs-aux;
++  color: @text-sub;
++  line-height: 1.5;
+ }
+diff --git a/miniprogram/pages/stat/stat.wxml b/miniprogram/pages/stat/stat.wxml
+index 2ee05b8..af93cd7 100644
+--- a/miniprogram/pages/stat/stat.wxml
++++ b/miniprogram/pages/stat/stat.wxml
+@@ -1,23 +1,26 @@
+-<view class="stat-page">
+-  <view class="stat-head">
+-    <view class="stat-title">{{title}}</view>
+-    <view class="stat-sub">{{subtitle}}</view>
++<view class="ui-page ui-page-safe">
++  <view class="ui-page-head">
++    <view class="ui-page-title">{{title}}</view>
++    <view class="ui-page-sub">{{subtitle}}</view>
+   </view>
+ 
+-  <view class="list">
+-    <view class="row" wx:for="{{items}}" wx:key="index" data-id="{{item.id}}" bindtap="onTapItem">
+-      <view class="row-top">
+-        <view class="chip chip-{{item.tagType}}">{{item.tag}}</view>
+-        <view class="row-time">{{item.time}}</view>
++  <view class="ui-list">
++    <view class="ui-card stat-item" wx:for="{{items}}" wx:key="index" data-id="{{item.id}}" bindtap="onTapItem">
++      <view class="stat-top">
++        <text class="ui-tag ui-tag-{{item.tagType}}">{{item.tag}}</text>
++        <text class="stat-time">{{item.time}}</text>
+       </view>
+-      <view class="row-title">{{item.title}}</view>
+-      <view class="row-sub" wx:if="{{item.sub}}">{{item.sub}}</view>
++      <view class="stat-title">{{item.title}}</view>
++      <view class="stat-sub" wx:if="{{item.sub}}">{{item.sub}}</view>
+     </view>
+   </view>
+ 
+-  <view class="state" wx:if="{{loading}}">加载中…</view>
+-  <view class="state" wx:elif="{{error}}">{{error}}</view>
+-  <view class="state" wx:elif="{{more}}">加载更多…</view>
+-  <view class="state" wx:elif="{{hasMore}}">上拉加载更多</view>
+-  <view class="state" wx:else>没有更多了</view>
++  <view class="ui-loading" wx:if="{{loading}}">加载中…</view>
++  <view class="ui-state" wx:elif="{{error}}">
++    <view class="ui-state-title">{{error}}</view>
++    <view class="ui-state-desc">请稍后下拉刷新重试</view>
++  </view>
++  <view class="ui-loading" wx:elif="{{more}}">加载更多…</view>
++  <view class="ui-loading" wx:elif="{{hasMore}}">上拉加载更多</view>
++  <view class="ui-loading" wx:else>没有更多了</view>
+ </view>
+diff --git a/miniprogram/pages/training/admins/admins.less b/miniprogram/pages/training/admins/admins.less
+index 5a226dd..c2890a9 100644
+--- a/miniprogram/pages/training/admins/admins.less
++++ b/miniprogram/pages/training/admins/admins.less
+@@ -1,61 +1,51 @@
+ .month-bar {
+   padding: 12rpx 24rpx;
+ }
+-
+ .month-picker {
+   width: 100%;
+ }
+-
+ .month-pick {
+   font-size: 32rpx;
+   font-weight: 600;
+ }
+-
+ .month-text {
+   color: @text;
+ }
+-
+ .head-line {
+   display: flex;
+   align-items: baseline;
+   justify-content: space-between;
+   padding: 4rpx 4rpx 8rpx;
+ }
+-
+ .head-title {
+   font-size: 32rpx;
+   font-weight: 600;
+   color: @text;
+ }
+-
+ .head-count {
+-  font-size: 24rpx;
++  font-size: @fs-aux;
+   color: @muted;
+ }
+-
+ .head-tip {
+   margin: 0 0 20rpx;
+   text-align: left;
+ }
+-
+ .group-head {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
++  gap: 12rpx;
+ }
+-
+ .group-name {
+-  font-size: 30rpx;
++  font-size: @fs-card-title;
+   font-weight: 600;
+   color: @text;
+ }
+-
+ .group-sub {
+   margin: 6rpx 0 8rpx;
+-  font-size: 24rpx;
++  font-size: @fs-aux;
+   color: @muted;
+ }
+-
+ .rec {
+   display: flex;
+   align-items: center;
+@@ -63,37 +53,31 @@
+   padding: 20rpx 0;
+   border-top: 2rpx solid #F2F4F8;
+ }
+-
+ .rec-main {
+   flex: 1;
+   min-width: 0;
+ }
+-
+ .rec-title {
+-  font-size: 28rpx;
+-  color: @text;
++  font-size: @fs-body;
+   font-weight: 500;
++  color: @text;
+ }
+-
+ .rec-sub {
+   margin-top: 4rpx;
+-  font-size: 22rpx;
++  font-size: @fs-cap;
+   color: @muted;
+   line-height: 1.5;
+   word-break: break-all;
+ }
+-
+ .rec-arrow {
+   font-size: 34rpx;
+   color: #C5CBD6;
+ }
+-
+ .error-box {
+   text-align: center;
+ }
+-
+ .error-text {
+-  font-size: 28rpx;
++  font-size: @fs-body;
+   color: @danger;
+   line-height: 1.7;
+   margin-bottom: 20rpx;
+diff --git a/miniprogram/pages/training/admins/admins.wxml b/miniprogram/pages/training/admins/admins.wxml
+index 8a3433d..0aed038 100644
+--- a/miniprogram/pages/training/admins/admins.wxml
++++ b/miniprogram/pages/training/admins/admins.wxml
+@@ -1,9 +1,9 @@
+-<view class="page-body">
+-  <view class="loading-tip" wx:if="{{loading}}">正在加载待审核记录…</view>
++<view class="ui-page ui-page-safe">
++  <view class="ui-loading" wx:if="{{loading}}">正在加载待审核记录…</view>
+ 
+-  <view class="empty" wx:elif="{{forbidden}}">
+-    <view class="empty-title">该页面仅供安环管理部审核使用</view>
+-    <view class="empty-sub">当前账号无培训审核权限</view>
++  <view class="ui-state" wx:elif="{{forbidden}}">
++    <view class="ui-state-title">该页面仅供安环管理部审核使用</view>
++    <view class="ui-state-desc">当前账号无培训审核权限</view>
+   </view>
+ 
+   <block wx:else>
+@@ -15,9 +15,9 @@
+       </picker>
+     </view>
+ 
+-    <view class="card error-box" wx:if="{{error}}">
++    <view class="ui-card error-box" wx:if="{{error}}">
+       <view class="error-text">{{error}}</view>
+-      <button class="btn btn-ghost" bindtap="retry">重试</button>
++      <button class="ui-btn ui-btn-ghost" bindtap="retry">重试</button>
+     </view>
+ 
+     <block wx:else>
+@@ -27,15 +27,15 @@
+       </view>
+       <view class="foot-tip head-tip">安环审核按「提交人」查看本月待审核记录，点击记录进入详情逐条审核</view>
+ 
+-      <view class="empty" wx:if="{{!groups.length}}">
+-        <view class="empty-title">本月暂无待审核记录</view>
+-        <view class="empty-sub">切换月份或等待乡镇管理员提交后再来审核</view>
++      <view class="ui-state" wx:if="{{!groups.length}}">
++        <view class="ui-state-title">本月暂无待审核记录</view>
++        <view class="ui-state-desc">切换月份或等待乡镇管理员提交后再来审核</view>
+       </view>
+ 
+-      <view class="card group" wx:for="{{groups}}" wx:key="key" wx:for-item="g">
++      <view class="ui-card group" wx:for="{{groups}}" wx:key="key" wx:for-item="g">
+         <view class="group-head">
+           <view class="group-name">{{g.name}}</view>
+-          <text class="tag tag-warn">{{g.pending}} 条待审</text>
++          <text class="ui-tag ui-tag-warn">{{g.pending}} 条待审</text>
+         </view>
+         <view class="group-sub">{{g.dept || '—'}}<text wx:if="{{g.lastSubmit}}"> · 最近提交 {{g.lastSubmit}}</text></view>
+ 
+@@ -45,7 +45,7 @@
+             <view class="rec-sub" wx:if="{{it.note}}">{{it.note}}</view>
+             <view class="rec-sub">{{it.submitTime || '—'}}</view>
+           </view>
+-          <text class="tag {{it.cls}}">{{it.status}}</text>
++          <text class="ui-tag {{it.cls}}">{{it.status}}</text>
+           <text class="rec-arrow">›</text>
+         </view>
+       </view>
+diff --git a/miniprogram/pages/training/detail/detail.less b/miniprogram/pages/training/detail/detail.less
+index 531ee76..b57383c 100644
+--- a/miniprogram/pages/training/detail/detail.less
++++ b/miniprogram/pages/training/detail/detail.less
+@@ -4,29 +4,24 @@
+   color: @text;
+   line-height: 1.4;
+ }
+-
+ .detail-tags {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 10rpx;
+   margin: 12rpx 0 8rpx;
+ }
+-
+ .sub {
+   color: @muted;
+-  font-size: 24rpx;
++  font-size: @fs-aux;
+ }
+-
+ .reject-card {
+   background: @danger-soft;
+ }
+-
+ .reject-title {
+-  font-size: 28rpx;
++  font-size: @fs-body;
+   font-weight: 600;
+   color: @danger;
+ }
+-
+ .reject-text {
+   margin-top: 8rpx;
+   font-size: 27rpx;
+@@ -34,91 +29,67 @@
+   line-height: 1.7;
+   word-break: break-all;
+ }
+-
+ .photo-loading {
+   padding: 32rpx 0;
+   text-align: left;
+ }
+-
+-.photos {
+-  display: flex;
+-  flex-wrap: wrap;
++.ui-photos {
+   gap: 14rpx;
+   margin-top: 12rpx;
+ }
+-
+ .photo {
+   width: 196rpx;
+   height: 196rpx;
+   border-radius: 14rpx;
+   background: #F2F4F8;
+ }
+-
+ .empty-photo {
+   text-align: center;
+ }
+-
+ .his {
+   padding: 18rpx 0;
+   border-bottom: 2rpx solid #F2F4F8;
+ }
+-
+ .his:last-child {
+   border-bottom: none;
+ }
+-
+ .his-main {
+   display: flex;
+   align-items: center;
+   gap: 12rpx;
+ }
+-
+ .his-ver {
+-  font-size: 28rpx;
++  font-size: @fs-body;
+   font-weight: 600;
+   color: @text;
+ }
+-
+ .his-sub {
+   margin-top: 6rpx;
+   font-size: 23rpx;
+   color: @muted;
+ }
+-
+ .his-reason {
+   margin-top: 6rpx;
+-  font-size: 24rpx;
++  font-size: @fs-aux;
+   color: @danger;
+   line-height: 1.6;
+ }
+-
+-.reject-actions {
+-  display: flex;
++.ui-action-row {
+   gap: 16rpx;
+   margin-top: 20rpx;
+ }
+-
+-.actions {
+-  display: flex;
+-  gap: 16rpx;
+-  margin-top: 8rpx;
+-}
+-
+ .half {
+   flex: 1;
+   width: auto;
+ }
+-
+ .full {
+   width: 100%;
+ }
+-
+ .error-box {
+   text-align: center;
+ }
+-
+ .error-text {
+-  font-size: 28rpx;
++  font-size: @fs-body;
+   color: @danger;
+   line-height: 1.7;
+   margin-bottom: 20rpx;
+diff --git a/miniprogram/pages/training/detail/detail.wxml b/miniprogram/pages/training/detail/detail.wxml
+index a40d941..63bdb82 100644
+--- a/miniprogram/pages/training/detail/detail.wxml
++++ b/miniprogram/pages/training/detail/detail.wxml
+@@ -1,16 +1,16 @@
+-<view class="page-body">
+-  <view class="loading-tip" wx:if="{{loading}}">正在加载培训详情…</view>
++<view class="ui-page ui-page-safe">
++  <view class="ui-loading" wx:if="{{loading}}">正在加载培训详情…</view>
+ 
+-  <view class="card error-box" wx:elif="{{error}}">
++  <view class="ui-card error-box" wx:elif="{{error}}">
+     <view class="error-text">{{error}}</view>
+-    <button class="btn btn-ghost" bindtap="retry">重新加载</button>
++    <button class="ui-btn ui-btn-ghost" bindtap="retry">重新加载</button>
+   </view>
+ 
+   <block wx:else>
+-    <view class="card">
++    <view class="ui-card">
+       <view class="detail-title">{{title}}</view>
+       <view class="detail-tags">
+-        <text class="tag {{statusCls}}">{{status || '—'}}</text>
++        <text class="ui-tag {{statusCls}}">{{status || '—'}}</text>
+         <text class="tag">第 {{record.version || 1}} 版</text>
+         <text class="tag" wx:if="{{record.originId}}">重传</text>
+         <text class="tag" wx:if="{{record.recordStatus && record.recordStatus !== '有效'}}">{{record.recordStatus}}</text>
+@@ -79,56 +79,56 @@
+       </view>
+     </view>
+ 
+-    <view class="card reject-card" wx:if="{{record.reviewStatus === '未通过' && record.rejectReason}}">
++    <view class="ui-card reject-card" wx:if="{{record.reviewStatus === '未通过' && record.rejectReason}}">
+       <view class="reject-title">退回原因</view>
+       <view class="reject-text">{{record.rejectReason}}</view>
+     </view>
+ 
+     <block wx:if="{{sections.length}}">
+-      <view class="card" wx:for="{{sections}}" wx:key="label" wx:for-index="si">
+-        <view class="card-head">
++      <view class="ui-card" wx:for="{{sections}}" wx:key="label" wx:for-index="si">
++        <view class="ui-card-head">
+           {{item.label}}
+-          <text class="card-hint">{{item.loading ? item.tokens.length : item.paths.length}} 张</text>
++          <text class="ui-card-extra">{{item.loading ? item.tokens.length : item.paths.length}} 张</text>
+         </view>
+-        <view class="loading-tip photo-loading" wx:if="{{item.loading}}">照片加载中…</view>
+-        <view class="photos" wx:else>
+-          <image class="photo" wx:for="{{item.paths}}" wx:for-item="p" wx:for-index="pi" wx:key="*this" src="{{p}}" mode="aspectFill" data-si="{{si}}" data-pi="{{pi}}" bindtap="preview" />
++        <view class="ui-loading photo-loading" wx:if="{{item.loading}}">照片加载中…</view>
++        <view class="ui-photos" wx:else>
++          <image class="ui-photo photo" wx:for="{{item.paths}}" wx:for-item="p" wx:for-index="pi" wx:key="*this" src="{{p}}" mode="aspectFill" data-si="{{si}}" data-pi="{{pi}}" bindtap="preview" />
+         </view>
+       </view>
+     </block>
+-    <view class="card empty-photo" wx:else>
+-      <view class="empty-title">该记录未上传照片</view>
+-      <view class="empty-sub" wx:if="{{kind === 'daily' && record.state !== '本月无此类培训'}}">如为上传记录，请联系提交人补充材料</view>
++    <view class="ui-card empty-photo" wx:else>
++      <view class="ui-state-title">该记录未上传照片</view>
++      <view class="ui-state-desc" wx:if="{{kind === 'daily' && record.state !== '本月无此类培训'}}">如为上传记录，请联系提交人补充材料</view>
+     </view>
+ 
+-    <view class="card" wx:if="{{history.length}}">
+-      <view class="card-head">版本记录</view>
++    <view class="ui-card" wx:if="{{history.length}}">
++      <view class="ui-card-head">版本记录</view>
+       <view class="his" wx:for="{{history}}" wx:key="version">
+         <view class="his-main">
+           <text class="his-ver">v{{item.version}}{{item.current ? '（当前）' : ''}}</text>
+-          <text class="tag {{item.cls}}">{{item.status}}</text>
++          <text class="ui-tag {{item.cls}}">{{item.status}}</text>
+         </view>
+         <view class="his-sub">{{item.time || '—'}}<text wx:if="{{item.reviewer}}"> · {{item.reviewer}}</text></view>
+         <view class="his-reason" wx:if="{{item.reason}}">退回原因：{{item.reason}}</view>
+       </view>
+     </view>
+ 
+-    <view class="card reject-panel" wx:if="{{showReject}}">
+-      <view class="card-head">退回原因<text class="card-hint">必填，≤200 字</text></view>
+-      <textarea class="textarea" value="{{rejectReason}}" maxlength="200" placeholder="请写明不通过原因，提交人可按此修改后重传" bindinput="onRejectReason" />
+-      <view class="reject-actions">
+-        <button class="btn btn-ghost half" bindtap="toggleReject">取消</button>
+-        <button class="btn btn-primary half" disabled="{{submitting}}" bindtap="submitReject">确认退回</button>
++    <view class="ui-card reject-panel" wx:if="{{showReject}}">
++      <view class="ui-card-head">退回原因<text class="ui-card-extra">必填，≤200 字</text></view>
++      <textarea class="ui-textarea" value="{{rejectReason}}" maxlength="200" placeholder="请写明不通过原因，提交人可按此修改后重传" bindinput="onRejectReason" />
++      <view class="ui-action-row reject-actions">
++        <button class="ui-btn ui-btn-ghost half" bindtap="toggleReject">取消</button>
++        <button class="ui-btn ui-btn-primary half" disabled="{{submitting}}" bindtap="submitReject">确认退回</button>
+       </view>
+     </view>
+ 
+-    <view class="actions" wx:if="{{canReview || canReapprove || canResubmit}}">
++    <view class="ui-action-row actions" wx:if="{{canReview || canReapprove || canResubmit}}">
+       <block wx:if="{{canReview}}">
+-        <button class="btn btn-ghost half" bindtap="toggleReject">退回</button>
+-        <button class="btn btn-primary half" disabled="{{submitting}}" bindtap="approve">通过</button>
++        <button class="ui-btn ui-btn-ghost half" bindtap="toggleReject">退回</button>
++        <button class="ui-btn ui-btn-primary half" disabled="{{submitting}}" bindtap="approve">通过</button>
+       </block>
+-      <button class="btn btn-primary full" wx:elif="{{canReapprove}}" disabled="{{submitting}}" bindtap="approve">改为通过</button>
+-      <button class="btn btn-primary full" wx:elif="{{canResubmit}}" bindtap="resubmit">修改后重传</button>
++      <button class="ui-btn ui-btn-primary full" wx:elif="{{canReapprove}}" disabled="{{submitting}}" bindtap="approve">改为通过</button>
++      <button class="ui-btn ui-btn-primary full" wx:elif="{{canResubmit}}" bindtap="resubmit">修改后重传</button>
+     </view>
+   </block>
+ </view>
+diff --git a/miniprogram/pages/training/home/home.less b/miniprogram/pages/training/home/home.less
+index aff93f9..3ca71ac 100644
+--- a/miniprogram/pages/training/home/home.less
++++ b/miniprogram/pages/training/home/home.less
+@@ -1,13 +1,9 @@
+ .month-bar {
+   display: flex;
+   align-items: center;
+-  background: #fff;
+-  border-radius: @radius;
+-  box-shadow: @shadow;
+   padding: 16rpx 12rpx;
+   margin-bottom: 16rpx;
+ }
+-
+ .month-arrow {
+   width: 72rpx;
+   height: 72rpx;
+@@ -16,125 +12,41 @@
+   font-size: 44rpx;
+   color: @muted;
+ }
+-
+ .month-picker {
+   flex: 1;
+ }
+-
+ .month-main {
+   text-align: center;
+ }
+-
+ .month-text {
+   font-size: 40rpx;
+   font-weight: 600;
+   color: @text;
+ }
+-
+ .month-sub {
+   margin-top: 4rpx;
+-  font-size: 22rpx;
++  font-size: @fs-cap;
+   color: @muted;
+ }
+-
+ .role-line {
+   display: flex;
+   align-items: center;
+   gap: 12rpx;
+   padding: 0 4rpx 16rpx;
+-  font-size: 24rpx;
++  font-size: @fs-aux;
+   color: @muted;
+ }
+-
+ .role-text {
+   color: @text-sub;
+ }
+-
+ .role-town {
+   padding-left: 12rpx;
+   border-left: 2rpx solid @border;
+ }
+-
+-.stats {
+-  display: flex;
+-  gap: 16rpx;
+-  margin-bottom: 20rpx;
+-}
+-
+-.stat {
+-  flex: 1;
+-  background: #fff;
+-  border-radius: @radius;
+-  box-shadow: @shadow;
+-  padding: 24rpx 8rpx;
+-  text-align: center;
+-}
+-
+-.stat-num {
+-  display: block;
+-  font-size: 44rpx;
+-  font-weight: 700;
+-  color: @primary;
+-}
+-
+-.stat-num.warn {
+-  color: @warn;
+-}
+-
+-.stat-num.ok {
+-  color: @success;
+-}
+-
+-.stat-num.danger {
+-  color: @danger;
+-}
+-
+-.stat-lab {
+-  display: block;
+-  margin-top: 4rpx;
+-  font-size: 22rpx;
+-  color: @muted;
+-}
+-
+-.action {
+-  display: flex;
+-  align-items: center;
+-  gap: 16rpx;
+-  background: #fff;
+-  border-radius: @radius;
+-  box-shadow: @shadow;
+-  padding: 28rpx;
+-  margin-bottom: 20rpx;
+-}
+-
+-.action-main {
+-  flex: 1;
+-  min-width: 0;
+-}
+-
+-.action-title {
+-  font-size: 30rpx;
+-  font-weight: 600;
+-  color: @text;
+-}
+-
+-.action-sub {
+-  margin-top: 6rpx;
+-  font-size: 24rpx;
+-  color: @muted;
+-  line-height: 1.5;
+-}
+-
+-.action-arrow {
+-  font-size: 40rpx;
+-  color: #C5CBD6;
+-}
+-
+ .ok-text {
+   color: @success;
+   font-size: 26rpx;
+ }
+-
+ .progress-row {
+   display: flex;
+   align-items: center;
+@@ -142,20 +54,16 @@
+   padding: 16rpx 0;
+   border-bottom: 2rpx solid #F2F4F8;
+ }
+-
+ .progress-row:last-child {
+   border-bottom: none;
+ }
+-
+ .progress-label {
+-  font-size: 28rpx;
++  font-size: @fs-body;
+   color: @text;
+ }
+-
+ .reminder {
+   background: @warn-soft;
+ }
+-
+ .reminder-row {
+   display: flex;
+   align-items: flex-start;
+@@ -165,45 +73,36 @@
+   font-size: 26rpx;
+   line-height: 1.6;
+ }
+-
+ .reminder-dot {
+   font-weight: 700;
+ }
+-
+ .reminder-text {
+   flex: 1;
+ }
+-
+ .notice {
+   background: @warn-soft;
+ }
+-
+ .notice-title {
+   font-size: 28rpx;
+   font-weight: 600;
+   color: #92400E;
+ }
+-
+ .notice-text {
+   margin-top: 8rpx;
+-  font-size: 24rpx;
++  font-size: @fs-aux;
+   color: #92400E;
+   line-height: 1.7;
+ }
+-
+ .error-box {
+   text-align: center;
+ }
+-
+ .error-text {
+-  font-size: 28rpx;
++  font-size: @fs-body;
+   color: @danger;
+   line-height: 1.6;
+ }
+-
+-.error-btn {
++.ui-card .ui-btn.error-btn {
+   margin-top: 20rpx;
+   height: 76rpx;
+-  line-height: 76rpx;
+   font-size: 28rpx;
+ }
+diff --git a/miniprogram/pages/training/home/home.wxml b/miniprogram/pages/training/home/home.wxml
+index 2e9999b..d1f62da 100644
+--- a/miniprogram/pages/training/home/home.wxml
++++ b/miniprogram/pages/training/home/home.wxml
+@@ -1,9 +1,9 @@
+-<view class="page-body">
+-  <view class="loading-tip" wx:if="{{loading}}">正在加载培训数据…</view>
++<view class="ui-page ui-page-safe">
++  <view class="ui-loading" wx:if="{{loading}}">正在加载培训数据…</view>
+ 
+-  <view class="empty" wx:elif="{{forbidden}}">
+-    <view class="empty-title">当前账号无安全培训权限</view>
+-    <view class="empty-sub">仅乡镇作业中心经理 / 管理员及安环管理部审核人员可使用</view>
++  <view class="ui-state" wx:elif="{{forbidden}}">
++    <view class="ui-state-title">当前账号无安全培训权限</view>
++    <view class="ui-state-desc">仅乡镇作业中心经理 / 管理员及安环管理部审核人员可使用</view>
+   </view>
+ 
+   <block wx:else>
+@@ -21,151 +21,151 @@
+     <view class="role-line">
+       <text class="role-text">{{roleText}}</text>
+       <text class="role-town" wx:if="{{town}}">{{town}}</text>
+-      <text class="tag tag-warn" wx:if="{{isTest}}">测试账号</text>
++      <text class="ui-tag ui-tag-warn" wx:if="{{isTest}}">测试账号</text>
+     </view>
+ 
+-    <view class="card error-box" wx:if="{{error}}">
++    <view class="ui-card error-box" wx:if="{{error}}">
+       <view class="error-text">{{error}}</view>
+-      <button class="btn btn-ghost error-btn" bindtap="retry">重试</button>
++      <button class="ui-btn ui-btn-ghost error-btn" bindtap="retry">重试</button>
+     </view>
+ 
+     <block wx:elif="{{mode === 'audit'}}">
+-      <view class="stats">
+-        <view class="stat" data-status="待审核" bindtap="goStat">
+-          <text class="stat-num warn">{{totals.pending}}</text>
+-          <text class="stat-lab">待审核</text>
++      <view class="ui-stats">
++        <view class="ui-stat" data-status="待审核" bindtap="goStat">
++          <text class="ui-stat-num warn">{{totals.pending}}</text>
++          <text class="ui-stat-lab">待审核</text>
+         </view>
+-        <view class="stat" data-status="已通过" bindtap="goStat">
+-          <text class="stat-num ok">{{totals.approved}}</text>
+-          <text class="stat-lab">已通过</text>
++        <view class="ui-stat" data-status="已通过" bindtap="goStat">
++          <text class="ui-stat-num ok">{{totals.approved}}</text>
++          <text class="ui-stat-lab">已通过</text>
+         </view>
+-        <view class="stat" data-status="未通过" bindtap="goStat">
+-          <text class="stat-num danger">{{totals.rejected}}</text>
+-          <text class="stat-lab">未通过</text>
++        <view class="ui-stat" data-status="未通过" bindtap="goStat">
++          <text class="ui-stat-num danger">{{totals.rejected}}</text>
++          <text class="ui-stat-lab">未通过</text>
+         </view>
+       </view>
+ 
+-      <view class="action" data-act="towns" bindtap="go">
+-        <view class="action-main">
+-          <view class="action-title">待审核乡镇</view>
+-          <view class="action-sub">按乡镇查看本月提交与审核状态</view>
++      <view class="ui-card ui-row action" data-act="towns" bindtap="go">
++        <view class="ui-row-main">
++          <view class="ui-row-title">待审核乡镇</view>
++          <view class="ui-row-meta">按乡镇查看本月提交与审核状态</view>
+         </view>
+-        <text class="action-arrow">›</text>
++        <text class="ui-row-arrow">›</text>
+       </view>
+ 
+-      <view class="action" data-act="admins" bindtap="go">
+-        <view class="action-main">
+-          <view class="action-title">待审核管理员</view>
+-          <view class="action-sub">按提交人汇总本月待审核记录</view>
++      <view class="ui-card ui-row action" data-act="admins" bindtap="go">
++        <view class="ui-row-main">
++          <view class="ui-row-title">待审核管理员</view>
++          <view class="ui-row-meta">按提交人汇总本月待审核记录</view>
+         </view>
+-        <text class="action-arrow">›</text>
++        <text class="ui-row-arrow">›</text>
+       </view>
+ 
+-      <view class="action" data-act="todos" bindtap="go">
+-        <view class="action-main">
+-          <view class="action-title">退回待办</view>
+-          <view class="action-sub">安环审核侧无需处理，退回由提交人重传</view>
++      <view class="ui-card ui-row action" data-act="todos" bindtap="go">
++        <view class="ui-row-main">
++          <view class="ui-row-title">退回待办</view>
++          <view class="ui-row-meta">安环审核侧无需处理，退回由提交人重传</view>
+         </view>
+-        <text class="action-arrow">›</text>
++        <text class="ui-row-arrow">›</text>
+       </view>
+ 
+-      <view class="action" data-act="inspect" bindtap="go">
+-        <view class="action-main">
+-          <view class="action-title">三检表</view>
+-          <view class="action-sub">查看本月三检表记录与审核状态</view>
++      <view class="ui-card ui-row action" data-act="inspect" bindtap="go">
++        <view class="ui-row-main">
++          <view class="ui-row-title">三检表</view>
++          <view class="ui-row-meta">查看本月三检表记录与审核状态</view>
+         </view>
+-        <text class="action-arrow">›</text>
++        <text class="ui-row-arrow">›</text>
+       </view>
+ 
+-      <view class="action" data-act="list" bindtap="go">
+-        <view class="action-main">
+-          <view class="action-title">全部培训记录</view>
+-          <view class="action-sub">本月所有乡镇 / 全部部门记录</view>
++      <view class="ui-card ui-row action" data-act="list" bindtap="go">
++        <view class="ui-row-main">
++          <view class="ui-row-title">全部培训记录</view>
++          <view class="ui-row-meta">本月所有乡镇 / 全部部门记录</view>
+         </view>
+-        <text class="action-arrow">›</text>
++        <text class="ui-row-arrow">›</text>
+       </view>
+ 
+-      <view class="card notice">
++      <view class="ui-card notice">
+         <view class="notice-title">审核口径</view>
+         <view class="notice-text">逐条审核（一类培训一条）：不通过只退那一条，其余照常通过；不通过必须填写原因，提交人修改后重传会生成新版本。</view>
+       </view>
+     </block>
+ 
+     <block wx:else>
+-      <view class="stats">
+-        <view class="stat" data-status="" bindtap="goStat">
+-          <text class="stat-num">{{stats.total}}</text>
+-          <text class="stat-lab">本月提交</text>
++      <view class="ui-stats">
++        <view class="ui-stat" data-status="" bindtap="goStat">
++          <text class="ui-stat-num">{{stats.total}}</text>
++          <text class="ui-stat-lab">本月提交</text>
+         </view>
+-        <view class="stat" data-status="待审核" bindtap="goStat">
+-          <text class="stat-num warn">{{stats.pending}}</text>
+-          <text class="stat-lab">待审核</text>
++        <view class="ui-stat" data-status="待审核" bindtap="goStat">
++          <text class="ui-stat-num warn">{{stats.pending}}</text>
++          <text class="ui-stat-lab">待审核</text>
+         </view>
+-        <view class="stat" data-status="已通过" bindtap="goStat">
+-          <text class="stat-num ok">{{stats.approved}}</text>
+-          <text class="stat-lab">已通过</text>
++        <view class="ui-stat" data-status="已通过" bindtap="goStat">
++          <text class="ui-stat-num ok">{{stats.approved}}</text>
++          <text class="ui-stat-lab">已通过</text>
+         </view>
+-        <view class="stat" data-status="未通过" bindtap="goStat">
+-          <text class="stat-num danger">{{stats.rejected}}</text>
+-          <text class="stat-lab">未通过</text>
++        <view class="ui-stat" data-status="未通过" bindtap="goStat">
++          <text class="ui-stat-num danger">{{stats.rejected}}</text>
++          <text class="ui-stat-lab">未通过</text>
+         </view>
+       </view>
+ 
+-      <view class="action" data-act="form" bindtap="go">
+-        <view class="action-main">
+-          <view class="action-title">日常培训上报</view>
+-          <view class="action-sub">{{manager ? '管理员 / 驾驶员必填，其他人员培训选填' : '月度培训：签到表 + 现场培训照片'}}</view>
++      <view class="ui-card ui-row action" data-act="form" bindtap="go">
++        <view class="ui-row-main">
++          <view class="ui-row-title">日常培训上报</view>
++          <view class="ui-row-meta">{{manager ? '管理员 / 驾驶员必填，其他人员培训选填' : '月度培训：签到表 + 现场培训照片'}}</view>
+         </view>
+-        <text class="action-arrow">›</text>
++        <text class="ui-row-arrow">›</text>
+       </view>
+ 
+-      <view class="action" data-act="onboard" bindtap="go">
+-        <view class="action-main">
+-          <view class="action-title">
++      <view class="ui-card ui-row action" data-act="onboard" bindtap="go">
++        <view class="ui-row-main">
++          <view class="ui-row-title">
+             新员工入职培训
+             <text class="danger-text" wx:if="{{onboardUntrained > 0}}">-{{onboardUntrained}}人未培训</text>
+             <text class="ok-text" wx:elif="{{onboardUntrained === 0}}">-本月已全部完成</text>
+           </view>
+-          <view class="action-sub">名单按花名册入职日期自动抓取，6 个拍照位缺一不可</view>
++          <view class="ui-row-meta">名单按花名册入职日期自动抓取，6 个拍照位缺一不可</view>
+         </view>
+-        <text class="action-arrow">›</text>
++        <text class="ui-row-arrow">›</text>
+       </view>
+ 
+-      <view class="action" data-act="inspect" bindtap="go" wx:if="{{manager}}">
+-        <view class="action-main">
+-          <view class="action-title">三检表上报</view>
+-          <view class="action-sub">按驾驶员逐人上报：三检表照片 1 张 + 现场检查照片 1~5 张</view>
++      <view class="ui-card ui-row action" data-act="inspect" bindtap="go" wx:if="{{manager}}">
++        <view class="ui-row-main">
++          <view class="ui-row-title">三检表上报</view>
++          <view class="ui-row-meta">按驾驶员逐人上报：三检表照片 1 张 + 现场检查照片 1~5 张</view>
+         </view>
+-        <text class="action-arrow">›</text>
++        <text class="ui-row-arrow">›</text>
+       </view>
+ 
+-      <view class="action" data-act="todos" bindtap="go">
+-        <view class="action-main">
+-          <view class="action-title">退回待办</view>
+-          <view class="action-sub">被安环退回的记录，修改后重传生成新版本</view>
++      <view class="ui-card ui-row action" data-act="todos" bindtap="go">
++        <view class="ui-row-main">
++          <view class="ui-row-title">退回待办</view>
++          <view class="ui-row-meta">被安环退回的记录，修改后重传生成新版本</view>
+         </view>
+-        <text class="tag tag-danger" wx:if="{{todoCount > 0}}">{{todoCount}} 条</text>
+-        <text class="tag tag-ok" wx:else>无</text>
++        <text class="ui-tag ui-tag-danger" wx:if="{{todoCount > 0}}">{{todoCount}} 条</text>
++        <text class="ui-tag ui-tag-ok" wx:else>无</text>
+       </view>
+ 
+-      <view class="action" data-act="list" bindtap="go">
+-        <view class="action-main">
+-          <view class="action-title">我的记录</view>
+-          <view class="action-sub">仅本人提交 · 按批次查看本月与历史</view>
++      <view class="ui-card ui-row action" data-act="list" bindtap="go">
++        <view class="ui-row-main">
++          <view class="ui-row-title">我的记录</view>
++          <view class="ui-row-meta">仅本人提交 · 按批次查看本月与历史</view>
+         </view>
+-        <text class="action-arrow">›</text>
++        <text class="ui-row-arrow">›</text>
+       </view>
+ 
+-      <view class="card">
+-        <view class="card-head">{{manager ? '四类日常培训进度' : '月度培训进度'}}</view>
++      <view class="ui-card">
++        <view class="ui-card-head">{{manager ? '四类日常培训进度' : '月度培训进度'}}</view>
+         <view class="progress-row" wx:for="{{progress}}" wx:key="label">
+           <text class="progress-label">{{item.label}}</text>
+-          <text class="tag {{item.cls}}">{{item.text}}</text>
++          <text class="ui-tag {{item.cls}}">{{item.text}}</text>
+         </view>
+       </view>
+ 
+-      <view class="card reminder" wx:if="{{reminderMissing.length}}">
+-        <view class="card-head">本月未完成提醒</view>
++      <view class="ui-card reminder" wx:if="{{reminderMissing.length}}">
++        <view class="ui-card-head">本月未完成提醒</view>
+         <view class="reminder-row" wx:for="{{reminderMissing}}" wx:key="*this">
+           <text class="reminder-dot">·</text>
+           <text class="reminder-text">{{item}}</text>
+diff --git a/miniprogram/pages/training/inspect/inspect.less b/miniprogram/pages/training/inspect/inspect.less
+index 1a1c0b8..ada9c68 100644
+--- a/miniprogram/pages/training/inspect/inspect.less
++++ b/miniprogram/pages/training/inspect/inspect.less
+@@ -1,146 +1,81 @@
+ .month-bar {
+   padding: 12rpx 24rpx;
+ }
+-
+ .month-picker {
+   width: 100%;
+ }
+-
+ .month-pick {
+   font-size: 32rpx;
+   font-weight: 600;
+ }
+-
+ .month-text {
+   color: @text;
+ }
+-
+ .overview {
+-  display: flex;
+-  padding: 20rpx 8rpx;
++  padding: 24rpx 8rpx;
+ }
+-
+-.ov-item {
+-  flex: 1;
+-  text-align: center;
++.ov-tip {
++  margin: -8rpx 0 16rpx;
++  text-align: left;
+ }
+-
+-.ov-num {
+-  display: block;
+-  font-size: 40rpx;
+-  font-weight: 700;
+-  color: @primary;
++.ui-seg {
++  margin-bottom: 12rpx;
+ }
+-
+-.ov-num.ok {
++.seg-on {
++  background: @success-soft;
+   color: @success;
++  font-weight: 600;
+ }
+-
+-.ov-num.warn {
++.seg-none {
++  background: @warn-soft;
+   color: @warn;
++  font-weight: 600;
+ }
+-
+-.ov-lab {
+-  display: block;
+-  margin-top: 4rpx;
+-  font-size: 22rpx;
+-  color: @muted;
+-}
+-
+-.ov-tip {
+-  margin: -8rpx 0 16rpx;
+-  text-align: left;
+-}
+-
+ .row-head {
+   display: flex;
+   align-items: flex-start;
+   justify-content: space-between;
+   gap: 12rpx;
+ }
+-
+ .row-left {
+   flex: 1;
+   min-width: 0;
+ }
+-
+ .row-name {
+   font-size: 32rpx;
+   font-weight: 600;
+   color: @text;
+ }
+-
+ .row-sub {
+   margin-top: 4rpx;
+   font-size: 23rpx;
+   color: @muted;
+ }
+-
+ .row-reject {
+   margin-top: 10rpx;
+   padding: 12rpx 16rpx;
+   background: @danger-soft;
+   border-radius: 12rpx;
+-  font-size: 24rpx;
++  font-size: @fs-aux;
+   color: @danger;
+   line-height: 1.6;
+ }
+-
+ .row-locked {
+   margin-top: 14rpx;
+   padding: 14rpx 16rpx;
+-  background: #F5F7FA;
++  background: @bg;
+   border-radius: 12rpx;
+   font-size: 25rpx;
+   color: @text-sub;
+ }
+-
+-.seg {
+-  display: flex;
+-  gap: 16rpx;
+-}
+-
+-.seg-item {
+-  flex: 1;
+-  text-align: center;
+-  padding: 18rpx 8rpx;
+-  font-size: 26rpx;
+-  color: @text-sub;
+-  background: #F7F9FC;
+-  border: 2rpx solid @border;
+-  border-radius: 14rpx;
+-}
+-
+-.seg-on {
+-  background: @success-soft;
+-  border-color: @success;
+-  color: @success;
+-  font-weight: 600;
+-}
+-
+-.seg-none {
+-  background: @warn-soft;
+-  border-color: @warn;
+-  color: @warn;
+-  font-weight: 600;
+-}
+-
+-.req {
+-  color: @danger;
+-  margin-left: 8rpx;
+-  font-size: 24rpx;
+-}
+-
+ .submit-btn {
+   margin-top: 12rpx;
+ }
+-
+ .error-box {
+   text-align: center;
+ }
+-
+ .error-text {
+-  font-size: 28rpx;
++  font-size: @fs-body;
+   color: @danger;
+   line-height: 1.7;
+   margin-bottom: 20rpx;
+diff --git a/miniprogram/pages/training/inspect/inspect.wxml b/miniprogram/pages/training/inspect/inspect.wxml
+index 8c01a5c..1e55aa3 100644
+--- a/miniprogram/pages/training/inspect/inspect.wxml
++++ b/miniprogram/pages/training/inspect/inspect.wxml
+@@ -1,14 +1,14 @@
+-<view class="page-body">
+-  <view class="loading-tip" wx:if="{{loading}}">正在加载驾驶员名单…</view>
++<view class="ui-page ui-page-safe">
++  <view class="ui-loading" wx:if="{{loading}}">正在加载驾驶员名单…</view>
+ 
+-  <view class="empty" wx:elif="{{forbidden}}">
+-    <view class="empty-title">三检表仅乡镇作业中心经理可上报</view>
+-    <view class="empty-sub">当前账号无三检表上报权限</view>
++  <view class="ui-state" wx:elif="{{forbidden}}">
++    <view class="ui-state-title">三检表仅乡镇作业中心经理可上报</view>
++    <view class="ui-state-desc">当前账号无三检表上报权限</view>
+   </view>
+ 
+-  <view class="card error-box" wx:elif="{{error}}">
++  <view class="ui-card error-box" wx:elif="{{error}}">
+     <view class="error-text">{{error}}</view>
+-    <button class="btn btn-ghost" bindtap="retry">重新加载</button>
++    <button class="ui-btn ui-btn-ghost" bindtap="retry">重新加载</button>
+   </view>
+ 
+   <block wx:else>
+@@ -20,34 +20,34 @@
+       </picker>
+     </view>
+ 
+-    <view class="card overview">
+-      <view class="ov-item">
+-        <text class="ov-num">{{total}}</text>
+-        <text class="ov-lab">驾驶员</text>
++    <view class="ui-card overview">
++      <view class="ui-stat">
++        <text class="ui-stat-num">{{total}}</text>
++        <text class="ui-stat-lab">驾驶员</text>
+       </view>
+-      <view class="ov-item">
+-        <text class="ov-num ok">{{done}}</text>
+-        <text class="ov-lab">已完成</text>
++      <view class="ui-stat">
++        <text class="ui-stat-num ok">{{done}}</text>
++        <text class="ui-stat-lab">已完成</text>
+       </view>
+-      <view class="ov-item">
+-        <text class="ov-num warn">{{untrained}}</text>
+-        <text class="ov-lab">未完成</text>
++      <view class="ui-stat">
++        <text class="ui-stat-num warn">{{untrained}}</text>
++        <text class="ui-stat-lab">未完成</text>
+       </view>
+     </view>
+     <view class="foot-tip ov-tip" wx:if="{{town}}">名单来源：花名册「驾驶员 / 司机」岗位 · {{town}}</view>
+ 
+-    <view class="empty" wx:if="{{!rows.length}}">
+-      <view class="empty-title">本乡镇花名册中没有驾驶员岗位人员</view>
+-      <view class="empty-sub">请先在花名册维护职位，再回到本页上报三检表</view>
++    <view class="ui-state" wx:if="{{!rows.length}}">
++      <view class="ui-state-title">本乡镇花名册中没有驾驶员岗位人员</view>
++      <view class="ui-state-desc">请先在花名册维护职位，再回到本页上报三检表</view>
+     </view>
+ 
+-    <view class="card row" wx:for="{{rows}}" wx:key="code">
++    <view class="ui-card row" wx:for="{{rows}}" wx:key="code">
+       <view class="row-head">
+         <view class="row-left">
+           <view class="row-name">{{item.name || '—'}}</view>
+           <view class="row-sub">{{item.code}} · {{item.dept || '—'}}</view>
+         </view>
+-        <text class="tag {{item.statusCls}}">{{item.statusText}}</text>
++        <text class="ui-tag {{item.statusCls}}">{{item.statusText}}</text>
+       </view>
+ 
+       <view class="row-reject" wx:if="{{item.status === 'rejected' && item.rejectReason}}">退回原因：{{item.rejectReason}}</view>
+@@ -57,27 +57,27 @@
+       </view>
+ 
+       <block wx:else>
+-        <view class="sub-label">检查结果</view>
+-        <view class="seg">
+-          <view class="seg-item {{item.state === '已上传' ? 'seg-on' : ''}}" data-index="{{index}}" data-state="已上传" bindtap="onState">已上传</view>
+-          <view class="seg-item {{item.state === '本月无三检表' ? 'seg-none' : ''}}" data-index="{{index}}" data-state="本月无三检表" bindtap="onState">本月无三检表</view>
++        <view class="ui-label">检查结果</view>
++        <view class="ui-seg">
++          <view class="ui-seg-item {{item.state === '已上传' ? 'seg-on' : ''}}" data-index="{{index}}" data-state="已上传" bindtap="onState">已上传</view>
++          <view class="ui-seg-item {{item.state === '本月无三检表' ? 'seg-none' : ''}}" data-index="{{index}}" data-state="本月无三检表" bindtap="onState">本月无三检表</view>
+         </view>
+ 
+         <block wx:if="{{item.state === '已上传'}}">
+-          <view class="sub-label">三检表照片<text class="req">*</text></view>
++          <view class="ui-label">三检表照片<text class="ui-req">*</text></view>
+           <photo-grid photos="{{item.signPhotos}}" max="{{1}}" tips="必填，1 张" bind:change="onPhotos" data-index="{{index}}" data-slot="sign" />
+-          <view class="sub-label">现场检查照片<text class="req">*</text></view>
++          <view class="ui-label">现场检查照片<text class="ui-req">*</text></view>
+           <photo-grid photos="{{item.scenePhotos}}" max="{{5}}" tips="必填，1~5 张" bind:change="onPhotos" data-index="{{index}}" data-slot="scene" />
+         </block>
+ 
+         <block wx:if="{{item.state === '本月无三检表'}}">
+-          <view class="sub-label">未开展原因<text class="req">*</text></view>
+-          <textarea class="textarea" value="{{item.reason}}" maxlength="100" placeholder="请说明本月无三检表的原因（≤100 字）" data-index="{{index}}" bindinput="onReason" />
++          <view class="ui-label">未开展原因<text class="ui-req">*</text></view>
++          <textarea class="ui-textarea" value="{{item.reason}}" maxlength="100" placeholder="请说明本月无三检表的原因（≤100 字）" data-index="{{index}}" bindinput="onReason" />
+         </block>
+       </block>
+     </view>
+ 
+-    <button class="btn btn-primary submit-btn" wx:if="{{rows.length}}" disabled="{{submitting}}" bindtap="submitAll">
++    <button class="ui-btn ui-btn-primary submit-btn" wx:if="{{rows.length}}" disabled="{{submitting}}" bindtap="submitAll">
+       {{submitting ? (progressText || '正在提交…') : '批量提交三检表'}}
+     </button>
+     <view class="foot-tip">接口限制：三检表一人一条，批量提交会在客户端逐人提交；已待审核 / 已通过的人员不会重复写入。</view>
+diff --git a/miniprogram/pages/training/list/list.less b/miniprogram/pages/training/list/list.less
+index 81d5794..046dade 100644
+--- a/miniprogram/pages/training/list/list.less
++++ b/miniprogram/pages/training/list/list.less
+@@ -1,38 +1,32 @@
+ .month-bar {
+   padding: 12rpx 24rpx;
+ }
+-
+ .month-picker {
+   width: 100%;
+ }
+-
+ .month-pick {
+   font-size: 32rpx;
+   font-weight: 600;
+ }
+-
+ .month-text {
+   color: @text;
+ }
+-
+ .month-sub {
+-  font-size: 22rpx;
++  font-size: @fs-cap;
+   font-weight: 400;
+   color: @muted;
+ }
+-
+ .filter {
+   padding: 20rpx 24rpx;
+ }
+-
+ .filter-row {
+   display: flex;
+   align-items: center;
+   gap: 12rpx;
+ }
+-
+ .filter-input {
+   flex: 1;
++  min-width: 0;
+   height: 72rpx;
+   background: #F7F9FC;
+   border: 2rpx solid @border;
+@@ -40,88 +34,77 @@
+   padding: 0 20rpx;
+   font-size: 26rpx;
+ }
+-
+ .filter-btn {
++  flex-shrink: 0;
+   padding: 0 26rpx;
+   height: 72rpx;
+   line-height: 72rpx;
+   background: @primary;
+-  color: #fff;
++  color: #FFFFFF;
+   border-radius: 12rpx;
+   font-size: 26rpx;
+ }
+-
+ .filter-clear {
++  flex-shrink: 0;
+   padding: 0 8rpx;
+   font-size: 26rpx;
+   color: @muted;
+ }
+-
+ .filter-hint {
+   margin-top: 12rpx;
+-  font-size: 22rpx;
++  font-size: @fs-cap;
+   color: @muted;
+ }
+-
+ .chips {
+   white-space: nowrap;
+   margin-bottom: 16rpx;
+ }
+-
+ .chip {
+   display: inline-block;
+   padding: 10rpx 26rpx;
+   margin-right: 12rpx;
+-  background: #fff;
++  background: @card-bg;
+   border: 2rpx solid @border;
+-  border-radius: 999rpx;
+-  font-size: 24rpx;
++  border-radius: 100rpx;
++  font-size: @fs-aux;
+   color: @text-sub;
+ }
+-
+ .chip-on {
+   background: @primary;
+   border-color: @primary;
+-  color: #fff;
++  color: #FFFFFF;
+   font-weight: 600;
+ }
+-
+ .count-line {
+   padding: 0 4rpx 12rpx;
+-  font-size: 24rpx;
++  font-size: @fs-aux;
+   color: @muted;
+ }
+-
+ .group-head {
+   display: flex;
+   align-items: flex-start;
+   justify-content: space-between;
+   gap: 12rpx;
+ }
+-
+ .group-left {
+   flex: 1;
+   min-width: 0;
+ }
+-
+ .group-name {
+-  font-size: 30rpx;
++  font-size: @fs-card-title;
+   font-weight: 600;
+   color: @text;
+ }
+-
+ .group-sub {
+   margin-top: 4rpx;
+-  font-size: 22rpx;
++  font-size: @fs-cap;
+   color: @muted;
+ }
+-
+ .group-time {
+-  font-size: 22rpx;
+-  color: @muted;
+   flex-shrink: 0;
++  font-size: @fs-cap;
++  color: @muted;
+ }
+-
+ .rec {
+   display: flex;
+   align-items: center;
+@@ -129,41 +112,34 @@
+   padding: 20rpx 0;
+   border-top: 2rpx solid #F2F4F8;
+ }
+-
+ .rec:first-of-type {
+   margin-top: 12rpx;
+ }
+-
+ .rec-main {
+   flex: 1;
+   min-width: 0;
+ }
+-
+ .rec-title {
+-  font-size: 28rpx;
+-  color: @text;
++  font-size: @fs-body;
+   font-weight: 500;
++  color: @text;
+ }
+-
+ .rec-sub {
+   margin-top: 4rpx;
+-  font-size: 22rpx;
++  font-size: @fs-cap;
+   color: @muted;
+   line-height: 1.5;
+   word-break: break-all;
+ }
+-
+ .rec-arrow {
+   font-size: 34rpx;
+   color: #C5CBD6;
+ }
+-
+ .error-box {
+   text-align: center;
+ }
+-
+ .error-text {
+-  font-size: 28rpx;
++  font-size: @fs-body;
+   color: @danger;
+   line-height: 1.7;
+   margin-bottom: 20rpx;
+diff --git a/miniprogram/pages/training/list/list.wxml b/miniprogram/pages/training/list/list.wxml
+index e95960c..68ec403 100644
+--- a/miniprogram/pages/training/list/list.wxml
++++ b/miniprogram/pages/training/list/list.wxml
+@@ -1,4 +1,4 @@
+-<view class="page-body">
++<view class="ui-page ui-page-safe">
+   <view class="month-bar card">
+     <picker class="month-picker" mode="selector" range="{{monthRange}}" value="{{monthIndex}}" bindchange="onMonthChange">
+       <view class="pick month-pick">
+@@ -8,7 +8,7 @@
+     </picker>
+   </view>
+ 
+-  <view class="card filter" wx:if="{{audit}}">
++  <view class="ui-card filter" wx:if="{{audit}}">
+     <view class="filter-row">
+       <input class="filter-input" value="{{unitInput}}" placeholder="按单位筛选，如 津城街道" bindinput="onUnitInput" confirm-type="search" bindconfirm="applyUnit" />
+       <view class="filter-btn" bindtap="applyUnit">查询</view>
+@@ -25,22 +25,22 @@
+     <view class="chip {{cat === item.key ? 'chip-on' : ''}}" wx:for="{{catTabs}}" wx:key="key" data-cat="{{item.key}}" bindtap="onCat">{{item.label}}</view>
+   </scroll-view>
+ 
+-  <view class="loading-tip" wx:if="{{loading}}">正在加载培训记录…</view>
++  <view class="ui-loading" wx:if="{{loading}}">正在加载培训记录…</view>
+ 
+-  <view class="card error-box" wx:elif="{{error}}">
++  <view class="ui-card error-box" wx:elif="{{error}}">
+     <view class="error-text">{{error}}</view>
+-    <button class="btn btn-ghost" bindtap="retry">重试</button>
++    <button class="ui-btn ui-btn-ghost" bindtap="retry">重试</button>
+   </view>
+ 
+   <block wx:else>
+     <view class="count-line">共 {{total}} 条记录</view>
+ 
+-    <view class="empty" wx:if="{{!groups.length}}">
+-      <view class="empty-title">暂无培训记录</view>
+-      <view class="empty-sub">调整月份、单位或状态后再试</view>
++    <view class="ui-state" wx:if="{{!groups.length}}">
++      <view class="ui-state-title">暂无培训记录</view>
++      <view class="ui-state-desc">调整月份、单位或状态后再试</view>
+     </view>
+ 
+-    <view class="card group" wx:for="{{groups}}" wx:key="batch" wx:for-item="g">
++    <view class="ui-card group" wx:for="{{groups}}" wx:key="batch" wx:for-item="g">
+       <view class="group-head">
+         <view class="group-left">
+           <view class="group-name">{{g.name}}</view>
+@@ -54,7 +54,7 @@
+           <view class="rec-title">{{it.title}}</view>
+           <view class="rec-sub" wx:if="{{it.note}}">{{it.note}}</view>
+         </view>
+-        <text class="tag {{it.cls}}">{{it.status}}</text>
++        <text class="ui-tag {{it.cls}}">{{it.status}}</text>
+         <text class="rec-arrow">›</text>
+       </view>
+     </view>
+diff --git a/miniprogram/pages/training/onboard/onboard.less b/miniprogram/pages/training/onboard/onboard.less
+index d1139ab..67c7dc9 100644
+--- a/miniprogram/pages/training/onboard/onboard.less
++++ b/miniprogram/pages/training/onboard/onboard.less
+@@ -1,110 +1,69 @@
+ .month-bar {
+   padding: 12rpx 24rpx;
+ }
+-
+ .month-picker {
+   width: 100%;
+ }
+-
+ .month-pick {
+   font-size: 32rpx;
+   font-weight: 600;
+ }
+-
+ .month-text {
+   color: @text;
+ }
+-
+ .month-tag {
+-  font-size: 22rpx;
++  font-size: @fs-cap;
+   font-weight: 400;
+   color: @muted;
+   margin-left: 12rpx;
+ }
+-
+ .list-head {
+   display: flex;
+   align-items: baseline;
+   justify-content: space-between;
+   padding: 4rpx 4rpx 8rpx;
+ }
+-
+ .list-title {
+   font-size: 32rpx;
+   font-weight: 600;
+   color: @text;
+ }
+-
+ .list-count {
+-  font-size: 24rpx;
++  font-size: @fs-aux;
+   color: @muted;
+ }
+-
+ .list-tip {
+   margin: 0 0 16rpx;
+   text-align: left;
+ }
+-
+ .cand {
+-  display: flex;
+-  align-items: center;
+   gap: 16rpx;
+-  background: #fff;
+-  border-radius: @radius;
+-  box-shadow: @shadow;
+-  padding: 24rpx 28rpx;
+-  margin-bottom: 16rpx;
+-}
+-
+-.cand-main {
+-  flex: 1;
+-  min-width: 0;
+-}
+-
++}
+ .cand-name {
+-  font-size: 30rpx;
+-  font-weight: 600;
+-  color: @text;
+   display: flex;
+   align-items: center;
+   gap: 12rpx;
+ }
+-
+-.cand-sub {
+-  margin-top: 6rpx;
+-  font-size: 24rpx;
+-  color: @muted;
+-}
+-
+-.cand-arrow {
+-  font-size: 38rpx;
+-  color: #C5CBD6;
+-}
+-
+ .back-line {
+   display: flex;
+   align-items: center;
+   gap: 8rpx;
+   padding: 4rpx 4rpx 20rpx;
+-  font-size: 28rpx;
++  font-size: @fs-body;
+   color: @primary;
+ }
+-
+ .back-arrow {
+   font-size: 36rpx;
+ }
+-
+ .error-box {
+   text-align: center;
+ }
+-
+ .error-text {
+-  font-size: 28rpx;
++  font-size: @fs-body;
+   color: @danger;
+   line-height: 1.7;
+   margin-bottom: 20rpx;
+ }
+-
+ .submit-btn {
+   margin-top: 24rpx;
+ }
+diff --git a/miniprogram/pages/training/onboard/onboard.wxml b/miniprogram/pages/training/onboard/onboard.wxml
+index 7aec9eb..6985d15 100644
+--- a/miniprogram/pages/training/onboard/onboard.wxml
++++ b/miniprogram/pages/training/onboard/onboard.wxml
+@@ -1,14 +1,14 @@
+-<view class="page-body">
+-  <view class="loading-tip" wx:if="{{loading}}">正在加载新员工名单…</view>
++<view class="ui-page ui-page-safe">
++  <view class="ui-loading" wx:if="{{loading}}">正在加载新员工名单…</view>
+ 
+-  <view class="empty" wx:elif="{{forbidden}}">
+-    <view class="empty-title">当前账号无入职培训上报权限</view>
+-    <view class="empty-sub">仅乡镇作业中心经理 / 管理员可上报，安环管理部账号只能审核</view>
++  <view class="ui-state" wx:elif="{{forbidden}}">
++    <view class="ui-state-title">当前账号无入职培训上报权限</view>
++    <view class="ui-state-desc">仅乡镇作业中心经理 / 管理员可上报，安环管理部账号只能审核</view>
+   </view>
+ 
+-  <view class="card error-box" wx:elif="{{error}}">
++  <view class="ui-card error-box" wx:elif="{{error}}">
+     <view class="error-text">{{error}}</view>
+-    <button class="btn btn-ghost" bindtap="retry">重新加载</button>
++    <button class="ui-btn ui-btn-ghost" bindtap="retry">重新加载</button>
+   </view>
+ 
+   <block wx:else>
+@@ -28,33 +28,33 @@
+       </view>
+       <view class="foot-tip list-tip" wx:if="{{town}}">名单来源：花名册入职日期 · {{town}}，已离职人员自动排除</view>
+ 
+-      <view class="empty" wx:if="{{!candidates.length}}">
+-        <view class="empty-title">本月暂无待培训的新员工</view>
+-        <view class="empty-sub">花名册中本月入职或从未完成三级教育的人员会出现在这里</view>
++      <view class="ui-state" wx:if="{{!candidates.length}}">
++        <view class="ui-state-title">本月暂无待培训的新员工</view>
++        <view class="ui-state-desc">花名册中本月入职或从未完成三级教育的人员会出现在这里</view>
+       </view>
+ 
+-      <view class="cand" wx:for="{{candidates}}" wx:key="code" data-code="{{item.code}}" bindtap="onSelect">
+-        <view class="cand-main">
+-          <view class="cand-name">
++      <view class="ui-row cand" wx:for="{{candidates}}" wx:key="code" data-code="{{item.code}}" bindtap="onSelect">
++        <view class="ui-row-main">
++          <view class="ui-row-title cand-name">
+             {{item.name || '—'}}
+-            <text class="tag tag-warn" wx:if="{{item.isNewHire}}">本月入职</text>
++            <text class="ui-tag ui-tag-warn" wx:if="{{item.isNewHire}}">本月入职</text>
+           </view>
+-          <view class="cand-sub">{{item.code}} · {{item.dept || '—'}}</view>
+-          <view class="cand-sub">入职日期：{{item.hireDate || '—'}}</view>
++          <view class="ui-row-meta">{{item.code}} · {{item.dept || '—'}}</view>
++          <view class="ui-row-meta">入职日期：{{item.hireDate || '—'}}</view>
+         </view>
+-        <text class="tag tag-ok" wx:if="{{item.submitted}}">已提交</text>
+-        <text class="cand-arrow" wx:else>›</text>
++        <text class="ui-tag ui-tag-ok" wx:if="{{item.submitted}}">已提交</text>
++        <text class="ui-row-arrow" wx:else>›</text>
+       </view>
+     </block>
+ 
+     <block wx:else>
+-      <view class="back-line" bindtap="backToList">
++      <view class="ui-back back-line" bindtap="backToList">
+         <text class="back-arrow">‹</text>
+         <text>{{resubmit ? '返回上一页' : '返回新员工名单'}}</text>
+       </view>
+ 
+-      <view class="card">
+-        <view class="card-head">{{resubmit ? '重传入职培训' : '入职培训'}}</view>
++      <view class="ui-card">
++        <view class="ui-card-head">{{resubmit ? '重传入职培训' : '入职培训'}}</view>
+         <view class="kv">
+           <text class="k">姓名</text>
+           <text class="v strong">{{current.name || '—'}}</text>
+@@ -73,16 +73,16 @@
+         </view>
+       </view>
+ 
+-      <view class="card" wx:for="{{slots}}" wx:key="key">
+-        <view class="card-head">
++      <view class="ui-card" wx:for="{{slots}}" wx:key="key">
++        <view class="ui-card-head">
+           {{item.label}}
+-          <text class="card-hint">必填 · 1 张</text>
++          <text class="ui-card-extra">必填 · 1 张</text>
+         </view>
+         <photo-grid photos="{{item.photos}}" max="{{1}}" tips="请拍摄清晰的原始材料" bind:change="onSlotPhotos" data-index="{{index}}" />
+       </view>
+ 
+       <view class="foot-tip">6 个拍照位缺一不可；提交后进入安环管理部审核，审核不通过需重新补拍。</view>
+-      <button class="btn btn-primary submit-btn" disabled="{{submitting}}" bindtap="submit">{{submitting ? '正在提交…' : '提交入职培训'}}</button>
++      <button class="ui-btn ui-btn-primary submit-btn" disabled="{{submitting}}" bindtap="submit">{{submitting ? '正在提交…' : '提交入职培训'}}</button>
+     </block>
+   </block>
+ </view>
+diff --git a/miniprogram/pages/training/todos/todos.less b/miniprogram/pages/training/todos/todos.less
+index 1625541..598665e 100644
+--- a/miniprogram/pages/training/todos/todos.less
++++ b/miniprogram/pages/training/todos/todos.less
+@@ -4,34 +4,22 @@
+   gap: 12rpx;
+   padding: 4rpx 4rpx 20rpx;
+ }
+-
+ .head-title {
+   font-size: 34rpx;
+   font-weight: 700;
+   color: @text;
+ }
+-
+-.sec-title {
+-  padding: 8rpx 4rpx 12rpx;
+-  font-size: 26rpx;
+-  font-weight: 600;
+-  color: @text-sub;
+-}
+-
+ .todo {
+   padding: 24rpx 28rpx;
+ }
+-
+ .todo-main {
+   padding-bottom: 4rpx;
+ }
+-
+ .todo-title {
+-  font-size: 30rpx;
++  font-size: @fs-card-title;
+   font-weight: 600;
+   color: @text;
+ }
+-
+ .todo-reason {
+   margin-top: 8rpx;
+   font-size: 26rpx;
+@@ -39,28 +27,23 @@
+   line-height: 1.6;
+   word-break: break-all;
+ }
+-
+ .todo-sub {
+   margin-top: 8rpx;
+-  font-size: 22rpx;
++  font-size: @fs-cap;
+   color: @muted;
+ }
+-
+-.todo-btn {
++.ui-card .ui-btn.todo-btn {
+   width: 220rpx;
+   height: 72rpx;
+-  line-height: 72rpx;
++  margin: 18rpx 0 0 auto;
+   font-size: 26rpx;
+   border-radius: 14rpx;
+-  margin: 18rpx 0 0 auto;
+ }
+-
+ .error-box {
+   text-align: center;
+ }
+-
+ .error-text {
+-  font-size: 28rpx;
++  font-size: @fs-body;
+   color: @danger;
+   line-height: 1.7;
+   margin-bottom: 20rpx;
+diff --git a/miniprogram/pages/training/todos/todos.wxml b/miniprogram/pages/training/todos/todos.wxml
+index 1a0a9d7..3025c98 100644
+--- a/miniprogram/pages/training/todos/todos.wxml
++++ b/miniprogram/pages/training/todos/todos.wxml
+@@ -1,45 +1,45 @@
+-<view class="page-body">
+-  <view class="loading-tip" wx:if="{{loading}}">正在加载退回待办…</view>
++<view class="ui-page ui-page-safe">
++  <view class="ui-loading" wx:if="{{loading}}">正在加载退回待办…</view>
+ 
+-  <view class="card error-box" wx:elif="{{error}}">
++  <view class="ui-card error-box" wx:elif="{{error}}">
+     <view class="error-text">{{error}}</view>
+-    <button class="btn btn-ghost" bindtap="retry">重试</button>
++    <button class="ui-btn ui-btn-ghost" bindtap="retry">重试</button>
+   </view>
+ 
+   <block wx:else>
+     <view class="head-line">
+       <text class="head-title">退回待办</text>
+-      <text class="tag {{total > 0 ? 'tag-danger' : 'tag-ok'}}">{{total}} 条</text>
++      <text class="ui-tag {{total > 0 ? 'ui-tag-danger' : 'ui-tag-ok'}}">{{total}} 条</text>
+     </view>
+ 
+-    <view class="empty" wx:if="{{!total}}">
+-      <view class="empty-title" wx:if="{{auditor}}">审核角色没有退回待办</view>
+-      <view class="empty-title" wx:else>暂无退回待办</view>
+-      <view class="empty-sub" wx:if="{{auditor}}">退回记录由提交人修改后重传，审核侧无需处理</view>
+-      <view class="empty-sub" wx:else>被安环管理部退回的记录会出现在这里</view>
++    <view class="ui-state" wx:if="{{!total}}">
++      <view class="ui-state-title" wx:if="{{auditor}}">审核角色没有退回待办</view>
++      <view class="ui-state-title" wx:else>暂无退回待办</view>
++      <view class="ui-state-desc" wx:if="{{auditor}}">退回记录由提交人修改后重传，审核侧无需处理</view>
++      <view class="ui-state-desc" wx:else>被安环管理部退回的记录会出现在这里</view>
+     </view>
+ 
+     <block wx:if="{{daily.length}}">
+-      <view class="sec-title">日常培训（{{daily.length}}）</view>
+-      <view class="card todo" wx:for="{{daily}}" wx:key="recordId" wx:for-item="it">
++      <view class="ui-section-title">日常培训（{{daily.length}}）</view>
++      <view class="ui-card todo" wx:for="{{daily}}" wx:key="recordId" wx:for-item="it">
+         <view class="todo-main" data-id="{{it.recordId}}" data-kind="{{it.kind}}" bindtap="openDetail">
+           <view class="todo-title">{{it.title}}</view>
+           <view class="todo-reason">退回原因：{{it.rejectReason || '—'}}</view>
+           <view class="todo-sub">{{it.reviewTime || '—'}}<text wx:if="{{it.reviewer}}"> · {{it.reviewer}}</text></view>
+         </view>
+-        <button class="btn btn-primary todo-btn" data-id="{{it.recordId}}" data-kind="{{it.kind}}" data-category="{{it.category}}" data-month="{{it.month}}" catchtap="resubmitItem">重新提交</button>
++        <button class="ui-btn ui-btn-primary todo-btn" data-id="{{it.recordId}}" data-kind="{{it.kind}}" data-category="{{it.category}}" data-month="{{it.month}}" catchtap="resubmitItem">重新提交</button>
+       </view>
+     </block>
+ 
+     <block wx:if="{{onboard.length}}">
+-      <view class="sec-title">入职培训（{{onboard.length}}）</view>
+-      <view class="card todo" wx:for="{{onboard}}" wx:key="recordId" wx:for-item="it">
++      <view class="ui-section-title">入职培训（{{onboard.length}}）</view>
++      <view class="ui-card todo" wx:for="{{onboard}}" wx:key="recordId" wx:for-item="it">
+         <view class="todo-main" data-id="{{it.recordId}}" data-kind="{{it.kind}}" bindtap="openDetail">
+           <view class="todo-title">{{it.title}}</view>
+           <view class="todo-reason">退回原因：{{it.rejectReason || '—'}}</view>
+           <view class="todo-sub">{{it.reviewTime || '—'}}<text wx:if="{{it.reviewer}}"> · {{it.reviewer}}</text></view>
+         </view>
+-        <button class="btn btn-primary todo-btn" data-id="{{it.recordId}}" data-kind="{{it.kind}}" data-category="{{it.category}}" data-month="{{it.month}}" catchtap="resubmitItem">重新提交</button>
++        <button class="ui-btn ui-btn-primary todo-btn" data-id="{{it.recordId}}" data-kind="{{it.kind}}" data-category="{{it.category}}" data-month="{{it.month}}" catchtap="resubmitItem">重新提交</button>
+       </view>
+     </block>
+ 
+diff --git a/miniprogram/pages/training/towns/towns.less b/miniprogram/pages/training/towns/towns.less
+index 349e7b5..7b314c0 100644
+--- a/miniprogram/pages/training/towns/towns.less
++++ b/miniprogram/pages/training/towns/towns.less
+@@ -1,124 +1,45 @@
+ .month-bar {
+   padding: 12rpx 24rpx;
+ }
+-
+ .month-picker {
+   width: 100%;
+ }
+-
+ .month-pick {
+   font-size: 32rpx;
+   font-weight: 600;
+ }
+-
+ .month-text {
+   color: @text;
+ }
+-
+-.summary {
+-  display: flex;
+-  gap: 16rpx;
+-  margin-bottom: 20rpx;
+-}
+-
+-.summary-item {
+-  flex: 1;
+-  background: #fff;
+-  border-radius: @radius;
+-  box-shadow: @shadow;
+-  padding: 24rpx 8rpx;
+-  text-align: center;
+-}
+-
+-.summary-num {
+-  display: block;
+-  font-size: 42rpx;
+-  font-weight: 700;
+-  color: @primary;
+-}
+-
+-.summary-num.warn {
+-  color: @warn;
+-}
+-
+-.summary-num.ok {
+-  color: @success;
+-}
+-
+-.summary-num.danger {
+-  color: @danger;
+-}
+-
+-.summary-lab {
+-  display: block;
+-  margin-top: 4rpx;
+-  font-size: 22rpx;
+-  color: @muted;
+-}
+-
+ .all-line {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   padding: 24rpx 28rpx;
++  margin-bottom: 20rpx;
++  border-radius: @radius-card;
+   background: @primary-soft;
+-  border-radius: @radius;
+   color: @primary;
+-  font-size: 28rpx;
++  font-size: @fs-body;
+   font-weight: 600;
+-  margin-bottom: 20rpx;
+ }
+-
+ .all-arrow {
+   font-size: 36rpx;
+ }
+-
+ .town {
+-  display: flex;
+-  align-items: center;
+   gap: 16rpx;
+-  background: #fff;
+-  border-radius: @radius;
+-  box-shadow: @shadow;
+-  padding: 26rpx 28rpx;
+-  margin-bottom: 16rpx;
+-}
+-
+-.town-main {
+-  flex: 1;
+-  min-width: 0;
+ }
+-
+-.town-name {
+-  font-size: 32rpx;
+-  font-weight: 600;
+-  color: @text;
+-}
+-
+-.town-sub {
+-  margin-top: 6rpx;
+-  font-size: 24rpx;
+-  color: @muted;
+-  line-height: 1.5;
+-}
+-
+ .town-right {
+   display: flex;
+   align-items: center;
+   gap: 8rpx;
++  flex-shrink: 0;
+ }
+-
+-.town-arrow {
+-  font-size: 38rpx;
+-  color: #C5CBD6;
+-}
+-
+ .error-box {
+   text-align: center;
+ }
+-
+ .error-text {
+-  font-size: 28rpx;
++  font-size: @fs-body;
+   color: @danger;
+   line-height: 1.7;
+   margin-bottom: 20rpx;
+diff --git a/miniprogram/pages/training/towns/towns.wxml b/miniprogram/pages/training/towns/towns.wxml
+index 32eca51..f0a52f6 100644
+--- a/miniprogram/pages/training/towns/towns.wxml
++++ b/miniprogram/pages/training/towns/towns.wxml
+@@ -1,9 +1,9 @@
+-<view class="page-body">
+-  <view class="loading-tip" wx:if="{{loading}}">正在加载审核数据…</view>
++<view class="ui-page ui-page-safe">
++  <view class="ui-loading" wx:if="{{loading}}">正在加载审核数据…</view>
+ 
+-  <view class="empty" wx:elif="{{forbidden}}">
+-    <view class="empty-title">该页面仅供安环管理部审核使用</view>
+-    <view class="empty-sub">当前账号无培训审核权限</view>
++  <view class="ui-state" wx:elif="{{forbidden}}">
++    <view class="ui-state-title">该页面仅供安环管理部审核使用</view>
++    <view class="ui-state-desc">当前账号无培训审核权限</view>
+   </view>
+ 
+   <block wx:else>
+@@ -15,24 +15,24 @@
+       </picker>
+     </view>
+ 
+-    <view class="card error-box" wx:if="{{error}}">
++    <view class="ui-card error-box" wx:if="{{error}}">
+       <view class="error-text">{{error}}</view>
+-      <button class="btn btn-ghost" bindtap="retry">重试</button>
++      <button class="ui-btn ui-btn-ghost" bindtap="retry">重试</button>
+     </view>
+ 
+     <block wx:else>
+-      <view class="summary">
+-        <view class="summary-item">
+-          <text class="summary-num warn">{{totals.pending}}</text>
+-          <text class="summary-lab">待审核</text>
++      <view class="ui-stats">
++        <view class="ui-stat">
++          <text class="ui-stat-num warn">{{totals.pending}}</text>
++          <text class="ui-stat-lab">待审核</text>
+         </view>
+-        <view class="summary-item">
+-          <text class="summary-num ok">{{totals.approved}}</text>
+-          <text class="summary-lab">已通过</text>
++        <view class="ui-stat">
++          <text class="ui-stat-num ok">{{totals.approved}}</text>
++          <text class="ui-stat-lab">已通过</text>
+         </view>
+-        <view class="summary-item">
+-          <text class="summary-num danger">{{totals.rejected}}</text>
+-          <text class="summary-lab">未通过</text>
++        <view class="ui-stat">
++          <text class="ui-stat-num danger">{{totals.rejected}}</text>
++          <text class="ui-stat-lab">未通过</text>
+         </view>
+       </view>
+ 
+@@ -41,20 +41,20 @@
+         <text class="all-arrow">›</text>
+       </view>
+ 
+-      <view class="empty" wx:if="{{!towns.length}}">
+-        <view class="empty-title">本月暂无乡镇提交培训</view>
+-        <view class="empty-sub">切换月份或等待乡镇上报后再来审核</view>
++      <view class="ui-state" wx:if="{{!towns.length}}">
++        <view class="ui-state-title">本月暂无乡镇提交培训</view>
++        <view class="ui-state-desc">切换月份或等待乡镇上报后再来审核</view>
+       </view>
+ 
+-      <view class="town" wx:for="{{towns}}" wx:key="town" data-town="{{item.town}}" bindtap="openTown">
+-        <view class="town-main">
+-          <view class="town-name">{{item.town || '未识别乡镇'}}</view>
+-          <view class="town-sub">本月 {{item.total}} 条 · 已通过 {{item.approved}} · 未通过 {{item.rejected}}</view>
+-          <view class="town-sub" wx:if="{{item.lastSubmit}}">最近提交：{{item.lastSubmit}}</view>
++      <view class="ui-row town" wx:for="{{towns}}" wx:key="town" data-town="{{item.town}}" bindtap="openTown">
++        <view class="ui-row-main">
++          <view class="ui-row-title">{{item.town || '未识别乡镇'}}</view>
++          <view class="ui-row-meta">本月 {{item.total}} 条 · 已通过 {{item.approved}} · 未通过 {{item.rejected}}</view>
++          <view class="ui-row-meta" wx:if="{{item.lastSubmit}}">最近提交：{{item.lastSubmit}}</view>
+         </view>
+         <view class="town-right">
+-          <text class="tag {{item.pending > 0 ? 'tag-warn' : 'tag-ok'}}">{{item.pending > 0 ? '待审 ' + item.pending : '已清空'}}</text>
+-          <text class="town-arrow">›</text>
++          <text class="ui-tag {{item.pending > 0 ? 'ui-tag-warn' : 'ui-tag-ok'}}">{{item.pending > 0 ? '待审 ' + item.pending : '已清空'}}</text>
++          <text class="ui-row-arrow">›</text>
+         </view>
+       </view>
+     </block>
+diff --git a/miniprogram/pages/vio/vio.less b/miniprogram/pages/vio/vio.less
+index ccf0e22..290f72b 100644
+--- a/miniprogram/pages/vio/vio.less
++++ b/miniprogram/pages/vio/vio.less
+@@ -1,57 +1,14 @@
+-.vio {
+-  min-height: 100vh;
+-  padding: 24rpx 24rpx 60rpx;
+-  box-sizing: border-box;
+-  background: #f5f7fa;
++.vio-grid {
++  display: grid;
++  grid-template-columns: repeat(2, minmax(0, 1fr));
++  gap: 14rpx;
+ }
+-
+-.vio-head {
+-  padding: 8rpx 8rpx 20rpx;
+-}
+-
+-.vio-title {
+-  font-size: 36rpx;
+-  font-weight: 600;
+-  color: #0f172a;
+-}
+-
+-.vio-sub {
+-  margin-top: 6rpx;
+-  font-size: 24rpx;
+-  color: #94a3b8;
+-}
+-
+-.grid {
+-  display: flex;
+-  flex-wrap: wrap;
+-  gap: 16rpx;
+-}
+-
+ .vio-item {
+-  width: calc(50% - 8rpx);
+-  box-sizing: border-box;
++  width: auto;
+   min-height: 108rpx;
+   padding: 20rpx;
+   border-radius: 18rpx;
+-  background: #fff;
+-  border: 2rpx solid #e2e8f0;
++  background: @card-bg;
+   font-size: 26rpx;
+-  color: #1e293b;
+-  display: flex;
+-  align-items: center;
+-  line-height: 1.4;
+-}
+-
+-.vio-item.on {
+-  border-color: #1d4ed8;
+-  background: #eff6ff;
+-  color: #1d4ed8;
+-  font-weight: 600;
+-}
+-
+-.state {
+-  padding: 60rpx 0;
+-  text-align: center;
+-  font-size: 24rpx;
+-  color: #94a3b8;
+-}
++  line-height: 1.45;
++}
+\ No newline at end of file
+diff --git a/miniprogram/pages/vio/vio.wxml b/miniprogram/pages/vio/vio.wxml
+index 8561918..545bd64 100644
+--- a/miniprogram/pages/vio/vio.wxml
++++ b/miniprogram/pages/vio/vio.wxml
+@@ -1,12 +1,12 @@
+-<view class="vio">
+-  <view class="vio-head">
+-    <view class="vio-title">选择三违行为</view>
+-    <view class="vio-sub">选中后进入违章人员选择</view>
++<view class="ui-page ui-page-safe">
++  <view class="ui-page-head">
++    <view class="ui-page-title">选择三违行为</view>
++    <view class="ui-page-sub">选中后进入违章人员选择</view>
+   </view>
+ 
+-  <view class="grid" wx:if="{{violations.length}}">
++  <view class="ui-opt-grid vio-grid" wx:if="{{violations.length}}">
+     <view
+-      class="vio-item {{selected === item ? 'on' : ''}}"
++      class="ui-opt vio-item {{selected === item ? 'on' : ''}}"
+       wx:for="{{violations}}"
+       wx:key="*this"
+       data-value="{{item}}"
+@@ -14,6 +14,9 @@
+     >{{item}}</view>
+   </view>
+ 
+-  <view class="state" wx:if="{{loading}}">加载中…</view>
+-  <view class="state" wx:elif="{{error}}" bindtap="onRetry">{{error}}，点击重试</view>
++  <view class="ui-loading" wx:if="{{loading}}">加载中…</view>
++  <view class="ui-state" wx:elif="{{error}}" bindtap="onRetry">
++    <view class="ui-state-title">{{error}}</view>
++    <view class="ui-state-desc">点击重试</view>
++  </view>
+ </view>

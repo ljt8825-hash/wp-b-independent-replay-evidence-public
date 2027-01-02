@@ -1,0 +1,10 @@
+ORIGINAL PROJECT PROTECTION — PHASE05 FINAL RECHECK
+root: D:\WeChatProjects\miniprogram-1 (read-only)
+manifest: ORIGINAL-BASELINE-SHA256-BEFORE.txt (157 entries)
+checked_files: 157
+sha256_diff: 0
+missing: 0
+extra: 0
+actual_file_count: 157
+RESULT: PASS
+checked_at: 2027-01-02T13:50:56.6424112+08:00
