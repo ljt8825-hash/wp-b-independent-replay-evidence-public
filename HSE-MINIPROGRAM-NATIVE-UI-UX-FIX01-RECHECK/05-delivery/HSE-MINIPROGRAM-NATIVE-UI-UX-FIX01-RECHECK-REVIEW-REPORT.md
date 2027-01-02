@@ -12,7 +12,7 @@
 | CODE_STATUS | COMPLETED_LOCAL_BRANCH（修复已提交特性分支 `d9fa33683c79cb12107918f2866720ee27499a28`，未合并 main，未推送业务仓库远端） |
 | TEST_STATUS | PASS（15/15 组件逻辑测试；模拟器 27/27；49/49 不变量；tsc --skipLibCheck 退出码 0） |
 | ORIGINAL_PROJECT_PROTECTION | PASS（D 盘原始目录 157/157 文件 SHA256 与基线清单一致，无新增/缺失/修改） |
-| REMOTE_EVIDENCE_STATUS | 见 `REMOTE_VERIFY.json` 与 `05-delivery/REMOTE-EVIDENCE-SUMMARY.md`（逐文件匿名回读后填写） |
+| REMOTE_EVIDENCE_STATUS | 见根目录 `REMOTE_VERIFY.json`（逐文件匿名回读 54/54 PASS） |
 | DEVICE_TEST_STATUS | NOT_RUN（无真机测试；模拟器验证不等同于真机通过） |
 | PRODUCTION_STATUS | NOT_DEPLOYED_NOT_MODIFIED（未部署、未上传体验版/正式版、未修改 AppID/接口/后端/数据库/认证） |
 
