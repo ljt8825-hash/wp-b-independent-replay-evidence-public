@@ -1,0 +1,669 @@
+{
+  "task": "HSE-MINIPROGRAM-PHASE08-REMOTE-VERIFY",
+  "generatedAt": "2027-01-02T12:52:56Z",
+  "repository": "ljt8825-hash/wp-b-independent-replay-evidence-public",
+  "branch": "main",
+  "directory": "HSE-MINIPROGRAM-PHASE08",
+  "contentCommit": "38ed840178d9cd5c1b01ad917dec0806c58c41a6",
+  "contentTree": "c0e1028c53d43eff98b29ff46bc112e4ed7bd104",
+  "parentMainBeforeUpload": "59b9d8a65d139496aba5620fc29c9959375af001",
+  "anonymousReadbackMethod": "anonymous HTTPS GET https://codeload.github.com/<repo>/tar.gz/<contentCommit> (curl -L, 51581099 bytes) + local SHA256 compare; raw.githubusercontent.com small-file probe succeeded but medium-file probe timed out and was not used as primary",
+  "archiveBytes": 51581099,
+  "totalFiles": 81,
+  "matchedFiles": 81,
+  "mismatchedFiles": 0,
+  "missingFiles": 0,
+  "extraRemoteFiles": 0,
+  "allMatched": true,
+  "unknownOrFailedFiles": [],
+  "files": [
+    {
+      "path": "01-environment/ENVIRONMENT.md",
+      "localSize": 1966,
+      "remoteSize": 1966,
+      "localSha256": "0dc8d0d7547f1c44c83c253eeb36cda805a42046d944c08e6844429f6a37ef62",
+      "remoteSha256": "0dc8d0d7547f1c44c83c253eeb36cda805a42046d944c08e6844429f6a37ef62",
+      "matched": true
+    },
+    {
+      "path": "01-environment/express-local.err.log",
+      "localSize": 592,
+      "remoteSize": 592,
+      "localSha256": "7d816abc8e40b8705e047d6505e08ba42a273e4c790cf08522065024a1f9bb2c",
+      "remoteSha256": "7d816abc8e40b8705e047d6505e08ba42a273e4c790cf08522065024a1f9bb2c",
+      "matched": true
+    },
+    {
+      "path": "01-environment/express-local.out.log",
+      "localSize": 165426,
+      "remoteSize": 165426,
+      "localSha256": "12bff23932473832c6b5ed8fec9da33f7f13d367d7abd041f7e6cfd08cb36edc",
+      "remoteSha256": "12bff23932473832c6b5ed8fec9da33f7f13d367d7abd041f7e6cfd08cb36edc",
+      "matched": true
+    },
+    {
+      "path": "01-environment/express-local.pid",
+      "localSize": 5,
+      "remoteSize": 5,
+      "localSha256": "1ba6857569673e570f4a048a558f9fd3e3c430d1bd1289bdc8bccb4713501d73",
+      "remoteSha256": "1ba6857569673e570f4a048a558f9fd3e3c430d1bd1289bdc8bccb4713501d73",
+      "matched": true
+    },
+    {
+      "path": "01-environment/ORIGINAL-SHA256-AFTER.txt",
+      "localSize": 16471,
+      "remoteSize": 16471,
+      "localSha256": "6b0c94a52cacc170800b43f565ee1bd7f90163b326967eaa3be75277e7e0f8c8",
+      "remoteSha256": "6b0c94a52cacc170800b43f565ee1bd7f90163b326967eaa3be75277e7e0f8c8",
+      "matched": true
+    },
+    {
+      "path": "ATTACHMENT-BINDING-REPORT.md",
+      "localSize": 4723,
+      "remoteSize": 4723,
+      "localSha256": "26174302bcad0382d3af1c0776e59ee4cb88e01f559bf0659804ceeda4e43213",
+      "remoteSha256": "26174302bcad0382d3af1c0776e59ee4cb88e01f559bf0659804ceeda4e43213",
+      "matched": true
+    },
+    {
+      "path": "CHANGELOG.md",
+      "localSize": 3203,
+      "remoteSize": 3203,
+      "localSha256": "2dda3b6c2e83380ac550e29ad4635039ae0af10fda8be48e3ec7a97b372d93f9",
+      "remoteSha256": "2dda3b6c2e83380ac550e29ad4635039ae0af10fda8be48e3ec7a97b372d93f9",
+      "matched": true
+    },
+    {
+      "path": "COMMITS.txt",
+      "localSize": 338,
+      "remoteSize": 338,
+      "localSha256": "1bd9dd086e3db5dd6922a942662a9bddd5a047e255ac3f2583c9b687808029fe",
+      "remoteSha256": "1bd9dd086e3db5dd6922a942662a9bddd5a047e255ac3f2583c9b687808029fe",
+      "matched": true
+    },
+    {
+      "path": "FILE_SIZES.txt",
+      "localSize": 2936,
+      "remoteSize": 2936,
+      "localSha256": "fdc70cdc23ed93f7029f0fe8c77ff168209e46608656cd2d58fce97b0f62399d",
+      "remoteSha256": "fdc70cdc23ed93f7029f0fe8c77ff168209e46608656cd2d58fce97b0f62399d",
+      "matched": true
+    },
+    {
+      "path": "FINAL-REPORT.md",
+      "localSize": 13769,
+      "remoteSize": 13769,
+      "localSha256": "3349f6cb3d60c27815ed24a23c8e8dd4d0430b44dd4ff3bbda4ddbfab56eac95",
+      "remoteSha256": "3349f6cb3d60c27815ed24a23c8e8dd4d0430b44dd4ff3bbda4ddbfab56eac95",
+      "matched": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE08-RELEASE.zip",
+      "localSize": 580348,
+      "remoteSize": 580348,
+      "localSha256": "b54c0087025654b7aafc98d2891645c613f9f0fd56030696a059e405a4b9d5b0",
+      "remoteSha256": "b54c0087025654b7aafc98d2891645c613f9f0fd56030696a059e405a4b9d5b0",
+      "matched": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE08-SOURCE.zip",
+      "localSize": 348727,
+      "remoteSize": 348727,
+      "localSha256": "3c10170f32d1121da9b492d86766845f9c8e37202ce91ba8ec7fb0a0eee290ed",
+      "remoteSha256": "3c10170f32d1121da9b492d86766845f9c8e37202ce91ba8ec7fb0a0eee290ed",
+      "matched": true
+    },
+    {
+      "path": "KNOWN-ISSUES.md",
+      "localSize": 4990,
+      "remoteSize": 4990,
+      "localSha256": "1be3f4d75e1dc1dce06623018aae644cffaffb6ecdfdefb5f2e4c4b86286acb9",
+      "remoteSha256": "1be3f4d75e1dc1dce06623018aae644cffaffb6ecdfdefb5f2e4c4b86286acb9",
+      "matched": true
+    },
+    {
+      "path": "LEGACY-PHOTO-COMPATIBILITY.md",
+      "localSize": 3781,
+      "remoteSize": 3781,
+      "localSha256": "fe4aa2408808ba31fc8a098ebc0080d7fd61386f2d38fa5497e7b771312a192d",
+      "remoteSha256": "fe4aa2408808ba31fc8a098ebc0080d7fd61386f2d38fa5497e7b771312a192d",
+      "matched": true
+    },
+    {
+      "path": "logs/api-paths-phase07.txt",
+      "localSize": 915,
+      "remoteSize": 915,
+      "localSha256": "2b1acd396f8a9fd05a2d1770002a2163d2650cc0bd885d465fc7f2b40fb6a8be",
+      "remoteSha256": "2b1acd396f8a9fd05a2d1770002a2163d2650cc0bd885d465fc7f2b40fb6a8be",
+      "matched": true
+    },
+    {
+      "path": "logs/api-paths-phase08.txt",
+      "localSize": 950,
+      "remoteSize": 950,
+      "localSha256": "4846353dd3fa95197f0ecfc3ede9f1ce77143bc822e997fc1821ab46d7765aee",
+      "remoteSha256": "4846353dd3fa95197f0ecfc3ede9f1ce77143bc822e997fc1821ab46d7765aee",
+      "matched": true
+    },
+    {
+      "path": "logs/attachment-binding-results.json",
+      "localSize": 7133,
+      "remoteSize": 7133,
+      "localSha256": "cb96f9f69d4ff202278a7cd67bdebbb8ddb3c267cdfc9fe07455f78b42eb9539",
+      "remoteSha256": "cb96f9f69d4ff202278a7cd67bdebbb8ddb3c267cdfc9fe07455f78b42eb9539",
+      "matched": true
+    },
+    {
+      "path": "logs/attachment-binding.log",
+      "localSize": 4401,
+      "remoteSize": 4401,
+      "localSha256": "fa791723ce9a37bda4a4f05954168ec6707971780aec587cc3646f02fcaa0a94",
+      "remoteSha256": "fa791723ce9a37bda4a4f05954168ec6707971780aec587cc3646f02fcaa0a94",
+      "matched": true
+    },
+    {
+      "path": "logs/backend-related-jest.log",
+      "localSize": 11577,
+      "remoteSize": 11577,
+      "localSha256": "9c1b3858fc141a05dd4876cc1db3af4085bc2cfb00bec5c04b38859b641e9a3f",
+      "remoteSha256": "9c1b3858fc141a05dd4876cc1db3af4085bc2cfb00bec5c04b38859b641e9a3f",
+      "matched": true
+    },
+    {
+      "path": "logs/devtools-diagnostic.png",
+      "localSize": 26588,
+      "remoteSize": 26588,
+      "localSha256": "43a1d4729e15efae221e3d57eb7bb7c07a351a5d26fbef31928e6be495c13557",
+      "remoteSha256": "43a1d4729e15efae221e3d57eb7bb7c07a351a5d26fbef31928e6be495c13557",
+      "matched": true
+    },
+    {
+      "path": "logs/download-security-results.json",
+      "localSize": 7561,
+      "remoteSize": 7561,
+      "localSha256": "c4edf58d8e1f5ff7df3514aaed491aa019b665357ebe6cb13b52e7380526c98a",
+      "remoteSha256": "c4edf58d8e1f5ff7df3514aaed491aa019b665357ebe6cb13b52e7380526c98a",
+      "matched": true
+    },
+    {
+      "path": "logs/download-security.log",
+      "localSize": 4105,
+      "remoteSize": 4105,
+      "localSha256": "0130f458bbc831cb01cbde438ec2064ac8243b37708aa66d0c000b541b2f1fa9",
+      "remoteSha256": "0130f458bbc831cb01cbde438ec2064ac8243b37708aa66d0c000b541b2f1fa9",
+      "matched": true
+    },
+    {
+      "path": "logs/express-stop.log",
+      "localSize": 418,
+      "remoteSize": 418,
+      "localSha256": "ec869c305eae56086bb3b4088aa312e1a96a69bbc21043e4f16101642985116e",
+      "remoteSha256": "ec869c305eae56086bb3b4088aa312e1a96a69bbc21043e4f16101642985116e",
+      "matched": true
+    },
+    {
+      "path": "logs/gateway-proxy-results.json",
+      "localSize": 8175,
+      "remoteSize": 8175,
+      "localSha256": "269c86b2ad4ad4821c2268faa3844da38fc0ced990a472dad356b2ea50359e87",
+      "remoteSha256": "269c86b2ad4ad4821c2268faa3844da38fc0ced990a472dad356b2ea50359e87",
+      "matched": true
+    },
+    {
+      "path": "logs/gateway-proxy.log",
+      "localSize": 1897,
+      "remoteSize": 1897,
+      "localSha256": "3828c19dd6c3d92a25b9d9bddda11ad4cbaa2aabb0d35666361e8a490d18d9ac",
+      "remoteSha256": "3828c19dd6c3d92a25b9d9bddda11ad4cbaa2aabb0d35666361e8a490d18d9ac",
+      "matched": true
+    },
+    {
+      "path": "logs/gateway-static-results.json",
+      "localSize": 7456,
+      "remoteSize": 7456,
+      "localSha256": "d959e21d2f0dd52961d09b34ab918cd9e9312f1eededffd9bfa95bbe6a13a8e7",
+      "remoteSha256": "d959e21d2f0dd52961d09b34ab918cd9e9312f1eededffd9bfa95bbe6a13a8e7",
+      "matched": true
+    },
+    {
+      "path": "logs/gateway-static.log",
+      "localSize": 1450,
+      "remoteSize": 1450,
+      "localSha256": "6946b60a7fe631d7abc1dca81f0914872bdd6744b63f5173133f1509d0970ec7",
+      "remoteSha256": "6946b60a7fe631d7abc1dca81f0914872bdd6744b63f5173133f1509d0970ec7",
+      "matched": true
+    },
+    {
+      "path": "logs/legacy-photo-results.json",
+      "localSize": 2646,
+      "remoteSize": 2646,
+      "localSha256": "96296d1fc8c765ed15441801e58cd91d4c7517437bd8b370b04b336a12738191",
+      "remoteSha256": "96296d1fc8c765ed15441801e58cd91d4c7517437bd8b370b04b336a12738191",
+      "matched": true
+    },
+    {
+      "path": "logs/legacy-photo.log",
+      "localSize": 1655,
+      "remoteSize": 1655,
+      "localSha256": "fc2e18b04f82cc06d5fae929ed53cd24bb0e4069cde170329d9e4a4fa0f6c92a",
+      "remoteSha256": "fc2e18b04f82cc06d5fae929ed53cd24bb0e4069cde170329d9e4a4fa0f6c92a",
+      "matched": true
+    },
+    {
+      "path": "logs/migrate-test-db.log",
+      "localSize": 1727,
+      "remoteSize": 1727,
+      "localSha256": "f6b1b497fbb844e9cd1308a3594f685c5b45451ddbfab2d6b0bf8ec6b676f522",
+      "remoteSha256": "f6b1b497fbb844e9cd1308a3594f685c5b45451ddbfab2d6b0bf8ec6b676f522",
+      "matched": true
+    },
+    {
+      "path": "logs/phase07-contract-against-phase08.json",
+      "localSize": 5817,
+      "remoteSize": 5817,
+      "localSha256": "3fafd1693d2a1ccffbcb1db70486c15edece78bc9edcb256683e266ef538bd9a",
+      "remoteSha256": "3fafd1693d2a1ccffbcb1db70486c15edece78bc9edcb256683e266ef538bd9a",
+      "matched": true
+    },
+    {
+      "path": "logs/phase07-contract-against-phase08.log",
+      "localSize": 3342,
+      "remoteSize": 3342,
+      "localSha256": "f8999b45fd6ff3195186368ad2fbe73825f312260e22e6657e3afa8ae7f53607",
+      "remoteSha256": "f8999b45fd6ff3195186368ad2fbe73825f312260e22e6657e3afa8ae7f53607",
+      "matched": true
+    },
+    {
+      "path": "logs/phase07-contract.log",
+      "localSize": 2148,
+      "remoteSize": 2148,
+      "localSha256": "ccb10e69cb85f098b60f23c9ef3bf5c12ca8128c57393603b2e852a3321208d6",
+      "remoteSha256": "ccb10e69cb85f098b60f23c9ef3bf5c12ca8128c57393603b2e852a3321208d6",
+      "matched": true
+    },
+    {
+      "path": "logs/phase08-api-integration-results.json",
+      "localSize": 21259,
+      "remoteSize": 21259,
+      "localSha256": "b1522a633e4b7ea7233fcc3a3e1018b42bf58546e930510a76938330f7f4095c",
+      "remoteSha256": "b1522a633e4b7ea7233fcc3a3e1018b42bf58546e930510a76938330f7f4095c",
+      "matched": true
+    },
+    {
+      "path": "logs/phase08-api-integration.bind02-type-strict-fail.log",
+      "localSize": 4441,
+      "remoteSize": 4441,
+      "localSha256": "8f529de970f6582f7371fce3f1e0782dde3f74194e064ff95dfa17f3b64d1436",
+      "remoteSha256": "8f529de970f6582f7371fce3f1e0782dde3f74194e064ff95dfa17f3b64d1436",
+      "matched": true
+    },
+    {
+      "path": "logs/phase08-api-integration.fixture-dept-mismatch-fail.log",
+      "localSize": 4434,
+      "remoteSize": 4434,
+      "localSha256": "387a0e1a40437b7f97a4543d30acea4864adaf718fc205e6b32e9bfa610249b7",
+      "remoteSha256": "387a0e1a40437b7f97a4543d30acea4864adaf718fc205e6b32e9bfa610249b7",
+      "matched": true
+    },
+    {
+      "path": "logs/phase08-api-integration.log",
+      "localSize": 4442,
+      "remoteSize": 4442,
+      "localSha256": "4a1d4dc44a3d0d462004da34d0cfebb7d4fb5929823ffc70ab1a6054da451229",
+      "remoteSha256": "4a1d4dc44a3d0d462004da34d0cfebb7d4fb5929823ffc70ab1a6054da451229",
+      "matched": true
+    },
+    {
+      "path": "logs/photo-grid-s15.incomplete-14cases.json",
+      "localSize": 7164,
+      "remoteSize": 7164,
+      "localSha256": "5847120ceca2acb63734669f082959339b0d6e4c0970554867b09503609f227b",
+      "remoteSha256": "5847120ceca2acb63734669f082959339b0d6e4c0970554867b09503609f227b",
+      "matched": true
+    },
+    {
+      "path": "logs/photo-grid-s15.incomplete-14cases.log",
+      "localSize": 1647,
+      "remoteSize": 1647,
+      "localSha256": "4d1f89854d100b8d69518216dbfdf2257dc957fc2e4cc1cf8cde246a192e9645",
+      "remoteSha256": "4d1f89854d100b8d69518216dbfdf2257dc957fc2e4cc1cf8cde246a192e9645",
+      "matched": true
+    },
+    {
+      "path": "logs/photo-grid-s15.json",
+      "localSize": 8863,
+      "remoteSize": 8863,
+      "localSha256": "dd4c44e0a467ead29548a2fdd6d6e037f7266c82d43a8a23a69f206f00380286",
+      "remoteSha256": "dd4c44e0a467ead29548a2fdd6d6e037f7266c82d43a8a23a69f206f00380286",
+      "matched": true
+    },
+    {
+      "path": "logs/photo-grid-s15.log",
+      "localSize": 1770,
+      "remoteSize": 1770,
+      "localSha256": "b9766523079e5d0177636a40db3e5023a53f6d1c5027a0cf9e10211939173dd4",
+      "remoteSha256": "b9766523079e5d0177636a40db3e5023a53f6d1c5027a0cf9e10211939173dd4",
+      "matched": true
+    },
+    {
+      "path": "logs/render-26.log",
+      "localSize": 1031,
+      "remoteSize": 1031,
+      "localSha256": "5ededef567a38202b2c32e9f2bfaa9841a0a330965783e9a2477453627b60a60",
+      "remoteSha256": "5ededef567a38202b2c32e9f2bfaa9841a0a330965783e9a2477453627b60a60",
+      "matched": true
+    },
+    {
+      "path": "logs/render-26.retry1.log",
+      "localSize": 1031,
+      "remoteSize": 1031,
+      "localSha256": "5ededef567a38202b2c32e9f2bfaa9841a0a330965783e9a2477453627b60a60",
+      "remoteSha256": "5ededef567a38202b2c32e9f2bfaa9841a0a330965783e9a2477453627b60a60",
+      "matched": true
+    },
+    {
+      "path": "logs/seed-test-db.log",
+      "localSize": 849,
+      "remoteSize": 849,
+      "localSha256": "de830d4162c6c2c62b3fb347dfdc43bdd9719e85c6dbfc19992b596cf93dfd68",
+      "remoteSha256": "de830d4162c6c2c62b3fb347dfdc43bdd9719e85c6dbfc19992b596cf93dfd68",
+      "matched": true
+    },
+    {
+      "path": "logs/seven-pages-api.fixture-missing-employee-fail.log",
+      "localSize": 6199,
+      "remoteSize": 6199,
+      "localSha256": "c38027f320f32f5daa0f3721d5fde82ea37e618716fc797f05ea9dcdb266ac26",
+      "remoteSha256": "c38027f320f32f5daa0f3721d5fde82ea37e618716fc797f05ea9dcdb266ac26",
+      "matched": true
+    },
+    {
+      "path": "logs/seven-pages-api.log",
+      "localSize": 5940,
+      "remoteSize": 5940,
+      "localSha256": "a88b56e876c3a94936d87765e4c74a3161fadf3521d60a915f73c6a8f8c12656",
+      "remoteSha256": "a88b56e876c3a94936d87765e4c74a3161fadf3521d60a915f73c6a8f8c12656",
+      "matched": true
+    },
+    {
+      "path": "logs/seven-pages-api/api-integration-results.json",
+      "localSize": 34028,
+      "remoteSize": 34028,
+      "localSha256": "167a522d5f6d96ec15dbf7e0bb0d12e3a450bab1b403c14f4bd219c423800521",
+      "remoteSha256": "167a522d5f6d96ec15dbf7e0bb0d12e3a450bab1b403c14f4bd219c423800521",
+      "matched": true
+    },
+    {
+      "path": "logs/simulator-blocked.txt",
+      "localSize": 885,
+      "remoteSize": 885,
+      "localSha256": "de3cef1be0357bbfb54228e099efecdb50c67e16b0f8964ee2430a01faf967d7",
+      "remoteSha256": "de3cef1be0357bbfb54228e099efecdb50c67e16b0f8964ee2430a01faf967d7",
+      "matched": true
+    },
+    {
+      "path": "logs/static-audit.json",
+      "localSize": 4703,
+      "remoteSize": 4703,
+      "localSha256": "52d76ae59b0b21580eca51ca2fdddea4acfd741412ac098b97ed5cd139b91be0",
+      "remoteSha256": "52d76ae59b0b21580eca51ca2fdddea4acfd741412ac098b97ed5cd139b91be0",
+      "matched": true
+    },
+    {
+      "path": "logs/static-audit.log",
+      "localSize": 2472,
+      "remoteSize": 2472,
+      "localSha256": "62f9f5596507c226701eea46c0f305fb89081a20fd8f4d3e21432dd2a8c87d43",
+      "remoteSha256": "62f9f5596507c226701eea46c0f305fb89081a20fd8f4d3e21432dd2a8c87d43",
+      "matched": true
+    },
+    {
+      "path": "logs/tsc-full.log",
+      "localSize": 112,
+      "remoteSize": 112,
+      "localSha256": "7e3b8c0b05f5d1021eb3bfdf53a753d5510d060a1020afe5067fb58d5cb2ac42",
+      "remoteSha256": "7e3b8c0b05f5d1021eb3bfdf53a753d5510d060a1020afe5067fb58d5cb2ac42",
+      "matched": true
+    },
+    {
+      "path": "logs/tsc-skipLibCheck.log",
+      "localSize": 0,
+      "remoteSize": 0,
+      "localSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "remoteSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "matched": true
+    },
+    {
+      "path": "NGINX-VALIDATION.md",
+      "localSize": 3489,
+      "remoteSize": 3489,
+      "localSha256": "94bf236ca899636d15cbfd7b4578c2ad87645676db379752ff3739905db55a75",
+      "remoteSha256": "94bf236ca899636d15cbfd7b4578c2ad87645676db379752ff3739905db55a75",
+      "matched": true
+    },
+    {
+      "path": "patch/miniprogram-phase07-to-phase08.patch",
+      "localSize": 6535,
+      "remoteSize": 6535,
+      "localSha256": "499d70fc6380d6aa86f0bcfb90b0c89d2e1fe4398c7a11a38ca5a7bbe524a49a",
+      "remoteSha256": "499d70fc6380d6aa86f0bcfb90b0c89d2e1fe4398c7a11a38ca5a7bbe524a49a",
+      "matched": true
+    },
+    {
+      "path": "patch/server-phase08-mobile-attachment-binding.patch",
+      "localSize": 29081,
+      "remoteSize": 29081,
+      "localSha256": "6c780d85fc53a02d431366dfd5bbc904a05bfe3fdeb73f25a8f4d1dacfa5cdc9",
+      "remoteSha256": "6c780d85fc53a02d431366dfd5bbc904a05bfe3fdeb73f25a8f4d1dacfa5cdc9",
+      "matched": true
+    },
+    {
+      "path": "reports/nginx-phase08-gw01.conf",
+      "localSize": 4263,
+      "remoteSize": 4263,
+      "localSha256": "62f3b76556e985bb47ce184d63190dfdba1f7f9e7b7621b61bdc31519bca857b",
+      "remoteSha256": "62f3b76556e985bb47ce184d63190dfdba1f7f9e7b7621b61bdc31519bca857b",
+      "matched": true
+    },
+    {
+      "path": "ROLLBACK.md",
+      "localSize": 2297,
+      "remoteSize": 2297,
+      "localSha256": "a6b677f9e1e362e3d462d41ceed7610406b9395b94256a9705736ceaffe697a6",
+      "remoteSha256": "a6b677f9e1e362e3d462d41ceed7610406b9395b94256a9705736ceaffe697a6",
+      "matched": true
+    },
+    {
+      "path": "SECURITY-FIX-REPORT.md",
+      "localSize": 3886,
+      "remoteSize": 3886,
+      "localSha256": "2dfe0dd2bb9b0bf2f174e852e3faf6d5df96daca650b33f803e02dd33ae1266a",
+      "remoteSha256": "2dfe0dd2bb9b0bf2f174e852e3faf6d5df96daca650b33f803e02dd33ae1266a",
+      "matched": true
+    },
+    {
+      "path": "SHA256SUMS.txt",
+      "localSize": 7723,
+      "remoteSize": 7723,
+      "localSha256": "cea2dd5e3be26a6fa8909279975a05aa3de7de0bbf9966525906a3b469a476b2",
+      "remoteSha256": "cea2dd5e3be26a6fa8909279975a05aa3de7de0bbf9966525906a3b469a476b2",
+      "matched": true
+    },
+    {
+      "path": "TEST-RESULTS.md",
+      "localSize": 8134,
+      "remoteSize": 8134,
+      "localSha256": "f83186e1cf8e8e0f2e57a89577cf334b88682a381cc563ae437bc2eadfa42a6e",
+      "remoteSha256": "f83186e1cf8e8e0f2e57a89577cf334b88682a381cc563ae437bc2eadfa42a6e",
+      "matched": true
+    },
+    {
+      "path": "tools/fix01-verify-9421.cjs",
+      "localSize": 26881,
+      "remoteSize": 26881,
+      "localSha256": "1257c7b856bee2560192ab007b03c69f08692d3aa2b1403795c230512edc3844",
+      "remoteSha256": "1257c7b856bee2560192ab007b03c69f08692d3aa2b1403795c230512edc3844",
+      "matched": true
+    },
+    {
+      "path": "tools/list-api-paths.cjs",
+      "localSize": 517,
+      "remoteSize": 517,
+      "localSha256": "1aae698f0d4953a45b65e47955ef193f8d035f2114d818ce40ac8574fde8c743",
+      "remoteSha256": "1aae698f0d4953a45b65e47955ef193f8d035f2114d818ce40ac8574fde8c743",
+      "matched": true
+    },
+    {
+      "path": "tools/phase06-interactions-26.cjs",
+      "localSize": 37145,
+      "remoteSize": 37145,
+      "localSha256": "3b2446f89bfe0b5ee212753a6c03895510b4e3524e774a46d0773adcb7fcee85",
+      "remoteSha256": "3b2446f89bfe0b5ee212753a6c03895510b4e3524e774a46d0773adcb7fcee85",
+      "matched": true
+    },
+    {
+      "path": "tools/phase06-render-26.cjs",
+      "localSize": 18918,
+      "remoteSize": 18918,
+      "localSha256": "f285a0216fc9f7ee8556d3816b318aabacc9e6d47ad994413b23d67fbc29792f",
+      "remoteSha256": "f285a0216fc9f7ee8556d3816b318aabacc9e6d47ad994413b23d67fbc29792f",
+      "matched": true
+    },
+    {
+      "path": "tools/phase07-api-integration.cjs",
+      "localSize": 28810,
+      "remoteSize": 28810,
+      "localSha256": "9046e1e0c6facadc0811ff964ec1d9919e6b81095eade3691f3c3267a4a9f730",
+      "remoteSha256": "9046e1e0c6facadc0811ff964ec1d9919e6b81095eade3691f3c3267a4a9f730",
+      "matched": true
+    },
+    {
+      "path": "tools/phase07-contract.test.cjs",
+      "localSize": 15562,
+      "remoteSize": 15562,
+      "localSha256": "02d919fb3afa13ad0d21cba70bda7b070f6ab76cfa2746da9c73954c11a2a5e7",
+      "remoteSha256": "02d919fb3afa13ad0d21cba70bda7b070f6ab76cfa2746da9c73954c11a2a5e7",
+      "matched": true
+    },
+    {
+      "path": "tools/phase07-gw01-proxy-verify.cjs",
+      "localSize": 12041,
+      "remoteSize": 12041,
+      "localSha256": "73e215ed1413e5bee3e084eed3352d30b55407c8894fa497eb1be72971630bae",
+      "remoteSha256": "73e215ed1413e5bee3e084eed3352d30b55407c8894fa497eb1be72971630bae",
+      "matched": true
+    },
+    {
+      "path": "tools/phase07-regression-audit.cjs",
+      "localSize": 8393,
+      "remoteSize": 8393,
+      "localSha256": "03978ad8feebbd43cd4137902919922fbcd82f8cac1dc7a3d036d8820be6684f",
+      "remoteSha256": "03978ad8feebbd43cd4137902919922fbcd82f8cac1dc7a3d036d8820be6684f",
+      "matched": true
+    },
+    {
+      "path": "tools/phase07-seven-pages-api.cjs",
+      "localSize": 30199,
+      "remoteSize": 30199,
+      "localSha256": "2eb951aa396b56745eb732869277751f1bf5de5f51a918f7b055978bb4c16478",
+      "remoteSha256": "2eb951aa396b56745eb732869277751f1bf5de5f51a918f7b055978bb4c16478",
+      "matched": true
+    },
+    {
+      "path": "tools/phase08-api-integration.cjs",
+      "localSize": 29314,
+      "remoteSize": 29314,
+      "localSha256": "03aee75369120313ae81caa8c1634004ba384022f233e4e78330e932ff63f517",
+      "remoteSha256": "03aee75369120313ae81caa8c1634004ba384022f233e4e78330e932ff63f517",
+      "matched": true
+    },
+    {
+      "path": "tools/phase08-binding.test.cjs",
+      "localSize": 22378,
+      "remoteSize": 22378,
+      "localSha256": "236e7da2e274f804fb4e3ea18a12f4200b679b08d40c91c9f7fe5487ba0227cf",
+      "remoteSha256": "236e7da2e274f804fb4e3ea18a12f4200b679b08d40c91c9f7fe5487ba0227cf",
+      "matched": true
+    },
+    {
+      "path": "tools/phase08-gw-static.cjs",
+      "localSize": 5056,
+      "remoteSize": 5056,
+      "localSha256": "fef2bb051918d7fc07fc00a62bcfd787dc1c44a19d4202ca1a7134ecbc2c6759",
+      "remoteSha256": "fef2bb051918d7fc07fc00a62bcfd787dc1c44a19d4202ca1a7134ecbc2c6759",
+      "matched": true
+    },
+    {
+      "path": "tools/phase08-gw01-proxy-verify.cjs",
+      "localSize": 12415,
+      "remoteSize": 12415,
+      "localSha256": "9fc074b82f81e38224fd5f7975775c0353cc1123275e2122ece1aad28daa62ec",
+      "remoteSha256": "9fc074b82f81e38224fd5f7975775c0353cc1123275e2122ece1aad28daa62ec",
+      "matched": true
+    },
+    {
+      "path": "tools/phase08-legacy-photo.test.cjs",
+      "localSize": 7953,
+      "remoteSize": 7953,
+      "localSha256": "c5e02599f7f868a4941584ceca04395f2a8bfee2dfeb717a6325d9a016a01518",
+      "remoteSha256": "c5e02599f7f868a4941584ceca04395f2a8bfee2dfeb717a6325d9a016a01518",
+      "matched": true
+    },
+    {
+      "path": "tools/phase08-regression-audit.cjs",
+      "localSize": 8722,
+      "remoteSize": 8722,
+      "localSha256": "203aba0ee7024479f208efa782112cd69af6cbefc435e61771a3bac41a06006b",
+      "remoteSha256": "203aba0ee7024479f208efa782112cd69af6cbefc435e61771a3bac41a06006b",
+      "matched": true
+    },
+    {
+      "path": "tools/phase08-security.test.cjs",
+      "localSize": 18569,
+      "remoteSize": 18569,
+      "localSha256": "03eecb9dae53fccb6035cfe82b13ed9329f80d2151a0fd8b99aa87a685d7ab68",
+      "remoteSha256": "03eecb9dae53fccb6035cfe82b13ed9329f80d2151a0fd8b99aa87a685d7ab68",
+      "matched": true
+    },
+    {
+      "path": "tools/phase08-seven-pages-api.cjs",
+      "localSize": 30182,
+      "remoteSize": 30182,
+      "localSha256": "de7e028e948627801fd4740a785047eca65565638c001de6b17896bed27bbf5f",
+      "remoteSha256": "de7e028e948627801fd4740a785047eca65565638c001de6b17896bed27bbf5f",
+      "matched": true
+    },
+    {
+      "path": "tools/photo-grid.test.cjs",
+      "localSize": 27779,
+      "remoteSize": 27779,
+      "localSha256": "1d6c2b7367f99a6c04d8543658eb00d51cc255091c04b1bbfc4beb9d1f6c6df6",
+      "remoteSha256": "1d6c2b7367f99a6c04d8543658eb00d51cc255091c04b1bbfc4beb9d1f6c6df6",
+      "matched": true
+    },
+    {
+      "path": "tools/run-local-express.cjs",
+      "localSize": 2425,
+      "remoteSize": 2425,
+      "localSha256": "19f2baeb7f833998cabd58761b2ca63ba35ad49ac0b046861bd3a1aaf6d10028",
+      "remoteSha256": "19f2baeb7f833998cabd58761b2ca63ba35ad49ac0b046861bd3a1aaf6d10028",
+      "matched": true
+    },
+    {
+      "path": "tools/seed-local-test-db.cjs",
+      "localSize": 4300,
+      "remoteSize": 4300,
+      "localSha256": "c605444442196caaf6e656384e42ab71f90ea0798bad9115c354d00665f4e03f",
+      "remoteSha256": "c605444442196caaf6e656384e42ab71f90ea0798bad9115c354d00665f4e03f",
+      "matched": true
+    },
+    {
+      "path": "tools/seed-phase08-db.cjs",
+      "localSize": 4948,
+      "remoteSize": 4948,
+      "localSha256": "6e55263b4aac168d0fbbf408d8abc7cab5fb8837a249080d2d19fe50667ead81",
+      "remoteSha256": "6e55263b4aac168d0fbbf408d8abc7cab5fb8837a249080d2d19fe50667ead81",
+      "matched": true
+    }
+  ]
+}
