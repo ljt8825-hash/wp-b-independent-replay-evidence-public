@@ -1,0 +1,450 @@
+{
+  "task": "HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01-RECHECK",
+  "repo": "ljt8825-hash/wp-b-independent-replay-evidence-public",
+  "directory": "HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01-RECHECK",
+  "base_main": "af1d41dee71524846fa36967b9f4eb437ae4206d",
+  "content_commit": "0af09ecbbda168ec5e91736da4b241583f4f0fff",
+  "content_tree": "bb44e448d859a19cae61a3a885c943af23a987ee",
+  "parent_commit": "af1d41dee71524846fa36967b9f4eb437ae4206d",
+  "verify_method": "anonymous GET https://raw.githubusercontent.com/<repo>/<content_commit>/<dir>/<path> via curl.exe; compare byte length + sha256",
+  "verification_notes": "All files listed in SHA256SUMS.txt were read back anonymously one by one. REMOTE_VERIFY.json and SHA256SUMS.txt/FILE_SIZES.txt metadata files: REMOTE_VERIFY.json is appended as a follow-up commit and read back via GitHub contents API; SHA256SUMS.txt/FILE_SIZES.txt are part of the 52-file list and were read back anonymously like all other files.",
+  "verified_at": "2027-01-02T03:41:30.810Z",
+  "total_files": 54,
+  "passed": 54,
+  "failed": 0,
+  "all_match": true,
+  "files": [
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01-RECHECK/01-diff/GIT-BRANCH-INFO.md",
+      "local_size": 1285,
+      "remote_size": 1285,
+      "local_sha256": "be78c8dac0d68b609bd29a96574246a500cdb3e02044a2acbf54e6f3fa68c7e9",
+      "remote_sha256": "be78c8dac0d68b609bd29a96574246a500cdb3e02044a2acbf54e6f3fa68c7e9",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01-RECHECK/01-diff/after-photo-grid.ts",
+      "local_size": 7285,
+      "remote_size": 7285,
+      "local_sha256": "0c942d3cb6798bb365d61532d737b556a15aff566c709dbbbb029cf35deb503f",
+      "remote_sha256": "0c942d3cb6798bb365d61532d737b556a15aff566c709dbbbb029cf35deb503f",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01-RECHECK/01-diff/after-photo-grid.wxml",
+      "local_size": 1572,
+      "remote_size": 1572,
+      "local_sha256": "50379dba5379c4929243dae91baf1545eb362f51d0ab824e977abeb02eb9a491",
+      "remote_sha256": "50379dba5379c4929243dae91baf1545eb362f51d0ab824e977abeb02eb9a491",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01-RECHECK/01-diff/before-photo-grid.ts",
+      "local_size": 7130,
+      "remote_size": 7130,
+      "local_sha256": "36414039e58b0d6d79b233780330ccb6ef9a079960f4c53114cf7a9daef58fe4",
+      "remote_sha256": "36414039e58b0d6d79b233780330ccb6ef9a079960f4c53114cf7a9daef58fe4",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01-RECHECK/01-diff/before-photo-grid.wxml",
+      "local_size": 1558,
+      "remote_size": 1558,
+      "local_sha256": "e409f1a67c341cd15b6ee5cc3c5469692f9360b8bf78b4f32a9004d4969f5ba3",
+      "remote_sha256": "e409f1a67c341cd15b6ee5cc3c5469692f9360b8bf78b4f32a9004d4969f5ba3",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01-RECHECK/01-diff/photo-grid.patch",
+      "local_size": 1471,
+      "remote_size": 1471,
+      "local_sha256": "5039daad1c1626cbe669b1d0d1a81693aea06ae8d80b71e4d0972a8d9d1176c9",
+      "remote_sha256": "5039daad1c1626cbe669b1d0d1a81693aea06ae8d80b71e4d0972a8d9d1176c9",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01-RECHECK/02-tests/INVARIANTS-RECHECK.log",
+      "local_size": 16,
+      "remote_size": 16,
+      "local_sha256": "89e939e0f9278395ed8e2e3ddbbc2bbe8e803dd21bd7ad266c29746785ce5531",
+      "remote_sha256": "89e939e0f9278395ed8e2e3ddbbc2bbe8e803dd21bd7ad266c29746785ce5531",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01-RECHECK/02-tests/INVARIANTS-RECHECK.md",
+      "local_size": 4817,
+      "remote_size": 4817,
+      "local_sha256": "0fd4feb7c8a2fe6726df93f639ca696373f6b6c3eef496c9256b5e4dbb80b8cd",
+      "remote_sha256": "0fd4feb7c8a2fe6726df93f639ca696373f6b6c3eef496c9256b5e4dbb80b8cd",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01-RECHECK/02-tests/PHOTO-GRID-TEST-BEFORE-RECHECK.log",
+      "local_size": 2101,
+      "remote_size": 2101,
+      "local_sha256": "6e569e1b5e513a6cadb9668f1a5c5618e1d1649a96f45f7832f8d1a6e3e0fbeb",
+      "remote_sha256": "6e569e1b5e513a6cadb9668f1a5c5618e1d1649a96f45f7832f8d1a6e3e0fbeb",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01-RECHECK/02-tests/PHOTO-GRID-TEST-RECHECK.log",
+      "local_size": 1770,
+      "remote_size": 1770,
+      "local_sha256": "b9766523079e5d0177636a40db3e5023a53f6d1c5027a0cf9e10211939173dd4",
+      "remote_sha256": "b9766523079e5d0177636a40db3e5023a53f6d1c5027a0cf9e10211939173dd4",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01-RECHECK/02-tests/SIMULATOR-VERIFY.json",
+      "local_size": 28766,
+      "remote_size": 28766,
+      "local_sha256": "42edd0915f2a1d1c2d6cf0e6017c54bbdbebbf7d9d70af54cf6fd9e777b8c17c",
+      "remote_sha256": "42edd0915f2a1d1c2d6cf0e6017c54bbdbebbf7d9d70af54cf6fd9e777b8c17c",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01-RECHECK/02-tests/photo-grid-test-result.json",
+      "local_size": 8867,
+      "remote_size": 8867,
+      "local_sha256": "9b5aed5d42b0a9150c554831c43846a37611267e853c17c434df800911ac378d",
+      "remote_sha256": "9b5aed5d42b0a9150c554831c43846a37611267e853c17c434df800911ac378d",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01-RECHECK/03-verification/COMPILE-RECHECK.md",
+      "local_size": 2516,
+      "remote_size": 2516,
+      "local_sha256": "c9d881fba2d391c68058ef279bd62143c4803aa9c92b2f16655cd17da0957e62",
+      "remote_sha256": "c9d881fba2d391c68058ef279bd62143c4803aa9c92b2f16655cd17da0957e62",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01-RECHECK/03-verification/logs/DEVTOOLS-COMPILE-AUTO-RECHECK.log",
+      "local_size": 597,
+      "remote_size": 597,
+      "local_sha256": "55061f20d8efca775f37baff8ece70cbaac28f8c9f117541ef49bea687d67dfd",
+      "remote_sha256": "55061f20d8efca775f37baff8ece70cbaac28f8c9f117541ef49bea687d67dfd",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01-RECHECK/03-verification/logs/DEVTOOLS-OPEN-RECHECK.log",
+      "local_size": 471,
+      "remote_size": 471,
+      "local_sha256": "0783e696375739dd3b690c1cf981953f8577fc14b31da65c6a70ee1587bb9b31",
+      "remote_sha256": "0783e696375739dd3b690c1cf981953f8577fc14b31da65c6a70ee1587bb9b31",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01-RECHECK/03-verification/logs/ORIGINAL-PROTECTION-RECHECK.log",
+      "local_size": 442,
+      "remote_size": 442,
+      "local_sha256": "d45587a3b8a2e4f2157b86ed4bcc2454e9bdcc8a5a8d6f00bc072ca91dee6625",
+      "remote_sha256": "d45587a3b8a2e4f2157b86ed4bcc2454e9bdcc8a5a8d6f00bc072ca91dee6625",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01-RECHECK/03-verification/logs/REGRESSION-4PAGES-RECHECK.log",
+      "local_size": 1446,
+      "remote_size": 1446,
+      "local_sha256": "d6f1c47a26ee2e450d55f3d79090ac97aaac416032b9230a6cfc452cbcc7ebf4",
+      "remote_sha256": "d6f1c47a26ee2e450d55f3d79090ac97aaac416032b9230a6cfc452cbcc7ebf4",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01-RECHECK/03-verification/logs/SIMULATOR-PHOTOGRID-RECHECK.log",
+      "local_size": 4601,
+      "remote_size": 4601,
+      "local_sha256": "e55b016cc999c33f5ce0277a0305201d9b46a51247443a4a4d6c057d6052af81",
+      "remote_sha256": "e55b016cc999c33f5ce0277a0305201d9b46a51247443a4a4d6c057d6052af81",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01-RECHECK/03-verification/logs/TYPECHECK-RECHECK-FULL.log",
+      "local_size": 112,
+      "remote_size": 112,
+      "local_sha256": "7e3b8c0b05f5d1021eb3bfdf53a753d5510d060a1020afe5067fb58d5cb2ac42",
+      "remote_sha256": "7e3b8c0b05f5d1021eb3bfdf53a753d5510d060a1020afe5067fb58d5cb2ac42",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01-RECHECK/03-verification/logs/TYPECHECK-RECHECK-SKIPLIBCHECK.log",
+      "local_size": 0,
+      "remote_size": 0,
+      "local_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "remote_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01-RECHECK/04-screenshots/after-fix/fix01-C-detail-bottom.png",
+      "local_size": 47656,
+      "remote_size": 47656,
+      "local_sha256": "8c509d2926eba4c14ccf430a5efc44d00eb9f574e8e6bc2171474b11e880ba82",
+      "remote_sha256": "8c509d2926eba4c14ccf430a5efc44d00eb9f574e8e6bc2171474b11e880ba82",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01-RECHECK/04-screenshots/after-fix/fix01-C-detail-mid.png",
+      "local_size": 47656,
+      "remote_size": 47656,
+      "local_sha256": "8c509d2926eba4c14ccf430a5efc44d00eb9f574e8e6bc2171474b11e880ba82",
+      "remote_sha256": "8c509d2926eba4c14ccf430a5efc44d00eb9f574e8e6bc2171474b11e880ba82",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01-RECHECK/04-screenshots/after-fix/fix01-C-detail-short.png",
+      "local_size": 35732,
+      "remote_size": 35732,
+      "local_sha256": "3d709e7ca7fe86d5dc64bf9831f6b19e2a7d00e0586dbf86fce557cdaea93e5f",
+      "remote_sha256": "3d709e7ca7fe86d5dc64bf9831f6b19e2a7d00e0586dbf86fce557cdaea93e5f",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01-RECHECK/04-screenshots/after-fix/fix01-C-detail-top.png",
+      "local_size": 39929,
+      "remote_size": 39929,
+      "local_sha256": "3881768ff9deb64e22759e65935dad9b7c9417a674cc59f1c5640503fac14737",
+      "remote_sha256": "3881768ff9deb64e22759e65935dad9b7c9417a674cc59f1c5640503fac14737",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01-RECHECK/04-screenshots/after-fix/fix01-pg-after-delete.png",
+      "local_size": 67453,
+      "remote_size": 67453,
+      "local_sha256": "dcc19232aad74b57ee81a4e482ae5c1913c2ebd1b0382289417d00fd9d592fbc",
+      "remote_sha256": "dcc19232aad74b57ee81a4e482ae5c1913c2ebd1b0382289417d00fd9d592fbc",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01-RECHECK/04-screenshots/after-fix/fix01-pg-partial-failed.png",
+      "local_size": 70997,
+      "remote_size": 70997,
+      "local_sha256": "9ff894afab49d77fbcde2a1ce6b9375ec7ad15358dabef560b1bb8f9538d1b0b",
+      "remote_sha256": "9ff894afab49d77fbcde2a1ce6b9375ec7ad15358dabef560b1bb8f9538d1b0b",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01-RECHECK/04-screenshots/after-fix/fix01-pg-retry-before.png",
+      "local_size": 72412,
+      "remote_size": 72412,
+      "local_sha256": "24ae08f4407e7de048e23e4cd29beaafabcfda0fe7568f603d0b044f90f1f1cc",
+      "remote_sha256": "24ae08f4407e7de048e23e4cd29beaafabcfda0fe7568f603d0b044f90f1f1cc",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01-RECHECK/04-screenshots/after-fix/fix01-pg-retry-success.png",
+      "local_size": 72894,
+      "remote_size": 72894,
+      "local_sha256": "79483fc82c6f1960877b9fed825373f282024b53251b37eb1a74470e3209a438",
+      "remote_sha256": "79483fc82c6f1960877b9fed825373f282024b53251b37eb1a74470e3209a438",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01-RECHECK/04-screenshots/after-fix/fix01-pg-retrying.png",
+      "local_size": 58991,
+      "remote_size": 58991,
+      "local_sha256": "e02b18b05ea4160d439a31247891f9a78eb22d50ef9c827922ab96939215fdee",
+      "remote_sha256": "e02b18b05ea4160d439a31247891f9a78eb22d50ef9c827922ab96939215fdee",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01-RECHECK/04-screenshots/after-fix/fix01-pg-uploading.png",
+      "local_size": 63923,
+      "remote_size": 63923,
+      "local_sha256": "1d1245cc002b84f7f986237ec2ed25b3c25cd65ceebe5983a0f064d9109e84b4",
+      "remote_sha256": "1d1245cc002b84f7f986237ec2ed25b3c25cd65ceebe5983a0f064d9109e84b4",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01-RECHECK/04-screenshots/regression/feature-A-home-error.png",
+      "local_size": 41938,
+      "remote_size": 41938,
+      "local_sha256": "b5fbc116d5d92ad0ea811a5919bf6035baa2cd417b3ca0bfdf638bfd0b6daf1a",
+      "remote_sha256": "b5fbc116d5d92ad0ea811a5919bf6035baa2cd417b3ca0bfdf638bfd0b6daf1a",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01-RECHECK/04-screenshots/regression/feature-A-home.png",
+      "local_size": 49991,
+      "remote_size": 49991,
+      "local_sha256": "1ffee0f27a7fc56f3072419ca044a0c0d1877b455111f56ab2154d30a35e71c3",
+      "remote_sha256": "1ffee0f27a7fc56f3072419ca044a0c0d1877b455111f56ab2154d30a35e71c3",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01-RECHECK/04-screenshots/regression/feature-B-records-error.png",
+      "local_size": 23321,
+      "remote_size": 23321,
+      "local_sha256": "c0c1ab1abe8c92a4ba7f79b3cdff68fd8a481f7a72f0acb5b38bb1f27f0502ba",
+      "remote_sha256": "c0c1ab1abe8c92a4ba7f79b3cdff68fd8a481f7a72f0acb5b38bb1f27f0502ba",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01-RECHECK/04-screenshots/regression/feature-B-records.png",
+      "local_size": 47818,
+      "remote_size": 47818,
+      "local_sha256": "2b8089ba5c763023b435bd821f6f9046f2264ef90c885305319a9baad448261b",
+      "remote_sha256": "2b8089ba5c763023b435bd821f6f9046f2264ef90c885305319a9baad448261b",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01-RECHECK/04-screenshots/regression/feature-C-detail-bottom.png",
+      "local_size": 68990,
+      "remote_size": 68990,
+      "local_sha256": "a460f1079eb3568aab3b11cb47c9360039f5b984f96fe81c36aa228bf67026dc",
+      "remote_sha256": "a460f1079eb3568aab3b11cb47c9360039f5b984f96fe81c36aa228bf67026dc",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01-RECHECK/04-screenshots/regression/feature-C-detail-error.png",
+      "local_size": 18220,
+      "remote_size": 18220,
+      "local_sha256": "39c38342ac3863d76f2a64b23e37c6388cce462474b213b2b2f1dad3f5dc2fad",
+      "remote_sha256": "39c38342ac3863d76f2a64b23e37c6388cce462474b213b2b2f1dad3f5dc2fad",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01-RECHECK/04-screenshots/regression/feature-C-detail-photos.png",
+      "local_size": 68990,
+      "remote_size": 68990,
+      "local_sha256": "a460f1079eb3568aab3b11cb47c9360039f5b984f96fe81c36aa228bf67026dc",
+      "remote_sha256": "a460f1079eb3568aab3b11cb47c9360039f5b984f96fe81c36aa228bf67026dc",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01-RECHECK/04-screenshots/regression/feature-C-detail.png",
+      "local_size": 39976,
+      "remote_size": 39976,
+      "local_sha256": "5680933bbbb176b5aeec089eb00502a6159d1ecbb7697740e62a4263124ac656",
+      "remote_sha256": "5680933bbbb176b5aeec089eb00502a6159d1ecbb7697740e62a4263124ac656",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01-RECHECK/04-screenshots/regression/feature-D-training-form-filled.png",
+      "local_size": 36228,
+      "remote_size": 36228,
+      "local_sha256": "74b13d0c61d2d966d673524f87cf2ad1a229a1be672e094f755abfa66cc7ef61",
+      "remote_sha256": "74b13d0c61d2d966d673524f87cf2ad1a229a1be672e094f755abfa66cc7ef61",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01-RECHECK/04-screenshots/regression/feature-D-training-form.png",
+      "local_size": 39489,
+      "remote_size": 39489,
+      "local_sha256": "7d029b1b01cd98f3536519cdc778238d62db5fd6f33e48233c203cbc7d4a37aa",
+      "remote_sha256": "7d029b1b01cd98f3536519cdc778238d62db5fd6f33e48233c203cbc7d4a37aa",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01-RECHECK/04-screenshots/regression/feature-D-training-weekly.png",
+      "local_size": 29369,
+      "remote_size": 29369,
+      "local_sha256": "e67921f0199e1b390fa36d6c92ce5d39dc7882bebeb4ba57691694ccb77c50fe",
+      "remote_sha256": "e67921f0199e1b390fa36d6c92ce5d39dc7882bebeb4ba57691694ccb77c50fe",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01-RECHECK/05-delivery/CHANGED-FILES.md",
+      "local_size": 1197,
+      "remote_size": 1197,
+      "local_sha256": "e0701c82c9b67094802b0ae9f3d9c2e5bfc4c312e0601f635080f7b62c5163e9",
+      "remote_sha256": "e0701c82c9b67094802b0ae9f3d9c2e5bfc4c312e0601f635080f7b62c5163e9",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01-RECHECK/05-delivery/HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01-RECHECK-REVIEW-REPORT.md",
+      "local_size": 9802,
+      "remote_size": 9802,
+      "local_sha256": "970126fa22c2a42ad5a4b2b44e1069b189d6f99fafbff621348cb6630a1708f7",
+      "remote_sha256": "970126fa22c2a42ad5a4b2b44e1069b189d6f99fafbff621348cb6630a1708f7",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01-RECHECK/05-delivery/TEST-EVIDENCE-INDEX.md",
+      "local_size": 2280,
+      "remote_size": 2280,
+      "local_sha256": "c42500aa87675e04b7de18f75f6203da89d1bda9c3a12f704ac65fce91847c8b",
+      "remote_sha256": "c42500aa87675e04b7de18f75f6203da89d1bda9c3a12f704ac65fce91847c8b",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01-RECHECK/05-delivery/UNFINISHED-AND-PENDING-REVIEW.md",
+      "local_size": 1623,
+      "remote_size": 1623,
+      "local_sha256": "686715e39b8479eb7ff7cdc2198d326bf85d12acaaa4a68ef80cd4cc64a0946d",
+      "remote_sha256": "686715e39b8479eb7ff7cdc2198d326bf85d12acaaa4a68ef80cd4cc64a0946d",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01-RECHECK/FILE_SIZES.txt",
+      "local_size": 2573,
+      "remote_size": 2573,
+      "local_sha256": "ef304984301c5bdde07658cdea8dfe61fbf0a381d9f831cbbdc2f41fbd703417",
+      "remote_sha256": "ef304984301c5bdde07658cdea8dfe61fbf0a381d9f831cbbdc2f41fbd703417",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01-RECHECK/HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01-RECHECK-SOURCE.zip",
+      "local_size": 705465,
+      "remote_size": 705465,
+      "local_sha256": "917079753a94c65f11c6d82b60e9035ce544c52e80de7b45609a80b1b98bcdcb",
+      "remote_sha256": "917079753a94c65f11c6d82b60e9035ce544c52e80de7b45609a80b1b98bcdcb",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01-RECHECK/HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01-RECHECK.zip",
+      "local_size": 1741792,
+      "remote_size": 1741792,
+      "local_sha256": "bd5437d11aa9f8851836b5820820ef0638ff57f07c2f65b3928846ed5392bf65",
+      "remote_sha256": "bd5437d11aa9f8851836b5820820ef0638ff57f07c2f65b3928846ed5392bf65",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01-RECHECK/README.md",
+      "local_size": 3392,
+      "remote_size": 3392,
+      "local_sha256": "4b121fc664722c4dd8a5afd71794baeb02c2bad5ceb1c7e68e44fe9d8047c866",
+      "remote_sha256": "4b121fc664722c4dd8a5afd71794baeb02c2bad5ceb1c7e68e44fe9d8047c866",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01-RECHECK/SHA256SUMS.txt",
+      "local_size": 5672,
+      "remote_size": 5672,
+      "local_sha256": "d879a2724fce628f5d9c3daf8a03935ec55902ad521d711f28e375a42bfc225f",
+      "remote_sha256": "d879a2724fce628f5d9c3daf8a03935ec55902ad521d711f28e375a42bfc225f",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01-RECHECK/tools/fix01-verify.cjs",
+      "local_size": 26809,
+      "remote_size": 26809,
+      "local_sha256": "3587232033fd3e284c4d611285bb29a7e0fe82aa89711cd5d29876176b8b7e0f",
+      "remote_sha256": "3587232033fd3e284c4d611285bb29a7e0fe82aa89711cd5d29876176b8b7e0f",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01-RECHECK/tools/photo-grid.test.cjs",
+      "local_size": 27779,
+      "remote_size": 27779,
+      "local_sha256": "1d6c2b7367f99a6c04d8543658eb00d51cc255091c04b1bbfc4beb9d1f6c6df6",
+      "remote_sha256": "1d6c2b7367f99a6c04d8543658eb00d51cc255091c04b1bbfc4beb9d1f6c6df6",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01-RECHECK/tools/shot.cjs",
+      "local_size": 17935,
+      "remote_size": 17935,
+      "local_sha256": "2af1ae9a1c24a8aad4550b9edb37187a264e59e0ee252770293b8a0e66c558d2",
+      "remote_sha256": "2af1ae9a1c24a8aad4550b9edb37187a264e59e0ee252770293b8a0e66c558d2",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-NATIVE-UI-UX-FIX01-RECHECK/tools/verify-invariants.cjs",
+      "local_size": 8220,
+      "remote_size": 8220,
+      "local_sha256": "25ce2ff518b4c835a9525d034b7cfdfcdd60600a61ba03868a4b0d0917c78f6a",
+      "remote_sha256": "25ce2ff518b4c835a9525d034b7cfdfcdd60600a61ba03868a4b0d0917c78f6a",
+      "match": true
+    }
+  ]
+}
