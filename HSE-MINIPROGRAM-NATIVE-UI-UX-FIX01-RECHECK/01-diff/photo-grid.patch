@@ -1,0 +1,27 @@
+diff --git a/miniprogram/components/photo-grid/photo-grid.ts b/miniprogram/components/photo-grid/photo-grid.ts
+index eaf1144..30639cb 100644
+--- a/miniprogram/components/photo-grid/photo-grid.ts
++++ b/miniprogram/components/photo-grid/photo-grid.ts
+@@ -148,7 +148,8 @@ Component({
+ 
+     /** 删除失败照片：只移除组件内部待处理项，释放名额，不触发 change，不影响父页面已上传照片 */
+     onRemovePending(e: any) {
+-      if (this.properties.disabled) return
++      // 整个组件上传期间（新批次/重试进行中）禁止删除任何待处理项，包括上一批遗留的失败项
++      if (this.properties.disabled || this.data.uploading) return
+       const id = String((e.currentTarget.dataset && e.currentTarget.dataset.id) || '')
+       const item = this.data.pending.find((p) => p.id === id)
+       if (!item || item.status !== 'failed') return
+diff --git a/miniprogram/components/photo-grid/photo-grid.wxml b/miniprogram/components/photo-grid/photo-grid.wxml
+index 04cc9ea..0eb8221 100644
+--- a/miniprogram/components/photo-grid/photo-grid.wxml
++++ b/miniprogram/components/photo-grid/photo-grid.wxml
+@@ -18,7 +18,7 @@
+       >上传失败 · 点击重试</view>
+       <view
+         class="pg-del pg-del-pending"
+-        wx:if="{{!disabled}}"
++        wx:if="{{!disabled && !uploading}}"
+         data-id="{{item.id}}"
+         catchtap="onRemovePending"
+         hover-class="ui-hover"

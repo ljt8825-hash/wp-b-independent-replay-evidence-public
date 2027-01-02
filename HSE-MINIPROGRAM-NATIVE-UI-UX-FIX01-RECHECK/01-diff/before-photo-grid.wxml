@@ -1,0 +1,35 @@
+<view class="pg">
+  <!-- 已上传完成、进入父页面数据的照片 -->
+  <view class="pg-item" wx:for="{{photos}}" wx:key="path">
+    <image class="pg-img" src="{{item.path}}" mode="aspectFill" data-index="{{index}}" bindtap="onPreview" />
+    <view class="pg-del" wx:if="{{!disabled}}" data-index="{{index}}" catchtap="onRemove" hover-class="ui-hover">×</view>
+  </view>
+
+  <!-- 本次批次：上传中不可删除；失败可点击重试，也可用右上角 × 独立删除 -->
+  <view class="pg-item" wx:for="{{pending}}" wx:key="id">
+    <image class="pg-img" src="{{item.path}}" mode="aspectFill" />
+    <view class="pg-mask" wx:if="{{item.status === 'uploading'}}">上传中…</view>
+    <block wx:elif="{{item.status === 'failed'}}">
+      <view
+        class="pg-mask pg-mask-fail"
+        data-id="{{item.id}}"
+        bindtap="retryItem"
+        hover-class="ui-hover"
+      >上传失败 · 点击重试</view>
+      <view
+        class="pg-del pg-del-pending"
+        wx:if="{{!disabled}}"
+        data-id="{{item.id}}"
+        catchtap="onRemovePending"
+        hover-class="ui-hover"
+      >×</view>
+    </block>
+  </view>
+
+  <view class="pg-add" wx:if="{{photos.length + pending.length < max && !uploading && !disabled}}" bindtap="onAdd" hover-class="ui-hover">
+    <view class="pg-plus">+</view>
+    <view class="pg-hint">添加照片</view>
+  </view>
+</view>
+<view class="pg-progress" wx:if="{{uploading && progress}}">{{progress}}</view>
+<view class="pg-tips" wx:if="{{tips}}">{{tips}}</view>
