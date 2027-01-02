@@ -1,0 +1,16 @@
+PASS S01 max=3 全部成功：3 张依次上传，change 一次性回传 3 张  (9 checks)
+PASS S02 max=3 全部失败：进度按已处理张数走到 3/3，不触发 change，保留 3 个失败项  (8 checks)
+PASS S03 max=3 部分成功：第 2 张失败，change 只含成功 2 张，失败项保留可重试/删除  (4 checks)
+PASS S04 max=1：失败项占满名额时不能新增；删除失败项后释放名额可重新添加  (11 checks)
+PASS S05 失败后删除：只删组件内部失败项，不动父页面已成功上传的照片  (6 checks)
+PASS S06 上传中：待上传照片不可删除，重复点击添加/重试/删除全部被忽略  (9 checks)
+PASS S07 失败后重试成功：清除对应失败项，change 追加 {path,token}，其余失败项保留  (6 checks)
+PASS S08 失败后重试再次失败：保留原失败项（同 id），不触发 change，toast 提示  (6 checks)
+PASS S09 同一本地路径重复选择：待处理项 id 唯一，删除/重试只影响目标项  (8 checks)
+PASS S10 多张混合上传（失败/成功/失败/成功）：pending 顺序稳定，删除首项后重试仍指向正确路径  (6 checks)
+PASS S11 disabled 状态：新增/重试/删除失败项/删除已传照片全部无响应  (1 checks)
+PASS S12 选图弹层期间名额被占：pick 回调按最新剩余名额截断，不超 max  (3 checks)
+PASS S13 新批次上传保留上一批失败项：不被覆盖，也不重复上传  (5 checks)
+PASS W01 WXML 结构：pending 用稳定 id 作 key；失败项有独立删除入口(catchtap)；上传中无删除入口  (6 checks)
+
+SUMMARY total=14 passed=14 failed=0

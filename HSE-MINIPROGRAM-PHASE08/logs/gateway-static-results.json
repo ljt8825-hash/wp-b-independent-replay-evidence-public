@@ -1,0 +1,272 @@
+{
+  "evidenceClass": "STATIC_ONLY",
+  "realNginxTest": "NOT_RUN",
+  "total": 15,
+  "passed": 15,
+  "failed": 0,
+  "mapping": [
+    {
+      "frontendPath": "/api/mobile/assign",
+      "rule": "R6",
+      "destination": "/api/mobile/v1/assign"
+    },
+    {
+      "frontendPath": "/api/mobile/assign/complete",
+      "rule": "R6",
+      "destination": "/api/mobile/v1/assign/complete"
+    },
+    {
+      "frontendPath": "/api/mobile/auth/login",
+      "rule": "R1",
+      "destination": "/api/mobile/auth/login"
+    },
+    {
+      "frontendPath": "/api/mobile/auth/password",
+      "rule": "R2",
+      "destination": "/api/mobile/v1/account/password"
+    },
+    {
+      "frontendPath": "/api/mobile/dispatched",
+      "rule": "R6",
+      "destination": "/api/mobile/v1/dispatched"
+    },
+    {
+      "frontendPath": "/api/mobile/hazard/ai-fill",
+      "rule": "R6",
+      "destination": "/api/mobile/v1/hazard/ai-fill"
+    },
+    {
+      "frontendPath": "/api/mobile/hazard/assign",
+      "rule": "R6",
+      "destination": "/api/mobile/v1/hazard/assign"
+    },
+    {
+      "frontendPath": "/api/mobile/hazard/assignable",
+      "rule": "R6",
+      "destination": "/api/mobile/v1/hazard/assignable"
+    },
+    {
+      "frontendPath": "/api/mobile/hazard/detail",
+      "rule": "R6",
+      "destination": "/api/mobile/v1/hazard/detail"
+    },
+    {
+      "frontendPath": "/api/mobile/hazard/list",
+      "rule": "R6",
+      "destination": "/api/mobile/v1/hazard/list"
+    },
+    {
+      "frontendPath": "/api/mobile/hazard/rectify",
+      "rule": "R6",
+      "destination": "/api/mobile/v1/hazard/rectify"
+    },
+    {
+      "frontendPath": "/api/mobile/hazard/review",
+      "rule": "R6",
+      "destination": "/api/mobile/v1/hazard/review"
+    },
+    {
+      "frontendPath": "/api/mobile/hazard/submit",
+      "rule": "R6",
+      "destination": "/api/mobile/v1/hazard/submit"
+    },
+    {
+      "frontendPath": "/api/mobile/hazard/todos",
+      "rule": "R6",
+      "destination": "/api/mobile/v1/hazard/todos"
+    },
+    {
+      "frontendPath": "/api/mobile/inbox",
+      "rule": "R6",
+      "destination": "/api/mobile/v1/inbox"
+    },
+    {
+      "frontendPath": "/api/mobile/me",
+      "rule": "R6",
+      "destination": "/api/mobile/v1/me"
+    },
+    {
+      "frontendPath": "/api/mobile/org/subordinates",
+      "rule": "R6",
+      "destination": "/api/mobile/v1/org/subordinates"
+    },
+    {
+      "frontendPath": "/api/mobile/patrol/attach",
+      "rule": "R6",
+      "destination": "/api/mobile/v1/patrol/attach"
+    },
+    {
+      "frontendPath": "/api/mobile/patrol/meta",
+      "rule": "R6",
+      "destination": "/api/mobile/v1/patrol/meta"
+    },
+    {
+      "frontendPath": "/api/mobile/patrol/records",
+      "rule": "R6",
+      "destination": "/api/mobile/v1/patrol/records"
+    },
+    {
+      "frontendPath": "/api/mobile/patrol/submit",
+      "rule": "R6",
+      "destination": "/api/mobile/v1/patrol/submit"
+    },
+    {
+      "frontendPath": "/api/mobile/photo",
+      "rule": "R5",
+      "destination": "EXPLICIT_404 (legacy v1 queried before fallback)"
+    },
+    {
+      "frontendPath": "/api/mobile/roster",
+      "rule": "R6",
+      "destination": "/api/mobile/v1/roster"
+    },
+    {
+      "frontendPath": "/api/mobile/summary",
+      "rule": "R6",
+      "destination": "/api/mobile/v1/summary"
+    },
+    {
+      "frontendPath": "/api/mobile/training/detail",
+      "rule": "R6",
+      "destination": "/api/mobile/v1/training/detail"
+    },
+    {
+      "frontendPath": "/api/mobile/training/inspect/candidates",
+      "rule": "R6",
+      "destination": "/api/mobile/v1/training/inspect/candidates"
+    },
+    {
+      "frontendPath": "/api/mobile/training/list",
+      "rule": "R6",
+      "destination": "/api/mobile/v1/training/list"
+    },
+    {
+      "frontendPath": "/api/mobile/training/onboard/candidates",
+      "rule": "R6",
+      "destination": "/api/mobile/v1/training/onboard/candidates"
+    },
+    {
+      "frontendPath": "/api/mobile/training/onboard/submit",
+      "rule": "R6",
+      "destination": "/api/mobile/v1/training/onboard/submit"
+    },
+    {
+      "frontendPath": "/api/mobile/training/review",
+      "rule": "R6",
+      "destination": "/api/mobile/v1/training/review"
+    },
+    {
+      "frontendPath": "/api/mobile/training/submit",
+      "rule": "R6",
+      "destination": "/api/mobile/v1/training/submit"
+    },
+    {
+      "frontendPath": "/api/mobile/training/summary",
+      "rule": "R6",
+      "destination": "/api/mobile/v1/training/summary"
+    },
+    {
+      "frontendPath": "/api/mobile/training/todos",
+      "rule": "R6",
+      "destination": "/api/mobile/v1/training/todos"
+    },
+    {
+      "frontendPath": "/api/mobile/v1/attachments",
+      "rule": "R4",
+      "destination": "/api/mobile/v1/attachments"
+    },
+    {
+      "frontendPath": "/api/mobile/v1/attachments/",
+      "rule": "R4",
+      "destination": "/api/mobile/v1/attachments/"
+    },
+    {
+      "frontendPath": "/api/mobile/v1/attachments/legacy/",
+      "rule": "R4",
+      "destination": "/api/mobile/v1/attachments/legacy/"
+    }
+  ],
+  "results": [
+    {
+      "id": "GWS-01",
+      "name": "前端枚举路径总数 = 36（PHASE07 35 + 新增 legacy v1 1）",
+      "pass": true,
+      "detail": "count=36"
+    },
+    {
+      "id": "GWS-02",
+      "name": "原有 35 条路径全部保持且无删除",
+      "pass": true,
+      "detail": "legacy v1={\"frontendPath\":\"/api/mobile/v1/attachments/legacy/\",\"rule\":\"R4\",\"destination\":\"/api/mobile/v1/attachments/legacy/\"}"
+    },
+    {
+      "id": "GWS-03",
+      "name": "所有 /api/mobile/* 路径命中 R1-R6，无未知规则",
+      "pass": true,
+      "detail": "{\"R6\":30,\"R1\":1,\"R2\":1,\"R5\":1,\"R4\":3}"
+    },
+    {
+      "id": "GWS-04",
+      "name": "legacy v1 映射到 R4，不命中 R5/R6",
+      "pass": true,
+      "detail": "{\"frontendPath\":\"/api/mobile/v1/attachments/legacy/\",\"rule\":\"R4\",\"destination\":\"/api/mobile/v1/attachments/legacy/\"}"
+    },
+    {
+      "id": "GWS-05",
+      "name": "旧照片精确规则 R5 与 /api/mobile/photo-extra 区分（photo-extra 走 R6）",
+      "pass": true
+    },
+    {
+      "id": "GWS-06",
+      "name": "R1 exact login 原样代理",
+      "pass": true
+    },
+    {
+      "id": "GWS-07",
+      "name": "R2 exact password -> v1 account/password",
+      "pass": true
+    },
+    {
+      "id": "GWS-08",
+      "name": "R3 exact upload -> v1 attachments",
+      "pass": true
+    },
+    {
+      "id": "GWS-09",
+      "name": "R5 exact photo 明确返回 404",
+      "pass": true
+    },
+    {
+      "id": "GWS-10",
+      "name": "R4 ^~ v1 原样透传",
+      "pass": true
+    },
+    {
+      "id": "GWS-11",
+      "name": "R6 ^~ 旧业务前缀 rewrite -> v1",
+      "pass": true
+    },
+    {
+      "id": "GWS-12",
+      "name": "所有 HSE 上游 proxy 块显式转发 Authorization（不新增/不修改客户端认证）",
+      "pass": true,
+      "detail": "proxy_pass=5, authForward=5"
+    },
+    {
+      "id": "GWS-13",
+      "name": "评审稿未包含真实生产域名/IP、未包含对象存储预签名域名",
+      "pass": true,
+      "detail": "仅占位 upstream 127.0.0.1:3000"
+    },
+    {
+      "id": "GWS-14",
+      "name": "评审稿声明未应用生产且真实 Nginx 验证为 NOT_RUN",
+      "pass": true
+    },
+    {
+      "id": "GWS-15",
+      "name": "R5 注释说明客户端先调用 legacy v1 后再回退，不并入 R6",
+      "pass": true
+    }
+  ]
+}

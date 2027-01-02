@@ -1,0 +1,38 @@
+{
+  "status": "SEEDED",
+  "database": "test_hse_phase08_mp_20270102",
+  "appid": "wx95fb0d2562b4e5a3",
+  "appPassword": "Phase08!Test#2028",
+  "users": [
+    {
+      "key": "admin",
+      "userId": 1,
+      "empId": "1",
+      "orgId": "21",
+      "phone": "13800080001",
+      "role": "admin",
+      "code": "P08ADMIN",
+      "name": "PHASE08测试管理员"
+    },
+    {
+      "key": "reviewer",
+      "userId": 2,
+      "empId": "2",
+      "orgId": "21",
+      "phone": "13800080002",
+      "role": "hse_manager",
+      "code": "P08REVIEW",
+      "name": "PHASE08测试审核员"
+    },
+    {
+      "key": "viewer",
+      "userId": 3,
+      "empId": "3",
+      "orgId": "23",
+      "phone": "13800080003",
+      "role": "viewer",
+      "code": "P08VIEWER",
+      "name": "PHASE08无权查看员"
+    }
+  ]
+}

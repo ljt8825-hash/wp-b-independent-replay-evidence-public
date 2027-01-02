@@ -1,0 +1,6 @@
+PHASE08 隔离 Express 停止记录
+时间：2027-01-02（本地）
+PID：22204（node，启动于 2027-01-02T20:22:57）
+操作：仅停止由本轮 tools/run-local-express.cjs 启动的该 PID：Stop-Process -Id 22204 -Force
+验证：Start-Sleep 2 后测试 127.0.0.1:5670，TcpTestSucceeded=False
+说明：隔离 PostgreSQL 55439 与测试库 test_hse_phase08_mp_20270102 保留未删，未触碰其他数据库。

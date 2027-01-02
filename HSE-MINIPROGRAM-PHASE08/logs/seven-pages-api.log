@@ -1,0 +1,38 @@
+login ok, token length=329
+[BLOCKED_EXTERNAL_DEPENDENCY] GW-01 GET /api/mobile/patrol/meta -> HTTP 404 code=-100 success=false | 本地 Express 仅挂载 /api/mobile/v1；旧 /api/mobile/* 需外部 Nginx 精确路由（本机无该网关，不修改源码）
+[PASS] CHK-01 GET /api/mobile/v1/patrol/meta -> HTTP 200 code=0 success=true | grids=1, problem_types=6
+[PASS] CHK-02 GET /api/mobile/v1/summary -> HTTP 200 code=0 success=true | pending=0, dispatch_pending=0
+[PASS] CHK-03 POST /api/mobile/v1/patrol/submit -> HTTP 200 code=0 success=true | recordIds=["14"]
+[PASS] CHK-04 POST /api/mobile/v1/patrol/submit -> HTTP 200 code=0 success=true | 重复提交返回同一 recordId=["14"]
+[PASS] CHK-05 DB dupCount=1
+[PASS] CHK-06 POST /api/mobile/v1/patrol/submit -> HTTP 400 code=CLIENT_REQUEST_ID_REQUIRED success=false | 缺少必填字段被拒绝
+[PASS] CFM-01 POST /api/mobile/v1/patrol/submit -> HTTP 200 code=0 success=true | recordIds=["15"]
+[OBSERVATION] CFM-02 POST /api/mobile/v1/patrol/submit -> HTTP 200 code=0 success=true | 后端接受了空 violation_people；前端 confirm.ts onShow 强制要求 draft.person，缺失即返回，本轮不构成前端阻断；记录为后端校验加固建议
+[PASS] REC-01 GET /api/mobile/v1/org/subordinates -> HTTP 200 code=0 success=true | admins=2, managers=0, others=1
+[PASS] REC-02 POST /api/mobile/v1/patrol/attach -> HTTP 200 code=0 success=true | 巡查整改附件绑定 record_id=15
+[PASS] REC-03 POST /api/mobile/v1/patrol/attach -> HTTP 400 code=PHOTO_REQUIRED success=false | 空 photo_tokens 被拒绝
+[PASS] REC-04 POST /api/mobile/v1/assign -> HTTP 200 code=0 success=true | 转派返回={"task_id":"4","record_id":"14","success":true}
+[PASS] REC-05 POST /api/mobile/v1/assign/complete -> HTTP 200 code=0 success=true | 任务完成返回={"task_id":"4","record_id":"14","success":true}
+[BLOCKED_EXTERNAL_DEPENDENCY] HFM-01 POST /api/mobile/v1/hazard/ai-fill -> HTTP 503 code=AI_PROVIDER_NOT_CONFIGURED success=false | 本地无 AI Provider 配置，返回受控 503 且前端有降级分支（手动填写）；未调用生产 AI 服务
+[PASS] HFM-02 POST /api/mobile/v1/hazard/submit -> HTTP 200 code=0 success=true | 后端成功返回 hazardId/record_id=22
+[PASS] HFM-03 POST /api/mobile/v1/hazard/submit -> HTTP 200 code=0 success=true | 重复提交返回同一 hazardId=22
+[CONTRACT_MISMATCH] HFM-06 frontend expects recordIds, got keys=code,success,message,idempotent,record_id,hazardId,item,data
+[PASS] HFM-04 DB dupCount=1
+[PASS] HFM-05 POST /api/mobile/v1/hazard/submit -> HTTP 400 code=CLIENT_REQUEST_ID_REQUIRED success=false | 缺少必填字段被拒绝
+[PASS] HRC-00 POST /api/mobile/v1/hazard/assign -> HTTP 200 code=0 success=true | 夹具指派返回={"record_id":"22","item":{"recordId":"22","canonicalStatus":"processing","hazardNo":"22","finderName":"PHASE08测试管理员","finderDept":"安环管理部","finderPosition":"","f…
+[PASS] HRC-01 GET /api/mobile/v1/hazard/detail?id=22 -> HTTP 200 code=0 success=true | item keys=["recordId","canonicalStatus","hazardNo","finderName","finderDept","finderPosition","findTime","category","level","location","latitude","longitude","description","status","note","photoTokens","rectifi…
+[PASS] HRC-02 POST /api/mobile/v1/hazard/rectify -> HTTP 200 code=0 success=true | 整改提交返回={"record_id":"22","item":{"recordId":"22","canonicalStatus":"pending_review","hazardNo":"22","finderName":"PHASE08测试管理员","finderDept":"安环管理部","finderPosition":"…
+[PASS] HRC-03 POST /api/mobile/v1/hazard/rectify -> HTTP 409 code=INVALID_STATE success=false | 缺少整改照片被拒绝
+[PASS] HRC-04 GET /api/mobile/v1/hazard/detail?id=999999999 -> HTTP 404 code=HAZARD_NOT_FOUND success=false | 不存在隐患返回受控失败
+[PASS] TON-01 POST /api/mobile/v1/training/onboard/candidates -> HTTP 200 code=0 success=true | candidates=3, total=3
+[PASS] TON-02 POST /api/mobile/v1/training/detail -> HTTP 404 code=TRAINING_NOT_FOUND success=false | 不存在记录返回受控失败
+[PASS] TON-03 POST /api/mobile/v1/training/onboard/submit -> HTTP 200 code=0 success=true | 提交返回={"created":[{"recordId":"18","id":"18","kind":"onboard","category":"入职培训","month":"2027-01","title":"入职培训-2027-01","reviewStatus":"待审核","status":"待审核","state":"已上传","reason":"","no…
+[PASS] TON-04 POST /api/mobile/v1/training/onboard/submit -> HTTP 400 code=EMPLOYEE_MAP_NOT_FOUND success=false | 缺少 6 个拍照位照片被拒绝
+[PASS] TIN-01 POST /api/mobile/v1/training/inspect/candidates -> HTTP 200 code=0 success=true | candidates=3, total=3, done=0, untrained=2
+[PASS] TIN-02 POST /api/mobile/v1/training/submit -> HTTP 200 code=0 success=true | 提交返回={"created":[{"recordId":"19","id":"19","kind":"inspect","category":"三检表","month":"2027-01","title":"三检表-2027-01","reviewStatus":"待审核","status":"待审核","state":"已上传","reason":"","note…
+[OBSERVATION] TIN-03 POST /api/mobile/v1/training/submit -> HTTP 200 code=0 success=true | 后端接受了缺少 signTokens/sceneTokens 的提交；前端 inspect.ts submitAll:160-170 强制校验照片，不构成本轮前端阻断；记录为后端校验加固建议
+[PASS] UPL-01 POST /api/mobile/v1/attachments -> HTTP 201 code=0 success=true | v1 附件上传返回={"attachmentId":"52","size":68,"sizeBytes":68,"mimeType":"image/png","sha256":"431ced6916a2a21a156e38701afe55bbd7f88969fbbfc56d7fe099d47f265460","status":"staging","slot":null,"previewUrl":"https://mock-cos.local/test-pr…
+[CONTRACT_MISMATCH] UPL-02 upload contract: v1 status=201 keys=attachmentId,size,sizeBytes,mimeType,sha256,status,slot,previewUrl,previewExpiresInSeconds,previewExpiresAt
+[BLOCKED_EXTERNAL_DEPENDENCY] UPL-03 legacy /api/mobile/upload -> HTTP 404
+
+SUMMARY {"PASS":31,"BLOCKED_EXTERNAL_DEPENDENCY":3,"OBSERVATION":2,"CONTRACT_MISMATCH":2} total=38

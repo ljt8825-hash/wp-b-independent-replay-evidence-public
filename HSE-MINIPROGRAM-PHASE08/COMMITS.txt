@@ -1,0 +1,5 @@
+dfefdfe security(miniprogram): isolate presigned download auth for PHASE08 WP01
+17ff3f4 feat(miniprogram): prefer v1 legacy attachment lookup with authenticated fallback for PHASE08 WP03
+
+[server] G:/hse-dashboard/.worktrees/server-phase08-binding
+77062794 fix(server): bind mobile business attachments transactionally for PHASE08 WP02

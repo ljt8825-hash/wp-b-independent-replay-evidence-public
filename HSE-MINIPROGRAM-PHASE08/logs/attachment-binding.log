@@ -1,0 +1,29 @@
+[PASS] BIND-00 隔离环境与数据库确认 -> HTTP 200 | {"db":"test_hse_phase08_mp_20270102","addr":"127.0.0.1/32","port":55439}
+[PASS] BIND-01 三角色本地隔离登录（admin/hse_manager/viewer） -> HTTP 200 | 密码不落日志
+[PASS] PAT-01 巡查/整改附件上传为 staging -> HTTP 201 | ids=16,17,18
+[PASS] PERM-01 绑定前审核员不可读取他人 staging 附件 -> HTTP 403 | fail-closed 未放宽权限
+[PASS] PAT-02 巡查提交成功并同事务绑定附件（patrol/scene） -> HTTP 200 | patrolId=3, row={"id":"16","status":"bound","biz_type":"patrol","biz_id":"3","slot":"scene","uploader_user_id":1}
+[PASS] PAT-03 巡查同 client_request_id 重复提交幂等且不重复绑定/报错 -> HTTP 200 | idempotent=true, count=1
+[PASS] PAT-04 巡查整改追加附件绑定（patrol/rectify） -> HTTP 200 | row={"id":"17","status":"bound","biz_type":"patrol","biz_id":"3","slot":"rectify","uploader_user_id":1}
+[PASS] PAT-05 巡查整改重复追加幂等、无重复绑定或异常 -> HTTP 200 | boundRows=2
+[PASS] PAT-06 派发任务完成与整改照片同事务绑定（patrol/rectify） -> HTTP 200 | task=2, taskStatus=done, att={"id":"18","status":"bound","biz_type":"patrol","biz_id":"3","slot":"rectify","uploader_user_id":1}
+[PASS] PAT-07 已完成任务重复提交幂等 -> HTTP 200 | idempotent=true
+[PASS] HAZ-01 隐患登记成功并同事务绑定附件（hazard/scene） -> HTTP 200 | hazardId=4, row={"id":"19","status":"bound","biz_type":"hazard","biz_id":"4","slot":"scene","uploader_user_id":1}
+[PASS] HAZ-02 隐患重复提交幂等且不因已绑定附件报错 -> HTTP 200 | idempotent=true
+[PASS] HAZ-03 隐患指派后整改提交并同事务绑定附件（hazard/rectify） -> HTTP 200 | hazardStatus=pending_review, row={"id":"20","status":"bound","biz_type":"hazard","biz_id":"4","slot":"rectify","uploader_user_id":1}
+[PASS] TRN-01 日常培训提交并绑定 sign/scene 附件 -> HTTP 200 | recordId=4, sign={"id":"21","status":"bound","biz_type":"training_activity","biz_id":"4","slot":"sign","uploader_user_id":1}, scene={"id":"22","status":"bound","biz_type":"training_activity","biz_id":"4","slot":"scene","uploader_user_id":1}
+[PASS] TRN-02 培训重复提交幂等，返回同一记录及已绑定 token -> HTTP 200 | recordId=4, count=1
+[PASS] TRN-03 审核员读取培训详情返回 sign/scene 已绑定 token -> HTTP 200 | sign=["21"], scene=["22"]
+[PASS] TRN-04 入职培训六拍照位提交并逐槽位绑定 duty/companyExam/deptExam/teamExam/threeViol/induction -> HTTP 200 | recordId=5, slots=["companyExam","deptExam","duty","induction","teamExam","threeViol"]
+[PASS] TRN-05 入职培训重复提交幂等且不重复绑定 -> HTTP 200 | recordId=5, count=1
+[PASS] TRN-06 审核员读取入职培训详情返回六个槽位 token -> HTTP 200 | keys=duty,companyExam,deptExam,teamExam,threeViol,induction
+[PASS] TRN-07 培训绑定失败（不存在附件）整批回滚，不落业务记录 -> HTTP 404 | count=0, msg=部分附件不存在
+[PASS] ROLL-01 绑定他人附件被拒且隐患事务回滚、附件仍 staging、无错误关联 -> HTTP 403 | status=403, code=ATTACHMENT_FORBIDDEN, hazards 2->2, att={"id":"29","status":"staging","biz_type":null,"biz_id":null,"slot":null,"uploader_user_id":2}
+[PASS] ROLL-02 同一事务部分有效+部分无效附件：全部回滚，有效附件不误绑定 -> HTTP 404 | hazards 2->2, validAtt={"id":"30","status":"staging","biz_type":null,"biz_id":null,"slot":null,"uploader_user_id":1}
+[PASS] ROLL-03 巡查绑定失败整条记录回滚 -> HTTP 404 | records 2->2
+[PASS] PERM-patrol patrol 已绑定附件：审核员 200 / 无权 viewer 403 / 上传者 200 -> HTTP 200 | reviewer=200, viewer=403, uploader=200
+[PASS] PERM-hazard hazard 已绑定附件：审核员 200 / 无权 viewer 403 / 上传者 200 -> HTTP 200 | reviewer=200, viewer=403, uploader=200
+[PASS] PERM-training-sign training-sign 已绑定附件：审核员 200 / 无权 viewer 403 / 上传者 200 -> HTTP 200 | reviewer=200, viewer=403, uploader=200
+[PASS] PERM-training-onboard-duty training-onboard-duty 已绑定附件：审核员 200 / 无权 viewer 403 / 上传者 200 -> HTTP 200 | reviewer=200, viewer=403, uploader=200
+[PASS] PERM-URL 绑定附件预签名 URL 指向对象存储域名而非 HSE API -> HTTP 200 | host=mock-cos.local
+SUMMARY total=28 passed=28 failed=0

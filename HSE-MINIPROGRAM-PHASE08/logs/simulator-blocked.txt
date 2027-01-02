@@ -1,0 +1,9 @@
+PHASE08 模拟器自动化阻塞记录
+时间：2027-01-02 20:32–20:38（本地）
+现象：微信开发者工具 CLI `open` 与 `auto --auto-port 9422` 均返回成功，127.0.0.1:9422 可建立 WebSocket 连接，但 automator 连接后调用模拟器方法等待响应超时：`Error: timeout waiting for automator response`。
+排查：
+1. 等待 10 秒后重试，仍超时（logs/render-26.retry1.log）。
+2. 尝试关闭并重新打开项目、重新 auto，仍超时。
+3. 退出 IDE 后冷启动 PHASE08 项目（open + auto），仍超时。
+4. 截取当前桌面日志 devtools-diagnostic.png，显示 Windows 锁屏界面（20:38），前台桌面未解锁，Electron 模拟器渲染不可用。
+结论：26 页渲染、85 项交互、FIX01 模拟器回归本轮 NOT_RUN（环境阻塞），不冒充通过，不使用 PHASE07 历史结果替代 PHASE08 本轮实测。

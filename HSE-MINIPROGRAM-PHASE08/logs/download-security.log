@@ -1,0 +1,47 @@
+PASS DL-U01 合法 https 预签名地址通过
+PASS DL-U02 https + 非默认端口 + 大写主机通过
+PASS DL-U03 http 明文地址拒绝 — result=
+PASS DL-U04 协议相对地址拒绝 — result=
+PASS DL-U05 javascript 伪协议拒绝 — result=
+PASS DL-U06 data 伪协议拒绝 — result=
+PASS DL-U07 带 userinfo 的地址拒绝 — result=
+PASS DL-U08 含空白/换行控制字符拒绝 — result=
+PASS DL-U09 含反斜杠地址拒绝 — result=
+PASS DL-U10 相对路径拒绝 — result=
+PASS DL-U11 空值/null/非字符串拒绝 — result=
+PASS DL-U12 null/undefined/数字/对象返回空
+PASS DL-U13 超长地址（>4096）拒绝
+PASS DL-U14 非法端口/空主机/连续点拒绝
+PASS DL-U15 v1 取地址请求仍带 HSE Authorization — https://api.test.invalid/api/mobile/v1/attachments/301/url
+PASS DL-U16 预签名 URL 下载成功且不携带 Authorization（header 不含该键）
+PASS DL-U17 顶层 url 兜底同样不携带 Authorization
+PASS DL-U18 预签名下载 URL 与 header 均不含 HSE Session Token — {"url":"https://cos.example.com/a.png?token=presigned-only","timeout":30000}
+PASS DL-U19 历史 token 已迁移：legacy v1 查询带 Bearer，预签名下载不带 Authorization — {"req":"https://api.test.invalid/api/mobile/v1/attachments/legacy/legacy-ft-9/url"}
+PASS DL-U20 历史 token 未迁移（legacy 查询 404）回退旧 /api/mobile/photo?ft= 并维持同源 Bearer — https://api.test.invalid/api/mobile/photo?ft=legacy-ft-10
+PASS DL-U21 历史 token 特殊字符仍按原逻辑编码 — https://api.test.invalid/api/mobile/photo?ft=legacy%20ft%2F%E7%89%B9%E6%AE%8A%3F%26
+PASS DL-U22 历史回退下载无 session 时不伪造 Authorization
+PASS DL-U40 历史 legacy 查询 401 清会话并 reLaunch，不回退旧接口 — err=未登录
+PASS DL-U41 历史 legacy 查询 403 拒绝且不回退旧接口（防权限绕过） — err=无权查看该历史附件
+PASS DL-U42 历史 legacy 返回 http 地址拒绝且不回退 — err=图片地址不合法
+PASS DL-U43 历史 legacy 返回 javascript 伪协议拒绝且不回退 — err=图片地址不合法
+PASS DL-U44 历史 legacy 500 拒绝且不回退 — err=图片地址获取失败
+PASS DL-U45 历史 legacy 200 success=false 拒绝且不回退 — err=失败
+PASS DL-U46 编号 0 不按 v1 数字附件处理，走 legacy 兼容链路 — https://api.test.invalid/api/mobile/v1/attachments/legacy/0/url
+PASS DL-U23 v1 返回 http 地址拒绝 — err=图片地址不合法 downloads=0
+PASS DL-U24 v1 返回 javascript 伪协议拒绝 — err=图片地址不合法 downloads=0
+PASS DL-U25 v1 返回含 userinfo 地址拒绝 — err=图片地址不合法 downloads=0
+PASS DL-U26 v1 返回含控制字符地址拒绝 — err=图片地址不合法 downloads=0
+PASS DL-U27 success=false 即使带 URL 也拒绝 — err=失败 downloads=0
+PASS DL-U28 HTTP 500 + 空 data 拒绝 — err=图片地址获取失败 downloads=0
+PASS DL-U29 HTTP 200 success=true 但无 url 拒绝 — err=图片地址获取失败 downloads=0
+PASS DL-U30 非对象畸形响应拒绝 — err=图片地址获取失败 downloads=0
+PASS DL-U31 取地址 401 清会话并 reLaunch，且不下载 — err=未登录
+PASS DL-U32 预签名 URL 过期/403 下载拒绝（不返回无效临时文件） — err=图片加载失败
+PASS DL-U33 预签名下载网络超时受控拒绝且不带认证头 — err=图片加载失败
+PASS DL-U34 取地址网络失败拒绝且不下载 — err=[object Object]
+PASS DL-U35 全仓仅 request.ts 发起 wx.downloadFile — G:\hse-dashboard\.worktrees\miniprogram-1-phase08\miniprogram\utils\request.ts
+PASS DL-U36 全仓仅 request.ts 发起 wx.uploadFile — G:\hse-dashboard\.worktrees\miniprogram-1-phase08\miniprogram\utils\request.ts
+PASS DL-U37 预签名下载调用未传入 headers 变量
+PASS DL-U38 Authorization 仅由 request/uploadPhoto/历史同源下载三处显式设置 — count=3
+PASS DL-U39 wx.request、wx.uploadFile 与历史下载目标均固定 API_BASE 前缀 — API_BASE + count=3
+SUMMARY total=46 passed=46 failed=0

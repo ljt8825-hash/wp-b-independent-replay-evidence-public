@@ -1,0 +1,205 @@
+{
+  "total": 28,
+  "passed": 28,
+  "failed": 0,
+  "database": "test_hse_phase08_mp_20270102",
+  "base": "http://127.0.0.1:5670",
+  "results": [
+    {
+      "id": "BIND-00",
+      "name": "隔离环境与数据库确认",
+      "pass": true,
+      "httpStatus": 200,
+      "detail": "{\"db\":\"test_hse_phase08_mp_20270102\",\"addr\":\"127.0.0.1/32\",\"port\":55439}"
+    },
+    {
+      "id": "BIND-01",
+      "name": "三角色本地隔离登录（admin/hse_manager/viewer）",
+      "pass": true,
+      "httpStatus": 200,
+      "detail": "密码不落日志"
+    },
+    {
+      "id": "PAT-01",
+      "name": "巡查/整改附件上传为 staging",
+      "pass": true,
+      "httpStatus": 201,
+      "detail": "ids=16,17,18"
+    },
+    {
+      "id": "PERM-01",
+      "name": "绑定前审核员不可读取他人 staging 附件",
+      "pass": true,
+      "httpStatus": 403,
+      "detail": "fail-closed 未放宽权限"
+    },
+    {
+      "id": "PAT-02",
+      "name": "巡查提交成功并同事务绑定附件（patrol/scene）",
+      "pass": true,
+      "httpStatus": 200,
+      "detail": "patrolId=3, row={\"id\":\"16\",\"status\":\"bound\",\"biz_type\":\"patrol\",\"biz_id\":\"3\",\"slot\":\"scene\",\"uploader_user_id\":1}"
+    },
+    {
+      "id": "PAT-03",
+      "name": "巡查同 client_request_id 重复提交幂等且不重复绑定/报错",
+      "pass": true,
+      "httpStatus": 200,
+      "detail": "idempotent=true, count=1"
+    },
+    {
+      "id": "PAT-04",
+      "name": "巡查整改追加附件绑定（patrol/rectify）",
+      "pass": true,
+      "httpStatus": 200,
+      "detail": "row={\"id\":\"17\",\"status\":\"bound\",\"biz_type\":\"patrol\",\"biz_id\":\"3\",\"slot\":\"rectify\",\"uploader_user_id\":1}"
+    },
+    {
+      "id": "PAT-05",
+      "name": "巡查整改重复追加幂等、无重复绑定或异常",
+      "pass": true,
+      "httpStatus": 200,
+      "detail": "boundRows=2"
+    },
+    {
+      "id": "PAT-06",
+      "name": "派发任务完成与整改照片同事务绑定（patrol/rectify）",
+      "pass": true,
+      "httpStatus": 200,
+      "detail": "task=2, taskStatus=done, att={\"id\":\"18\",\"status\":\"bound\",\"biz_type\":\"patrol\",\"biz_id\":\"3\",\"slot\":\"rectify\",\"uploader_user_id\":1}"
+    },
+    {
+      "id": "PAT-07",
+      "name": "已完成任务重复提交幂等",
+      "pass": true,
+      "httpStatus": 200,
+      "detail": "idempotent=true"
+    },
+    {
+      "id": "HAZ-01",
+      "name": "隐患登记成功并同事务绑定附件（hazard/scene）",
+      "pass": true,
+      "httpStatus": 200,
+      "detail": "hazardId=4, row={\"id\":\"19\",\"status\":\"bound\",\"biz_type\":\"hazard\",\"biz_id\":\"4\",\"slot\":\"scene\",\"uploader_user_id\":1}"
+    },
+    {
+      "id": "HAZ-02",
+      "name": "隐患重复提交幂等且不因已绑定附件报错",
+      "pass": true,
+      "httpStatus": 200,
+      "detail": "idempotent=true"
+    },
+    {
+      "id": "HAZ-03",
+      "name": "隐患指派后整改提交并同事务绑定附件（hazard/rectify）",
+      "pass": true,
+      "httpStatus": 200,
+      "detail": "hazardStatus=pending_review, row={\"id\":\"20\",\"status\":\"bound\",\"biz_type\":\"hazard\",\"biz_id\":\"4\",\"slot\":\"rectify\",\"uploader_user_id\":1}"
+    },
+    {
+      "id": "TRN-01",
+      "name": "日常培训提交并绑定 sign/scene 附件",
+      "pass": true,
+      "httpStatus": 200,
+      "detail": "recordId=4, sign={\"id\":\"21\",\"status\":\"bound\",\"biz_type\":\"training_activity\",\"biz_id\":\"4\",\"slot\":\"sign\",\"uploader_user_id\":1}, scene={\"id\":\"22\",\"status\":\"bound\",\"biz_type\":\"training_activity\",\"biz_id\":\"4\",\"slot\":\"scene\",\"uploader_user_id\":1}"
+    },
+    {
+      "id": "TRN-02",
+      "name": "培训重复提交幂等，返回同一记录及已绑定 token",
+      "pass": true,
+      "httpStatus": 200,
+      "detail": "recordId=4, count=1"
+    },
+    {
+      "id": "TRN-03",
+      "name": "审核员读取培训详情返回 sign/scene 已绑定 token",
+      "pass": true,
+      "httpStatus": 200,
+      "detail": "sign=[\"21\"], scene=[\"22\"]"
+    },
+    {
+      "id": "TRN-04",
+      "name": "入职培训六拍照位提交并逐槽位绑定 duty/companyExam/deptExam/teamExam/threeViol/induction",
+      "pass": true,
+      "httpStatus": 200,
+      "detail": "recordId=5, slots=[\"companyExam\",\"deptExam\",\"duty\",\"induction\",\"teamExam\",\"threeViol\"]"
+    },
+    {
+      "id": "TRN-05",
+      "name": "入职培训重复提交幂等且不重复绑定",
+      "pass": true,
+      "httpStatus": 200,
+      "detail": "recordId=5, count=1"
+    },
+    {
+      "id": "TRN-06",
+      "name": "审核员读取入职培训详情返回六个槽位 token",
+      "pass": true,
+      "httpStatus": 200,
+      "detail": "keys=duty,companyExam,deptExam,teamExam,threeViol,induction"
+    },
+    {
+      "id": "TRN-07",
+      "name": "培训绑定失败（不存在附件）整批回滚，不落业务记录",
+      "pass": true,
+      "httpStatus": 404,
+      "detail": "count=0, msg=部分附件不存在"
+    },
+    {
+      "id": "ROLL-01",
+      "name": "绑定他人附件被拒且隐患事务回滚、附件仍 staging、无错误关联",
+      "pass": true,
+      "httpStatus": 403,
+      "detail": "status=403, code=ATTACHMENT_FORBIDDEN, hazards 2->2, att={\"id\":\"29\",\"status\":\"staging\",\"biz_type\":null,\"biz_id\":null,\"slot\":null,\"uploader_user_id\":2}"
+    },
+    {
+      "id": "ROLL-02",
+      "name": "同一事务部分有效+部分无效附件：全部回滚，有效附件不误绑定",
+      "pass": true,
+      "httpStatus": 404,
+      "detail": "hazards 2->2, validAtt={\"id\":\"30\",\"status\":\"staging\",\"biz_type\":null,\"biz_id\":null,\"slot\":null,\"uploader_user_id\":1}"
+    },
+    {
+      "id": "ROLL-03",
+      "name": "巡查绑定失败整条记录回滚",
+      "pass": true,
+      "httpStatus": 404,
+      "detail": "records 2->2"
+    },
+    {
+      "id": "PERM-patrol",
+      "name": "patrol 已绑定附件：审核员 200 / 无权 viewer 403 / 上传者 200",
+      "pass": true,
+      "httpStatus": 200,
+      "detail": "reviewer=200, viewer=403, uploader=200"
+    },
+    {
+      "id": "PERM-hazard",
+      "name": "hazard 已绑定附件：审核员 200 / 无权 viewer 403 / 上传者 200",
+      "pass": true,
+      "httpStatus": 200,
+      "detail": "reviewer=200, viewer=403, uploader=200"
+    },
+    {
+      "id": "PERM-training-sign",
+      "name": "training-sign 已绑定附件：审核员 200 / 无权 viewer 403 / 上传者 200",
+      "pass": true,
+      "httpStatus": 200,
+      "detail": "reviewer=200, viewer=403, uploader=200"
+    },
+    {
+      "id": "PERM-training-onboard-duty",
+      "name": "training-onboard-duty 已绑定附件：审核员 200 / 无权 viewer 403 / 上传者 200",
+      "pass": true,
+      "httpStatus": 200,
+      "detail": "reviewer=200, viewer=403, uploader=200"
+    },
+    {
+      "id": "PERM-URL",
+      "name": "绑定附件预签名 URL 指向对象存储域名而非 HSE API",
+      "pass": true,
+      "httpStatus": 200,
+      "detail": "host=mock-cos.local"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+[PASS] ENV-01 GET /api/health -> HTTP 200 | 本地隔离 Express 健康检查（127.0.0.1:5670）
+[PASS] AUTH-01 POST /api/mobile/auth/login -> HTTP 401 | 错误密码返回 401
+[PASS] AUTH-02 POST /api/mobile/auth/login -> HTTP 200 | 登录成功并取得 token（长度=329，不输出 token 内容）
+[PASS] AUTH-03 GET /api/mobile/v1/patrol/meta -> HTTP 401 | 无 Authorization 访问 v1 返回 401
+[PASS] AUTH-04 GET /api/mobile/v1/patrol/meta -> HTTP 401 | 无效 token 返回 401
+[PASS] UPL-01 POST /api/mobile/v1/attachments -> HTTP 401 | 上传接口未带 token 返回 401
+[PASS] UPL-02 POST /api/mobile/v1/attachments -> HTTP 400 | 缺少文件字段返回受控 4xx：400 ATTACHMENT_INVALID_TYPE
+[PASS] UPL-03 POST /api/mobile/v1/attachments -> HTTP 400 | 非法文件类型返回 400：ATTACHMENT_INVALID_TYPE
+[PASS] UPL-04 POST /api/mobile/v1/attachments -> HTTP 413 | 文件超过 5MB 返回 413：ATTACHMENT_TOO_LARGE
+[PASS] UPL-05 POST /api/mobile/v1/attachments -> HTTP 201 | HTTP 201 + success=true + data.attachmentId=47 + data.status=staging；响应键=code,success,message,data
+[PASS] UPL-06 DB SELECT public.biz_attachments WHERE id=attachmentId -> HTTP 200 | DB 记录存在：status=staging, sizeBytes=68, mime=image/png, sha256=431ced6916a2…, biz_type=null, biz_id=null
+[PASS] UPL-07 DB count(public.biz_attachments) -> HTTP 200 | 一次成功上传仅新增 1 条记录（before=46, after=47）；失败分支未落库
+[PASS] UPL-08 GET /api/mobile/v1/attachments/47/url -> HTTP 200 | 返回预签名 URL（host=mock-cos.local），expiresInSeconds=600
+[PASS] UPL-09 GET /api/mobile/v1/attachments/47/url -> HTTP 401 | 无 token 返回 401
+[PASS] UPL-10 GET /api/mobile/v1/attachments/999999999/url -> HTTP 404 | 无效附件编号返回 404：ATTACHMENT_NOT_FOUND
+[PASS] UPL-11 GET /api/mobile/v1/attachments/legacy/non-numeric-legacy-token/url -> HTTP 404 | 历史未迁移 token 返回 404 LEGACY_ATTACHMENT_NOT_MIGRATED（需走旧 /api/mobile/photo?ft= 网关映射）
+[PASS] UPL-12 POST /api/mobile/v1/attachments -> HTTP 201 | 失败尝试 HTTP 400 不落库，重试成功 HTTP 201 token=48，净新增=1
+[PASS] HFM-07 POST /api/mobile/v1/hazard/submit -> HTTP 200 | 真实响应顶层 recordIds=undefined（是否数组=false），record_id=18，hazardId=18，idempotent=false；前端 normalizeHazardRecordId -> 18
+[PASS] HFM-08 POST /api/mobile/v1/hazard/submit -> HTTP 200 | 重复提交返回同一 id=18，idempotent=true，DB 行数=1（未产生重复记录）
+[PASS] HFM-09 GET /api/mobile/v1/hazard/detail?id=18 -> HTTP 200 | 详情可读取：recordId=18，category=环境卫生，关联 photo token attachmentId=47 出现=true
+[PASS] HFM-10 POST /api/mobile/v1/hazard/submit -> HTTP 200 | 首次 400（DESCRIPTION_REQUIRED）未落库；重试成功返回 id=19
+[PASS] HFM-11 POST /api/mobile/v1/hazard/submit -> HTTP 401 | 未认证返回 401，不落库
+[PASS] HFM-12 POST /api/mobile/v1/hazard/submit -> HTTP 401 | 无效 token 返回 401
+[PASS] HFM-13 GET /api/mobile/v1/hazard/detail?id=999999999 -> HTTP 404 | 不存在记录返回受控失败：HTTP 404 HAZARD_NOT_FOUND
+[PASS] BIND-01 POST /api/mobile/v1/activities -> HTTP 201 | 活动创建 id=14；biz_attachments.status=bound, biz_type=training_activity, biz_id=14, slot=scene
+[PASS] BIND-02 GET /api/mobile/v1/attachments/50/url -> HTTP 200 | 绑定后仍可取得预签名 URL，attachmentId=50
+[PASS] BIND-03 POST /api/mobile/v1/activities -> HTTP 201 | 重复提交返回同一活动 id=14，DB 活动行数=1，未重复绑定
+[PASS] BIND-04 POST /api/mobile/v1/activities -> HTTP 400 | 重复绑定被拒：HTTP 400 ATTACHMENT_INVALID_STATE；原绑定仍指向活动 14
+[PASS] GW-02 POST /api/mobile/upload -> HTTP 404 | 本地 Express 未挂载旧 /api/mobile/upload -> 404；前端已改用 /api/mobile/v1/attachments；旧客户端依赖 Nginx 精确映射
+[PASS] GW-03 GET /api/mobile/photo?ft=non-numeric-legacy-token -> HTTP 404 | 本地 Express 未挂载旧 /api/mobile/photo -> 404；历史非数字 token 展示依赖 Nginx 精确映射到旧 photo 路由
+[PASS] GW-04 POST /api/mobile/hazard/submit -> HTTP 404 | 本地 Express 未挂载旧 /api/mobile/hazard/submit -> 404；前端 v1 路径可用
+[PASS] REG-01 POST /api/mobile/v1/patrol/submit -> HTTP 200 | 巡查提交返回 recordIds=["10"]（未受 HFM-06 前端归一化改动影响）
+SUMMARY total=32 passed=32 failed=0

@@ -1,0 +1,12 @@
+connected
+SHOTS_FAILED Error: timeout waiting for automator response
+    at Connection.onMessage (G:\hse-dashboard\.worktrees\mp-uiux-tools\node_modules\miniprogram-automator\out\Connection.js:1:1077)
+    at Transport.emit (node:events:519:28)
+    at WebSocket.<anonymous> (G:\hse-dashboard\.worktrees\mp-uiux-tools\node_modules\miniprogram-automator\out\Transport.js:1:354)
+    at WebSocket.onMessage (G:\hse-dashboard\.worktrees\mp-uiux-tools\node_modules\ws\lib\event-target.js:120:16)
+    at WebSocket.emit (node:events:519:28)
+    at Receiver.receiverOnMessage (G:\hse-dashboard\.worktrees\mp-uiux-tools\node_modules\ws\lib\websocket.js:817:20)
+    at Receiver.emit (node:events:519:28)
+    at Receiver.dataMessage (G:\hse-dashboard\.worktrees\mp-uiux-tools\node_modules\ws\lib\receiver.js:517:14)
+    at Receiver.getData (G:\hse-dashboard\.worktrees\mp-uiux-tools\node_modules\ws\lib\receiver.js:444:17)
+    at Receiver.startLoop (G:\hse-dashboard\.worktrees\mp-uiux-tools\node_modules\ws\lib\receiver.js:211:22)

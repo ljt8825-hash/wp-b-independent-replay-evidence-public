@@ -1,0 +1,8 @@
+[FATAL] import.js: PYTHON_PATH 环境变量未设置，智能导入功能不可用
+[MaterialPrice] 数据库表初始化失败: Connection terminated due to connection timeout
+[file-records] 表初始化跳过: Connection terminated due to connection timeout
+[mobileV1Legacy] POST /training/submit 部分附件不存在
+[mobileV1Legacy] POST /hazard/submit 不能绑定他人上传的附件
+[mobileV1Legacy] POST /hazard/submit 部分附件不存在
+[mobileV1Legacy] POST /patrol/submit 部分附件不存在
+[FATAL] import.js: PYTHON_PATH 环境变量未设置，智能导入功能不可用

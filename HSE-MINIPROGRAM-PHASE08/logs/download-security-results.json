@@ -1,0 +1,283 @@
+{
+  "total": 46,
+  "passed": 46,
+  "failed": 0,
+  "results": [
+    {
+      "id": "DL-U01",
+      "name": "合法 https 预签名地址通过",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "DL-U02",
+      "name": "https + 非默认端口 + 大写主机通过",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "DL-U03",
+      "name": "http 明文地址拒绝",
+      "pass": true,
+      "detail": "result="
+    },
+    {
+      "id": "DL-U04",
+      "name": "协议相对地址拒绝",
+      "pass": true,
+      "detail": "result="
+    },
+    {
+      "id": "DL-U05",
+      "name": "javascript 伪协议拒绝",
+      "pass": true,
+      "detail": "result="
+    },
+    {
+      "id": "DL-U06",
+      "name": "data 伪协议拒绝",
+      "pass": true,
+      "detail": "result="
+    },
+    {
+      "id": "DL-U07",
+      "name": "带 userinfo 的地址拒绝",
+      "pass": true,
+      "detail": "result="
+    },
+    {
+      "id": "DL-U08",
+      "name": "含空白/换行控制字符拒绝",
+      "pass": true,
+      "detail": "result="
+    },
+    {
+      "id": "DL-U09",
+      "name": "含反斜杠地址拒绝",
+      "pass": true,
+      "detail": "result="
+    },
+    {
+      "id": "DL-U10",
+      "name": "相对路径拒绝",
+      "pass": true,
+      "detail": "result="
+    },
+    {
+      "id": "DL-U11",
+      "name": "空值/null/非字符串拒绝",
+      "pass": true,
+      "detail": "result="
+    },
+    {
+      "id": "DL-U12",
+      "name": "null/undefined/数字/对象返回空",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "DL-U13",
+      "name": "超长地址（>4096）拒绝",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "DL-U14",
+      "name": "非法端口/空主机/连续点拒绝",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "DL-U15",
+      "name": "v1 取地址请求仍带 HSE Authorization",
+      "pass": true,
+      "detail": "https://api.test.invalid/api/mobile/v1/attachments/301/url"
+    },
+    {
+      "id": "DL-U16",
+      "name": "预签名 URL 下载成功且不携带 Authorization（header 不含该键）",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "DL-U17",
+      "name": "顶层 url 兜底同样不携带 Authorization",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "DL-U18",
+      "name": "预签名下载 URL 与 header 均不含 HSE Session Token",
+      "pass": true,
+      "detail": "{\"url\":\"https://cos.example.com/a.png?token=presigned-only\",\"timeout\":30000}"
+    },
+    {
+      "id": "DL-U19",
+      "name": "历史 token 已迁移：legacy v1 查询带 Bearer，预签名下载不带 Authorization",
+      "pass": true,
+      "detail": "{\"req\":\"https://api.test.invalid/api/mobile/v1/attachments/legacy/legacy-ft-9/url\"}"
+    },
+    {
+      "id": "DL-U20",
+      "name": "历史 token 未迁移（legacy 查询 404）回退旧 /api/mobile/photo?ft= 并维持同源 Bearer",
+      "pass": true,
+      "detail": "https://api.test.invalid/api/mobile/photo?ft=legacy-ft-10"
+    },
+    {
+      "id": "DL-U21",
+      "name": "历史 token 特殊字符仍按原逻辑编码",
+      "pass": true,
+      "detail": "https://api.test.invalid/api/mobile/photo?ft=legacy%20ft%2F%E7%89%B9%E6%AE%8A%3F%26"
+    },
+    {
+      "id": "DL-U22",
+      "name": "历史回退下载无 session 时不伪造 Authorization",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "DL-U40",
+      "name": "历史 legacy 查询 401 清会话并 reLaunch，不回退旧接口",
+      "pass": true,
+      "detail": "err=未登录"
+    },
+    {
+      "id": "DL-U41",
+      "name": "历史 legacy 查询 403 拒绝且不回退旧接口（防权限绕过）",
+      "pass": true,
+      "detail": "err=无权查看该历史附件"
+    },
+    {
+      "id": "DL-U42",
+      "name": "历史 legacy 返回 http 地址拒绝且不回退",
+      "pass": true,
+      "detail": "err=图片地址不合法"
+    },
+    {
+      "id": "DL-U43",
+      "name": "历史 legacy 返回 javascript 伪协议拒绝且不回退",
+      "pass": true,
+      "detail": "err=图片地址不合法"
+    },
+    {
+      "id": "DL-U44",
+      "name": "历史 legacy 500 拒绝且不回退",
+      "pass": true,
+      "detail": "err=图片地址获取失败"
+    },
+    {
+      "id": "DL-U45",
+      "name": "历史 legacy 200 success=false 拒绝且不回退",
+      "pass": true,
+      "detail": "err=失败"
+    },
+    {
+      "id": "DL-U46",
+      "name": "编号 0 不按 v1 数字附件处理，走 legacy 兼容链路",
+      "pass": true,
+      "detail": "https://api.test.invalid/api/mobile/v1/attachments/legacy/0/url"
+    },
+    {
+      "id": "DL-U23",
+      "name": "v1 返回 http 地址拒绝",
+      "pass": true,
+      "detail": "err=图片地址不合法 downloads=0"
+    },
+    {
+      "id": "DL-U24",
+      "name": "v1 返回 javascript 伪协议拒绝",
+      "pass": true,
+      "detail": "err=图片地址不合法 downloads=0"
+    },
+    {
+      "id": "DL-U25",
+      "name": "v1 返回含 userinfo 地址拒绝",
+      "pass": true,
+      "detail": "err=图片地址不合法 downloads=0"
+    },
+    {
+      "id": "DL-U26",
+      "name": "v1 返回含控制字符地址拒绝",
+      "pass": true,
+      "detail": "err=图片地址不合法 downloads=0"
+    },
+    {
+      "id": "DL-U27",
+      "name": "success=false 即使带 URL 也拒绝",
+      "pass": true,
+      "detail": "err=失败 downloads=0"
+    },
+    {
+      "id": "DL-U28",
+      "name": "HTTP 500 + 空 data 拒绝",
+      "pass": true,
+      "detail": "err=图片地址获取失败 downloads=0"
+    },
+    {
+      "id": "DL-U29",
+      "name": "HTTP 200 success=true 但无 url 拒绝",
+      "pass": true,
+      "detail": "err=图片地址获取失败 downloads=0"
+    },
+    {
+      "id": "DL-U30",
+      "name": "非对象畸形响应拒绝",
+      "pass": true,
+      "detail": "err=图片地址获取失败 downloads=0"
+    },
+    {
+      "id": "DL-U31",
+      "name": "取地址 401 清会话并 reLaunch，且不下载",
+      "pass": true,
+      "detail": "err=未登录"
+    },
+    {
+      "id": "DL-U32",
+      "name": "预签名 URL 过期/403 下载拒绝（不返回无效临时文件）",
+      "pass": true,
+      "detail": "err=图片加载失败"
+    },
+    {
+      "id": "DL-U33",
+      "name": "预签名下载网络超时受控拒绝且不带认证头",
+      "pass": true,
+      "detail": "err=图片加载失败"
+    },
+    {
+      "id": "DL-U34",
+      "name": "取地址网络失败拒绝且不下载",
+      "pass": true,
+      "detail": "err=[object Object]"
+    },
+    {
+      "id": "DL-U35",
+      "name": "全仓仅 request.ts 发起 wx.downloadFile",
+      "pass": true,
+      "detail": "G:\\hse-dashboard\\.worktrees\\miniprogram-1-phase08\\miniprogram\\utils\\request.ts"
+    },
+    {
+      "id": "DL-U36",
+      "name": "全仓仅 request.ts 发起 wx.uploadFile",
+      "pass": true,
+      "detail": "G:\\hse-dashboard\\.worktrees\\miniprogram-1-phase08\\miniprogram\\utils\\request.ts"
+    },
+    {
+      "id": "DL-U37",
+      "name": "预签名下载调用未传入 headers 变量",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "DL-U38",
+      "name": "Authorization 仅由 request/uploadPhoto/历史同源下载三处显式设置",
+      "pass": true,
+      "detail": "count=3"
+    },
+    {
+      "id": "DL-U39",
+      "name": "wx.request、wx.uploadFile 与历史下载目标均固定 API_BASE 前缀",
+      "pass": true,
+      "detail": "API_BASE + count=3"
+    }
+  ]
+}
