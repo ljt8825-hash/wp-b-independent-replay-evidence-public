@@ -1,0 +1,891 @@
+{
+  "task": "HSE-MINIPROGRAM-PHASE06",
+  "repo": "ljt8825-hash/wp-b-independent-replay-evidence-public",
+  "directory": "HSE-MINIPROGRAM-PHASE06",
+  "base_main": "df860fc9573fa7a083405f6db3616537a4514dd9",
+  "base_tree": "298f5e774551d330016c473ed0652c25a01ca019",
+  "content_commit": "2f73d909c30d5ef16f851f9654849f59af7560a3",
+  "content_tree": "32256ec3e60e9be872b52fb00c76ae8bf3f6d024",
+  "parent_commit": "df860fc9573fa7a083405f6db3616537a4514dd9",
+  "verify_method": "anonymous GET https://raw.githubusercontent.com/<repo>/<content_commit>/<dir>/<path> via curl.exe; compare byte length + sha256",
+  "verification_notes": "109 content files were uploaded in one commit: 107 evidence/source files excluding REMOTE_VERIFY.json plus SHA256SUMS.txt and FILE_SIZES.txt. Every one of the 109 files was read back anonymously one by one and compared by byte length and sha256. REMOTE_VERIFY.json itself was appended as a follow-up commit and read back via GitHub contents API (self size/sha match recorded in upload summary). SHA256SUMS.txt/FILE_SIZES.txt exclude REMOTE_VERIFY.json by design.",
+  "verified_at": "2027-01-02T09:22:43.663Z",
+  "total_files": 109,
+  "passed": 109,
+  "failed": 0,
+  "all_match": true,
+  "files": [
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/01-environment/LOCAL-DATABASE-ISOLATION.md",
+      "local_size": 2428,
+      "remote_size": 2428,
+      "local_sha256": "e3362bb66cd489d2a9c9e46957689554a1f671cb4129607d57be76c1ccd1285d",
+      "remote_sha256": "e3362bb66cd489d2a9c9e46957689554a1f671cb4129607d57be76c1ccd1285d",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/01-environment/LOCAL-ENVIRONMENT-INVENTORY.md",
+      "local_size": 3943,
+      "remote_size": 3943,
+      "local_sha256": "53df8b3c6006dd175f9a054dda0863f8abd55678514fe4181554271963e344a0",
+      "remote_sha256": "53df8b3c6006dd175f9a054dda0863f8abd55678514fe4181554271963e344a0",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/01-environment/LOCAL-SERVICE-STARTUP-PLAN.md",
+      "local_size": 3218,
+      "remote_size": 3218,
+      "local_sha256": "00832a96baf93b865cfa4107aff1bc98b42c3f85ff74c94f91287f19f1be7244",
+      "remote_sha256": "00832a96baf93b865cfa4107aff1bc98b42c3f85ff74c94f91287f19f1be7244",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/01-environment/ORIGINAL-BASELINE-SHA256-AFTER.txt",
+      "local_size": 16471,
+      "remote_size": 16471,
+      "local_sha256": "947c47ad8c80304589dec9fcd50844f0038673ba35616dfa4288b16e8352ce8e",
+      "remote_sha256": "947c47ad8c80304589dec9fcd50844f0038673ba35616dfa4288b16e8352ce8e",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/01-environment/ORIGINAL-BASELINE-SHA256-BEFORE.txt",
+      "local_size": 16471,
+      "remote_size": 16471,
+      "local_sha256": "6b0c94a52cacc170800b43f565ee1bd7f90163b326967eaa3be75277e7e0f8c8",
+      "remote_sha256": "6b0c94a52cacc170800b43f565ee1bd7f90163b326967eaa3be75277e7e0f8c8",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/01-environment/ORIGINAL-PROTECTION-COMPARISON.txt",
+      "local_size": 65,
+      "remote_size": 65,
+      "local_sha256": "8d762652ef8130c694e3319104687327d7ffc9944a5318287e2fe9318fa4d832",
+      "remote_sha256": "8d762652ef8130c694e3319104687327d7ffc9944a5318287e2fe9318fa4d832",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/01-environment/PHASE06-BLOCKERS.md",
+      "local_size": 2980,
+      "remote_size": 2980,
+      "local_sha256": "37a3d05f5841c987ec81761e48d2f155e5eb4553f592ed59db6188d0e46852c2",
+      "remote_sha256": "37a3d05f5841c987ec81761e48d2f155e5eb4553f592ed59db6188d0e46852c2",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/01-environment/debug-module.err.log",
+      "local_size": 1525325,
+      "remote_size": 1525325,
+      "local_sha256": "a70c707ad62ccf4c0135e03b55902f051bb8a42c9f036f29886fba312c971d16",
+      "remote_sha256": "a70c707ad62ccf4c0135e03b55902f051bb8a42c9f036f29886fba312c971d16",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/01-environment/debug-module.log",
+      "local_size": 0,
+      "remote_size": 0,
+      "local_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "remote_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/01-environment/express-local-firstrun.err.log",
+      "local_size": 314,
+      "remote_size": 314,
+      "local_sha256": "1345653de4b60f8b18d2cfa603836b1557b9e55f36bc17c4548334092dac4763",
+      "remote_sha256": "1345653de4b60f8b18d2cfa603836b1557b9e55f36bc17c4548334092dac4763",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/01-environment/express-local-firstrun.out.log",
+      "local_size": 24111,
+      "remote_size": 24111,
+      "local_sha256": "504a65c5893629cac2a8d28234133f8b8313e3f49294503c97f3155913a7afb8",
+      "remote_sha256": "504a65c5893629cac2a8d28234133f8b8313e3f49294503c97f3155913a7afb8",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/01-environment/express-local-stop.log",
+      "local_size": 46,
+      "remote_size": 46,
+      "local_sha256": "e08bbfb49e0b9ea0990a71163c654abe80c60b3ced618bffa2eee856317e5139",
+      "remote_sha256": "e08bbfb49e0b9ea0990a71163c654abe80c60b3ced618bffa2eee856317e5139",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/01-environment/express-local.err.log",
+      "local_size": 83,
+      "remote_size": 83,
+      "local_sha256": "6a482ed649ea71192eca421c75bd69f731d6a25a53c7a9085c61a9ec5e2f9653",
+      "remote_sha256": "6a482ed649ea71192eca421c75bd69f731d6a25a53c7a9085c61a9ec5e2f9653",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/01-environment/express-local.log",
+      "local_size": 717,
+      "remote_size": 717,
+      "local_sha256": "9e8c8c831f8e733d990b3cbe6319b8b972f32a3c408d57d3571878e186395fcc",
+      "remote_sha256": "9e8c8c831f8e733d990b3cbe6319b8b972f32a3c408d57d3571878e186395fcc",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/01-environment/express-local.out.log",
+      "local_size": 15217,
+      "remote_size": 15217,
+      "local_sha256": "1deca8cf4dd9e34d7726d99d59a712b013c3475bc0dce5edfe45b814264b67f9",
+      "remote_sha256": "1deca8cf4dd9e34d7726d99d59a712b013c3475bc0dce5edfe45b814264b67f9",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/01-environment/express-local.pid",
+      "local_size": 7,
+      "remote_size": 7,
+      "local_sha256": "b8e88f8b8f869d39ffe349dffb776e733e39af1dd834bb699829bf1b94eafb21",
+      "remote_sha256": "b8e88f8b8f869d39ffe349dffb776e733e39af1dd834bb699829bf1b94eafb21",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/01-environment/seed-test-db.log",
+      "local_size": 203,
+      "remote_size": 203,
+      "local_sha256": "3875bc5ab402d35010298deba7ffaf6d78fc1a9f1eeff5b4659a796e40f7193d",
+      "remote_sha256": "3875bc5ab402d35010298deba7ffaf6d78fc1a9f1eeff5b4659a796e40f7193d",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/02-api-integration/API-INTEGRATION-MATRIX.md",
+      "local_size": 5091,
+      "remote_size": 5091,
+      "local_sha256": "f6ccea0d43388e2aa19490b72f212a31b5603dceb280cd7223ce6ab3f78cc451",
+      "remote_sha256": "f6ccea0d43388e2aa19490b72f212a31b5603dceb280cd7223ce6ab3f78cc451",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/02-api-integration/api-integration-results.json",
+      "local_size": 34012,
+      "remote_size": 34012,
+      "local_sha256": "782ba33a5feaef71dfc2fa052ffe117a6504d1a4551ec0eb2de6a58d6aff40be",
+      "remote_sha256": "782ba33a5feaef71dfc2fa052ffe117a6504d1a4551ec0eb2de6a58d6aff40be",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/02-api-integration/api-integration.log",
+      "local_size": 5931,
+      "remote_size": 5931,
+      "local_sha256": "de8f9a158c92d456ca78b14fc078fca888b273611c3c7c51f28d97ffcb34dbf4",
+      "remote_sha256": "de8f9a158c92d456ca78b14fc078fca888b273611c3c7c51f28d97ffcb34dbf4",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/03-interaction/INTERACTION-26-RESULTS.json",
+      "local_size": 20062,
+      "remote_size": 20062,
+      "local_sha256": "bad2ea2c9e20ffee693bfd55197b69bf01ab0ee57857b0ba70d136d6d8d63ab3",
+      "remote_sha256": "bad2ea2c9e20ffee693bfd55197b69bf01ab0ee57857b0ba70d136d6d8d63ab3",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/03-interaction/INTERACTION-COVERAGE-MATRIX.md",
+      "local_size": 6072,
+      "remote_size": 6072,
+      "local_sha256": "c64de8cdb2bcc21e5b018388f9d030fb27adb28be80532b1f19b62d064d6b7be",
+      "remote_sha256": "c64de8cdb2bcc21e5b018388f9d030fb27adb28be80532b1f19b62d064d6b7be",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/03-interaction/interaction-26.log",
+      "local_size": 5672,
+      "remote_size": 5672,
+      "local_sha256": "390828a909d59fb279efb55e2e41911cb1b20180045714035c6c397401f803d2",
+      "remote_sha256": "390828a909d59fb279efb55e2e41911cb1b20180045714035c6c397401f803d2",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/03-interaction/render-26-pages.log",
+      "local_size": 1605,
+      "remote_size": 1605,
+      "local_sha256": "b5f7fee738b8075587e5f19550c5f07c2b010abbfe0b2dbb2e0b59607ba2fea9",
+      "remote_sha256": "b5f7fee738b8075587e5f19550c5f07c2b010abbfe0b2dbb2e0b59607ba2fea9",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/03-interaction/render-page01.log",
+      "local_size": 85,
+      "remote_size": 85,
+      "local_sha256": "db9fa02427546f36f64a3a31fefd8c8655896e62ab18ce4420288a91c290c3e5",
+      "remote_sha256": "db9fa02427546f36f64a3a31fefd8c8655896e62ab18ce4420288a91c290c3e5",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/04-upload/IMAGE-UPLOAD-TEST-REPORT.md",
+      "local_size": 4911,
+      "remote_size": 4911,
+      "local_sha256": "53715bc5c3d36a54372866bc30bfccb2ac9b4d1626f4737b7533d843cfc557ce",
+      "remote_sha256": "53715bc5c3d36a54372866bc30bfccb2ac9b4d1626f4737b7533d843cfc557ce",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/05-device/REAL-DEVICE-TEST-PLAN.md",
+      "local_size": 4323,
+      "remote_size": 4323,
+      "local_sha256": "b7fcaf3a6fd1c86dcb356636db27eb4fa44722d147fa2e8f2177ae0a604c2add",
+      "remote_sha256": "b7fcaf3a6fd1c86dcb356636db27eb4fa44722d147fa2e8f2177ae0a604c2add",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/06-regression/FINAL-TEST-REPORT.md",
+      "local_size": 6428,
+      "remote_size": 6428,
+      "local_sha256": "d03e3c606c17a8be0226bddb8b193db9b80aa03838f41e77203eed4994d1adb4",
+      "remote_sha256": "d03e3c606c17a8be0226bddb8b193db9b80aa03838f41e77203eed4994d1adb4",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/06-regression/INVARIANTS-REGRESSION.md",
+      "local_size": 14218,
+      "remote_size": 14218,
+      "local_sha256": "9da2515a924996dc3f97a8d85fce5d1c211c43a7fb92cfee4841cca559af79f2",
+      "remote_sha256": "9da2515a924996dc3f97a8d85fce5d1c211c43a7fb92cfee4841cca559af79f2",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/06-regression/SIMULATOR-FIX01-VERIFY.json",
+      "local_size": 28765,
+      "remote_size": 28765,
+      "local_sha256": "111fbcad0e6d0bb0f70e4634a7451735dca9129304915863d9e117cf6cefb66d",
+      "remote_sha256": "111fbcad0e6d0bb0f70e4634a7451735dca9129304915863d9e117cf6cefb66d",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/06-regression/cli-auto-after-reset.log",
+      "local_size": 595,
+      "remote_size": 595,
+      "local_sha256": "91103384b77501c6629f86eafe776d848be68cd9094ea261de37f8942c844bd0",
+      "remote_sha256": "91103384b77501c6629f86eafe776d848be68cd9094ea261de37f8942c844bd0",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/06-regression/cli-auto.log",
+      "local_size": 595,
+      "remote_size": 595,
+      "local_sha256": "fdff8a9e0f0827261c864768cb0edcc4c16cd5b4f481d6457a91171dd50fd817",
+      "remote_sha256": "fdff8a9e0f0827261c864768cb0edcc4c16cd5b4f481d6457a91171dd50fd817",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/06-regression/cli-close.log",
+      "local_size": 470,
+      "remote_size": 470,
+      "local_sha256": "4c686c93b253983a26ccd7e415228aa4125ddbe14de1a8f93eec1ed7e7a877e1",
+      "remote_sha256": "4c686c93b253983a26ccd7e415228aa4125ddbe14de1a8f93eec1ed7e7a877e1",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/06-regression/fix01-debug.json",
+      "local_size": 28579,
+      "remote_size": 28579,
+      "local_sha256": "d466d316b622641c433626b1692fe5fb5b30ef12bd96cc4d260c7d8e7b3aa817",
+      "remote_sha256": "d466d316b622641c433626b1692fe5fb5b30ef12bd96cc4d260c7d8e7b3aa817",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/06-regression/fix01-verify.log",
+      "local_size": 4451,
+      "remote_size": 4451,
+      "local_sha256": "6e0da5aa1f415ba958c8e0ddeb6561e212433072363a9ae66f8237e3bb5e9aed",
+      "remote_sha256": "6e0da5aa1f415ba958c8e0ddeb6561e212433072363a9ae66f8237e3bb5e9aed",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/06-regression/invariants-run.log",
+      "local_size": 17,
+      "remote_size": 17,
+      "local_sha256": "5d5d104fb73a0abfaa6840773e6307e51b3b0d0ece21dda1c82832c082edfcce",
+      "remote_sha256": "5d5d104fb73a0abfaa6840773e6307e51b3b0d0ece21dda1c82832c082edfcce",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/06-regression/photo-grid-s15.json",
+      "local_size": 8863,
+      "remote_size": 8863,
+      "local_sha256": "056f2cd407ef11ee6de89ac4e74337b6e13dd5ec5bc58903dad7e3df84801ed7",
+      "remote_sha256": "056f2cd407ef11ee6de89ac4e74337b6e13dd5ec5bc58903dad7e3df84801ed7",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/06-regression/photo-grid-s15.log",
+      "local_size": 1770,
+      "remote_size": 1770,
+      "local_sha256": "b9766523079e5d0177636a40db3e5023a53f6d1c5027a0cf9e10211939173dd4",
+      "remote_sha256": "b9766523079e5d0177636a40db3e5023a53f6d1c5027a0cf9e10211939173dd4",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/06-regression/tsc-full-baseline.log",
+      "local_size": 112,
+      "remote_size": 112,
+      "local_sha256": "7e3b8c0b05f5d1021eb3bfdf53a753d5510d060a1020afe5067fb58d5cb2ac42",
+      "remote_sha256": "7e3b8c0b05f5d1021eb3bfdf53a753d5510d060a1020afe5067fb58d5cb2ac42",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/06-regression/tsc-full.log",
+      "local_size": 112,
+      "remote_size": 112,
+      "local_sha256": "7e3b8c0b05f5d1021eb3bfdf53a753d5510d060a1020afe5067fb58d5cb2ac42",
+      "remote_sha256": "7e3b8c0b05f5d1021eb3bfdf53a753d5510d060a1020afe5067fb58d5cb2ac42",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/06-regression/tsc-skipLibCheck.log",
+      "local_size": 0,
+      "remote_size": 0,
+      "local_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "remote_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/07-release/CHANGED-FILES.txt",
+      "local_size": 195,
+      "remote_size": 195,
+      "local_sha256": "433138df1484253f6aca05723da2855bb4d2dcb5f06c919af71a222ffd598dce",
+      "remote_sha256": "433138df1484253f6aca05723da2855bb4d2dcb5f06c919af71a222ffd598dce",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/07-release/COMMITS.txt",
+      "local_size": 345,
+      "remote_size": 345,
+      "local_sha256": "f7e62f55fe88ac1b8d76f306d5d7e876977938fd3c7a0ac9ef0005d749d62c1d",
+      "remote_sha256": "f7e62f55fe88ac1b8d76f306d5d7e876977938fd3c7a0ac9ef0005d749d62c1d",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/07-release/EXTERNAL-DEPENDENCIES.md",
+      "local_size": 2262,
+      "remote_size": 2262,
+      "local_sha256": "378121b4c11f3fef90136b9958ea3fcf74687b91cc74461383f9d4e24333d22a",
+      "remote_sha256": "378121b4c11f3fef90136b9958ea3fcf74687b91cc74461383f9d4e24333d22a",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/07-release/FINAL-TEST-REPORT.md",
+      "local_size": 6428,
+      "remote_size": 6428,
+      "local_sha256": "d03e3c606c17a8be0226bddb8b193db9b80aa03838f41e77203eed4994d1adb4",
+      "remote_sha256": "d03e3c606c17a8be0226bddb8b193db9b80aa03838f41e77203eed4994d1adb4",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/07-release/KNOWN-ISSUES.md",
+      "local_size": 2823,
+      "remote_size": 2823,
+      "local_sha256": "a34bce4284dff3b5f478ec6b27b237c80a4904c82cec7362cabe5e64146a0203",
+      "remote_sha256": "a34bce4284dff3b5f478ec6b27b237c80a4904c82cec7362cabe5e64146a0203",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/07-release/PHASE06-COMPLETE-DELIVERY.zip",
+      "local_size": 2446045,
+      "remote_size": 2446045,
+      "local_sha256": "09cbd458e4edf14b67c9198397b6240d2ead80e00ac9bf2fbb259da61e8107be",
+      "remote_sha256": "09cbd458e4edf14b67c9198397b6240d2ead80e00ac9bf2fbb259da61e8107be",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/07-release/PHASE06-SOURCE-CODE.zip",
+      "local_size": 325863,
+      "remote_size": 325863,
+      "local_sha256": "4c4d7140374ce030599fb54822c9e3ed339e8f6580a7f70b4e5c890a806847fb",
+      "remote_sha256": "4c4d7140374ce030599fb54822c9e3ed339e8f6580a7f70b4e5c890a806847fb",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/07-release/RELEASE-CANDIDATE-REPORT.md",
+      "local_size": 2918,
+      "remote_size": 2918,
+      "local_sha256": "92d1d7e0f564fa92abab276efbd2226c716b3fd4b2b574cd3d3391487f4d006f",
+      "remote_sha256": "92d1d7e0f564fa92abab276efbd2226c716b3fd4b2b574cd3d3391487f4d006f",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/07-release/RELEASE-GATE-MATRIX.md",
+      "local_size": 2408,
+      "remote_size": 2408,
+      "local_sha256": "d26c823fb68aaea4b08a6612d8bf72be6e10f9f4a33b648457de435788373f03",
+      "remote_sha256": "d26c823fb68aaea4b08a6612d8bf72be6e10f9f4a33b648457de435788373f03",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/07-release/ROLLBACK-PLAN.md",
+      "local_size": 2222,
+      "remote_size": 2222,
+      "local_sha256": "6787d50eb49eb8ba4fd354fa1380e07f32b2dd6684ed33877ecc81502f92984f",
+      "remote_sha256": "6787d50eb49eb8ba4fd354fa1380e07f32b2dd6684ed33877ecc81502f92984f",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/07-release/git-diff.patch",
+      "local_size": 0,
+      "remote_size": 0,
+      "local_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "remote_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/FILE_SIZES.txt",
+      "local_size": 4998,
+      "remote_size": 4998,
+      "local_sha256": "15e8198678083726b061783a81e4d80fbcac2701e485b5eb68bc47cb7624afd6",
+      "remote_sha256": "15e8198678083726b061783a81e4d80fbcac2701e485b5eb68bc47cb7624afd6",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/SHA256SUMS.txt",
+      "local_size": 11382,
+      "remote_size": 11382,
+      "local_sha256": "9378076ce3ae8e31d01fa68e1375bd7651fdd41b284dc8789cbf84aecf9b2577",
+      "remote_sha256": "9378076ce3ae8e31d01fa68e1375bd7651fdd41b284dc8789cbf84aecf9b2577",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/screenshots/26-pages/01-check.png",
+      "local_size": 28737,
+      "remote_size": 28737,
+      "local_sha256": "42fcdc19f6ecccd4f9d7eaeb83a1386eb8e5207bb8625139d17cf84a34e9eaa9",
+      "remote_sha256": "42fcdc19f6ecccd4f9d7eaeb83a1386eb8e5207bb8625139d17cf84a34e9eaa9",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/screenshots/26-pages/02-me.png",
+      "local_size": 38333,
+      "remote_size": 38333,
+      "local_sha256": "1d4b7b1ce2f8c0f966f90aed24817842b1376d15b0f04b2a13f2c8060c80d676",
+      "remote_sha256": "1d4b7b1ce2f8c0f966f90aed24817842b1376d15b0f04b2a13f2c8060c80d676",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/screenshots/26-pages/03-login.png",
+      "local_size": 33288,
+      "remote_size": 33288,
+      "local_sha256": "85fe21907619f5426edc4decfde4f0dcabad4e76e6c34107d6828537964b0d4b",
+      "remote_sha256": "85fe21907619f5426edc4decfde4f0dcabad4e76e6c34107d6828537964b0d4b",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/screenshots/26-pages/04-password.png",
+      "local_size": 30047,
+      "remote_size": 30047,
+      "local_sha256": "c7178caa1ef5b8a456f9f968b3a8b405d222795d869fbeafe6f589a50f886505",
+      "remote_sha256": "c7178caa1ef5b8a456f9f968b3a8b405d222795d869fbeafe6f589a50f886505",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/screenshots/26-pages/05-stat.png",
+      "local_size": 30371,
+      "remote_size": 30371,
+      "local_sha256": "1ddd214577890b224cca2c0c2435cd0a4e08feff7f162fbc7b35960e3b4b687e",
+      "remote_sha256": "1ddd214577890b224cca2c0c2435cd0a4e08feff7f162fbc7b35960e3b4b687e",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/screenshots/26-pages/06-vio.png",
+      "local_size": 19466,
+      "remote_size": 19466,
+      "local_sha256": "6f6f97732493d6fe1c7994933c0fb8bebfe46d2f5d479c18c252440e21bf52ca",
+      "remote_sha256": "6f6f97732493d6fe1c7994933c0fb8bebfe46d2f5d479c18c252440e21bf52ca",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/screenshots/26-pages/07-person.png",
+      "local_size": 23923,
+      "remote_size": 23923,
+      "local_sha256": "4bc915d5ce53f80c7762abaa1dd9fb9bdd6b7a9574ef779a55d629faec72ea08",
+      "remote_sha256": "4bc915d5ce53f80c7762abaa1dd9fb9bdd6b7a9574ef779a55d629faec72ea08",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/screenshots/26-pages/08-confirm.png",
+      "local_size": 40864,
+      "remote_size": 40864,
+      "local_sha256": "13d1c822704bffde9ae953b53023a3202f47bc0014b0feb93520f4f87618964d",
+      "remote_sha256": "13d1c822704bffde9ae953b53023a3202f47bc0014b0feb93520f4f87618964d",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/screenshots/26-pages/09-rectify.png",
+      "local_size": 29343,
+      "remote_size": 29343,
+      "local_sha256": "f389934249818f979b30a64a408bfec87cab23b3926c60afb55af35882c8cb0c",
+      "remote_sha256": "f389934249818f979b30a64a408bfec87cab23b3926c60afb55af35882c8cb0c",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/screenshots/26-pages/10-done.png",
+      "local_size": 21568,
+      "remote_size": 21568,
+      "local_sha256": "cfe2ea7624275d9e238412bc600470ef87d7c59de9c2dfe844420abe642ae8c1",
+      "remote_sha256": "cfe2ea7624275d9e238412bc600470ef87d7c59de9c2dfe844420abe642ae8c1",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/screenshots/26-pages/11-noperm.png",
+      "local_size": 21011,
+      "remote_size": 21011,
+      "local_sha256": "8ae66db3e7cf097b9f17c8ac61812a3317556c8492de29480a50a8bd0a84f0af",
+      "remote_sha256": "8ae66db3e7cf097b9f17c8ac61812a3317556c8492de29480a50a8bd0a84f0af",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/screenshots/26-pages/12-hazard-list.png",
+      "local_size": 52195,
+      "remote_size": 52195,
+      "local_sha256": "06fb62187f0ba5527f1965c2bc94ef6dad00c0e5b2789e4772f113370d931677",
+      "remote_sha256": "06fb62187f0ba5527f1965c2bc94ef6dad00c0e5b2789e4772f113370d931677",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/screenshots/26-pages/13-hazard-form.png",
+      "local_size": 23176,
+      "remote_size": 23176,
+      "local_sha256": "798b9db5386fb76417bc7d6e84ce9b2f645aa2820ca0a136277792dae0331c08",
+      "remote_sha256": "798b9db5386fb76417bc7d6e84ce9b2f645aa2820ca0a136277792dae0331c08",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/screenshots/26-pages/14-hazard-detail.png",
+      "local_size": 44905,
+      "remote_size": 44905,
+      "local_sha256": "18a21fb7a54976e94e8916a36273dcd5a3fadebb0c57b4eb5db98989c6a1bfc5",
+      "remote_sha256": "18a21fb7a54976e94e8916a36273dcd5a3fadebb0c57b4eb5db98989c6a1bfc5",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/screenshots/26-pages/15-hazard-assign.png",
+      "local_size": 42423,
+      "remote_size": 42423,
+      "local_sha256": "b7d8b4e6157b65bfb02db96f52041408b91f8c1328bccbe0f8476b5291238d3b",
+      "remote_sha256": "b7d8b4e6157b65bfb02db96f52041408b91f8c1328bccbe0f8476b5291238d3b",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/screenshots/26-pages/16-hazard-todos.png",
+      "local_size": 25938,
+      "remote_size": 25938,
+      "local_sha256": "c36692625bde7c3234ad699de8c2b6c2208b4eb956c4fd9e1a1c4f9e8fc54ef3",
+      "remote_sha256": "c36692625bde7c3234ad699de8c2b6c2208b4eb956c4fd9e1a1c4f9e8fc54ef3",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/screenshots/26-pages/17-hazard-rectify.png",
+      "local_size": 40493,
+      "remote_size": 40493,
+      "local_sha256": "7b8cd0b95e51876470c513a08077970752b5bf5ad2e7e0f1b83e881675a2e7e0",
+      "remote_sha256": "7b8cd0b95e51876470c513a08077970752b5bf5ad2e7e0f1b83e881675a2e7e0",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/screenshots/26-pages/18-hazard-review.png",
+      "local_size": 25571,
+      "remote_size": 25571,
+      "local_sha256": "873850514bf429b33ec9b7cbbe520084716f0f1d612d797626df286fefd5858f",
+      "remote_sha256": "873850514bf429b33ec9b7cbbe520084716f0f1d612d797626df286fefd5858f",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/screenshots/26-pages/19-training-home.png",
+      "local_size": 50404,
+      "remote_size": 50404,
+      "local_sha256": "2c537987ea0af5b299bec0610f950114bb40640c30e0f8d6f91d1f1a5b94227e",
+      "remote_sha256": "2c537987ea0af5b299bec0610f950114bb40640c30e0f8d6f91d1f1a5b94227e",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/screenshots/26-pages/20-training-onboard.png",
+      "local_size": 26567,
+      "remote_size": 26567,
+      "local_sha256": "de9e65e012aeca9f1d56ef872e3b610264599103bb1ea74ac01db4c14b163aa9",
+      "remote_sha256": "de9e65e012aeca9f1d56ef872e3b610264599103bb1ea74ac01db4c14b163aa9",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/screenshots/26-pages/21-training-towns.png",
+      "local_size": 15072,
+      "remote_size": 15072,
+      "local_sha256": "7956bde8a8ed0a399a0650dfe348a521d894535efbc13d1110e1871f44858594",
+      "remote_sha256": "7956bde8a8ed0a399a0650dfe348a521d894535efbc13d1110e1871f44858594",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/screenshots/26-pages/22-training-admins.png",
+      "local_size": 15180,
+      "remote_size": 15180,
+      "local_sha256": "78f211ed937c87997142074f0e9f426f42ad9d85cc874078d280ca44376bd44f",
+      "remote_sha256": "78f211ed937c87997142074f0e9f426f42ad9d85cc874078d280ca44376bd44f",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/screenshots/26-pages/23-training-list.png",
+      "local_size": 42536,
+      "remote_size": 42536,
+      "local_sha256": "7266f947d21b902da774b461b9397b4771d0fea2a00436dbb441271c71cabb97",
+      "remote_sha256": "7266f947d21b902da774b461b9397b4771d0fea2a00436dbb441271c71cabb97",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/screenshots/26-pages/24-training-detail.png",
+      "local_size": 52870,
+      "remote_size": 52870,
+      "local_sha256": "2e4266603b94a02fe90c4e36b839a26d9e8d46e7290f9aa5417ad27784ba90c9",
+      "remote_sha256": "2e4266603b94a02fe90c4e36b839a26d9e8d46e7290f9aa5417ad27784ba90c9",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/screenshots/26-pages/25-training-todos.png",
+      "local_size": 29663,
+      "remote_size": 29663,
+      "local_sha256": "6997164c2b6b5d8d39932511605e3223697ecf7ac142a5ee963200d43b1db971",
+      "remote_sha256": "6997164c2b6b5d8d39932511605e3223697ecf7ac142a5ee963200d43b1db971",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/screenshots/26-pages/26-training-inspect.png",
+      "local_size": 35369,
+      "remote_size": 35369,
+      "local_sha256": "3a93e57dca76983fccd70547e09c5c534d9415ca68e4b00259b9dc27a62ed576",
+      "remote_sha256": "3a93e57dca76983fccd70547e09c5c534d9415ca68e4b00259b9dc27a62ed576",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/screenshots/26-pages/SHOTS.json",
+      "local_size": 5147,
+      "remote_size": 5147,
+      "local_sha256": "41723e64f1a88c8e10540dcd588c8ba087cb0cc6fe3c2facf23b5a4cb23f8af0",
+      "remote_sha256": "41723e64f1a88c8e10540dcd588c8ba087cb0cc6fe3c2facf23b5a4cb23f8af0",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/screenshots/FIX01-DEBUG/fix01-C-detail-bottom.png",
+      "local_size": 49346,
+      "remote_size": 49346,
+      "local_sha256": "2130df9c714088120d1c11f1fbb24ff6a63973ff1d84118c1966e36aacf95c73",
+      "remote_sha256": "2130df9c714088120d1c11f1fbb24ff6a63973ff1d84118c1966e36aacf95c73",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/screenshots/FIX01-DEBUG/fix01-C-detail-mid.png",
+      "local_size": 49346,
+      "remote_size": 49346,
+      "local_sha256": "2130df9c714088120d1c11f1fbb24ff6a63973ff1d84118c1966e36aacf95c73",
+      "remote_sha256": "2130df9c714088120d1c11f1fbb24ff6a63973ff1d84118c1966e36aacf95c73",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/screenshots/FIX01-DEBUG/fix01-C-detail-short.png",
+      "local_size": 34740,
+      "remote_size": 34740,
+      "local_sha256": "5deb6fe44bbab59e315c2d7e706ace6ae61831d09bc9d37e0665c28db1641ef8",
+      "remote_sha256": "5deb6fe44bbab59e315c2d7e706ace6ae61831d09bc9d37e0665c28db1641ef8",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/screenshots/FIX01-DEBUG/fix01-C-detail-top.png",
+      "local_size": 38724,
+      "remote_size": 38724,
+      "local_sha256": "29bc181031a85e0de70cd27fa52d409c3658cdfe9cf38076b8b961d84285371c",
+      "remote_sha256": "29bc181031a85e0de70cd27fa52d409c3658cdfe9cf38076b8b961d84285371c",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/screenshots/FIX01-DEBUG/fix01-pg-after-delete.png",
+      "local_size": 65656,
+      "remote_size": 65656,
+      "local_sha256": "792dfa54987a2a6095444bed1b05b2f7b3dc1a984b0da3aecd961c38efc67a28",
+      "remote_sha256": "792dfa54987a2a6095444bed1b05b2f7b3dc1a984b0da3aecd961c38efc67a28",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/screenshots/FIX01-DEBUG/fix01-pg-partial-failed.png",
+      "local_size": 68709,
+      "remote_size": 68709,
+      "local_sha256": "d897294050d60746efc520db53b07426e9919ce321fb3700916b9244ab7ed37f",
+      "remote_sha256": "d897294050d60746efc520db53b07426e9919ce321fb3700916b9244ab7ed37f",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/screenshots/FIX01-DEBUG/fix01-pg-retry-before.png",
+      "local_size": 68766,
+      "remote_size": 68766,
+      "local_sha256": "d44c0e523c5cf9869fd00d40947f1ebf952969c3ee59c9b65df865a14b0d71c4",
+      "remote_sha256": "d44c0e523c5cf9869fd00d40947f1ebf952969c3ee59c9b65df865a14b0d71c4",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/screenshots/FIX01-DEBUG/fix01-pg-retry-success.png",
+      "local_size": 70857,
+      "remote_size": 70857,
+      "local_sha256": "cd2a7aa67517e516895aaa2dd960e6316405d1907d6e2faa85f16866600e9d2c",
+      "remote_sha256": "cd2a7aa67517e516895aaa2dd960e6316405d1907d6e2faa85f16866600e9d2c",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/screenshots/FIX01-DEBUG/fix01-pg-retrying.png",
+      "local_size": 58602,
+      "remote_size": 58602,
+      "local_sha256": "82353c5bd7902a70e5d11044fc76eb25c98225ed22476a5bb97a4f68c5b6f1f5",
+      "remote_sha256": "82353c5bd7902a70e5d11044fc76eb25c98225ed22476a5bb97a4f68c5b6f1f5",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/screenshots/FIX01-DEBUG/fix01-pg-uploading.png",
+      "local_size": 63421,
+      "remote_size": 63421,
+      "local_sha256": "a30a6c55db09955cc1de66aa1b86ec498d6aa9507caeba7d417193c179e5f746",
+      "remote_sha256": "a30a6c55db09955cc1de66aa1b86ec498d6aa9507caeba7d417193c179e5f746",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/screenshots/FIX01-REGRESSION/fix01-C-detail-bottom.png",
+      "local_size": 49345,
+      "remote_size": 49345,
+      "local_sha256": "8ec52e0b45001b1694ae010ad36b1a725d8aeee01e516f77c601a5b17217cdac",
+      "remote_sha256": "8ec52e0b45001b1694ae010ad36b1a725d8aeee01e516f77c601a5b17217cdac",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/screenshots/FIX01-REGRESSION/fix01-C-detail-mid.png",
+      "local_size": 49345,
+      "remote_size": 49345,
+      "local_sha256": "8ec52e0b45001b1694ae010ad36b1a725d8aeee01e516f77c601a5b17217cdac",
+      "remote_sha256": "8ec52e0b45001b1694ae010ad36b1a725d8aeee01e516f77c601a5b17217cdac",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/screenshots/FIX01-REGRESSION/fix01-C-detail-short.png",
+      "local_size": 34741,
+      "remote_size": 34741,
+      "local_sha256": "af2c1d559ac1c48c62e18b31549be306c20cc84b5c530ff6b5d0a03ddf555e54",
+      "remote_sha256": "af2c1d559ac1c48c62e18b31549be306c20cc84b5c530ff6b5d0a03ddf555e54",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/screenshots/FIX01-REGRESSION/fix01-C-detail-top.png",
+      "local_size": 38729,
+      "remote_size": 38729,
+      "local_sha256": "105faf422026a3afd5f9a9f2ad93eaee4849e5178c6412a8b7b777224573f05e",
+      "remote_sha256": "105faf422026a3afd5f9a9f2ad93eaee4849e5178c6412a8b7b777224573f05e",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/screenshots/FIX01-REGRESSION/fix01-pg-after-delete.png",
+      "local_size": 65678,
+      "remote_size": 65678,
+      "local_sha256": "4f9f0e998b1fc786f6b4adc88e4dc9269339e7907dbd7831e7cf128269d2ac71",
+      "remote_sha256": "4f9f0e998b1fc786f6b4adc88e4dc9269339e7907dbd7831e7cf128269d2ac71",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/screenshots/FIX01-REGRESSION/fix01-pg-partial-failed.png",
+      "local_size": 68733,
+      "remote_size": 68733,
+      "local_sha256": "87392c602f0ff1a7a33a70273b5a5e5088284ce795fb71a42d94e26b1435fc69",
+      "remote_sha256": "87392c602f0ff1a7a33a70273b5a5e5088284ce795fb71a42d94e26b1435fc69",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/screenshots/FIX01-REGRESSION/fix01-pg-retry-before.png",
+      "local_size": 69343,
+      "remote_size": 69343,
+      "local_sha256": "e0f59b51c010c0c58a260b9f772a494e877df46c99d43c4490df4e999d7c46e4",
+      "remote_sha256": "e0f59b51c010c0c58a260b9f772a494e877df46c99d43c4490df4e999d7c46e4",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/screenshots/FIX01-REGRESSION/fix01-pg-retry-success.png",
+      "local_size": 70873,
+      "remote_size": 70873,
+      "local_sha256": "f13195d461f8e5908cedc97263c878d3c2542893653287568523cb3ecbf96f50",
+      "remote_sha256": "f13195d461f8e5908cedc97263c878d3c2542893653287568523cb3ecbf96f50",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/screenshots/FIX01-REGRESSION/fix01-pg-retrying.png",
+      "local_size": 58654,
+      "remote_size": 58654,
+      "local_sha256": "c2a2575b29a36d6a561af234e2de2d0da06e72fa3e3fd57fe7309646abbd9363",
+      "remote_sha256": "c2a2575b29a36d6a561af234e2de2d0da06e72fa3e3fd57fe7309646abbd9363",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/screenshots/FIX01-REGRESSION/fix01-pg-uploading.png",
+      "local_size": 63267,
+      "remote_size": 63267,
+      "local_sha256": "bb888472fa446bed8b0c58da6552311dec76a1f01754cb406a2a617b6690949c",
+      "remote_sha256": "bb888472fa446bed8b0c58da6552311dec76a1f01754cb406a2a617b6690949c",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/tools/fix01-debug-9421.cjs",
+      "local_size": 27390,
+      "remote_size": 27390,
+      "local_sha256": "9e483aa2f4c3fcd8bd95ffb854c2b42640ff75e6117e958f18b8b96a48d52365",
+      "remote_sha256": "9e483aa2f4c3fcd8bd95ffb854c2b42640ff75e6117e958f18b8b96a48d52365",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/tools/fix01-verify-9421.cjs",
+      "local_size": 26811,
+      "remote_size": 26811,
+      "local_sha256": "f90883a9c543bc73dc3a5880e0df576d3b9ceedc52faac8b7eac6b13cf4be655",
+      "remote_sha256": "f90883a9c543bc73dc3a5880e0df576d3b9ceedc52faac8b7eac6b13cf4be655",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/tools/phase06-api-integration.cjs",
+      "local_size": 30189,
+      "remote_size": 30189,
+      "local_sha256": "c399d4eeae8f510f658705fb4c656af988c9adff71499442e4827ec4ab2770c0",
+      "remote_sha256": "c399d4eeae8f510f658705fb4c656af988c9adff71499442e4827ec4ab2770c0",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/tools/phase06-interactions-26.cjs",
+      "local_size": 37145,
+      "remote_size": 37145,
+      "local_sha256": "de5b0eafeda4dfd739ea8beddeeb6a644992070b1a99d78a58274f9d600600b0",
+      "remote_sha256": "de5b0eafeda4dfd739ea8beddeeb6a644992070b1a99d78a58274f9d600600b0",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/tools/phase06-render-26.cjs",
+      "local_size": 18918,
+      "remote_size": 18918,
+      "local_sha256": "95311cf08edb94610a62198d816f840fb93ac02135e704769f283fbde1c78275",
+      "remote_sha256": "95311cf08edb94610a62198d816f840fb93ac02135e704769f283fbde1c78275",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/tools/run-local-express.cjs",
+      "local_size": 2565,
+      "remote_size": 2565,
+      "local_sha256": "e9a4d71c9d0240e3e536f38015838315074c171b519f880aa1240f11c4608356",
+      "remote_sha256": "e9a4d71c9d0240e3e536f38015838315074c171b519f880aa1240f11c4608356",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/tools/seed-local-test-db.cjs",
+      "local_size": 4298,
+      "remote_size": 4298,
+      "local_sha256": "4441c57e44b7bb25cec2d3fb4b668a4dbd69be0ae555bb5c5935c3a1acef44ce",
+      "remote_sha256": "4441c57e44b7bb25cec2d3fb4b668a4dbd69be0ae555bb5c5935c3a1acef44ce",
+      "match": true
+    },
+    {
+      "path": "HSE-MINIPROGRAM-PHASE06/tools/upload-phase06.cjs",
+      "local_size": 8188,
+      "remote_size": 8188,
+      "local_sha256": "a93af88ad72147247d190aaf697328c40805984a54b6e84e8329bf7f6301b75e",
+      "remote_sha256": "a93af88ad72147247d190aaf697328c40805984a54b6e84e8329bf7f6301b75e",
+      "match": true
+    }
+  ]
+}
