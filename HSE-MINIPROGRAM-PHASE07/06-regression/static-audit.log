@@ -1,0 +1,20 @@
+[PASS] ST-01 PHASE07 分支正确 — integration/hse-miniprogram-phase07-release-closure
+[PASS] ST-02 PHASE07 提交父节点为 PHASE06 固定 HEAD — 93c17cf3b4ba1840acc652300923ebd4462d6ae0
+[PASS] ST-03 PHASE07 工作区干净 — (clean)
+[PASS] ST-04 PHASE06 只读基线未被改动（HEAD 与 worktree 干净） — 93c17cf3b4ba1840acc652300923ebd4462d6ae0
+[PASS] ST-05 PHASE05 只读基线未被改动（HEAD 与 worktree 干净） — 93c17cf3b4ba1840acc652300923ebd4462d6ae0
+[PASS] ST-06 相对 PHASE06 仅修改 3 个前端契约相关文件 — miniprogram/pages/hazard/form/form.ts, miniprogram/utils/contracts.ts, miniprogram/utils/request.ts
+[PASS] ST-07 修改行数统计（新增/删除） — +116 / -13
+[PASS] ST-08 AppID 未改变 — wx95fb0d2562b4e5a3
+[PASS] ST-09 app.json 路由/tabBar 未改变 — app.json byte-identical
+[PASS] ST-10 未引入第三方运行时依赖（package.json dependencies 为空） — {"name":"miniprogram-ts-less-quickstart","version":"1.0.0","description":"","scripts":{},"keywords":[],"author":"","license":"","dependencies":{},"devDependencies":{"miniprogram-api-typings":"^2.8.3-1"}}
+[PASS] ST-11 项目内未生成 node_modules
+[PASS] ST-12 认证/登录/权限/API_BASE 配置文件未改动 — none
+[PASS] ST-13 只读借用后端源码未被修改 — 96f939f4e598bf52a2ceb89a0d7a7889a1358d1c status=(clean)
+[PASS] ST-14 改动文件中未发现硬编码密钥/长口令/私钥 — none
+[PASS] ST-15 改动文件未硬编码生产域名 — none
+[PASS] ST-16 API 调用路径差异仅限 miniprogram/utils/request.ts — [{"file":"utils/request.ts","phase06":["/api/mobile/photo","/api/mobile/upload"],"phase07":["/api/mobile/photo","/api/mobile/v1/attachments","/api/mobile/v1/attachments/"]}]
+[PASS] ST-17 request.ts 仅将上传改为 /api/mobile/v1/attachments 并保留旧 /api/mobile/photo — ["/api/mobile/photo","/api/mobile/v1/attachments","/api/mobile/v1/attachments/"]
+[PASS] ST-18 API 调用仍分布于原有页面集合（未误改其它页面） — pages with /api/mobile literals: 28
+[PASS] ST-19 所有 pages/* 的 API 路径字面量完全一致（仅 form.ts 改响应解析，不改路径） — pages diff=0
+SUMMARY total=19 passed=19 failed=0

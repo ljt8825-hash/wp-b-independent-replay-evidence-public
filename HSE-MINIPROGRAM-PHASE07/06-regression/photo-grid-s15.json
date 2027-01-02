@@ -1,0 +1,256 @@
+{
+  "source": "G:\\hse-dashboard\\.worktrees\\miniprogram-1-phase07\\miniprogram\\components\\photo-grid\\photo-grid.ts",
+  "total": 15,
+  "passed": 15,
+  "failed": 0,
+  "results": [
+    {
+      "id": "S01",
+      "title": "max=3 全部成功：3 张依次上传，change 一次性回传 3 张",
+      "asserts": [
+        "开始即进入上传中状态",
+        "3 张均为 uploading",
+        "初始进度 上传中 0/3",
+        "结束后清空 pending/progress",
+        "change 仅触发一次",
+        "change 结构 {photos:[{path,token}]} 与基线一致",
+        "进度序列 0/3→3/3",
+        "showLoading/hideLoading 配对",
+        "无失败不弹 toast"
+      ],
+      "failures": [],
+      "detail": "",
+      "pass": true
+    },
+    {
+      "id": "S02",
+      "title": "max=3 全部失败：进度按已处理张数走到 3/3，不触发 change，保留 3 个失败项",
+      "asserts": [
+        "uploadPhoto 调用 3 次",
+        "上传结束",
+        "3 个失败项全部保留",
+        "3 个失败项 id 互不相同",
+        "全部失败不触发 change（父页面数据不变）",
+        "失败也计入已处理：0/3→3/3（修复前停留在 0/3）",
+        "批末一次 toast 提示",
+        "loading 配对"
+      ],
+      "failures": [],
+      "detail": "",
+      "pass": true
+    },
+    {
+      "id": "S03",
+      "title": "max=3 部分成功：第 2 张失败，change 只含成功 2 张，失败项保留可重试/删除",
+      "asserts": [
+        "change 一次",
+        "仅成功项回传",
+        "失败项为 /b.png",
+        "已上传 2 + 失败待处理 1 = 3 个名额，无超限"
+      ],
+      "failures": [],
+      "detail": "",
+      "pass": true
+    },
+    {
+      "id": "S04",
+      "title": "max=1：失败项占满名额时不能新增；删除失败项后释放名额可重新添加",
+      "asserts": [
+        "失败项占 1 个名额",
+        "remainCount=0",
+        "名额已满时点击添加无响应",
+        "删除后待处理列表为空",
+        "删除内部待处理项不触发 change",
+        "父页面 photos 仍为空",
+        "名额释放：remainCount=1",
+        "删除后点击添加弹出选择",
+        "chooseMedia count=剩余名额 1",
+        "新选照片成功，pending 清空",
+        "父页面收到 1 张新照片"
+      ],
+      "failures": [],
+      "detail": "",
+      "pass": true
+    },
+    {
+      "id": "S05",
+      "title": "失败后删除：只删组件内部失败项，不动父页面已成功上传的照片",
+      "asserts": [
+        "父页面现有 2 张（旧 + 新成功）",
+        "1 个失败项",
+        "失败项已删除",
+        "删除失败项没有触发 change",
+        "父页面 2 张照片原样保留",
+        "名额：3 - 2 = 1"
+      ],
+      "failures": [],
+      "detail": "",
+      "pass": true
+    },
+    {
+      "id": "S06",
+      "title": "上传中：待上传照片不可删除，重复点击添加/重试/删除全部被忽略",
+      "asserts": [
+        "上传中的项无法被删除",
+        "上传中 onAdd 被忽略",
+        "上传中 onRemove 被忽略",
+        "上传中重复 uploadAll/retryItem 不会并发发起新上传",
+        "pending 仍为 2 项",
+        "第 2 张仍在上传",
+        "第 1 张完成后进度 1/2，第 2 张未完成前不虚增",
+        "两张成功后一次 change 回传 2 张",
+        "loading 配对"
+      ],
+      "failures": [],
+      "detail": "",
+      "pass": true
+    },
+    {
+      "id": "S07",
+      "title": "失败后重试成功：清除对应失败项，change 追加 {path,token}，其余失败项保留",
+      "asserts": [
+        "重试进入上传中，进度 0/1",
+        "仅目标项变为 uploading，其他失败项不动",
+        "重试结束复位",
+        "仅清除重试成功的 b，a 仍保留",
+        "change 在父页面现有照片后追加成功项",
+        "loading 配对"
+      ],
+      "failures": [],
+      "detail": "",
+      "pass": true
+    },
+    {
+      "id": "S08",
+      "title": "失败后重试再次失败：保留原失败项（同 id），不触发 change，toast 提示",
+      "asserts": [
+        "状态复位",
+        "失败项保留且 id 不变",
+        "未触发 change",
+        "toast 显示具体失败原因",
+        "反复重试失败仍保留同一项",
+        "重试成功后清除"
+      ],
+      "failures": [],
+      "detail": "",
+      "pass": true
+    },
+    {
+      "id": "S09",
+      "title": "同一本地路径重复选择：待处理项 id 唯一，删除/重试只影响目标项",
+      "asserts": [
+        "成功 1 张回传父页面",
+        "失败 1 张留在 pending",
+        "同路径两个待处理项 id 不同",
+        "只删除目标 id，另一同路径项不受影响",
+        "重试使用目标项的路径",
+        "重试成功清除目标项",
+        "父页面累计 2 张（回传 base+retry）",
+        "不存在的 id 不触发上传"
+      ],
+      "failures": [],
+      "detail": "",
+      "pass": true
+    },
+    {
+      "id": "S10",
+      "title": "多张混合上传（失败/成功/失败/成功）：pending 顺序稳定，删除首项后重试仍指向正确路径",
+      "asserts": [
+        "成功项按原顺序回传 b、d",
+        "失败项按原顺序保留 a、c",
+        "进度按处理张数 0/4→4/4",
+        "删除 a 后只剩 c",
+        "重试的是 c 而不是被删除的 a",
+        "父页面 b、d 保留并追加 c"
+      ],
+      "failures": [],
+      "detail": "",
+      "pass": true
+    },
+    {
+      "id": "S11",
+      "title": "disabled 状态：新增/重试/删除失败项/删除已传照片全部无响应",
+      "asserts": [
+        "全部被忽略，数据不变"
+      ],
+      "failures": [],
+      "detail": "",
+      "pass": true
+    },
+    {
+      "id": "S12",
+      "title": "选图弹层期间名额被占：pick 回调按最新剩余名额截断，不超 max",
+      "asserts": [
+        "打开选图时 count=3",
+        "只接收 1 张，总数不超过 max=3",
+        "上传完成"
+      ],
+      "failures": [],
+      "detail": "",
+      "pass": true
+    },
+    {
+      "id": "S13",
+      "title": "新批次上传保留上一批失败项：不被覆盖，也不重复上传",
+      "asserts": [
+        "上一批 1 个失败项",
+        "失败项未重复上传",
+        "旧失败项保留",
+        "新批次 2 张成功回传",
+        "名额 = 4 - 2 - 1 = 1"
+      ],
+      "failures": [],
+      "detail": "",
+      "pass": true
+    },
+    {
+      "id": "S15",
+      "title": "旧失败项在新批次上传期间禁止删除；批次完成后恢复可删并正确释放名额",
+      "asserts": [
+        "第一批失败项 A 留存",
+        "第一批无成功项，父页面 photos 仍 1 张",
+        "第二批开始，组件处于 uploading",
+        "pending = A(failed) + B(uploading) + C(uploading)",
+        "第二批上传期间删除 A 被拒绝：A 仍然存在",
+        "父页面 photos 不变且未触发 change",
+        "上传中的 B/C 也不可删除",
+        "未发生重复上传（仍只有 B 在途）",
+        "B 完成后顺序上传 C，未重复上传 B",
+        "B done、C uploading",
+        "C 仍在上传时删除 A 依然被拒绝",
+        "第二批进行中未提前触发 change",
+        "第二批结束，状态复位",
+        "第二批只触发一次 change（无错误/重复 change）",
+        "change 数据 = 原有 1 张 + B + C",
+        "B、C 各上传一次，无重复上传",
+        "第二批结束后仅剩旧失败项 A",
+        "父页面 photos = 已上传 + B + C（3 张）",
+        "删除 A 前名额占满（remainCount=0）",
+        "第二批完成后 A 重新允许删除，待处理列表清空",
+        "删除 A 后名额正确释放（remainCount=1）",
+        "删除 A 不影响父页面 3 张照片，也不新增 change",
+        "名额释放后 onAdd 弹出选择（actionSheet 调用 1 次）",
+        "名额释放后可选数量 count=1（正确释放）"
+      ],
+      "failures": [],
+      "detail": "",
+      "pass": true
+    },
+    {
+      "id": "W01",
+      "title": "WXML 结构：pending 用稳定 id 作 key；失败项有独立删除入口(catchtap)；上传中无删除入口",
+      "asserts": [
+        "pending wx:key=\"id\"",
+        "photos wx:key=\"path\" 未变",
+        "失败项删除按钮使用 catchtap（不冒泡触发重试）",
+        "删除按钮在上传期间（uploading）不渲染，仅 !disabled && !uploading 时可见",
+        "重试按 data-id 定位",
+        "仅 failed 分支渲染删除按钮，uploading 分支只有“上传中…”遮罩",
+        "添加区保留原生 view + bindtap"
+      ],
+      "failures": [],
+      "detail": "",
+      "pass": true
+    }
+  ]
+}

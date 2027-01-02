@@ -1,0 +1,13 @@
+[PASS] GW-10 旧登录路径 /api/mobile/auth/login 原样代理（R1） | HTTP 200，rule=R1
+[PASS] GW-11 旧业务路径 /api/mobile/patrol/meta -> /api/mobile/v1/patrol/meta（R6） | HTTP 200 rule=R6 grids=1
+[PASS] GW-12 旧业务路径 /api/mobile/summary -> v1（R6） | HTTP 200 rule=R6
+[PASS] GW-13 旧上传路径 /api/mobile/upload -> /api/mobile/v1/attachments（R3 精确映射） | HTTP 201 rule=R3 attachmentId=5
+[PASS] GW-14 新 v1 附件地址路径原样转发 /api/mobile/v1/attachments/:id/url（R4） | HTTP 200 rule=R4
+[PASS] GW-15 旧照片路径 /api/mobile/photo?ft= 无法映射（R5 明确 404，不误转发） | HTTP 404 errorCode=GW_LEGACY_PHOTO_UNMAPPED；需外部旧照片服务或历史 token 迁移
+[PASS] GW-16 旧改密路径 /api/mobile/auth/password -> /api/mobile/v1/account/password（R2 精确映射，空参数应返回 400 而非 404） | HTTP 400 rule=R2 errorCode=INVALID_PASSWORD
+[PASS] GW-17 旧业务路径 /api/mobile/hazard/submit -> v1（R6），顶层 record_id/hazardId 可归一化 | HTTP 200 rule=R6 record_id=5 hazardId=5
+[PASS] GW-18 旧详情路径 /api/mobile/hazard/detail -> v1（R6） | HTTP 200 rule=R6 recordId=5
+[PASS] GW-19 防护：新 v1 路径不被二次改写（R4 优先于 R6） | HTTP 200 rule=R4 mapped=/api/mobile/v1/patrol/meta
+[PASS] GW-20 防护：/api/mobile/v10/... 不命中 /api/mobile/v1/ 前缀（R6 -> /v1/v10/nope -> 404） | HTTP 404 rule=R6 mapped=/api/mobile/v1/v10/nope
+[PASS] GW-21 防护：旧路径经代理未带 token 仍返回 401（认证边界未绕过） | HTTP 401
+SUMMARY total=12 passed=12 failed=0

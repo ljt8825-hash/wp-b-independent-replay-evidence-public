@@ -1,0 +1,6 @@
+PASS=126 FAIL=5
+FAILED: 无新增文件
+FAILED: 未改动 miniprogram/utils/request.ts
+FAILED: 全项目接口路径集合完全一致
+FAILED: 接口路径未变: miniprogram/utils/request.ts
+FAILED: request 调用未变: miniprogram/utils/request.ts

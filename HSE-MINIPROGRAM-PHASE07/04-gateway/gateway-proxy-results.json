@@ -1,0 +1,224 @@
+{
+  "task": "HSE-MINIPROGRAM-PHASE07-WP05-GW01",
+  "evidenceClass": "LOCAL_EQUIVALENT_PROXY_TESTED",
+  "realNginxTest": "NOT_RUN",
+  "realNginxReason": "本机未安装 nginx.exe；未修改生产 Nginx/TLS/域名/生产配置；本结果来自 Node HTTP 等效代理，不代表真实 Nginx 已验证",
+  "proxy": {
+    "listen": "127.0.0.1:5668",
+    "upstream": {
+      "host": "127.0.0.1",
+      "port": 5667
+    },
+    "mode": "node-equivalent-proxy"
+  },
+  "rewriteRules": [
+    {
+      "id": "R1",
+      "match": "exact",
+      "from": "/api/mobile/auth/login",
+      "action": "proxy_pass 原样",
+      "to": "/api/mobile/auth/login"
+    },
+    {
+      "id": "R2",
+      "match": "exact",
+      "from": "/api/mobile/auth/password",
+      "action": "proxy_pass 精确改写",
+      "to": "/api/mobile/v1/account/password"
+    },
+    {
+      "id": "R3",
+      "match": "exact",
+      "from": "/api/mobile/upload",
+      "action": "proxy_pass 精确改写",
+      "to": "/api/mobile/v1/attachments"
+    },
+    {
+      "id": "R4",
+      "match": "prefix",
+      "from": "/api/mobile/v1/",
+      "action": "原样转发",
+      "to": null
+    },
+    {
+      "id": "R5",
+      "match": "exact",
+      "from": "/api/mobile/photo",
+      "action": "未映射 -> 404（后端无该路由，需外部旧照片服务）",
+      "to": null,
+      "unmapped": true
+    },
+    {
+      "id": "R6",
+      "match": "prefix",
+      "from": "/api/mobile/",
+      "action": "前缀改写为 /api/mobile/v1/ + 剩余路径",
+      "to": null
+    }
+  ],
+  "total": 12,
+  "passed": 12,
+  "failed": 0,
+  "proxyLog": [
+    {
+      "at": "2027-01-02T09:50:54.359Z",
+      "method": "POST",
+      "incoming": "/api/mobile/auth/login",
+      "rule": "R1",
+      "mapped": "/api/mobile/auth/login"
+    },
+    {
+      "at": "2027-01-02T09:50:54.526Z",
+      "method": "GET",
+      "incoming": "/api/mobile/patrol/meta",
+      "rule": "R6",
+      "mapped": "/api/mobile/v1/patrol/meta"
+    },
+    {
+      "at": "2027-01-02T09:50:54.572Z",
+      "method": "GET",
+      "incoming": "/api/mobile/summary",
+      "rule": "R6",
+      "mapped": "/api/mobile/v1/summary"
+    },
+    {
+      "at": "2027-01-02T09:50:54.618Z",
+      "method": "POST",
+      "incoming": "/api/mobile/upload",
+      "rule": "R3",
+      "mapped": "/api/mobile/v1/attachments"
+    },
+    {
+      "at": "2027-01-02T09:50:54.636Z",
+      "method": "GET",
+      "incoming": "/api/mobile/v1/attachments/5/url",
+      "rule": "R4",
+      "mapped": "/api/mobile/v1/attachments/5/url"
+    },
+    {
+      "at": "2027-01-02T09:50:54.652Z",
+      "method": "GET",
+      "incoming": "/api/mobile/photo?ft=legacy-token",
+      "rule": "R5",
+      "mapped": null
+    },
+    {
+      "at": "2027-01-02T09:50:54.667Z",
+      "method": "POST",
+      "incoming": "/api/mobile/auth/password",
+      "rule": "R2",
+      "mapped": "/api/mobile/v1/account/password"
+    },
+    {
+      "at": "2027-01-02T09:50:54.684Z",
+      "method": "POST",
+      "incoming": "/api/mobile/hazard/submit",
+      "rule": "R6",
+      "mapped": "/api/mobile/v1/hazard/submit"
+    },
+    {
+      "at": "2027-01-02T09:50:54.715Z",
+      "method": "GET",
+      "incoming": "/api/mobile/hazard/detail?id=5",
+      "rule": "R6",
+      "mapped": "/api/mobile/v1/hazard/detail?id=5"
+    },
+    {
+      "at": "2027-01-02T09:50:54.731Z",
+      "method": "GET",
+      "incoming": "/api/mobile/v1/patrol/meta",
+      "rule": "R4",
+      "mapped": "/api/mobile/v1/patrol/meta"
+    },
+    {
+      "at": "2027-01-02T09:50:54.746Z",
+      "method": "GET",
+      "incoming": "/api/mobile/v10/nope",
+      "rule": "R6",
+      "mapped": "/api/mobile/v1/v10/nope"
+    },
+    {
+      "at": "2027-01-02T09:50:54.751Z",
+      "method": "GET",
+      "incoming": "/api/mobile/patrol/meta",
+      "rule": "R6",
+      "mapped": "/api/mobile/v1/patrol/meta"
+    }
+  ],
+  "results": [
+    {
+      "id": "GW-10",
+      "name": "旧登录路径 /api/mobile/auth/login 原样代理（R1）",
+      "testStatus": "PASS",
+      "detail": "HTTP 200，rule=R1"
+    },
+    {
+      "id": "GW-11",
+      "name": "旧业务路径 /api/mobile/patrol/meta -> /api/mobile/v1/patrol/meta（R6）",
+      "testStatus": "PASS",
+      "detail": "HTTP 200 rule=R6 grids=1"
+    },
+    {
+      "id": "GW-12",
+      "name": "旧业务路径 /api/mobile/summary -> v1（R6）",
+      "testStatus": "PASS",
+      "detail": "HTTP 200 rule=R6"
+    },
+    {
+      "id": "GW-13",
+      "name": "旧上传路径 /api/mobile/upload -> /api/mobile/v1/attachments（R3 精确映射）",
+      "testStatus": "PASS",
+      "detail": "HTTP 201 rule=R3 attachmentId=5"
+    },
+    {
+      "id": "GW-14",
+      "name": "新 v1 附件地址路径原样转发 /api/mobile/v1/attachments/:id/url（R4）",
+      "testStatus": "PASS",
+      "detail": "HTTP 200 rule=R4"
+    },
+    {
+      "id": "GW-15",
+      "name": "旧照片路径 /api/mobile/photo?ft= 无法映射（R5 明确 404，不误转发）",
+      "testStatus": "PASS",
+      "detail": "HTTP 404 errorCode=GW_LEGACY_PHOTO_UNMAPPED；需外部旧照片服务或历史 token 迁移",
+      "externalDependency": true
+    },
+    {
+      "id": "GW-16",
+      "name": "旧改密路径 /api/mobile/auth/password -> /api/mobile/v1/account/password（R2 精确映射，空参数应返回 400 而非 404）",
+      "testStatus": "PASS",
+      "detail": "HTTP 400 rule=R2 errorCode=INVALID_PASSWORD"
+    },
+    {
+      "id": "GW-17",
+      "name": "旧业务路径 /api/mobile/hazard/submit -> v1（R6），顶层 record_id/hazardId 可归一化",
+      "testStatus": "PASS",
+      "detail": "HTTP 200 rule=R6 record_id=5 hazardId=5"
+    },
+    {
+      "id": "GW-18",
+      "name": "旧详情路径 /api/mobile/hazard/detail -> v1（R6）",
+      "testStatus": "PASS",
+      "detail": "HTTP 200 rule=R6 recordId=5"
+    },
+    {
+      "id": "GW-19",
+      "name": "防护：新 v1 路径不被二次改写（R4 优先于 R6）",
+      "testStatus": "PASS",
+      "detail": "HTTP 200 rule=R4 mapped=/api/mobile/v1/patrol/meta"
+    },
+    {
+      "id": "GW-20",
+      "name": "防护：/api/mobile/v10/... 不命中 /api/mobile/v1/ 前缀（R6 -> /v1/v10/nope -> 404）",
+      "testStatus": "PASS",
+      "detail": "HTTP 404 rule=R6 mapped=/api/mobile/v1/v10/nope"
+    },
+    {
+      "id": "GW-21",
+      "name": "防护：旧路径经代理未带 token 仍返回 401（认证边界未绕过）",
+      "testStatus": "PASS",
+      "detail": "HTTP 401"
+    }
+  ],
+  "finishedAt": "2027-01-02T09:50:54.753Z"
+}

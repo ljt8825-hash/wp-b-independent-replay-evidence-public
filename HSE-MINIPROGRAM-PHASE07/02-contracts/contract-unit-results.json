@@ -1,0 +1,205 @@
+{
+  "total": 33,
+  "passed": 33,
+  "failed": 0,
+  "results": [
+    {
+      "id": "HFM-U01",
+      "name": "recordIds[0] 历史字段归一化",
+      "pass": true,
+      "detail": "101"
+    },
+    {
+      "id": "HFM-U02",
+      "name": "顶层 record_id 归一化",
+      "pass": true,
+      "detail": "102"
+    },
+    {
+      "id": "HFM-U03",
+      "name": "顶层 hazardId 归一化（无 record_id 时）",
+      "pass": true,
+      "detail": "103"
+    },
+    {
+      "id": "HFM-U04",
+      "name": "data 嵌套 record_id / hazardId 归一化",
+      "pass": true,
+      "detail": "104"
+    },
+    {
+      "id": "HFM-U05",
+      "name": "data.recordIds[0] 历史嵌套归一化",
+      "pass": true,
+      "detail": "105"
+    },
+    {
+      "id": "HFM-U06",
+      "name": "item.recordId / data.item.recordId 兜底归一化",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "HFM-U07",
+      "name": "空响应/空数组/null/undefined/0 返回空，不伪造编号",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "HFM-U08",
+      "name": "数字类型编号转为字符串",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "UPL-U01",
+      "name": "v1 data.attachmentId 提取",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "UPL-U02",
+      "name": "兼容顶层 file_token 提取",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "UPL-U03",
+      "name": "兼容 data.file_token 提取",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "UPL-U04",
+      "name": "空/无效 token 返回空，不生成虚假 token",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "UPL-U05",
+      "name": "uploadPhoto 调用 v1 attachments + multipart 字段 file + Bearer",
+      "pass": true,
+      "detail": "https://api.test.invalid/api/mobile/v1/attachments name=file"
+    },
+    {
+      "id": "UPL-U06",
+      "name": "HTTP 201 + data.attachmentId 返回有效附件编号",
+      "pass": true,
+      "detail": "301"
+    },
+    {
+      "id": "UPL-U07",
+      "name": "HTTP 200 + 顶层 file_token 兼容仍成功",
+      "pass": true,
+      "detail": "legacy-401"
+    },
+    {
+      "id": "UPL-U08",
+      "name": "HTTP 201 但缺少附件编号必须 reject（不返回虚假成功）",
+      "pass": true,
+      "detail": "照片上传响应缺少附件编号"
+    },
+    {
+      "id": "UPL-U09",
+      "name": "HTTP 200 非 JSON 响应必须 reject",
+      "pass": true,
+      "detail": "照片上传失败（HTTP 200）"
+    },
+    {
+      "id": "UPL-U10-400",
+      "name": "HTTP 400 映射受控失败文案",
+      "pass": true,
+      "detail": "照片格式或参数不正确（HTTP 400）"
+    },
+    {
+      "id": "UPL-U10-403",
+      "name": "HTTP 403 映射受控失败文案",
+      "pass": true,
+      "detail": "无权上传照片（HTTP 403）"
+    },
+    {
+      "id": "UPL-U10-404",
+      "name": "HTTP 404 映射受控失败文案",
+      "pass": true,
+      "detail": "上传接口不存在（HTTP 404）"
+    },
+    {
+      "id": "UPL-U10-413",
+      "name": "HTTP 413 映射受控失败文案",
+      "pass": true,
+      "detail": "图片大小不能超过 5MB（HTTP 413）"
+    },
+    {
+      "id": "UPL-U10-500",
+      "name": "HTTP 500 映射受控失败文案",
+      "pass": true,
+      "detail": "服务器异常，照片上传失败（HTTP 500）"
+    },
+    {
+      "id": "UPL-U11",
+      "name": "HTTP 401 清会话并 reLaunch 登录页且 reject",
+      "pass": true,
+      "detail": "登录态已失效"
+    },
+    {
+      "id": "UPL-U12",
+      "name": "wx.uploadFile 网络失败 reject 受控提示",
+      "pass": true,
+      "detail": "照片上传失败，请检查网络"
+    },
+    {
+      "id": "UPL-U13",
+      "name": "downloadPhoto 数字附件编号 -> v1 /attachments/:id/url -> 下载预签名 URL",
+      "pass": true,
+      "detail": "https://api.test.invalid/api/mobile/v1/attachments/301/url"
+    },
+    {
+      "id": "UPL-U14",
+      "name": "downloadPhoto v1 取地址失败 reject（不返回无效文件）",
+      "pass": true,
+      "detail": "无权访问该附件"
+    },
+    {
+      "id": "UPL-U15",
+      "name": "downloadPhoto 历史 file_token 保持旧 /api/mobile/photo?ft= 路径",
+      "pass": true,
+      "detail": "https://api.test.invalid/api/mobile/photo?ft=legacy-token-9"
+    },
+    {
+      "id": "HFM-U09",
+      "name": "真实 form.ts 提交：顶层 record_id/hazardId 归一化并跳转 done 页携带正确 id",
+      "pass": true,
+      "detail": "/pages/done/done?title=%E9%9A%90%E6%82%A3%E5%B7%B2%E7%99%BB%E8%AE%B0&id=501"
+    },
+    {
+      "id": "HFM-U10",
+      "name": "真实 form.ts 提交：历史 recordIds[0] 仍兼容",
+      "pass": true,
+      "detail": "/pages/done/done?title=%E9%9A%90%E6%82%A3%E5%B7%B2%E7%99%BB%E8%AE%B0&id=502"
+    },
+    {
+      "id": "HFM-U11",
+      "name": "真实 form.ts 提交：data.hazardId 归一化并跳转",
+      "pass": true,
+      "detail": "/pages/done/done?title=%E9%9A%90%E6%82%A3%E5%B7%B2%E7%99%BB%E8%AE%B0&id=503"
+    },
+    {
+      "id": "HFM-U12",
+      "name": "真实 form.ts 提交：空响应不跳转空 id，给出提示",
+      "pass": true,
+      "detail": "提交成功但未返回记录编号，请在记录列表查看"
+    },
+    {
+      "id": "HFM-U13",
+      "name": "真实 form.ts 失败提示并复位 submitting，重试成功跳转正确 id（无重复提交锁死）",
+      "pass": true,
+      "detail": "/pages/done/done?title=%E9%9A%90%E6%82%A3%E5%B7%B2%E7%99%BB%E8%AE%B0&id=504"
+    },
+    {
+      "id": "HFM-U14",
+      "name": "真实 form.ts 幂等重复响应返回同一 id 并跳转（不拼接重复 id）",
+      "pass": true,
+      "detail": "/pages/done/done?title=%E9%9A%90%E6%82%A3%E5%B7%B2%E7%99%BB%E8%AE%B0&id=505"
+    }
+  ]
+}

@@ -1,0 +1,200 @@
+diff --git a/miniprogram/pages/hazard/form/form.ts b/miniprogram/pages/hazard/form/form.ts
+index e0bd496..9795bf7 100644
+--- a/miniprogram/pages/hazard/form/form.ts
++++ b/miniprogram/pages/hazard/form/form.ts
+@@ -1,6 +1,7 @@
+ import { apiPost } from '../../../utils/api'
+ import { requireSession } from '../../../utils/session'
+ import { newClientRequestId, nowInspectionTime } from '../../../utils/format'
++import { normalizeHazardRecordId } from '../../../utils/contracts'
+ 
+ interface PhotoItem {
+   path: string
+@@ -198,7 +199,12 @@ Page({
+       return
+     }
+     const resBody = res.body || {}
+-    const recordId = String((resBody.recordIds && resBody.recordIds[0]) || '')
++    // HFM-06：后端顶层返回 record_id / hazardId，历史/兼容字段可能为 recordIds[0] 或 data 内字段
++    const recordId = normalizeHazardRecordId(resBody)
++    if (!recordId) {
++      wx.showToast({ title: '提交成功但未返回记录编号，请在记录列表查看', icon: 'none', duration: 2600 })
++      return
++    }
+     wx.redirectTo({
+       url: '/pages/done/done?title=' + encodeURIComponent('隐患已登记') + '&id=' + encodeURIComponent(recordId),
+     })
+diff --git a/miniprogram/utils/contracts.ts b/miniprogram/utils/contracts.ts
+new file mode 100644
+index 0000000..def3199
+--- /dev/null
++++ b/miniprogram/utils/contracts.ts
+@@ -0,0 +1,51 @@
++/**
++ * 移动端接口契约归一化：集中处理历史字段与 v1 字段差异，不改变后端接口。
++ * - 隐患提交：兼容 recordIds[0] / record_id / hazardId（顶层及 data、item 嵌套）。
++ * - 附件上传：兼容 v1 data.attachmentId 与旧顶层 file_token。
++ */
++function normalizeId(value: any): string {
++  if (value === null || value === undefined) return ''
++  const text = String(value).trim()
++  if (!text || text === 'null' || text === 'undefined' || /^0+$/.test(text)) return ''
++  return text
++}
++
++/** 从隐患提交响应中提取唯一记录编号；空响应/异常值返回空字符串，不伪造编号。 */
++export function normalizeHazardRecordId(body: any): string {
++  const res = body || {}
++  const data = res.data && typeof res.data === 'object' ? res.data : {}
++  const item = res.item && typeof res.item === 'object' ? res.item : {}
++  const dataItem = data.item && typeof data.item === 'object' ? data.item : {}
++  const candidates = [
++    Array.isArray(res.recordIds) ? res.recordIds[0] : '',
++    res.record_id,
++    res.hazardId,
++    Array.isArray(data.recordIds) ? data.recordIds[0] : '',
++    data.record_id,
++    data.hazardId,
++    item.recordId,
++    dataItem.recordId,
++  ]
++  for (const candidate of candidates) {
++    const id = normalizeId(candidate)
++    if (id) return id
++  }
++  return ''
++}
++
++/** 从附件上传响应中提取附件编号（v1 attachmentId 或历史 file_token）；无效时返回空字符串。 */
++export function extractUploadToken(body: any): string {
++  const res = body || {}
++  const data = res.data && typeof res.data === 'object' ? res.data : {}
++  const candidates = [
++    data.attachmentId,
++    data.file_token,
++    res.attachmentId,
++    res.file_token,
++  ]
++  for (const candidate of candidates) {
++    const token = normalizeId(candidate)
++    if (token) return token
++  }
++  return ''
++}
+diff --git a/miniprogram/utils/request.ts b/miniprogram/utils/request.ts
+index 6564cd2..23c1690 100644
+--- a/miniprogram/utils/request.ts
++++ b/miniprogram/utils/request.ts
+@@ -1,6 +1,7 @@
+ /** 统一请求封装：自动带 Session Token、401 统一回登录页、照片上传/下载。 */
+ import { API_BASE } from './config'
+ import { getSession, clearSession } from './session'
++import { extractUploadToken } from './contracts'
+ 
+ export interface ApiResponse<T = any> {
+   status: number
+@@ -54,18 +55,31 @@ export function request<T = any>(path: string, options?: RequestOptions): Promis
+   })
+ }
+ 
+-/** 上传单张照片 → 飞书 file_token（提交巡查时随 photo_tokens 落库）。 */
++const UPLOAD_STATUS_MESSAGE: Record<number, string> = {
++  400: '照片格式或参数不正确',
++  403: '无权上传照片',
++  404: '上传接口不存在',
++  413: '图片大小不能超过 5MB',
++  500: '服务器异常，照片上传失败',
++}
++
++/**
++ * 上传单张照片 → v1 附件编号（提交业务时随 photo_tokens 落库）。
++ * 合同：POST /api/mobile/v1/attachments，multipart 字段名 file；HTTP 200/201 + success=true + data.attachmentId。
++ * 兼容历史响应顶层 file_token；任何失败/无效编号都不返回成功，避免产生虚假 token。
++ */
+ export function uploadPhoto(filePath: string): Promise<string> {
+   const session = getSession()
+   return new Promise<string>((resolve, reject) => {
+     wx.uploadFile({
+-      url: API_BASE + '/api/mobile/upload',
++      url: API_BASE + '/api/mobile/v1/attachments',
+       filePath,
+       name: 'file',
+       header: session ? { Authorization: 'Bearer ' + session.token } : {},
+       timeout: 60000,
+       success: (res) => {
+-        if (res.statusCode === 401) {
++        const status = Number(res.statusCode)
++        if (status === 401) {
+           handleUnauthorized()
+           reject(new Error('登录态已失效'))
+           return
+@@ -76,24 +90,29 @@ export function uploadPhoto(filePath: string): Promise<string> {
+         } catch (e) {
+           body = {}
+         }
+-        if (res.statusCode === 200 && body.success && body.file_token) {
+-          resolve(body.file_token)
+-        } else {
+-          reject(new Error(body.message || '照片上传失败'))
++        body = body && typeof body === 'object' ? body : {}
++        if ((status === 200 || status === 201) && body.success === true) {
++          const token = extractUploadToken(body)
++          if (token) {
++            resolve(token)
++          } else {
++            reject(new Error('照片上传响应缺少附件编号'))
++          }
++          return
+         }
++        const fallback = UPLOAD_STATUS_MESSAGE[status] || '照片上传失败'
++        reject(new Error(body.message || body.errorCode || (fallback + '（HTTP ' + status + '）')))
+       },
+       fail: () => reject(new Error('照片上传失败，请检查网络')),
+     })
+   })
+ }
+ 
+-/** 按 file_token 下载照片到本地临时文件（图片接口需要带 Authorization 头）。 */
+-export function downloadPhoto(fileToken: string): Promise<string> {
+-  const session = getSession()
++function cacheDownloadedFile(url: string, headers?: Record<string, string>): Promise<string> {
+   return new Promise<string>((resolve, reject) => {
+     wx.downloadFile({
+-      url: API_BASE + '/api/mobile/photo?ft=' + encodeURIComponent(fileToken),
+-      header: session ? { Authorization: 'Bearer ' + session.token } : {},
++      url,
++      header: headers,
+       timeout: 30000,
+       success: (res) => {
+         if (res.statusCode === 200 && res.tempFilePath) resolve(res.tempFilePath)
+@@ -103,3 +122,30 @@ export function downloadPhoto(fileToken: string): Promise<string> {
+     })
+   })
+ }
++
++/**
++ * 读取照片到本地临时文件。
++ * - 新 v1 附件编号（纯数字）：先请求 /api/mobile/v1/attachments/:id/url 取授权地址，再下载。
++ * - 历史 file_token：保持旧 /api/mobile/photo?ft= 路径（由网关兼容映射）。
++ */
++export function downloadPhoto(fileToken: string): Promise<string> {
++  const session = getSession()
++  const token = String(fileToken || '').trim()
++  if (/^\d+$/.test(token)) {
++    const headers: Record<string, string> = session ? { Authorization: 'Bearer ' + session.token } : {}
++    return request<any>('/api/mobile/v1/attachments/' + encodeURIComponent(token) + '/url', {
++      method: 'GET',
++      timeout: 30000,
++    }).then((res) => {
++      const body: any = res.data || {}
++      const data = body.data && typeof body.data === 'object' ? body.data : {}
++      const url = String((body.success === true && (data.url || body.url)) || '').trim()
++      if (!url) {
++        throw new Error(body.message || '图片地址获取失败')
++      }
++      // 预签名地址无需 Authorization；mock/本地地址也走同一 wx.downloadFile 契约
++      return cacheDownloadedFile(url, headers)
++    })
++  }
++  return cacheDownloadedFile(API_BASE + '/api/mobile/photo?ft=' + encodeURIComponent(token), session ? { Authorization: 'Bearer ' + session.token } : {})
++}

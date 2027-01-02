@@ -1,0 +1,44 @@
+connected
+systemInfo {"windowWidth":390,"windowHeight":671,"safeArea":{"top":47,"left":0,"right":390,"bottom":810,"width":390,"height":763},"screenHeight":844,"pixelRatio":3}
+windowInfo {"windowHeight":753,"screenHeight":844,"safeArea":{"top":47,"left":0,"right":390,"bottom":810,"width":390,"height":763}}
+PASS C-00 详情页打开（管理员 张伟，待整改待办指派给本人） — pages/detail/detail
+PASS C-01 主操作吸底栏存在（canContinue=true）
+SHOT G:\hse-dashboard\HSE-MINIPROGRAM-PHASE07\screenshots\phase07-fix01\fix01-C-detail-top.png
+PASS C-02 长页判定：内容高度大于视口高度 — {"docHeight":1174.59375,"scrollHeight":1175,"scrollTop":0,"winH":753}
+SHOT G:\hse-dashboard\HSE-MINIPROGRAM-PHASE07\screenshots\phase07-fix01\fix01-C-detail-mid.png
+PASS C-03 长页滚动到中部：操作栏仍吸在可视区底部 — bar.bottom=752.59 windowHeight=753
+SHOT G:\hse-dashboard\HSE-MINIPROGRAM-PHASE07\screenshots\phase07-fix01\fix01-C-detail-bottom.png
+PASS C-04 长页滚到底：操作栏底边与视口底部对齐（安全区由操作栏自身承担一次） — bar.bottom=752.59 windowHeight=753
+PASS C-05 长页滚到底：最后一张卡片完整位于操作栏之上，未被遮挡 — lastCard.bottom=642.59 bar.top=654.59
+PASS C-06 安全区留足：按钮底边到视口底部的距离 ≥ 安全区高度 — btn.bottom→viewport=42.41 safeAreaBottom=34
+PASS C-07 点击吸底主按钮：onContinue 仍跳转整改页并携带原参数 rid/from — {"path":"pages/rectify/rectify","query":{"rid":"R20261228-0012","src":"todo","from":"%E6%9C%AA%E4%BD%A9%E6%88%B4%E5%AE%89%E5%85%A8%E5%B8%BD"}}
+SHOT G:\hse-dashboard\HSE-MINIPROGRAM-PHASE07\screenshots\phase07-fix01\fix01-C-detail-short.png
+PASS C-08 短页：操作栏存在且被推到视口底部（底边与视口底部对齐） — bar.bottom=753 windowHeight=753
+PASS C-09 短页：操作栏顶边不高于最后一张卡片底边（不压内容） — bar.top=655 lastCard.bottom=550.8
+PASS C-10 短页判定：内容不足一屏 — {"docHeight":753,"scrollHeight":753,"winH":753}
+PASS C-11 显示条件未变：经理（非待办接收人）不显示吸底“继续整改”
+PASS C-12 显示条件未变：待办已完成（todo_status=已完成）不显示吸底“继续整改”
+PASS D-00 培训上报表单打开（经理 王建军） — pages/training/form/form
+PASS D-01 展开后渲染出 photo-grid 自定义组件 — count=2
+PASS D-02 定位到 max=3 的签到表照片网格（或首个网格） — max=3 tips=必填，1~3 张（每页签到表一张）
+SHOT G:\hse-dashboard\HSE-MINIPROGRAM-PHASE07\screenshots\phase07-fix01\fix01-pg-uploading.png
+PASS D-03 3 张部分失败：组件内部保留 1 个 failed（带唯一 id），uploading=false，progress 清空 — [{"id":true,"status":"failed"}]
+PASS D-04 父页面收到 2 张成功照片（{path,token} 结构不变） — len=2 tokens=TK-PHOTO-1,TK-PHOTO-3
+PASS D-05 失败照片渲染独立删除入口（.pg-del-pending）与重试遮罩
+SHOT G:\hse-dashboard\HSE-MINIPROGRAM-PHASE07\screenshots\phase07-fix01\fix01-pg-partial-failed.png
+PASS D-06 点击失败项 × 删除：组件内部待处理项移除（原 id 消失） — pending=0
+PASS D-07 删除失败项不影响父页面已成功上传的 2 张照片（未触发 change） — parentPhotos=2
+PASS D-08 删除失败项后名额释放：添加区重新出现（2/3）
+SHOT G:\hse-dashboard\HSE-MINIPROGRAM-PHASE07\screenshots\phase07-fix01\fix01-pg-after-delete.png
+PASS D-09 再选 1 张失败：新增 1 个 failed 项，不触发 change（父页面仍 2 张） — pending=1
+SHOT G:\hse-dashboard\HSE-MINIPROGRAM-PHASE07\screenshots\phase07-fix01\fix01-pg-retry-before.png
+SHOT G:\hse-dashboard\HSE-MINIPROGRAM-PHASE07\screenshots\phase07-fix01\fix01-pg-retrying.png
+PASS D-10 点击失败遮罩重试成功：对应失败项被清除，uploading/progress 复位 — []
+PASS D-11 重试成功回传父页面：在原有 2 张后追加 1 张，共 3 张 — tokens=TK-PHOTO-1,TK-PHOTO-3,TK-PHOTO-1
+PASS D-12 达到 max=3 后添加区隐藏
+SHOT G:\hse-dashboard\HSE-MINIPROGRAM-PHASE07\screenshots\phase07-fix01\fix01-pg-retry-success.png
+FAIL D-13 上传接口与字段未变：/api/mobile/upload，name=file — calls=5 url=/api/mobile/v1/attachments
+SKIP D-14/D-15: 本表单无 max=1 网格
+
+SUMMARY total=27 passed=26 failed=1
+DONE

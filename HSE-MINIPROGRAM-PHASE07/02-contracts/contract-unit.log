@@ -1,0 +1,34 @@
+PASS HFM-U01 recordIds[0] 历史字段归一化 — 101
+PASS HFM-U02 顶层 record_id 归一化 — 102
+PASS HFM-U03 顶层 hazardId 归一化（无 record_id 时） — 103
+PASS HFM-U04 data 嵌套 record_id / hazardId 归一化 — 104
+PASS HFM-U05 data.recordIds[0] 历史嵌套归一化 — 105
+PASS HFM-U06 item.recordId / data.item.recordId 兜底归一化
+PASS HFM-U07 空响应/空数组/null/undefined/0 返回空，不伪造编号
+PASS HFM-U08 数字类型编号转为字符串
+PASS UPL-U01 v1 data.attachmentId 提取
+PASS UPL-U02 兼容顶层 file_token 提取
+PASS UPL-U03 兼容 data.file_token 提取
+PASS UPL-U04 空/无效 token 返回空，不生成虚假 token
+PASS UPL-U05 uploadPhoto 调用 v1 attachments + multipart 字段 file + Bearer — https://api.test.invalid/api/mobile/v1/attachments name=file
+PASS UPL-U06 HTTP 201 + data.attachmentId 返回有效附件编号 — 301
+PASS UPL-U07 HTTP 200 + 顶层 file_token 兼容仍成功 — legacy-401
+PASS UPL-U08 HTTP 201 但缺少附件编号必须 reject（不返回虚假成功） — 照片上传响应缺少附件编号
+PASS UPL-U09 HTTP 200 非 JSON 响应必须 reject — 照片上传失败（HTTP 200）
+PASS UPL-U10-400 HTTP 400 映射受控失败文案 — 照片格式或参数不正确（HTTP 400）
+PASS UPL-U10-403 HTTP 403 映射受控失败文案 — 无权上传照片（HTTP 403）
+PASS UPL-U10-404 HTTP 404 映射受控失败文案 — 上传接口不存在（HTTP 404）
+PASS UPL-U10-413 HTTP 413 映射受控失败文案 — 图片大小不能超过 5MB（HTTP 413）
+PASS UPL-U10-500 HTTP 500 映射受控失败文案 — 服务器异常，照片上传失败（HTTP 500）
+PASS UPL-U11 HTTP 401 清会话并 reLaunch 登录页且 reject — 登录态已失效
+PASS UPL-U12 wx.uploadFile 网络失败 reject 受控提示 — 照片上传失败，请检查网络
+PASS UPL-U13 downloadPhoto 数字附件编号 -> v1 /attachments/:id/url -> 下载预签名 URL — https://api.test.invalid/api/mobile/v1/attachments/301/url
+PASS UPL-U14 downloadPhoto v1 取地址失败 reject（不返回无效文件） — 无权访问该附件
+PASS UPL-U15 downloadPhoto 历史 file_token 保持旧 /api/mobile/photo?ft= 路径 — https://api.test.invalid/api/mobile/photo?ft=legacy-token-9
+PASS HFM-U09 真实 form.ts 提交：顶层 record_id/hazardId 归一化并跳转 done 页携带正确 id — /pages/done/done?title=%E9%9A%90%E6%82%A3%E5%B7%B2%E7%99%BB%E8%AE%B0&id=501
+PASS HFM-U10 真实 form.ts 提交：历史 recordIds[0] 仍兼容 — /pages/done/done?title=%E9%9A%90%E6%82%A3%E5%B7%B2%E7%99%BB%E8%AE%B0&id=502
+PASS HFM-U11 真实 form.ts 提交：data.hazardId 归一化并跳转 — /pages/done/done?title=%E9%9A%90%E6%82%A3%E5%B7%B2%E7%99%BB%E8%AE%B0&id=503
+PASS HFM-U12 真实 form.ts 提交：空响应不跳转空 id，给出提示 — 提交成功但未返回记录编号，请在记录列表查看
+PASS HFM-U13 真实 form.ts 失败提示并复位 submitting，重试成功跳转正确 id（无重复提交锁死） — /pages/done/done?title=%E9%9A%90%E6%82%A3%E5%B7%B2%E7%99%BB%E8%AE%B0&id=504
+PASS HFM-U14 真实 form.ts 幂等重复响应返回同一 id 并跳转（不拼接重复 id） — /pages/done/done?title=%E9%9A%90%E6%82%A3%E5%B7%B2%E7%99%BB%E8%AE%B0&id=505
+SUMMARY total=33 passed=33 failed=0
